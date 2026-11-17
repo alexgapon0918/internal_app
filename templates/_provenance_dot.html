@@ -1,0 +1,38 @@
+{% comment %}
+One dot saying how much to trust the figure beside it (EXSTNGIMPL-315).
+
+The COLOUR carries the meaning; the WORD deliberately does not. Green and
+blue both read "Sourced" -- see sales_app/provenance.py and George Kartozia's
+instruction on the ticket not to reveal where data comes from. Do not add the
+source to the title, the aria-label, or a legend.
+
+Renders nothing when the field has no provenance, so an untracked figure
+shows no dot rather than a confident grey one.
+
+The &#8288; (word joiner) is load-bearing. The dot is an atomic inline, and
+a browser may break the line between the figure and it even with no space
+in the markup -- in the narrow Balance/Payments columns, before they were
+slotted, that dropped the dot onto a line of its own, under the number it
+belongs to. Do not remove it.
+
+The joiner is NOT sufficient on its own where the figure is wrapped in a
+.prov-figure slot (EXSTNGIMPL-315 follow-up). A slot is an inline-block,
+i.e. an atomic inline, and the break opportunity AFTER it survives the
+joiner -- measured, the dot landed at the container's left edge one line
+down. Those sites are held on the line by `white-space: nowrap` in
+user_detail.html instead. The joiner covers the 13 sites that have no slot.
+
+In the two debt-table columns the dot is no longer in flow at all: it is
+absolutely positioned into a reserved lane (EXSTNGIMPL-315 third pass), so
+there it cannot wrap and cannot shift the digits. The joiner and the nowrap
+rule still cover every other site.
+
+This is observed browser behaviour, not a spec consequence: UAX #14 rule
+LB11 nominally gives the word joiner priority over the contingent break of
+an atomic inline. Trust the measurement, not the reading of the spec.
+
+The inline style sets `color`, not `background-color`. The dot has no
+text, so colour is free to carry the value down to the stylesheet, which
+paints the fill from currentColor and derives the soft halo from the same
+value. The hex still comes from provenance.py and is unchanged.
+{% endcomment %}{% if dot %}&#8288;<span class="prov-dot" style="color: {{ dot.colour }};" title="{{ dot.label }}" aria-label="{{ dot.label }}"></span>{% endif %}

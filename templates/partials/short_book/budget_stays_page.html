@@ -1,0 +1,169 @@
+{% load static %}
+{% load humanize %}
+{% load mathfilters %}
+{% load filters %}
+                <div class="budget-stays-page">
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_top.svg' %}" alt="Crop" class="crop-image top-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_top.svg' %}" alt="Crop" class="crop-image top-right" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_bottom.svg' %}" alt="Crop" class="crop-image bottom-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_bottom.svg' %}" alt="Crop" class="crop-image bottom-right" />
+                    <p class="budget-stays-title" style="text-align: left;">{{ print_copy.property_value_title }}</p>
+                    <p class="budget-stays-desc" style="font-family: var(--font-family-medium); font-size: 1.15rem; margin-bottom: 1.1rem;">
+                        {{ print_copy.property_value_intro }} {{ calculated_data.financialData.purchaseDate|purchase_year }}, its value has grown, giving you ${{calculated_data.display.totalAvailableEquity|intcomma}} in {{ print_copy.property_value_equity_phrase }}. This increase may be available without selling (eligibility applies), this is real money you can put to work for your goals.
+                    </p>
+                    <div class="grown-cards-wrapper" style="margin-bottom: 1rem;">
+                        <div class="grown-card" style="padding: 1rem 0.75rem; height: 6.6rem; border-color: #0496FF;">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/icons/blue-home.svg' %}" alt="Credit Report" class="grown-card-image" />
+                            <div>
+                                <p class="card-title">${{ calculated_data.display.homeMarketValue|intcomma }}</p>
+                                <p class="card-desc">Current Value</p>
+                            </div>
+                        </div>
+                        <div class="grown-card" style="opacity: 0;"></div>
+                        <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/equity-heart.png' %}" alt="Equity" class="equity-heart-image" />
+                    </div>
+                    <div class="payment-chart-wrapper">
+                        {% with total=calculated_data.display.homeValueBalanceAndEquity %}
+                        {% with overall_balance=calculated_data.financialData.mortgageOverallBalance %}
+                        {% with available_equity=calculated_data.calculatedData.totalAvailableEquity %}
+                        {% with overall_balance_percentage=calculated_data.display.homeValueBalanceShare %}
+                        <div class="payment-chart-item">
+                            <div class="chart-value-wrapper">
+                                <div class="chart-value balance" style="background-color: #0463D7;">${{ calculated_data.display.mortgageOverallBalance|intcomma }}</div>
+                                <div class="chart-value equity" style="background-color: #96DD2B; color: black;">${{ calculated_data.display.totalAvailableEquity|intcomma }}</div>
+                            </div>
+                            <div class="chart-name-wrapper">
+                                {%if overall_balance_percentage < 35 %}
+                                <div class="chart-name" style="width: {{overall_balance_percentage}}%; background-color: #0463D7; border-radius: 1rem 0 0 1rem; justify-content: flex-start; position: relative; z-index: 5; padding-left: 0.5rem;">
+                                    remaining balance 
+                                </div>
+                                {%else%}
+                                <div class="chart-name" style="width: {{overall_balance_percentage}}%; background-color: #0463D7; border-radius: 1rem 0 0 1rem;">
+                                    remaining balance
+                                </div>
+                                {%endif%}
+                                {%if calculated_data.display.homeValueEquityShare < 25 %}
+                                <div class="chart-name" style="width: {{calculated_data.display.homeValueEquityShare}}%; background-color: #96DD2B; color: black; border-radius: 0 1rem 1rem 0; justify-content: flex-end; position: relative; z-index: 5; padding-right: 0.5rem;">
+                                    equity
+                                </div>
+                                {%else%}
+                                <div class="chart-name" style="width: {{calculated_data.display.homeValueEquityShare}}%; background-color: #96DD2B; color: black; border-radius: 0 1rem 1rem 0;">
+                                    equity
+                                </div>
+                                {%endif%}
+                            </div>
+                        </div>
+                        <div class="payment-chart-item"></div>
+                        {% endwith %}
+                        {% endwith %}
+                        {% endwith %}
+                        {% endwith %}
+                    </div>
+                    <div class="circle-wrapper">
+                        <div class="circle-group">
+                            <div class="circle-item">
+                                <div class="colored-circle" style="background-color: #0463D7;"></div>
+                                <span>Remaining mortgage balances</span>
+                            </div>
+                            <div class="circle-item">
+                                <div class="colored-circle" style="background-color: #96DD2B;"></div>
+                                <span>Equity Built</span>
+                            </div>
+                        </div>
+                        <div class="circle-group"></div>
+                    </div>
+                    <p class="paying-over-text" style="margin-bottom: 0.75rem; margin-top: 1.2rem;">You’re Paying Over ${{ calculated_data.display.totalMonthlyPayment|intcomma }} Monthly,<br>But Still In Debt For {{ calculated_data.display.years.remainingTermCurrentMortgage|intcomma }} More Years?</p>
+                    {% if calculated_data.calculatedData.openAccountsCount and calculated_data.calculatedData.openAccountsCount > 3 %}
+                    <p class="budget-stays-desc" style="font-family: var(--font-family-medium); font-size: 1.15rem;">
+                        You’re managing {{calculated_data.display.openAccountsCount|intcomma}} accounts right now. That's {{calculated_data.display.openAccountsCount|intcomma}} different rate, {{calculated_data.display.openAccountsCount|intcomma}} due dates, and {{calculated_data.display.openAccountsCount|intcomma}} ways to stay stuck in a cycle.
+                    </p>
+                    {% else %}
+                    <p class="budget-stays-desc" style="font-family: var(--font-family-medium); font-size: 1.15rem;">
+                        You’re managing multiple accounts — each with its own rate, due date, and way of keeping you in debt longer.
+                    </p>
+                    {% endif %}
+                    <div class="monthly-payment-card-wrapper" style="margin-bottom: 0.65rem;">
+                        {% with equity_percentage=calculated_data.display.homeEquityCurrentlyPaymentShare equity_percentage_rest=calculated_data.display.homeEquityCurrentlyPaymentShareRest equity_text=calculated_data.display.share_text.homeEquityCurrentlyPaymentShare equity_rest_text=calculated_data.display.share_text.homeEquityCurrentlyPaymentShareRest %}
+                        <div class="monthly-payment-card" style="border-color: var(--color-primary-red);">
+                            <p class="payment-title" style="color: var(--color-primary-red);">Only {{ equity_text }}% of your<br> total monthly<br> payments build<br> {{ print_copy.builds_equity_phrase }}</p>
+                            <p class="payment-value">${{ calculated_data.display.totalMonthlyPayment|intcomma }}</p>
+                            <p class="payment-text" style="margin-bottom: 0.5rem;"><span style="color: var(--color-primary-red);">current</span> total<br> Monthly<br>Payments</p>
+                            <p class="payment-text"><span style="color: var(--color-black); font-family: var(--font-family-bold);">for</span> <span style="color: var(--color-primary-red); font-family: var(--font-family-bold);">{{ calculated_data.display.years.remainingTermCurrentMortgage|intcomma }} years</span><br> until<br> mortgage-free</p>
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/half-house.svg' %}" alt="House" class="house-image" style="right: 0;" />
+                            <div class="debt-chart">
+                                {% if calculated_data.display.homeEquityCurrentlyPaymentShare > 45 %}
+                                <div class="equity-block" style="height: 45%;">
+                                {% elif calculated_data.display.homeEquityCurrentlyPaymentShare < 12 %}
+                                <div class="equity-block" style="height: 12%;">
+                                {% else %}
+                                <div class="equity-block" style="height: {{ equity_percentage }}%;">
+                                {% endif %}
+                                    <div class="chart-text">
+                                        <span style="color: white; margin-left: 0.25rem;">Equity</span>
+                                        <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/debt-line1.svg' %}" alt="Line" class="debt-line" />
+                                        <p class="equity-value">${{ calculated_data.display.monthlyHomeEquityCurrently|intcomma }}</p>
+                                        <div class="chart-value">{{ equity_text }}%</div>
+                                    </div>
+                                </div>
+                                <div class="equity-block" style="background-color: transparent; height: {{ equity_percentage_rest }}%; bottom: {{ equity_percentage }}% ">
+                                    <div class="chart-text" style="color: black; top: 4.9rem">
+                                        interest<br>& other<br>debts
+                                        <img style="top: 1rem" src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/debt-line1.svg' %}" alt="Line" class="debt-line" />
+                                        <p class="equity-value" style="top: 1.05rem; color: var(--color-primary-red);">${{ calculated_data.display.monthlyPaymentNotToEquityCurrently|intcomma }}</p>
+                                        <div class="chart-value interest">{{ equity_rest_text }}%</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endwith %}
+                        {% with equity_percentage=calculated_data.display.homeEquityGoodloanPaymentShare equity_percentage_rest=calculated_data.display.homeEquityGoodloanPaymentShareRest equity_text=calculated_data.display.share_text.homeEquityGoodloanPaymentShare equity_rest_text=calculated_data.display.share_text.homeEquityGoodloanPaymentShareRest %}
+                        <div class="monthly-payment-card">
+                            <p class="payment-title" style="text-align: right;">over {{ equity_text }}% Of your<br> GoodLoan monthly<br> payment can build<br> {{ print_copy.builds_equity_phrase }}</p>
+                            <p class="payment-value" style="text-align: right;">${{ calculated_data.display.totalMonthlyPayment|intcomma }}</p>
+                            <p class="payment-text" style="margin-bottom: 0.5rem; text-align: right;"><span style="color: #0496FF;">same </span>EST total<br> Monthly<br>Payments</p>
+                            <p class="payment-text" style="text-align: right;"><span style="color: var(--color-black); font-family: var(--font-family-bold);">for <span style="color: #0496FF;">{{ calculated_data.display.years.termGoodLoanSavingsApplied|intcomma }} years</span></span></span><br> until<br> fully debt-free</p>
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/half-house-opposite.svg' %}" alt="House" class="house-image" style="left: 0; width: 10.5rem;" />
+                            <div class="debt-right-chart">
+                                {% if calculated_data.display.homeEquityGoodloanPaymentShare > 56 %}
+                                <div class="equity-block" style="height: 56%;">
+                                {% elif calculated_data.display.homeEquityGoodloanPaymentShare < 12 %}
+                                <div class="equity-block" style="height: 12%;">
+                                {% else %}
+                                <div class="equity-block" style="height: {{ equity_percentage }}%;">
+                                {% endif %}
+                                    <div class="chart-text">
+                                        <span style="color: white; margin-left: 0.25rem;">Equity</span>
+                                        <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/debt-line1.svg' %}" alt="Line" class="debt-line" />
+                                        <p class="equity-value">${{ calculated_data.display.monthlyHomeEquityGoodloanWithSavings|intcomma }}</p>
+                                        <div class="chart-value">{{ equity_text }}%</div>
+                                    </div>
+                                </div>
+                                <div class="equity-block" style="background-color: transparent; height: {{ equity_percentage_rest }}%; bottom: {{ equity_percentage }}% ">
+                                    <div class="chart-text" style="color: black; top: 4.9rem;">
+                                        interest
+                                        <img style="top: 1rem" src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/debt-line1.svg' %}" alt="Line" class="debt-line" />
+                                        <p class="equity-value" style="top: 1.05rem; color: var(--color-primary-red);">${{ calculated_data.display.monthlyPaymentNotToEquityGoodloan|intcomma }}</p>
+                                        <div class="chart-value interest">{{ equity_rest_text }}%</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endwith %}
+                    </div>
+                    <div class="monthly-payment-card-wrapper" style="margin: 0;">
+                        <p class="budget-stays-desc" style="flex: 1; margin-bottom: 0; line-height: {% if is_dscr_print %}1.5{% else %}1.3{% endif %};{% if is_dscr_print %} font-size: 0.9rem;{% endif %}">
+                            Even with your low mortgage rate, only<br>{{ calculated_data.display.share_text.homeEquityCurrentlyPaymentShare }}% of your ${{ calculated_data.display.totalMonthlyPayment|intcomma }} monthly payments<br>builds {{ print_copy.builds_equity_phrase }}. The rest goes to<br> interest and other debts.
+                        </p>
+                        <p class="budget-stays-desc" style="flex: 1; text-align: right; margin-bottom: 0; line-height: {% if is_dscr_print %}1.5{% else %}1.3{% endif %};{% if is_dscr_print %} font-size: 0.9rem;{% endif %}">
+                            {% if is_dscr_print %}
+                            {{ print_copy.pay_off_high_cost_lead }} balances{% if calculated_data.display.show.totalMonthlySavingsWithTaxes %}, with estimated savings of <span data-figure="monthly_savings">${{ calculated_data.display.totalMonthlySavingsWithTaxes|intcomma }}</span>. Apply it to principal so more of the same ${{ calculated_data.display.totalMonthlyPayment|intcomma }} builds {{ print_copy.builds_equity_phrase }} and shortens payoff{% endif %}.
+                            {% else %}
+                            {{ print_copy.pay_off_high_cost_lead }}<br> balances{% if calculated_data.display.show.totalMonthlySavingsWithTaxes %}, with estimated savings of <span data-figure="monthly_savings">${{ calculated_data.display.totalMonthlySavingsWithTaxes|intcomma}}</span>.<br>Apply it to principal so more of the same<br> ${{ calculated_data.display.totalMonthlyPayment|intcomma }} builds equity and shortens payoff{% endif %}.
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div style="display: flex; justify-content: flex-end;">
+                        <p class="page-disclaimer" style="margin-top: 0.85rem;">{{ print_copy.property_value_footer }} Loan proceeds<br> are generally not treated as taxable income, but tax outcomes vary. Consult a tax professional. Percentages and timelines are modeled estimates based on<br> available data and assumed payments. Results vary with verified balances, rates, fees, and payment behavior including new debt.</p>
+                    </div>
+                    <div class="page-number even" style="margin-top: -1.5rem;">4 / 14</div>
+                </div>

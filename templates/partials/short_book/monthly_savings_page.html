@@ -1,0 +1,89 @@
+{% load static %}
+{% load humanize %}
+{% load mathfilters %}
+{% load filters %}
+                <div class="monthly-expenses-page" id="benefit-analysis">
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_top.svg' %}" alt="Crop" class="crop-image top-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_top.svg' %}" alt="Crop" class="crop-image top-right" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_bottom.svg' %}" alt="Crop" class="crop-image bottom-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_bottom.svg' %}" alt="Crop" class="crop-image bottom-right" />
+                    <div class="overdeliver">
+                        <p class="overdeliver-title">Estimates might not be factoring all debts. If you pay more now, you likely save more.</p>
+                    </div>
+                    {% if calculated_data.display.show.totalMonthlySavingsWithTaxes %}
+                    <p class="monthly-page-title" contenteditable="true"><span data-figure="monthly_savings">${{ calculated_data.display.totalMonthlySavingsWithTaxes|intcomma }}</span></p>
+                    <p class="monthly-page-subtitle">Your Total Monthly Savings</p>
+                    {% endif %}
+                    <p class="monthly-page-subtext" style="margin-bottom: 1.2rem;">
+                        {{ print_copy.monthly_savings_explanation }}
+                    </p>
+                    <div class="monthly-expenses-flex-table">
+                        <div class="monthly-expenses-flex-row">
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount monthly-expenses-flex-cell--current">
+                                <span style="color: inherit; padding: 0;" contenteditable="true">${{ calculated_data.display.totalMonthlyPayment|intcomma }}</span>
+                                <p class="monthly-expenses-text">
+                                    TOTAL CURRENT<br> MONTHLY PAYMENTS
+                                </p>
+                            </div>
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount monthly-expenses-flex-cell--current">
+                                <span>-</span><span style="color: inherit; padding: 0;" contenteditable="true">${{ calculated_data.display.totalMonthlyPayment|intcomma }}</span>
+                                <p class="monthly-expenses-text" style="padding-left: 2rem;">
+                                    CURRENT<br> PAYMENTS
+                                </p>
+                            </div>
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount monthly-expenses-flex-cell--current">
+                                <span>+</span><span style="color: inherit; padding: 0;" contenteditable="true">$0</span>
+                                <p class="monthly-expenses-text" style="padding-left: 2rem;">
+                                    MONTHLY TAX<br> SAVINGS
+                                </p>
+                            </div>
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount total--amount monthly-expenses-flex-cell--savings-red">
+                                <span>=</span><span style="color: inherit; padding: 0;" contenteditable="true">$0</span>
+                                <p class="monthly-expenses-text monthly-expenses-flex-cell--savings-red" style="padding-left: 2rem;">
+                                    TOTAL MONTHLY<br> SAVINGS
+                                </p>
+                            </div>
+                        </div>
+                        {% if calculated_data.display.show.totalMonthlySavingsWithTaxes %}
+                        {% include "partials/ssp_savings_equation_row.html" %}
+                        {% endif %}
+                    </div>
+                    {% if calculated_data.display.show.totalMonthlySavingsWithTaxes %}
+                    <div class="tip-card">
+                        <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/yellow_star.svg' %}" alt="Tip Star" />
+                        <p class="tip-text">
+                            <span>Pro tip:</span> Having an extra <span style="color: inherit;" contenteditable="true"><span data-figure="monthly_savings">${{ calculated_data.display.totalMonthlySavingsWithTaxes|intcomma }}</span></span>  gives you options. Every dollar you pay above the minimum payment pays down your principal faster, which means you can own your {{ print_copy.pro_tip_own_word }} outright and become debt-free quicker.
+                        </p>
+                    </div>
+                    {% endif %}
+                    {% if calculated_data.display.show.totalMonthlySavingsWithTaxes %}
+                    <div class="statistics-card-wrapper">
+                        <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/statistics.svg' %}" alt="Statistics" />
+                        <div class="monthly-statistics-symbol">
+                            <div class="satistics-wrapper">
+                                <p class="satistics-text">Save</p>
+                                <p class="satistics-value"><span style="color: inherit;" contenteditable="true">$0</span></p>
+                            </div>
+                            <p class="satistics-or-text">or</p>
+                            <div class="satistics-wrapper">
+                                <p class="satistics-text">Save</p>
+                                <p class="satistics-value"><span style="color: inherit;" contenteditable="true"><span data-figure="monthly_savings">${{ calculated_data.display.totalMonthlySavingsWithTaxes|intcomma }}</span></span></p>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% if calculated_data.display.show.totalMonthlySavingsWithTaxes %}
+                    <div class="statistics-text-wrapper">
+                        <p class="statistics-footer-text red">Every Month</p>
+                        <div style="width: 14%;"></div>
+                        <p class="statistics-footer-text blue">Every Month</p>
+                    </div>
+                    {% endif %}
+                    {% if calculated_data.display.show.totalMonthlySavingsWithTaxes %}
+                    <p class="monthly-footer-text">and lower your total monthly payments</p>
+                    {% endif %}
+                    <div style="display: flex;">
+                        <p class="page-disclaimer">Monthly savings are estimates. “Tax savings” are an illustrative estimate and may be $0 depending on your filing status, itemization, applicable limits,<br>and how proceeds are used. Payment amounts and savings are based on the balances shown and modeled taxes/insurance and may change after <br>verification, underwriting, and final loan terms.</p>
+                    </div>
+                    <div class="page-number" style="margin-top: -1.5rem;">5 / 14</div>
+                </div>

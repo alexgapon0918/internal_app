@@ -1,0 +1,818 @@
+{
+ "lender": "HomeXpress Mortgage",
+ "channel": "wholesale",
+ "source_file": "HomeXpress_Rate_Sheets_10.14.2026.pdf",
+ "source_pages": "6 (FHA / VA Wholesale)",
+ "effective": "2026-10-14T07:39:00-07:00",
+ "lock_days": 30,
+ "price_convention_note": "The sheet quotes price (100.000 = par, higher = more credit); copied as printed. Loan Level Pricing Adjustments are printed as price changes, parentheses = negative; copied with the same sign.",
+ "products": {
+  "va_30": [
+   [
+    "6.000",
+    "96.541"
+   ],
+   [
+    "6.125",
+    "96.960"
+   ],
+   [
+    "6.250",
+    "98.394"
+   ],
+   [
+    "6.375",
+    "98.847"
+   ],
+   [
+    "6.500",
+    "99.242"
+   ],
+   [
+    "6.625",
+    "99.531"
+   ],
+   [
+    "6.750",
+    "100.051"
+   ],
+   [
+    "6.875",
+    "100.365"
+   ],
+   [
+    "7.000",
+    "100.724"
+   ],
+   [
+    "7.125",
+    "100.965"
+   ],
+   [
+    "7.250",
+    "101.024"
+   ],
+   [
+    "7.375",
+    "101.400"
+   ],
+   [
+    "7.500",
+    "101.707"
+   ],
+   [
+    "7.625",
+    "101.913"
+   ],
+   [
+    "7.750",
+    "102.038"
+   ]
+  ],
+  "va_30_high_balance": [
+   [
+    "6.000",
+    "95.266"
+   ],
+   [
+    "6.125",
+    "95.685"
+   ],
+   [
+    "6.250",
+    "97.619"
+   ],
+   [
+    "6.375",
+    "98.072"
+   ],
+   [
+    "6.500",
+    "98.217"
+   ],
+   [
+    "6.625",
+    "98.506"
+   ],
+   [
+    "6.750",
+    "98.776"
+   ],
+   [
+    "6.875",
+    "99.090"
+   ],
+   [
+    "7.000",
+    "99.199"
+   ],
+   [
+    "7.125",
+    "99.440"
+   ],
+   [
+    "7.250",
+    "98.374"
+   ],
+   [
+    "7.375",
+    "98.750"
+   ],
+   [
+    "7.500",
+    "98.807"
+   ],
+   [
+    "7.625",
+    "99.013"
+   ],
+   [
+    "7.750",
+    "99.138"
+   ]
+  ],
+  "va_irrrl_30": [
+   [
+    "6.000",
+    "96.541"
+   ],
+   [
+    "6.125",
+    "96.960"
+   ],
+   [
+    "6.250",
+    "98.394"
+   ],
+   [
+    "6.375",
+    "98.847"
+   ],
+   [
+    "6.500",
+    "99.242"
+   ],
+   [
+    "6.625",
+    "99.531"
+   ],
+   [
+    "6.750",
+    "100.051"
+   ],
+   [
+    "6.875",
+    "100.365"
+   ],
+   [
+    "7.000",
+    "100.724"
+   ],
+   [
+    "7.125",
+    "100.965"
+   ],
+   [
+    "7.250",
+    "101.024"
+   ],
+   [
+    "7.375",
+    "101.400"
+   ],
+   [
+    "7.500",
+    "101.707"
+   ],
+   [
+    "7.625",
+    "101.913"
+   ],
+   [
+    "7.750",
+    "102.038"
+   ]
+  ]
+ },
+ "adjustments": [
+  {
+   "name": "FICO 720+",
+   "value": "0.750",
+   "when": {
+    "fico": [
+     720,
+     null
+    ]
+   }
+  },
+  {
+   "name": "FICO 680-719",
+   "value": "0.625",
+   "when": {
+    "fico": [
+     680,
+     719
+    ]
+   }
+  },
+  {
+   "name": "FICO 660-679",
+   "value": "0.375",
+   "when": {
+    "fico": [
+     660,
+     679
+    ]
+   }
+  },
+  {
+   "name": "FICO 640-659",
+   "value": "0.000",
+   "when": {
+    "fico": [
+     640,
+     659
+    ]
+   }
+  },
+  {
+   "name": "FICO 620-639",
+   "value": "0.000",
+   "when": {
+    "fico": [
+     620,
+     639
+    ]
+   }
+  },
+  {
+   "name": "FICO 600-619",
+   "value": "-1.000",
+   "when": {
+    "fico": [
+     600,
+     619
+    ]
+   }
+  },
+  {
+   "name": "FICO 580-599",
+   "value": "-1.500",
+   "when": {
+    "fico": [
+     580,
+     599
+    ]
+   }
+  },
+  {
+   "name": "FICO <580 (VA <580)",
+   "value": "-3.500",
+   "when": {
+    "fico": [
+     null,
+     579
+    ]
+   }
+  },
+  {
+   "name": "$50,000 and Below",
+   "value": "-1.000",
+   "when": {
+    "loan_amount": [
+     null,
+     50000
+    ]
+   }
+  },
+  {
+   "name": "$50,000-$89,000",
+   "value": "-0.500",
+   "when": {
+    "loan_amount": [
+     50000.01,
+     89999.99
+    ]
+   }
+  },
+  {
+   "name": "$90,000-$149,999",
+   "value": "-0.250",
+   "when": {
+    "loan_amount": [
+     90000,
+     149999.99
+    ]
+   }
+  },
+  {
+   "name": "90%+ C/O VA Only",
+   "value": "-1.750",
+   "when": {
+    "purpose": [
+     "cash_out"
+    ],
+    "ltv": [
+     90,
+     null
+    ]
+   }
+  },
+  {
+   "name": "Condo",
+   "value": "-0.250",
+   "when": {
+    "property_type": [
+     "Condo"
+    ]
+   }
+  },
+  {
+   "name": "Second Home",
+   "value": "-1.000",
+   "when": {
+    "occupancy": [
+     "Second home"
+    ]
+   }
+  },
+  {
+   "name": "Non-Owner Occupied",
+   "value": "-1.000",
+   "when": {
+    "occupancy": [
+     "Investment"
+    ]
+   }
+  },
+  {
+   "name": "2-4 Units",
+   "value": "-0.500",
+   "when": {
+    "units": [
+     2,
+     4
+    ]
+   }
+  },
+  {
+   "name": "Manufactured Home",
+   "value": "-1.000",
+   "when": {
+    "property_type": [
+     "Manufactured"
+    ]
+   }
+  },
+  {
+   "name": "State AK",
+   "value": "0.028",
+   "when": {
+    "states": [
+     "AK"
+    ]
+   }
+  },
+  {
+   "name": "State AL",
+   "value": "0.028",
+   "when": {
+    "states": [
+     "AL"
+    ]
+   }
+  },
+  {
+   "name": "State AR",
+   "value": "0.058",
+   "when": {
+    "states": [
+     "AR"
+    ]
+   }
+  },
+  {
+   "name": "State AZ",
+   "value": "-0.078",
+   "when": {
+    "states": [
+     "AZ"
+    ]
+   }
+  },
+  {
+   "name": "State CA",
+   "value": "-0.110",
+   "when": {
+    "states": [
+     "CA"
+    ]
+   }
+  },
+  {
+   "name": "State CO",
+   "value": "-0.004",
+   "when": {
+    "states": [
+     "CO"
+    ]
+   }
+  },
+  {
+   "name": "State CT",
+   "value": "0.000",
+   "when": {
+    "states": [
+     "CT"
+    ]
+   }
+  },
+  {
+   "name": "State DC",
+   "value": "-0.071",
+   "when": {
+    "states": [
+     "DC"
+    ]
+   }
+  },
+  {
+   "name": "State DE",
+   "value": "-0.033",
+   "when": {
+    "states": [
+     "DE"
+    ]
+   }
+  },
+  {
+   "name": "State FL",
+   "value": "0.094",
+   "when": {
+    "states": [
+     "FL"
+    ]
+   }
+  },
+  {
+   "name": "State GA",
+   "value": "0.064",
+   "when": {
+    "states": [
+     "GA"
+    ]
+   }
+  },
+  {
+   "name": "State HI",
+   "value": "-0.113",
+   "when": {
+    "states": [
+     "HI"
+    ]
+   }
+  },
+  {
+   "name": "State IA",
+   "value": "0.039",
+   "when": {
+    "states": [
+     "IA"
+    ]
+   }
+  },
+  {
+   "name": "State ID",
+   "value": "-0.088",
+   "when": {
+    "states": [
+     "ID"
+    ]
+   }
+  },
+  {
+   "name": "State IL",
+   "value": "0.067",
+   "when": {
+    "states": [
+     "IL"
+    ]
+   }
+  },
+  {
+   "name": "State IN",
+   "value": "-0.013",
+   "when": {
+    "states": [
+     "IN"
+    ]
+   }
+  },
+  {
+   "name": "State KS",
+   "value": "0.016",
+   "when": {
+    "states": [
+     "KS"
+    ]
+   }
+  },
+  {
+   "name": "State KY",
+   "value": "0.062",
+   "when": {
+    "states": [
+     "KY"
+    ]
+   }
+  },
+  {
+   "name": "State LA",
+   "value": "0.058",
+   "when": {
+    "states": [
+     "LA"
+    ]
+   }
+  },
+  {
+   "name": "State MD",
+   "value": "-0.189",
+   "when": {
+    "states": [
+     "MD"
+    ]
+   }
+  },
+  {
+   "name": "State ME",
+   "value": "-0.060",
+   "when": {
+    "states": [
+     "ME"
+    ]
+   }
+  },
+  {
+   "name": "State MI",
+   "value": "0.063",
+   "when": {
+    "states": [
+     "MI"
+    ]
+   }
+  },
+  {
+   "name": "State MN",
+   "value": "-0.005",
+   "when": {
+    "states": [
+     "MN"
+    ]
+   }
+  },
+  {
+   "name": "State MO",
+   "value": "0.078",
+   "when": {
+    "states": [
+     "MO"
+    ]
+   }
+  },
+  {
+   "name": "State MS",
+   "value": "0.038",
+   "when": {
+    "states": [
+     "MS"
+    ]
+   }
+  },
+  {
+   "name": "State MT",
+   "value": "-0.018",
+   "when": {
+    "states": [
+     "MT"
+    ]
+   }
+  },
+  {
+   "name": "State NC",
+   "value": "0.018",
+   "when": {
+    "states": [
+     "NC"
+    ]
+   }
+  },
+  {
+   "name": "State ND",
+   "value": "0.015",
+   "when": {
+    "states": [
+     "ND"
+    ]
+   }
+  },
+  {
+   "name": "State NE",
+   "value": "0.000",
+   "when": {
+    "states": [
+     "NE"
+    ]
+   }
+  },
+  {
+   "name": "State NH",
+   "value": "0.015",
+   "when": {
+    "states": [
+     "NH"
+    ]
+   }
+  },
+  {
+   "name": "State NJ",
+   "value": "0.025",
+   "when": {
+    "states": [
+     "NJ"
+    ]
+   }
+  },
+  {
+   "name": "State NM",
+   "value": "-0.036",
+   "when": {
+    "states": [
+     "NM"
+    ]
+   }
+  },
+  {
+   "name": "State NV",
+   "value": "-0.115",
+   "when": {
+    "states": [
+     "NV"
+    ]
+   }
+  },
+  {
+   "name": "State OH",
+   "value": "0.020",
+   "when": {
+    "states": [
+     "OH"
+    ]
+   }
+  },
+  {
+   "name": "State OK",
+   "value": "0.094",
+   "when": {
+    "states": [
+     "OK"
+    ]
+   }
+  },
+  {
+   "name": "State OR",
+   "value": "-0.147",
+   "when": {
+    "states": [
+     "OR"
+    ]
+   }
+  },
+  {
+   "name": "State PA",
+   "value": "0.059",
+   "when": {
+    "states": [
+     "PA"
+    ]
+   }
+  },
+  {
+   "name": "State RI",
+   "value": "-0.024",
+   "when": {
+    "states": [
+     "RI"
+    ]
+   }
+  },
+  {
+   "name": "State SC",
+   "value": "0.016",
+   "when": {
+    "states": [
+     "SC"
+    ]
+   }
+  },
+  {
+   "name": "State TN",
+   "value": "0.015",
+   "when": {
+    "states": [
+     "TN"
+    ]
+   }
+  },
+  {
+   "name": "State TX",
+   "value": "0.170",
+   "when": {
+    "states": [
+     "TX"
+    ]
+   }
+  },
+  {
+   "name": "State UT",
+   "value": "-0.043",
+   "when": {
+    "states": [
+     "UT"
+    ]
+   }
+  },
+  {
+   "name": "State VA",
+   "value": "-0.054",
+   "when": {
+    "states": [
+     "VA"
+    ]
+   }
+  },
+  {
+   "name": "State VT",
+   "value": "-0.020",
+   "when": {
+    "states": [
+     "VT"
+    ]
+   }
+  },
+  {
+   "name": "State WA",
+   "value": "-0.056",
+   "when": {
+    "states": [
+     "WA"
+    ]
+   }
+  },
+  {
+   "name": "State WI",
+   "value": "0.079",
+   "when": {
+    "states": [
+     "WI"
+    ]
+   }
+  },
+  {
+   "name": "State WV",
+   "value": "-0.047",
+   "when": {
+    "states": [
+     "WV"
+    ]
+   }
+  },
+  {
+   "name": "State WY",
+   "value": "-0.045",
+   "when": {
+    "states": [
+     "WY"
+    ]
+   }
+  },
+  {
+   "name": "State PR",
+   "value": "0.000",
+   "when": {
+    "states": [
+     "PR"
+    ]
+   }
+  }
+ ],
+ "price_limits": {
+  "max_price": null,
+  "min_price": null
+ },
+ "not_represented": [
+  "20 Year (-0.250): GoodLoan offers 30-year loans",
+  "IRRRL high balance: the sheet has no separate column; IRRRL uses the 30 Yr IRRRL column at any amount",
+  "Lock & fees (extensions, underwriting fees) are not price adjustments"
+ ]
+}

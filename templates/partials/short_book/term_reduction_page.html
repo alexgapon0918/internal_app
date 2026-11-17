@@ -1,0 +1,103 @@
+{% load static %}
+{% load humanize %}
+{% load mathfilters %}
+{% load filters %}
+                <div class="monthly-expenses-page">
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_top.svg' %}" alt="Crop" class="crop-image top-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_top.svg' %}" alt="Crop" class="crop-image top-right" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_bottom.svg' %}" alt="Crop" class="crop-image bottom-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_bottom.svg' %}" alt="Crop" class="crop-image bottom-right" />
+                    {% if calculated_data.display.show.termReductionWithSavingsAppliedToRemainingTerm %}
+                    <p class="monthly-page-title" style="font-size: 11.5rem; white-space: nowrap; margin-bottom: 0.9rem;"><span style="color: inherit;" contenteditable="true"><span data-figure="years_saved">{{ calculated_data.display.termReductionWithSavingsAppliedToRemainingTerm|intcomma }}</span></span> YRS</p>
+                    <p class="monthly-page-subtitle">Term Reduction</p>
+                    {% endif %}
+                    <p class="monthly-page-subtext" style="margin-bottom: 1.2rem;">
+                        {% if calculated_data.display.show.totalMonthlySavingsWithTaxes %}When you work with GoodLoan, you'll save an additional <span style="color: inherit;" contenteditable="true">${{ calculated_data.display.totalMonthlySavingsWithTaxes|intcomma }}</span> every month. If you apply that towards your new GoodLoan payment, you'll pay off the whole balance in <span style="color: inherit;" contenteditable="true"><span data-figure="goodloan_term_years">{{ calculated_data.display.years.termGoodLoanSavingsApplied|intcomma }}</span></span> years instead of <span style="color: inherit;" contenteditable="true">{{ calculated_data.display.years.remainingTermCurrentMortgage|intcomma }}</span> years, this includes all of the debt you owe, mortgage and non-mortgage.{% endif %}
+                    </p>
+                    <div class="monthly-expenses-flex-table">
+                        <div class="monthly-expenses-flex-row">
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount monthly-expenses-flex-cell--current" style="width: 65%;">
+                                <span style="color: inherit; padding: 0;" contenteditable="true">${{ calculated_data.display.mortgageMonthlyPayment|intcomma }}</span>
+                                <p class="monthly-expenses-text">
+                                    CURRENT MORTGAGE<br> PAYMENT
+                                </p>
+                            </div>
+                            
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount total--amount monthly-expenses-flex-cell--savings-red" style="width: 35%;">
+                                <span>→</span><span style="color: inherit; padding: 0; white-space: nowrap;" contenteditable="true">{{ calculated_data.display.remainingTermCurrentMortgage|intcomma }} months</span>
+                                <p class="monthly-expenses-text monthly-expenses-flex-cell--savings-red" style="padding-left: 2rem; white-space: nowrap;">
+                                    REMAINING<br><span style="color: #9AAFC2 !important;">ThIS IS EQUAL TO <span style="color: var(--color-primary-red) !important;">{{ calculated_data.display.years.remainingTermCurrentMortgage|intcomma }} YRS</span></span>
+                                </p>
+                            </div>
+                        </div>
+                        {% if calculated_data.display.show.totalMonthlySavingsWithTaxes %}
+                        <div class="monthly-expenses-flex-row" style="margin-top: 1.5rem;">
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount monthly-expenses-flex-cell--current" style="width: 20%;">
+                                <span style="color: inherit; padding: 0;" contenteditable="true">${{ calculated_data.display.monthlyHomeEquityGoodloanNoSavings|intcomma }}</span>
+                                <p class="monthly-expenses-text">
+                                    PRINCIPAL<br> PORTION OF<br> GOODLOAN<br> PAYMENT
+                                </p>
+                            </div>
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount monthly-expenses-flex-cell--current" style="width: 22%; white-space: nowrap;">
+                                <span style="padding-right: 0.5rem;">+</span><span style="color: inherit; padding: 0;" contenteditable="true">${{ calculated_data.display.totalMonthlySavingsWithTaxes|intcomma }}</span>
+                                <p class="monthly-expenses-text" style="padding-left: 1.7rem;">
+                                    REINVESTED<br> MONTHLY <br> SAVINGS
+                                </p>
+                            </div>
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount monthly-expenses-flex-cell--current" style="width: 23%;">
+                                {% with no_savings=calculated_data.display.monthlyHomeEquityGoodloanNoSavings %}
+                                    {% with savings_with_taxes=calculated_data.display.totalMonthlySavingsWithTaxes %}
+                                        <span style="padding-right: 0.5rem;">=</span><span style="color: inherit; padding: 0;" contenteditable="true">${{ calculated_data.display.equityBuiltWithGoodLoan|intcomma }}</span>
+                                    {% endwith %}
+                                {% endwith %}
+                                <p class="monthly-expenses-text" style="padding-left: 1.7rem;">
+                                    MONTHLY TOWARD<br> YOUR <br> BALANCE
+                                </p>
+                            </div>
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount total--amount monthly-expenses-flex-cell--savings-blue" style="width: 35%;">
+                                <span>→</span><span style="color: inherit; padding: 0; white-space: nowrap;" contenteditable="true">{{ calculated_data.display.termGoodLoanSavingsApplied|intcomma }} months</span>
+                                <p class="monthly-expenses-text monthly-expenses-flex-cell--savings-blue" style="padding-left: 2rem; white-space: nowrap;">
+                                    REMAINING<br> <span style="color: #9AAFC2 !important;">ThIS IS EQUAL TO <span style="color: var(--color-accent-blue) !important;"><span data-figure="goodloan_term_years">{{ calculated_data.display.years.termGoodLoanSavingsApplied|intcomma }}</span> YRS</span></span>
+                                </p>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="tip-card">
+                        <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/yellow_star.svg' %}" alt="Tip Star" />
+                        <p class="tip-text">
+                            <span>Pro tip:</span> Longer loan terms aren’t always better. In fact, a longer term usually means you’ll pay more interest compared to a shorter term.
+                        </p>
+                    </div>
+                    <div class="statistics-card-wrapper">
+                        <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/statistics.svg' %}" alt="Statistics" />
+                        <div class="monthly-statistics-symbol">
+                            <div class="satistics-wrapper">
+                                <p class="satistics-text">Be Debt-Free In</p>
+                                <p class="satistics-value" contenteditable="true">{{ calculated_data.display.years.remainingTermCurrentMortgage|intcomma }}</p>
+                            </div>
+                            <p class="satistics-or-text">or</p>
+                            <div class="satistics-wrapper">
+                                <p class="satistics-text">Be Debt-Free In</p>
+                                <p class="satistics-value" contenteditable="true"><span data-figure="goodloan_term_years">{{ calculated_data.display.years.termGoodLoanSavingsApplied|intcomma }}</span></p>
+                            </div>
+                        </div>
+                        {% if calculated_data.display.show.termReductionWithSavingsAppliedToRemainingTerm %}
+                        <p class="chart-value">
+                            
+                            ↓ <span style="color: inherit;" contenteditable="true"><span data-figure="years_saved">{{ calculated_data.display.abs.termReductionWithSavingsAppliedToRemainingTerm|intcomma }}</span></span> years
+                            
+                        </p>
+                        {% endif %}
+                    </div>
+                    <div class="statistics-text-wrapper">
+                        <p class="statistics-footer-text red">Years</p>
+                        <div style="width: 14%;"></div>
+                        <p class="statistics-footer-text blue">Years</p>
+                    </div>
+                    <p class="monthly-footer-text">without increasing your total monthly expenses</p>
+                    <div style="display: flex; justify-content: flex-end;">
+                        <p class="page-disclaimer">Payoff timeline is modeled. Term reduction assumes payments are made as shown, no new borrowing, and that modeled savings (if any) are applied<br>as illustrated. Actual payoff time can be longer or shorter based on rates, balances, final terms, and payment behavior.</p>
+                    </div>
+                    <div class="page-number even" style="margin-top: -1.1rem;">6 / 14</div>
+                </div>     

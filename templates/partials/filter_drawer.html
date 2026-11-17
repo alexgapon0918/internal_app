@@ -1,0 +1,189 @@
+{% comment %}
+EXSTNGIMPL-321 -- the "More filters" drawer on the Clients list.
+
+A plain GET form. The screen it lives on is already server-rendered with full
+reloads, so this keeps URLs bookmarkable, keeps the back button working, makes a
+saved view just a stored querystring, and keeps all 57 filters testable in Django
+rather than in page JS that has no coverage.
+
+Layout rules that are load-bearing, from the ticket:
+  * 12-column grid, one span per control type -- ranges 4, singles 3, chips the
+    full row. Getting this wrong squeezes range inputs to ~55px and orphans
+    single fields onto their own line.
+  * Groups collapse and carry their own active count, so a reader can see WHICH
+    group holds a value without scrolling to find it.
+  * No height cap. An open group shows every field it has.
+  * Field order is ranges, then singles, then toggles, then chips -- the registry
+    guarantees it; see client_filters.
+{% endcomment %}
+
+<div class="filter-drawer collapse{% if drawer_open %} show{% endif %}" id="clientFilterDrawer">
+  <form method="get" action="{% url 'user_list' %}" class="filter-drawer__form">
+
+    {# Search text, tab and sort survive an Apply. #}
+    {% for name, value in filter_carry %}
+      <input type="hidden" name="{{ name }}" value="{{ value }}">
+    {% endfor %}
+
+    {% if filter_chips %}
+      {% comment %}
+      The applied-filter bar. NOT the old filter-summary band, which repeated
+      toolbar values a few pixels to its left and was removed for it. Here the
+      control holding a value is often inside a collapsed group, so the chip is
+      its only visible trace -- and the only way to drop one field without
+      hunting for it.
+      {% endcomment %}
+      <div class="filter-drawer__applied mb-3">
+        {% for chip in filter_chips %}
+          <a class="applied-filter-chip"
+             href="{% url 'user_list' %}{% if chip.remove_query %}?{{ chip.remove_query }}{% endif %}"
+             title="Remove this filter">
+            <span>{{ chip.text }}</span>
+            <span class="applied-filter-chip__x" aria-hidden="true">&times;</span>
+            <span class="sr-only">Remove {{ chip.text }}</span>
+          </a>
+        {% endfor %}
+        <a class="applied-filter-clear"
+           href="{% url 'user_list' %}{% if filter_clear_query %}?{{ filter_clear_query }}{% endif %}">Clear all</a>
+      </div>
+    {% endif %}
+
+    {% for group in filter_groups %}
+      <div class="filter-group"
+           data-group-open="{% if group.summary.open %}true{% else %}false{% endif %}"
+           data-group-count="{{ group.summary.active_count }}">
+        <button type="button"
+                class="filter-group__heading"
+                data-toggle="collapse"
+                data-target="#filterGroup{{ forloop.counter }}"
+                aria-expanded="{% if group.summary.open %}true{% else %}false{% endif %}">
+          <span class="filter-group__name">{{ group.summary.name }}</span>
+          {% if group.summary.active_count %}
+            <span class="filter-group__count">{{ group.summary.active_count }}</span>
+          {% endif %}
+          {% if group.summary.coverage %}
+            <small class="filter-group__coverage">{{ group.summary.coverage }}</small>
+          {% endif %}
+        </button>
+
+        <div class="collapse{% if group.summary.open %} show{% endif %} filter-group__body"
+             id="filterGroup{{ forloop.counter }}">
+          <div class="row">
+            {% for item in group.fields %}
+              <div class="col-{{ item.f.width }} filter-field{% if not item.f.enabled %} filter-field--disabled{% endif %}">
+                <label class="filter-field__label" for="f_{{ item.f.key }}">{{ item.f.label }}</label>
+
+                {% if item.f.type == 'range' %}
+                  <div class="filter-field__range">
+                    <input type="number" step="any" class="form-control form-control-sm filter-number"
+                           id="f_{{ item.f.key }}" name="{{ item.f.key }}_from"
+                           value="{{ item.raw_from }}" placeholder="From"
+                           {% if not item.f.enabled %}disabled{% endif %}>
+                    <input type="number" step="any" class="form-control form-control-sm filter-number"
+                           name="{{ item.f.key }}_to"
+                           value="{{ item.raw_to }}" placeholder="To"
+                           {% if not item.f.enabled %}disabled{% endif %}>
+                  </div>
+
+                {% elif item.f.type == 'number' %}
+                  <input type="number" step="any" class="form-control form-control-sm filter-number"
+                         id="f_{{ item.f.key }}" name="{{ item.f.key }}"
+                         value="{{ item.raw }}"
+                         {% if not item.f.enabled %}disabled{% endif %}>
+
+                {% elif item.f.type == 'text' %}
+                  <input type="text" class="form-control form-control-sm"
+                         id="f_{{ item.f.key }}" name="{{ item.f.key }}"
+                         value="{{ item.raw }}"
+                         {% if not item.f.enabled %}disabled{% endif %}>
+
+                {% elif item.f.type == 'select' %}
+                  <select class="form-control form-control-sm"
+                          id="f_{{ item.f.key }}" name="{{ item.f.key }}"
+                          {% if not item.f.enabled %}disabled{% endif %}>
+                    <option value="">Any</option>
+                    {% for value, label in item.options %}
+                      <option value="{{ value }}"{% if value == item.raw %} selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                  </select>
+
+                {% elif item.f.type == 'toggle' %}
+                  <div class="custom-control custom-checkbox filter-field__toggle">
+                    <input type="checkbox" class="custom-control-input"
+                           id="f_{{ item.f.key }}" name="{{ item.f.key }}" value="1"
+                           {% if item.raw %}checked{% endif %}
+                           {% if not item.f.enabled %}disabled{% endif %}>
+                    <label class="custom-control-label" for="f_{{ item.f.key }}">Yes</label>
+                  </div>
+
+                {% elif item.f.type == 'chips' %}
+                  <div class="filter-field__chips">
+                    {% for value, label in item.options %}
+                      <label class="filter-chip{% if value in item.selected %} filter-chip--on{% endif %}">
+                        <input type="checkbox" name="{{ item.f.key }}" value="{{ value }}"
+                               {% if value in item.selected %}checked{% endif %}
+                               {% if not item.f.enabled %}disabled{% endif %}>
+                        {{ label }}
+                      </label>
+                    {% endfor %}
+                  </div>
+                {% endif %}
+
+                {% if item.f.disabled_note %}
+                  <small class="filter-field__note">{{ item.f.disabled_note }}</small>
+                {% elif item.f.coverage %}
+                  <small class="filter-field__note">{{ item.f.coverage }}</small>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+
+    <div class="filter-drawer__actions">
+      <button type="submit" class="btn btn-primary btn-modern">Apply filters</button>
+      <a class="btn btn-link"
+         href="{% url 'user_list' %}{% if filter_clear_query %}?{{ filter_clear_query }}{% endif %}">Reset</a>
+    </div>
+  </form>
+
+  {% comment %}
+  Saving a view. A separate form, because this POSTs the query that is ALREADY
+  applied rather than whatever is currently typed into the drawer -- saving
+  half-edited controls would store a question the rep never ran.
+  {% endcomment %}
+  {% if filter_chips %}
+    <form method="post" action="{% url 'save_client_view' %}" class="filter-drawer__save">
+      {% csrf_token %}
+      <input type="hidden" name="query" value="{{ saved_view_query }}">
+      <label class="filter-field__label" for="saveViewName">Save these filters as a view</label>
+      <div class="filter-drawer__save-row">
+        <input type="text" class="form-control form-control-sm" id="saveViewName"
+               name="name" placeholder="e.g. Sub-660, heavy revolving" maxlength="120" required>
+        <div class="custom-control custom-checkbox">
+          <input type="checkbox" class="custom-control-input" id="saveViewShared" name="shared" value="1">
+          <label class="custom-control-label" for="saveViewShared">Share it</label>
+        </div>
+        <button type="submit" class="btn btn-outline-primary btn-sm">Save view</button>
+      </div>
+      <small class="filter-field__note">
+        Sharing puts it in the library. It only appears on someone's own row once they pin it.
+      </small>
+    </form>
+  {% endif %}
+</div>
+
+<script>
+  (function () {
+    // A focused number input eats the scroll wheel and silently changes its
+    // value, so scrolling the page with the cursor over a money field lands a
+    // stray bound that looks like a bug. Blur on wheel rather than
+    // preventDefault, so the page still scrolls.
+    document.querySelectorAll('.filter-number').forEach(function (input) {
+      input.addEventListener('wheel', function () {
+        if (document.activeElement === input) { input.blur(); }
+      });
+    });
+  })();
+</script>

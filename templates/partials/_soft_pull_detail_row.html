@@ -1,0 +1,48 @@
+{% load static %}
+{% comment %}
+One editable line of the soft pull page's User Details panel (EXSTNGIMPL-382).
+
+The pencil opens the row; Enter or the pencil again keeps the edit, Escape or
+the cross puts the old value back. A kept edit is held on the page and saved
+with everything else by Save Changes -- the panel never writes on its own.
+
+Context:
+  row        the line's key, matching summary_panel.panel_values "displays"
+  label      the visible label
+  display    what the line shows when closed
+  field      the payload key (summary_panel.EDITABLE_FIELDS)
+  value      the input's starting value, also kept as data-original
+  kind       "name" (first + last), "state" (dropdown), or empty for one input
+  first, last   for kind="name"
+  input_type, maxlength, placeholder, inputmode   for a plain input
+{% endcomment %}
+<div class="row mb-3 align-items-center soft-pull-detail-row" data-detail-row="{{ row }}">
+    <div class="col-md-4 col-lg-12 col-xl-4">
+        <p class="detail-item-title text-capitalize mb-0">{{ label }}</p>
+    </div>
+    <div class="col-md-8 col-lg-12 col-xl-8 soft-pull-inline-value">
+        <div class="soft-pull-inline-body">
+            <p class="mb-0 soft-pull-detail-display" data-detail-display>{{ display }}</p>
+            <div class="soft-pull-detail-editor">
+                {% if kind == "name" %}
+                <div class="soft-pull-detail-name">
+                    <input type="text" class="form-control form-control-sm" data-detail-input="first_name" value="{{ first }}" data-original="{{ first }}" maxlength="50" placeholder="First" autocomplete="off" aria-label="First name">
+                    <input type="text" class="form-control form-control-sm" data-detail-input="last_name" value="{{ last }}" data-original="{{ last }}" maxlength="50" placeholder="Last" autocomplete="off" aria-label="Last name">
+                </div>
+                {% elif kind == "state" %}
+                <select class="form-control form-control-sm" data-detail-input="{{ field }}" data-original="{{ value }}" aria-label="{{ label }}">
+                    <option value="" {% if not value %}selected{% endif %}>&mdash;</option>
+                    {% for code, name in us_states %}
+                    <option value="{{ code }}" {% if code == value %}selected{% endif %}>{{ code }} &mdash; {{ name }}</option>
+                    {% endfor %}
+                </select>
+                {% else %}
+                <input type="{{ input_type|default:'text' }}" class="form-control form-control-sm" data-detail-input="{{ field }}" value="{{ value }}" data-original="{{ value }}"{% if maxlength %} maxlength="{{ maxlength }}"{% endif %}{% if placeholder %} placeholder="{{ placeholder }}"{% endif %}{% if inputmode %} inputmode="{{ inputmode }}"{% endif %} autocomplete="off" aria-label="{{ label }}">
+                {% endif %}
+            </div>
+            <p class="soft-pull-inline-error" data-detail-error role="alert"></p>
+        </div>
+        <button type="button" class="soft-pull-inline-cancel" data-detail-cancel aria-label="Cancel editing {{ label }}" title="Cancel (Esc)">&times;</button>
+        <img src="{% static 'images/icons/edit.svg' %}" alt="Edit {{ label }}" class="soft-pull-detail-edit btn-icon mr-1" width="20" height="20" role="button" tabindex="0" data-detail-toggle>
+    </div>
+</div>

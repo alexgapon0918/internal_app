@@ -1,0 +1,34 @@
+{% load static %}
+{% load humanize %}
+{% if show_split_mortgage_rows %}
+<div class="balance-item">
+    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/icons/blue-home-icon.svg' %}" alt="Home Icon" />
+    <div>
+        <p class="item-title">primary mortgage</p>
+        <p class="item-value">${{ calculated_data.display.primaryMortgageBalance|intcomma }}</p>
+    </div>
+</div>
+{% comment %}
+EXSTNGIMPL-313: a commented-out investment-mortgage block used to sit here.
+Removed rather than left dormant -- investmentMortgageBalance no longer
+exists, and uncommenting it during the DSCR Book build (EXSTNGIMPL-288)
+would have printed a blank row. The split needs PropertyEntry first.
+{% endcomment %}
+{% else %}
+<div class="balance-item">
+    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/icons/blue-home-icon.svg' %}" alt="Home Icon" />
+    <div>
+        <p class="item-title">{{ print_copy.mortgage_row_label_lower }}</p>
+        <p class="item-value">${{ calculated_data.display.mortgageOverallBalance|intcomma }}</p>
+    </div>
+</div>
+{% endif %}
+{% if calculated_data.financialData.secondMortgageBalance %}
+<div class="balance-item">
+    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/icons/blue-home-icon.svg' %}" alt="Home Icon" />
+    <div>
+        <p class="item-title">second mortgage</p>
+        <p class="item-value">${{ calculated_data.display.secondMortgageBalance|intcomma }}</p>
+    </div>
+</div>
+{% endif %}

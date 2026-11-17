@@ -1,0 +1,2227 @@
+/* styles.css */
+
+/* Custom Styles to Fine-tune Bootstrap */
+
+/* ---------------------------------------------------------------------------
+   Object Sans -- ONE family, four real weights.
+
+   This used to be three families ("Object Sans", "Object Sans Medium",
+   "Object Sans Bold") each declaring a single weight, and "Object Sans"
+   declared its 400 file as `font-weight: 300`. The consequence was invisible
+   but everywhere: any rule that said `font-weight: 600` or `bold` on body
+   text asked for a weight the family did not contain, so the browser SMEARED
+   the regular outlines into a fake bold. Fake bold has no real metrics, which
+   is why measured text layout kept disagreeing with what was drawn.
+
+   Now the weights map to the files that actually hold them, so `font-weight`
+   picks a drawn face instead of a synthesised one. `font-synthesis: none`
+   below makes a future gap fail visibly rather than silently.
+
+   The .woff2 files are the same outlines, metrics and features as the .ttf,
+   in a container about a quarter the size; scripts/fonts/build_webfonts.py
+   makes them. NOTE: Object Sans has proportional figures only and no
+   tabular set, so the `font-variant-numeric: tabular-nums` in elementix.css
+   and household.css does nothing. That is deliberate -- synthesising a
+   tabular set was tried and is unreadable in this face; the working is in
+   build_webfonts.py.
+   --------------------------------------------------------------------------- */
+@font-face {
+    font-family: "Object Sans";
+    src: url("../fonts/ObjectSans-Regular.woff2") format("woff2"),
+         url("../fonts/ObjectSans-Regular.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Object Sans";
+    src: url("../fonts/ObjectSans-Medium.woff2") format("woff2"),
+         url("../fonts/ObjectSans-Medium.ttf") format("truetype");
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Object Sans";
+    src: url("../fonts/ObjectSans-Bold.woff2") format("woff2"),
+         url("../fonts/ObjectSans-Bold.ttf") format("truetype");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Object Sans";
+    src: url("../fonts/ObjectSans-Heavy.woff2") format("woff2"),
+         url("../fonts/ObjectSans-Heavy.ttf") format("truetype");
+    /* The file's own OS/2 usWeightClass is 800, not 900. Declared as a range
+       so §7A's "headlines are 900" still lands on it. */
+    font-weight: 800 900;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  /* The two legacy alias families, kept so the ~40 existing
+     `font-family: var(--font-family-bold)` call sites keep working
+     unchanged. New work should use the single family and a font-weight.
+
+     Each alias must cover the WHOLE weight range with a real file. A `<th>`
+     is bold by browser default, and the tables in this app reach it through
+     --font-family-medium; with only 400-500 declared and synthesis off,
+     every table header in the app quietly lost its emphasis. Mapping the
+     bold half of each alias onto the real Bold file keeps the emphasis and
+     draws it with an actual face. */
+  @font-face {
+    font-family: "Object Sans Medium";
+    src: url("../fonts/ObjectSans-Medium.woff2") format("woff2"),
+         url("../fonts/ObjectSans-Medium.ttf") format("truetype");
+    font-weight: 400 500;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Object Sans Medium";
+    src: url("../fonts/ObjectSans-Bold.woff2") format("woff2"),
+         url("../fonts/ObjectSans-Bold.ttf") format("truetype");
+    font-weight: 600 900;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Object Sans Bold";
+    src: url("../fonts/ObjectSans-Bold.woff2") format("woff2"),
+         url("../fonts/ObjectSans-Bold.ttf") format("truetype");
+    font-weight: 400 900;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  :root {
+    --font-family-bold: "Object Sans Bold";
+    --font-family-regular: "Object Sans";
+    --font-family-medium: "Object Sans Medium";
+  }
+
+  /* Never let the browser invent a weight or a slant it does not have. A
+     missing face should look wrong in review, not ship as a smear. */
+  html {
+    font-synthesis: none;
+    -webkit-font-synthesis: none;
+  }
+  
+  /* General Styles */
+  body {
+      font-family: var(--font-family-regular);
+      background-color: #f5f5f7;
+      color: #1d1d1f;
+  }
+  
+  h1, h2 {
+      font-family: var(--font-family-bold);
+  }
+  
+  .navbar-brand, .nav-link {
+      font-family: var(--font-family-medium);
+  }
+  
+  .navbar {
+      margin-bottom: 20px;
+  }
+  
+  .user-form select {
+      width: 212px;
+      height: 28px;
+  }
+  
+  .container {
+      width: 100%;
+      max-width: 1460px;
+      padding: 0 15px;
+      margin: 0 auto;
+  }
+  
+  /* Card Styles */
+  .card {
+      border: none;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  }
+  
+  .card-header {
+      background-color: #f5f5f7;
+      border-bottom: none;
+      font-size: 1.25rem;
+  }
+  
+  .card-body {
+      padding: 1.5rem;
+  }
+  
+  .card-footer {
+      background-color: #f5f5f7;
+      border-top: none;
+  }
+  
+  /* List Group */
+  .list-group-item {
+      border: none;
+      border-bottom: 1px solid #e5e5ea;
+  }
+  
+  .list-group-item:last-child {
+      border-bottom: none;
+  }
+  
+  .list-group-item a {
+      color: #1d1d1f;
+      text-decoration: none;
+  }
+  
+  .list-group-item a:hover {
+      color: #007aff;
+  }
+  
+  /* Buttons */
+  .btn-primary {
+      background-color: #0496FF;
+      border-color: #0496FF;
+  }
+  
+  .btn-primary:hover {
+      background-color: #0051a8;
+      border-color: #0051a8;
+  }
+  
+  .btn-secondary {
+      background-color: #8e8e93;
+      border-color: #8e8e93;
+  }
+  
+  .btn-secondary:hover {
+      background-color: #6c6c70;
+      border-color: #6c6c70;
+  }
+  
+  .btn-link {
+      color: #007aff;
+      font-weight: 500;
+  }
+  
+  .btn-link:hover {
+      color: #0051a8;
+      text-decoration: none;
+  }
+  
+  .text-primary {
+      color: #0496FF !important;
+  }
+  
+  .border-primary {
+      border-color: #0496FF !important;
+  }
+  
+  /* Pagination */
+  .pagination .page-link {
+      color: black;
+      border-radius: 50% !important;
+      width: 52px;
+      height: 52px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-color: unset;
+      border: none;
+      padding-top: 0.7rem;
+  }
+  
+  .page-item.disabled .page-link {
+      background-color: unset;
+  }
+  
+  .pagination .page-item.active .page-link {
+      background-color: #0496FF;
+      border-color: #0496FF;
+      color: #fff;
+  }
+
+  /* Sort by chips (user list ranking/sort) */
+  .sort-by {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      font-family: var(--font-family-medium);
+  }
+  .sort-by__label {
+      font-size: 1rem;
+      color: #1d1d1f;
+      margin-right: 0.25rem;
+  }
+  .sort-by__chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+  }
+  .sort-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.5rem 0.8rem 0.4rem;
+      border-radius: 9999px;
+      background-color: #fff;
+      color: #1d1d1f;
+      font-size: 0.8rem;
+      font-family: var(--font-family-regular);
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      text-decoration: none;
+      transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+  }
+  .sort-chip:hover {
+      background-color: #e8f4fd;
+      color: #1d1d1f;
+      text-decoration: none;
+  }
+  .sort-chip--selected {
+      background-color: #e0f2ff;
+      color: #1d1d1f;
+  }
+  .sort-chip__label {
+    padding-top: 0.2rem;
+  }
+  .sort-chip--selected:hover {
+      background-color: #bae0ff;
+      text-decoration: none;
+  }
+  .sort-chip__icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+  }
+  .sort-chip__circle {
+      width: 14px;
+      height: 14px;
+      border: 1.5px solid #0496FF;
+      border-radius: 50%;
+      background: transparent;
+  }
+  .sort-chip__check {
+      color: #0496FF;
+  }
+  .sort-chip--selected .sort-chip__icon {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background-color: #0496FF;
+      color: #fff;
+  }
+  .sort-chip--selected .sort-chip__check {
+      color: #fff;
+  }
+  
+  .text-cashout {
+      color: #006BB7;
+  }
+  
+  .text-irrrl {
+      color: #DB6835;
+  }
+  
+  .text-fha {
+      color: #008F5A;
+  }
+
+  .client-type-secondary-tag {
+      font-size: 0.85rem;
+      font-weight: 600;
+      opacity: 0.9;
+  }
+
+  .loan-limit-badges-row {
+      gap: 0.35rem;
+  }
+
+  .loan-limit-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.6rem 1.05rem 0.3rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border-radius: 2rem;
+      border: none;
+      white-space: nowrap;
+  }
+
+  .loan-limit-badge--fha {
+      background-color: #EAF8F3;
+      color: #008F5A;
+  }
+
+  .loan-limit-badge--conventional {
+      background-color: #EAF1F7;
+      color: #006BB7;
+  }
+
+  .text-heloc {
+      color: #008F5A;
+  }
+
+  .text-dscr {
+      color: #5B4BB7;
+  }
+
+  .text-conventional {
+      color: #006BB7;
+  }
+
+  .text-purchase {
+      color: #B35A00;
+  }
+  
+  /* Alerts */
+  .alert-info {
+      background-color: #e5f3ff;
+      color: #007aff;
+      border: none;
+  }
+  
+  /* Form Controls */
+  .form-control {
+      border-radius: 8px;
+  }
+  
+  .form-control:focus {
+      border-color: #007aff;
+      box-shadow: none;
+  }
+  
+  /* Hover Effects */
+  .card:hover, .list-group-item:hover {
+      background-color: #f0f0f0;
+  }
+  .card:hover:not(.no-hover), .list-group-item:hover {
+      background-color: #ffffff;
+  }
+  
+  /* Custom Toggles */
+  .toggle-btn {
+      background: none;
+      border: none;
+      color: #007aff;
+      padding: 0;
+      cursor: pointer;
+      font-size: 0.9rem;
+  }
+  
+  .toggle-btn:hover {
+      text-decoration: underline;
+  }
+  
+  /* Miscellaneous */
+  .mb-2 {
+      margin-bottom: 0.5rem !important;
+  }
+  
+  .mb-3 {
+      margin-bottom: 1rem !important;
+  }
+  
+  .mt-2 {
+      margin-top: 0.5rem !important;
+  }
+  
+  /* Responsive Adjustments */
+  @media (max-width: 767px) {
+      body {
+          font-size: 14px;
+      }
+  
+      h1, h2 {
+          font-size: 1.5rem;
+      }
+  
+      .navbar {
+          margin-bottom: 10px;
+      }
+  
+      .card-body {
+          padding: 1rem;
+      }
+  
+      .btn {
+          font-size: 0.9rem;
+          padding: 0.5rem 1rem;
+      }
+  
+      .navbar-brand {
+          font-size: 1.2rem;
+      }
+  }
+  
+  /* Disable hover effects on touch devices */
+  @media (hover: none) {
+      .list-group-item:hover,
+      .card:hover {
+          background-color: inherit;
+      }
+  }
+  
+  .btn-modern {
+    border-radius: 999px;
+    letter-spacing: 0.5px;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.6rem 1.5rem 0.5rem;
+    height: 44px;
+    text-decoration: none;
+  }
+  
+  .dropdown-toggle::after {
+      content: "›";
+      transform: rotate(90deg);
+      margin-left: 0.8em;
+      border: none;
+  }
+  
+  .btn-outline-light:not(:disabled):not(.disabled).active, .btn-outline-light:not(:disabled):not(.disabled):active, .show>.btn-outline-light.dropdown-toggle {
+      color: #0496FF;
+      background-color: transparent;
+      border-color: #0496FF;
+  }
+  
+  .btn-modern:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(0,0,0,0.15);
+  }
+  
+  .btn-modern.btn-primary {
+    background-color: #0496FF;
+    border: 2px solid #0496FF;
+    color: #ffffff;
+  }
+  .btn-modern.btn-primary:hover {
+    background-color: #0051a8;
+    border-color: #0051a8;
+  }
+  
+  .btn-modern.btn-outline-light {
+    background-color: transparent;
+    border: 2px solid #0496FF;
+    color: #0496FF;
+  }
+  .btn-modern.btn-outline-light:hover {
+    background-color: #f8f8f8;
+    border-color: #0051a8;
+    color: #0051a8;
+  }
+  
+  .mortgage-badge-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  
+  .mortgage-badge-group button {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+  
+  .col-overview {
+    display: flex;
+    flex-direction: column;
+    padding: 0.25rem;
+  }
+  
+  @media (max-width: 575.98px) {
+    .col-overview {
+      -ms-flex: 0 0 100%;
+      flex: 0 0 100%;
+      max-width: 100%;
+      width: 100%;
+      padding: 0.25rem;
+    }
+    
+    .overview-card {
+      padding: 0.75rem;
+      text-align: center;
+      margin-bottom: 0.5rem;
+    }
+    
+    .overview-card p {
+      font-size: 0.9rem;
+    }
+    
+    .detail-item-title {
+      font-size: 0.8rem;
+    }
+  }
+  
+  @media (min-width: 576px) and (max-width: 767.98px) {
+    .col-overview {
+      -ms-flex: 0 0 50%;
+      flex: 0 0 50%;
+      max-width: 50%;
+      width: 100%;
+      padding: 0.5rem;
+    }
+    
+    .overview-card {
+      padding: 0.75rem;
+      text-align: center;
+    }
+    
+    .overview-card p {
+      font-size: 0.9rem;
+    }
+  }
+  
+  @media (min-width: 768px) and (max-width: 991.98px) {
+    .col-overview {
+      -ms-flex: 0 0 33.333333%;
+      flex: 0 0 33.333333%;
+      max-width: 33.333333%;
+      width: 100%;
+      padding: 0.5rem;
+    }
+    
+    .overview-card {
+      padding: 0.75rem;
+      text-align: center;
+    }
+  }
+  
+  @media (min-width: 992px) and (max-width: 1199.98px) {
+    .col-overview {
+      -ms-flex: 0 0 25%;
+      flex: 0 0 25%;
+      max-width: 25%;
+      width: 100%;
+      padding: 0.5rem;
+    }
+    
+    .overview-card {
+      padding: 0.75rem;
+    }
+  }
+  
+  @media (min-width: 1200px) {
+    .col-overview {
+      -ms-flex: 0 0 20%;
+      flex: 0 0 20%;
+      max-width: 20%;
+      width: 100%;
+      padding: 0.75rem;
+    }
+    
+    .overview-card {
+      padding: 0.75rem;
+    }
+  }
+  
+  .overview-card {
+    border-bottom: 1px solid #E8E8E8;
+    flex: 1;
+    padding: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 80px;
+    transition: all 0.3s ease;
+  }
+  
+  @media (max-width: 575.98px) {
+    .overview-card {
+      min-height: 70px;
+      margin-bottom: 0.5rem;
+    }
+    
+    .overview-card:last-child {
+      margin-bottom: 0;
+      border-bottom: 0;
+    }
+  }
+  
+  @media (min-width: 576px) and (max-width: 767.98px) {
+    .overview-card {
+      min-height: 75px;
+    }
+  }
+  
+  @media (min-width: 768px) and (max-width: 991.98px) {
+    .overview-card {
+      min-height: 80px;
+    }
+  }
+  
+  .overview-card.success-card {
+    border-radius: 0.5rem;
+    border: 1px solid;
+  }
+  
+  .overview-card.no-border {
+    border-bottom: none;
+  }
+
+  /* EXSTNGIMPL-325 4b: a card with no benefit to report.
+     The box stays — the row of four should not go ragged — but the blue
+     "success" border and the headline sizing both claim a win, so neither
+     survives a non-positive figure. */
+  .overview-card.overview-card--quiet {
+    border-color: #d8d8d8;
+  }
+
+  /* The neutral wording is a sentence, not a figure, so it must not inherit
+     the headline sizing the numbers use. One rule for all four cards: the
+     value is always the card's last paragraph. */
+  .overview-card--quiet > p:last-child {
+    font-size: 0.8rem;
+    line-height: 1.2;
+    color: #8a8a8a;
+  }
+  
+  .interest-payment-table th {
+    border: none !important;
+  }
+  
+  .interest-payment-table td {
+    border-top: none !important;
+    border-bottom: 1px solid #E8E8E8 !important;
+  }
+  
+  .interest-payment-table .no-border {
+    border: none !important;
+  }
+  
+  .detail-item-title {
+      font-family: var(--font-family-medium);
+  }
+  
+  .card-item-title {
+      font-family: var(--font-family-bold);
+      text-transform: uppercase;
+  }
+  
+  .finance-table th {
+      background-color: #EBF6FF;
+      border: none !important;
+      font-family: var(--font-family-medium);
+  }
+  
+  .finance-table td {
+      border: none !important;
+  }
+  
+  .show-detail {
+      color: #0496FF;
+      font-size: 0.9rem;
+      cursor: pointer;
+      text-decoration: underline;
+  }
+  
+  .search-user-form input.form-control {
+    width: 380px;
+  }
+  
+  .user-table tbody tr:first-child td {
+    border-top: none;
+  }
+  
+  .search-user-form input, .search-user-form select,
+  .soft-pull-card input, .soft-pull-card select {
+    height: 44px;
+  }
+  
+  .btn .btn-text {
+    position: relative;
+    top: 0.1rem;
+  }
+
+  .toogle-icon {
+    color: #0496FF;
+    transform: rotate(90deg);
+    transition: transform 0.2s;
+  }
+
+  .accordion .card-header[aria-expanded="true"] .toogle-icon {
+    transform: rotate(270deg);
+  }
+
+  .detail-accordion .card-header {
+    background-color: #FFF;
+    cursor: pointer;
+  }
+
+  .text-base-rate {
+    color: #898989;
+    text-transform: uppercase;
+    margin-bottom: 0;
+    line-height: 1;
+    position: relative;
+    top: 0.2rem;
+  }
+
+  .base-rate-value {
+    color: #0496FF;
+    font-family: var(--font-family-bold);
+    font-size: 2.5rem;
+    margin-bottom: 0;
+    line-height: 1;
+    position: relative;
+    top: 0.3rem;
+  }
+
+  .base-input-wrapper {
+    display: flex;
+    align-items: center;
+    border: 1px solid #E8E8E8;
+    border-radius: 0.5rem;
+    background-color: white;
+    padding: 0.45rem 0.5rem 0.25rem;
+  }
+
+  .base-input-wrapper input, .base-input-wrapper input:focus {
+    border: none;
+    outline: none;
+    color: #141414;
+  }
+
+  .base-input-wrapper span {
+    color: #141414;
+  }
+
+  .base-rate-wrapper > div {
+    display: flex;
+  }
+
+  .base-rate-wrapper > div label {
+    color: #898989;
+    text-transform: uppercase;
+    margin-bottom: 0;
+    line-height: 1;
+    position: relative;
+    top: 0.2rem;
+  }
+
+  .base-rate-wrapper > div input {
+    margin-right: 0.75rem;
+  }
+
+  #rate-form {
+    display: flex;
+    align-items: center;
+  }
+
+  #percentage-display {
+    display: flex;
+    align-items: center;
+  }
+
+  .base-rate-alert-info {
+    display: flex;
+    justify-content: flex-end;
+  }
+  
+  .benefits-overview-section {
+    margin-bottom: 2rem;
+  }
+
+.soft-pull-benefits-panel__divider {
+  margin: 0.75rem 0 0.5rem;
+}
+
+.soft-pull-benefit-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.9rem 0;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.soft-pull-benefit-card--last {
+  margin-bottom: 0.15rem;
+}
+
+.soft-pull-benefit-card__laurel {
+  width: 1.45rem;
+  height: auto;
+  flex: 0 0 auto;
+}
+
+.soft-pull-benefit-card__content {
+  flex: 1;
+  text-align: center;
+}
+
+.soft-pull-benefit-card__value {
+  margin-bottom: 0.15rem;
+  font-size: 1.1rem;
+  line-height: 1.1;
+  font-family: var(--font-family-bold);
+  color: #313134;
+}
+
+.soft-pull-benefit-card__value--muted {
+  font-size: 0.8rem;
+  font-family: var(--font-family-medium);
+  color: #8a8a8a;
+}
+
+.soft-pull-benefit-card__sub {
+  margin-bottom: 0.15rem;
+  font-size: 0.75rem;
+  color: #8a8a8a;
+}
+
+.soft-pull-benefit-card__label {
+  margin-bottom: 0;
+  font-size: 0.8rem;
+  line-height: 1.2;
+  font-family: var(--font-family-medium);
+  color: #8a8a8a;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+@media (min-width: 1200px) {
+  .soft-pull-benefit-card__value {
+    font-size: 1.45rem;
+  }
+
+  .soft-pull-benefit-card__value--muted {
+    font-size: 0.9rem;
+  }
+
+  .soft-pull-benefit-card__label {
+    font-size: 0.9rem;
+  }
+
+  .soft-pull-benefit-card__laurel {
+    width: 1.8rem;
+  }
+}
+  
+  .benefits-overview-section h4 {
+    margin-bottom: 1rem;
+    font-size: 1.5rem;
+  }
+  
+  @media (max-width: 575.98px) {
+    .benefits-overview-section h4 {
+      font-size: 1.25rem;
+      text-align: center;
+    }
+    
+    .benefits-overview-section .card-body {
+      padding: 1rem 0.5rem;
+    }
+
+    .difference-overview-section {
+      margin-left: 0;
+      margin-right: 0;
+    }
+  }
+  
+  @media (min-width: 576px) and (max-width: 767.98px) {
+    .benefits-overview-section h4 {
+      font-size: 1.35rem;
+    }
+  }
+  
+  @media (max-width: 767.98px) {
+    .benefits-overview-section .row {
+      margin-bottom: 0.5rem;
+    }
+    
+    .benefits-overview-section .row:last-child {
+      margin-bottom: 0;
+    }
+
+    .soft-pull-benefit-card {
+      padding: 0.75rem 0;
+    }
+
+    .soft-pull-benefit-card__value {
+      font-size: 1rem;
+    }
+
+    .soft-pull-benefit-card__value--muted {
+      font-size: 0.72rem;
+    }
+
+    .soft-pull-benefit-card__label {
+      font-size: 0.72rem;
+    }
+  }
+  
+  @media (min-width: 1400px) {
+    .col-overview {
+      padding: 1rem;
+    }
+    
+    .overview-card {
+      padding: 0.6rem;
+      min-height: 90px;
+    }
+  }
+  
+  @media (max-width: 399.98px) {
+    .col-overview {
+      padding: 0.125rem;
+    }
+    
+    .overview-card {
+      padding: 0.5rem;
+      min-height: 60px;
+    }
+    
+    .overview-card p {
+      font-size: 0.8rem;
+    }
+    
+    .detail-item-title {
+      font-size: 0.7rem;
+    }
+  }
+  
+  .user-action-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    justify-content: space-between;
+  }
+  
+  .user-action-buttons .btn-group {
+    margin-right: 0.75rem;
+  }
+  
+  .user-action-buttons .btn-group:last-child {
+    margin-right: 0;
+  }
+  
+  @media (max-width: 575.98px) {
+    .user-action-buttons {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.75rem;
+    }
+    
+    .user-action-buttons .d-flex {
+      flex-direction: column;
+      width: 100%;
+    }
+    
+    .user-action-buttons .d-flex > div {
+      margin-right: 0;
+      margin-bottom: 0.5rem;
+      width: 100%;
+    }
+    
+    .user-action-buttons .d-flex > div:last-child {
+      margin-bottom: 0;
+    }
+    
+    .user-action-buttons .btn-group {
+      margin-right: 0;
+      margin-bottom: 0.5rem;
+      width: 100%;
+    }
+    
+    .user-action-buttons .btn-group:last-child {
+      margin-bottom: 0;
+    }
+    
+    .user-action-buttons .btn {
+      width: 100%;
+      margin-bottom: 0.5rem;
+    }
+    
+    .user-action-buttons .btn:last-child {
+      margin-bottom: 0;
+    }
+    
+    .user-action-buttons .dropdown-menu {
+      width: 100%;
+      border: 1px solid #dee2e6;
+      box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+    }
+    
+    .base-rate-wrapper {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.5rem;
+    }
+    
+    .base-rate-wrapper > div {
+      margin-right: 0;
+      margin-bottom: 0.5rem;
+    }
+    
+    .base-rate-wrapper > div:last-child {
+      margin-bottom: 0;
+    }
+    
+    .text-base-rate {
+      font-size: 0.8rem;
+      text-align: center;
+    }
+    
+    .base-rate-value {
+      font-size: 2rem;
+      text-align: center;
+      margin: 0.5rem 0;
+    }
+  }
+  
+  @media (min-width: 576px) and (max-width: 767.98px) {
+    .user-action-buttons {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.75rem;
+    }
+    
+    .user-action-buttons .d-flex {
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    
+    .user-action-buttons .d-flex > div {
+      margin-right: 0.5rem;
+      margin-bottom: 0.5rem;
+      flex: 1 1 calc(50% - 0.25rem);
+      min-width: 0;
+    }
+    
+    .user-action-buttons .btn-group {
+      margin-right: 0.5rem;
+      margin-bottom: 0.5rem;
+      flex: 1 1 calc(50% - 0.25rem);
+      min-width: 0;
+    }
+    
+    .user-action-buttons .btn {
+      width: 100%;
+    }
+    
+    .base-rate-wrapper {
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .text-base-rate {
+      font-size: 0.9rem;
+    }
+    
+    .base-rate-value {
+      font-size: 2.2rem;
+    }
+  }
+  
+  @media (min-width: 768px) and (max-width: 991.98px) {
+    .user-action-buttons {
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    
+    .user-action-buttons .d-flex {
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    
+    .user-action-buttons .d-flex > div {
+      margin-right: 0.5rem;
+      margin-bottom: 0.5rem;
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    
+    .user-action-buttons .btn-group {
+      margin-right: 0.5rem;
+      margin-bottom: 0.5rem;
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    
+    .user-action-buttons .btn {
+      white-space: nowrap;
+    }
+    
+    .base-rate-wrapper {
+      flex-direction: row;
+      align-items: center;
+      gap: 0.75rem;
+    }
+  }
+  
+  @media (min-width: 992px) {
+    .user-action-buttons {
+      flex-direction: row;
+      flex-wrap: nowrap;
+      gap: 0.75rem;
+    }
+    
+    .user-action-buttons .d-flex {
+      flex-wrap: nowrap;
+      gap: 0.75rem;
+    }
+    
+    .user-action-buttons .d-flex > div {
+      margin-right: 0.75rem;
+      margin-bottom: 0;
+      flex: 0 0 auto;
+    }
+    
+    .user-action-buttons .btn-group {
+      margin-right: 0.75rem;
+      margin-bottom: 0;
+      flex: 0 0 auto;
+    }
+    
+    .user-action-buttons .btn {
+      white-space: nowrap;
+    }
+    
+    .base-rate-wrapper {
+      flex-direction: row;
+      align-items: center;
+      gap: 1rem;
+    }
+  }
+  
+  @media (min-width: 1400px) {
+    .user-action-buttons {
+      gap: 1rem;
+    }
+    
+    .user-action-buttons .d-flex {
+      gap: 1rem;
+    }
+    
+    .user-action-buttons .d-flex > div {
+      margin-right: 1rem;
+    }
+    
+    .user-action-buttons .btn-group {
+      margin-right: 1rem;
+    }
+    
+    .base-rate-wrapper {
+      gap: 1.5rem;
+    }
+  }
+
+  .soft-pull-card input {
+    padding-top: 0.7rem;
+  }
+
+  .add-credit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: #0496FF
+  }
+
+  .add-credit img {
+    margin-top: -0.2rem;
+    transition: transform 0.3s ease;
+  }
+
+  .add-credit:hover img {
+    transform: scale(1.1);
+  }
+
+  .credit-row {
+    animation: slideDown 0.3s ease-out;
+  }
+
+  @keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+  }
+
+  .finance-table input[type="checkbox"] {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .finance-table th, .finance-table td {
+    vertical-align: middle !important;
+  }
+  
+  .finance-table .editing-row {
+    background-color: #F5F9FC !important;
+  }
+  
+  .finance-table .editing-row td {
+    background-color: #F5F9FC !important;
+  }
+
+  .credit-header {
+    display: flex;
+    align-items: center;
+    padding: 5px 5px;
+    background-color: #F6FAFE;
+    margin-bottom: 7px;
+    border-radius: 5px;
+  }
+
+  .name-column {
+    display: flex;
+    align-items: center;
+    color: #898989;
+    flex: 1.4;
+    gap: 0.5rem;
+  }
+
+  .name-column input[type="checkbox"] {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .balance-column {
+    display: flex;
+    align-items: center;
+    color: #898989;
+    flex: 1;
+    gap: 0.5rem;
+  }
+  
+  .payment-column {
+    display: flex;
+    align-items: center;
+    color: #898989;
+    flex: 1;
+    gap: 0.5rem;
+  }
+
+  .weight-column {
+    display: flex;
+    align-items: center;
+    color: #898989;
+    flex: 1;
+    gap: 0.5rem;
+  }
+
+  .edit-column {
+    display: flex;
+    align-items: center;
+    color: #898989;
+    gap: 1rem !important;
+    flex: 0.6;
+  }
+
+  @media (min-width: 1200px) {
+    .name-column {
+      flex: 1;
+    }
+  
+    .balance-column {
+      width: 15%;
+      flex: unset;
+    }
+    
+    .payment-column {
+      width: 15%;
+      flex: unset;
+    }
+  
+    .weight-column {
+      width: 15%;
+      flex: unset;
+    }
+  
+    .edit-column {
+      width: 8rem;
+      flex: unset;
+    }
+  }
+
+  .entry-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px 8px 5px;
+    background-color: #D8E9F7;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  .entry-header .name-column {
+    color: black;
+    font-family: var(--font-family-bold);
+  }
+
+  .entry-header .toogle-icon {
+    color: black;
+  }
+
+  /* The Total row sits inside the fold, so a folded category shows its
+     totals on the header instead. Hidden while open, where the Total row
+     already shows them. */
+  .entry-header .entry-header-total {
+    color: #0884E4;
+    visibility: hidden;
+  }
+
+  .entry-header.collapsed .entry-header-total,
+  .entry-header[aria-expanded="false"] .entry-header-total {
+    visibility: visible;
+  }
+
+  /* Debt status on an unticked row: In DTI (left over) or Omitted. */
+  .soft-pull-dti-pill {
+    margin-left: 0.4rem;
+    padding: 0.05rem 0.5rem;
+    border: 1px solid #0884E4;
+    border-radius: 999px;
+    background: #fff;
+    color: #0884E4;
+    font-size: 0.7rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .soft-pull-dti-pill.is-omitted {
+    border-color: #9AAFC2;
+    color: #5a6b80;
+    background: #f1f4f7;
+  }
+
+  .entry-row:has(.name-column input[type="checkbox"]:checked) .soft-pull-dti-pill {
+    display: none;
+  }
+
+  .entry-row[data-omitted="1"]:not(:has(.name-column input[type="checkbox"]:checked)) .balance-column p,
+  .entry-row[data-omitted="1"]:not(:has(.name-column input[type="checkbox"]:checked)) .payment-column p {
+    text-decoration: line-through;
+    opacity: 0.6;
+  }
+
+  @media (max-width: 991.98px) {
+    .entry-header .weight-column:empty {
+      display: none;
+    }
+  }
+
+  .entry-row {
+    display: flex;
+    align-items: center;
+    padding: 8px 5px;
+  }
+
+  .entry-row .name-column {
+    color: black;
+  }
+
+  .entry-row .balance-column {
+    color: black;
+  }
+
+  .entry-row .payment-column {
+    color: black;
+  }
+
+  .entry-row .weight-column {
+    color: #9AAFC2;
+  }
+
+  .entry-row .edit-column {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 2rem;
+  }
+
+  .entry-row .edit-column img {
+    width: 1.25rem;
+    height: 1.25rem;
+    cursor: pointer;
+  }
+
+  .add-entry-row {
+    display: flex;
+    align-items: center;
+    padding: 8px 5px;
+  }
+
+  .add-entry-row .add-credit {
+    color: #0496FF;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .total-row {
+    display: flex;
+    align-items: center;
+    padding: 5px;
+    background-color: #F6FAFE;
+    border-radius: 5px;
+  }
+
+  .total-row .name-column {
+    color: #D0D0D0;
+  }
+
+  .total-row .balance-column {
+    color: #0884E4;
+  }
+
+  .total-row .payment-column {
+    color: #0884E4;
+  }
+
+  .final-total-row {
+    display: flex;
+    align-items: center;
+    padding: 5px;
+    border-radius: 5px;
+  }
+
+  .final-total-row .name-column {
+    color: black;
+    font-weight: bold;
+  }
+
+  .final-total-row .balance-column {
+    color: black;
+  }
+
+  .final-total-row .payment-column {
+    color: black;
+  }
+
+  /* Soft-pull credit table: mobile layout (EXSTNGIMPL-271) — see also soft_pull.html inline */
+  @media (max-width: 991.98px) {
+    .soft-pull-credit .credit-header {
+      display: none !important;
+    }
+
+    .soft-pull-credit .entry-row,
+    .soft-pull-credit .total-row,
+    .soft-pull-credit .final-total-row {
+      display: grid !important;
+      flex-wrap: unset !important;
+      align-items: start;
+      column-gap: 0.5rem;
+      row-gap: 0.35rem;
+      padding: 0.65rem 0.5rem;
+      border-bottom: 1px solid #e8f2fb;
+    }
+
+    .soft-pull-credit .entry-row {
+      position: relative;
+      grid-template-columns: 1fr;
+      grid-template-areas:
+        "account"
+        "balance"
+        "payment"
+        "weight"
+        "actions";
+      padding-right: 0.5rem;
+      row-gap: 0.35rem;
+    }
+
+    .soft-pull-credit .total-row,
+    .soft-pull-credit .final-total-row {
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      grid-template-areas:
+        "name name"
+        "balance payment";
+    }
+
+    .soft-pull-credit .entry-row .name-column { grid-area: account; flex: unset !important; width: auto !important; min-width: 0; overflow: hidden; }
+    .soft-pull-credit .total-row .name-column,
+    .soft-pull-credit .final-total-row .name-column { grid-area: name; flex: unset !important; width: auto !important; min-width: 0; }
+    .soft-pull-credit .entry-row .balance-column,
+    .soft-pull-credit .total-row .balance-column,
+    .soft-pull-credit .final-total-row .balance-column { grid-area: balance; flex: unset !important; width: 100% !important; max-width: 100%; min-width: 0; overflow: hidden; box-sizing: border-box; flex-direction: column; align-items: flex-start; }
+    .soft-pull-credit .entry-row .payment-column,
+    .soft-pull-credit .total-row .payment-column,
+    .soft-pull-credit .final-total-row .payment-column { grid-area: payment; flex: unset !important; width: 100% !important; max-width: 100%; min-width: 0; overflow: hidden; box-sizing: border-box; flex-direction: column; align-items: flex-start; }
+    .soft-pull-credit .entry-row .weight-column,
+    .soft-pull-credit .total-row .weight-column,
+    .soft-pull-credit .final-total-row .weight-column { grid-area: weight; flex: unset !important; width: 100% !important; max-width: 100%; min-width: 0; overflow: hidden; box-sizing: border-box; flex-direction: column; align-items: flex-start; }
+    .soft-pull-credit .entry-row .edit-column {
+      position: static;
+      grid-area: actions;
+      display: flex;
+      flex: unset !important;
+      width: auto !important;
+      justify-content: flex-start;
+      gap: 0.85rem !important;
+      padding-left: 0;
+      padding-top: 0.15rem;
+      align-self: start;
+    }
+    .soft-pull-credit .total-row .edit-column:empty,
+    .soft-pull-credit .final-total-row .edit-column:empty,
+    .soft-pull-credit .entry-row .edit-column:empty { display: none !important; }
+    .soft-pull-credit .total-row .weight-column:empty,
+    .soft-pull-credit .final-total-row .weight-column:empty { display: none !important; }
+
+    .soft-pull-credit .entry-row .balance-column::before,
+    .soft-pull-credit .total-row .balance-column::before,
+    .soft-pull-credit .final-total-row .balance-column::before { content: "Balance"; font-size: 0.625rem; font-family: var(--font-family-bold); color: #898989; text-transform: uppercase; margin-bottom: 0.1rem; }
+    .soft-pull-credit .entry-row .payment-column::before,
+    .soft-pull-credit .total-row .payment-column::before,
+    .soft-pull-credit .final-total-row .payment-column::before { content: "Payment"; font-size: 0.625rem; font-family: var(--font-family-bold); color: #898989; text-transform: uppercase; margin-bottom: 0.1rem; }
+    .soft-pull-credit .entry-row .weight-column::before { content: "Weight"; font-size: 0.625rem; font-family: var(--font-family-bold); color: #898989; text-transform: uppercase; margin-bottom: 0.1rem; }
+    .soft-pull-credit .soft-pull-metrics-header .balance-column::before,
+    .soft-pull-credit .soft-pull-metrics-header .payment-column::before,
+    .soft-pull-credit .entry-row .weight-column:empty::before { content: none; }
+
+    .soft-pull-credit .soft-pull-account-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+
+    /* EXSTNGIMPL-341: whether a credit report stands behind this row, or a
+       person typed it. jane asked for the two to be marked so a rep can tick
+       or untick with the difference in front of them.
+
+       A quiet chip, not a badge. It sits beside an account name the rep is
+       scanning down a column of, and the NAME is the content -- this is a
+       margin note about it, the same relationship the provenance dot has to a
+       figure (EXSTNGIMPL-315). flex-shrink: 0 so the name's ellipsis eats the
+       name, never the marker.
+
+       Verified is the calmer of the two on purpose: it is the ordinary case,
+       479 rows against 35, and the one a rep does not need to stop at. */
+    .softpull-origin {
+        flex-shrink: 0;
+        margin-left: 0.4rem;
+        padding: 0.05rem 0.35rem;
+        border-radius: 0.6rem;
+        font-size: 0.62rem;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+        line-height: 1.5;
+        white-space: nowrap;
+    }
+
+    .softpull-origin--verified {
+        background-color: #EAF1F7;
+        color: #2F6FA8;
+    }
+
+    .softpull-origin--manual {
+        background-color: #FDF1E3;
+        color: #A86B2F;
+    }
+    .soft-pull-credit .entry-row .balance-column p,
+    .soft-pull-credit .entry-row .payment-column p,
+    .soft-pull-credit .entry-row .weight-column p,
+    .soft-pull-credit .total-row .balance-column p,
+    .soft-pull-credit .total-row .payment-column p,
+    .soft-pull-credit .final-total-row .balance-column p,
+    .soft-pull-credit .final-total-row .payment-column p { display: block; width: 100%; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.8rem; line-height: 1.2; margin-bottom: 0; }
+    .soft-pull-credit .entry-row .edit-column img { width: 1.1rem; height: 1.1rem; }
+
+    .soft-pull-credit .soft-pull-metrics-header {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      grid-template-areas:
+        "name name"
+        "balance payment";
+      border-bottom: none;
+      padding-bottom: 0.25rem;
+    }
+    .soft-pull-credit .soft-pull-metrics-header .name-column { grid-area: name; min-width: 0; overflow: hidden; }
+    .soft-pull-credit .soft-pull-metrics-header .balance-column { grid-area: balance; min-width: 0; overflow: hidden; }
+    .soft-pull-credit .soft-pull-metrics-header .payment-column { grid-area: payment; min-width: 0; overflow: hidden; }
+    .soft-pull-credit .soft-pull-metrics-header .weight-column:empty,
+    .soft-pull-credit .soft-pull-metrics-header .edit-column:empty { display: none !important; }
+    .soft-pull-credit .soft-pull-metrics-header .name-column p { font-size: 0.85rem; margin-bottom: 0.15rem; }
+    .soft-pull-credit .soft-pull-metrics-header .balance-column p,
+    .soft-pull-credit .soft-pull-metrics-header .payment-column p {
+      font-size: 0.625rem;
+      font-family: var(--font-family-bold);
+      color: #898989;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 0;
+    }
+
+    .soft-pull-credit .entry-row:not(.soft-pull-metrics-header):not(:has(.edit-column img)):not(:has(.update-accordion-btn)) {
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      grid-template-areas:
+        "account account"
+        "balance payment";
+    }
+    .soft-pull-credit .entry-row:not(.soft-pull-metrics-header):not(:has(.edit-column img)):not(:has(.update-accordion-btn)) .weight-column:empty,
+    .soft-pull-credit .entry-row:not(.soft-pull-metrics-header):not(:has(.edit-column img)):not(:has(.update-accordion-btn)) .edit-column:empty {
+      display: none !important;
+    }
+
+    /* Edit mode: same stacked layout, full-width inputs */
+    .soft-pull-credit .entry-row.editing-row {
+      padding-right: 0.5rem;
+      row-gap: 0.5rem;
+    }
+    .soft-pull-credit .entry-row.editing-row .name-column {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 0.5rem;
+      width: 100% !important;
+      overflow: visible;
+    }
+    .soft-pull-credit .entry-row.editing-row .balance-column,
+    .soft-pull-credit .entry-row.editing-row .payment-column,
+    .soft-pull-credit .entry-row.editing-row .weight-column {
+      overflow: visible;
+      width: 100% !important;
+      max-width: 100%;
+    }
+    .soft-pull-credit .entry-row.editing-row .edit-column {
+      align-items: center;
+    }
+    .soft-pull-credit .entry-row.editing-row .name-column > input[type="text"],
+    .soft-pull-credit .entry-row.editing-row .balance-column .form-control,
+    .soft-pull-credit .entry-row.editing-row .payment-column .form-control,
+    .soft-pull-credit .entry-row.editing-row .weight-column .form-control {
+      flex: 1 1 auto;
+      width: 100% !important;
+      max-width: 100%;
+      min-width: 0;
+      margin-right: 0 !important;
+      margin-left: 0 !important;
+      font-size: 16px;
+      box-sizing: border-box;
+    }
+    .soft-pull-credit .entry-row.editing-row .update-accordion-btn {
+      flex: 0 0 auto;
+      white-space: nowrap;
+    }
+  }
+
+  .sortable-column {
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 0.2s ease;
+  }
+  .sortable-column:hover {
+      background-color: #f8f9fa;
+  }
+  .sortable-column:hover .sort-icon {
+      opacity: 0.6;
+  }
+  .sort-icon {
+      font-size: 1.2em;
+      margin-left: 5px;
+      opacity: 0;
+      transition: all 0.2s ease;
+      display: inline-block;
+  }
+  .sort-icon.sort-asc {
+      opacity: 1;
+      color: #007bff;
+      transform: rotate(-90deg);
+  }
+  .sort-icon.sort-desc {
+      opacity: 1;
+      color: #007bff;
+      transform: rotate(90deg);
+  }
+
+
+  .btn-ltv {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.6rem 1.05rem 0.3rem;
+    font-size: 0.9rem;
+    border-radius: 2rem;
+    border: 1px solid #E9AA16;
+    background-color: #FFF8E8;
+  }
+
+  .favorite-icon img {
+    margin-top: -4px;
+  }
+
+  .cycle-card .card {
+    box-shadow: none;
+  }
+
+  #ctx-open-new-window:focus {
+    outline: none;
+    border: none;
+  }
+
+  #ctx-open-new-window:active {
+    color: black;
+  }
+
+  #ctx-open-new-window:hover {
+    background-color: #f8f9fa;
+  }
+
+/* ==========================================================================
+   EXSTNGIMPL-321 -- the Clients-list filter drawer.
+
+   The 12-column grid is Bootstrap's, so the spans come from the registry's
+   `width` and need no CSS. What is here is the chrome: group headings that
+   read as buttons, the applied-filter chips, and the disabled state for the
+   filters with no production source.
+   ========================================================================== */
+
+.filter-drawer {
+  background: #fff;
+  border: 1px solid #e3e6ea;
+  border-radius: 6px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+/* The chip bar. A control holding a value is often inside a collapsed group,
+   so these are its only visible trace. */
+.filter-drawer__applied {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  align-items: center;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid #eef0f3;
+}
+
+.applied-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.1875rem 0.5rem;
+  border: 1px solid #c9d4e3;
+  border-radius: 999px;
+  background: #f4f8fd;
+  color: #24405e;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.applied-filter-chip:hover {
+  background: #e7f0fa;
+  border-color: #9fb8d4;
+  color: #16304a;
+  text-decoration: none;
+}
+
+.applied-filter-chip__x {
+  font-size: 1rem;
+  line-height: 1;
+  opacity: 0.55;
+}
+
+.applied-filter-chip:hover .applied-filter-chip__x { opacity: 1; }
+
+.applied-filter-clear {
+  font-size: 0.8125rem;
+  margin-left: 0.25rem;
+  text-decoration: underline;
+}
+
+/* A group heading is a button, but must not look like one. */
+.filter-group { border-bottom: 1px solid #eef0f3; }
+.filter-group:last-of-type { border-bottom: 0; }
+
+.filter-group__heading {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.625rem 0;
+  background: none;
+  border: 0;
+  text-align: left;
+  color: #1f2d3d;
+}
+
+.filter-group__heading:focus { outline: 2px solid #9fb8d4; outline-offset: 2px; }
+
+.filter-group__name { font-weight: 600; font-size: 0.9375rem; }
+
+/* The per-group count: which group holds a value, without scrolling to find it. */
+.filter-group__count {
+  display: inline-block;
+  min-width: 1.25rem;
+  padding: 0 0.3125rem;
+  border-radius: 999px;
+  background: #2f6db5;
+  color: #fff;
+  font-size: 0.6875rem;
+  line-height: 1.25rem;
+  text-align: center;
+}
+
+/* Group-wide sparsity, so seven controls returning nothing reads as expected
+   rather than broken. */
+.filter-group__coverage {
+  color: #7b8794;
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+/* No height cap: an open group shows every field it has. */
+.filter-group__body { padding-bottom: 0.75rem; }
+
+.filter-field { margin-bottom: 0.75rem; }
+
+.filter-field__label {
+  display: block;
+  margin-bottom: 0.1875rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #4a5668;
+  text-transform: none;
+}
+
+/* A From/to pair needs about a third more room than a select -- that is what
+   the registry's span of 4 buys. Inside it the two inputs share the space. */
+.filter-field__range { display: flex; gap: 0.375rem; }
+.filter-field__range .form-control { min-width: 0; }
+
+.filter-field__toggle { padding-top: 0.25rem; }
+
+.filter-field__chips { display: flex; flex-wrap: wrap; gap: 0.375rem; }
+
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3125rem;
+  margin: 0;
+  padding: 0.1875rem 0.5rem;
+  border: 1px solid #d4dae2;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.filter-chip--on { border-color: #2f6db5; background: #eaf2fb; color: #1d4b80; }
+
+/* A filter with no production source ships visible but disabled, with the
+   reason. A greyed control that says why reads as a roadmap; an absent one
+   reads as a bug. */
+.filter-field--disabled { opacity: 0.6; }
+.filter-field--disabled .filter-field__label { color: #8894a3; }
+
+.filter-field__note {
+  display: block;
+  margin-top: 0.1875rem;
+  color: #7b8794;
+  font-size: 0.6875rem;
+  line-height: 1.35;
+}
+
+.filter-drawer__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #eef0f3;
+}
+
+/* Revealed columns: the table says WHY each row qualified. */
+.revealed-col { white-space: nowrap; }
+.revealed-col__sort { color: inherit; text-decoration: underline dotted; }
+
+/* The cap dropped a column and has to say so -- a silent truncation reads as
+   "covered everything". */
+.revealed-columns-notice {
+  font-size: 0.8125rem;
+  color: #7a5b17;
+  background: #fdf6e3;
+  border: 1px solid #f0e2bb;
+  border-radius: 4px;
+  padding: 0.375rem 0.625rem;
+}
+
+
+/* ==========================================================================
+   EXSTNGIMPL-321 PR3 -- saved views.
+
+   A chip row under the tabs, deliberately not more tabs: a tab means scope, a
+   view means question. The share/pin controls sit inside the chip so the two
+   verbs stay visibly attached to the thing they act on.
+   ========================================================================== */
+
+.saved-views {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.saved-views__label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #7b8794;
+}
+
+.saved-views__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.saved-view-chip {
+  display: inline-flex;
+  align-items: stretch;
+  border: 1px solid #c9d4e3;
+  border-radius: 999px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.saved-view-chip__apply {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.625rem;
+  color: #24405e;
+  font-size: 0.8125rem;
+  text-decoration: none;
+}
+
+.saved-view-chip__apply:hover { background: #f4f8fd; text-decoration: none; }
+
+/* Row counts on every view, per Salvador. Computed per request, because the
+   number genuinely differs per viewer once role scope exists. */
+.saved-view-chip__count {
+  display: inline-block;
+  min-width: 1.25rem;
+  padding: 0 0.3125rem;
+  border-radius: 999px;
+  background: #eef2f7;
+  color: #4a5668;
+  font-size: 0.6875rem;
+  line-height: 1.125rem;
+  text-align: center;
+}
+
+.saved-view-chip__form { display: inline-flex; margin: 0; }
+
+.saved-view-chip__btn {
+  border: 0;
+  border-left: 1px solid #e3e9f0;
+  background: none;
+  padding: 0 0.4375rem;
+  color: #7b8794;
+  font-size: 0.6875rem;
+  line-height: 1;
+}
+
+.saved-view-chip__btn:hover { background: #f0f4f9; color: #24405e; }
+
+.saved-view-chip__btn--x { font-size: 1rem; }
+
+/* The library: shared views nobody has pinned yet. Separated so a share never
+   lands on another rep's row uninvited. */
+.saved-views__library {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.saved-views__library-label {
+  font-size: 0.6875rem;
+  color: #9aa5b1;
+}
+
+.saved-view-pin {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3125rem;
+  padding: 0.1875rem 0.5rem;
+  border: 1px dashed #c9d4e3;
+  border-radius: 999px;
+  background: #fff;
+  color: #4a5668;
+  font-size: 0.8125rem;
+}
+
+.saved-view-pin:hover { border-style: solid; background: #f4f8fd; color: #24405e; }
+
+.saved-view-pin__owner { color: #9aa5b1; font-size: 0.6875rem; }
+
+/* Saving from inside the drawer. */
+.filter-drawer__save {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #eef0f3;
+}
+
+.filter-drawer__save-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.filter-drawer__save-row .form-control { max-width: 18rem; }
+
+/* ---------------------------------------------------------------------------
+   EXSTNGIMPL-303 -- the DSCR portfolio table on the client record.
+
+   Lifted from the record mock supplied with the ticket, so the portal and the
+   mock describe a door the same way: a numbered chip, the street in bold with
+   the locality under it, and the coverage ratio coloured because that one
+   figure is what the rep scans the column for.
+   --------------------------------------------------------------------------- */
+
+.portfolio-table td {
+  vertical-align: middle;
+}
+
+.portfolio-table .pf-n {
+  display: inline-block;
+  min-width: 20px;
+  height: 20px;
+  line-height: 20px;
+  text-align: center;
+  border-radius: 50%;
+  background: #e6f3ff;
+  color: #0078e7;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.pf-ct {
+  color: #8a93a2;
+  font-size: 0.78rem;
+}
+
+/* A property the product cannot lend on. Greyed rather than hidden: the rep
+   needs to see what the DSCR figures above it are NOT describing. */
+.pf-excluded td {
+  background: #f6f5f7;
+  color: #8a93a2;
+}
+
+.pf-flag {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fff6e3;
+  color: #9a6b00;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.pf-flag.ok {
+  background: #e6f7ef;
+  color: #157a48;
+}
+
+/* Green clears the coverage floor, red does not. The floor itself is a
+   pricing input this page does not hold yet, so nothing renders .dscr-no
+   until it does -- see EXSTNGIMPL-303's eligibility section. */
+.dscr-yes {
+  color: #157a48;
+  font-weight: 700;
+}
+
+.dscr-no {
+  color: #c62222;
+  font-weight: 700;
+}
+
+/* EXSTNGIMPL-303 review: a ratio that covers only some of the doors is not a
+   verdict on the portfolio, so it gets neither colour. Red read as "fails",
+   which is a claim we cannot make either. Same weight as the other two, so
+   the figure still reads as the figure. */
+.dscr-partial {
+  color: #6b7280;
+  font-weight: 700;
+}
+
+/* ---------------------------------------------------------------------------
+   EXSTNGIMPL-303 -- the second track: the cash-out programs the primary
+   residence can take, since it cannot sit on a DSCR loan.
+
+   Taken from the record mock supplied with the ticket. Note .sc-cash is
+   scoped to .portfolio-table as well as .scenario-table: the mock's own CSS
+   scopes it to .scenario-table only, while its markup uses the class inside a
+   .portfolio-table, so the cash column never actually renders blue there.
+   Scoped to both here, so the class does what the markup asks for.
+   --------------------------------------------------------------------------- */
+
+.portfolio-table tr.sc-recommended td,
+.scenario-table tr.sc-recommended td {
+  background: #f1f8ff;
+}
+
+.portfolio-table .sc-cash,
+.scenario-table .sc-cash {
+  color: #0078e7;
+  font-weight: 700;
+}
+
+/* The recommended-row chip, in the blue the rest of the record uses for a
+   figure worth reading first. */
+.pf-flag.rec {
+  background: #e6f3ff;
+  color: #0078e7;
+}
+
+/* Eligibility pills. "received" is the amber middle state -- eligible but not
+   advised -- and "missing" is kept for a program that is ruled out, which
+   nothing renders yet. */
+.doc-st {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.doc-st.verified {
+  background: #e6f7ef;
+  color: #157a48;
+}
+
+.doc-st.received {
+  background: #fff6e3;
+  color: #9a6b00;
+}
+
+.doc-st.missing {
+  background: #ffecec;
+  color: #c62222;
+}
+
+/* The constraint column carries a sentence, not a figure, so it wraps and
+   keeps a readable measure instead of being squeezed by the numeric columns. */
+.scenario-table .sc-bind {
+  white-space: normal;
+  font-size: 0.78rem;
+  color: #5a6373;
+  min-width: 260px;
+}

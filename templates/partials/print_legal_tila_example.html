@@ -1,0 +1,7 @@
+{% comment %}
+EXSTNGIMPL-389. The TILA example sentences on the legal page, shared by
+pdf_book.html and partials/short_book/legal_disclosure_page.html. Figures come
+from `tila_example` (sales_app/tila_example.py, set in prepare_book_context);
+never type a rate, APR or payment here. Include with part="apr", "points" or
+"payment".
+{% endcomment %}{% if part == "apr" %}Annual Percentage Rate (APR): The advertised interest rate of {{ tila_example.rate_display }} reflects the cost of the loan with prepaid finance charges of {{ tila_example.finance_charge_percent }}% of the loan amount. The Annual Percentage Rate (APR), which includes the interest rate and applicable fees, is {{ tila_example.apr_display }}.{% elif part == "points" %}The advertised rate of {{ tila_example.rate_display }} assumes prepaid finance charges (closing costs) of {{ tila_example.finance_charge_percent }}% of the loan amount.{% elif part == "payment" %}A {{ tila_example.loan_amount_display }} loan with a {{ tila_example.term_years }}-year fixed rate of {{ tila_example.rate_display }} ({{ tila_example.apr_display }} APR) would result in {{ tila_example.term_months }} monthly payments of {{ tila_example.payment_display }}, excluding taxes and insurance.{% endif %}

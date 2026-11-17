@@ -1,0 +1,110 @@
+{% load static %}
+{% load humanize %}
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Review Queue</title>
+        <link rel="stylesheet"
+              href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css">
+        <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+        <link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}">
+    </head>
+    <body>
+        <nav class="navbar navbar-expand-md navbar-light bg-light">
+            <a class="navbar-brand" href="{% url 'user_list' %}">GoodLoan Sales Portal</a>
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav ml-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'user_list' %}">User List</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'add_new_client' %}">Add New Client</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="{% url 'review_queue' %}">Review Queue</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'logout' %}">Logout</a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+
+        <div class="container-fluid mt-4">
+            <h4>Review Queue</h4>
+            <p class="text-muted">
+                Clients the customer dashboard will not let in. Each row is the
+                financial_status record the dashboard actually reads &mdash; the
+                client's oldest &mdash; so this list is what they experience, not
+                what our best record says.
+            </p>
+
+            <form method="get" class="form-inline mb-3">
+                <label class="mr-2" for="reason">Reason</label>
+                <select class="form-control mr-2" id="reason" name="reason"
+                        onchange="this.form.submit()">
+                    <option value="">All reasons</option>
+                    {% for code, label in reason_choices %}
+                        <option value="{{ code }}"
+                                {% if code == reason %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+                <noscript><button type="submit" class="btn btn-secondary">Filter</button></noscript>
+            </form>
+
+            {% if page.object_list %}
+                <p class="text-muted">
+                    {{ total|intcomma }} client{{ total|pluralize }} flagged.
+                </p>
+                <table class="table table-sm table-hover">
+                    <thead>
+                        <tr>
+                            <th scope="col">Client</th>
+                            <th scope="col">Address</th>
+                            <th scope="col">Why</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in page.object_list %}
+                            <tr>
+                                <td>
+                                    <a href="{% url 'user_detail' item.status.user_id %}">
+                                        {{ item.status.user.first_name }}
+                                        {{ item.status.user.last_name }}
+                                    </a>
+                                </td>
+                                <td>
+                                    {% if item.status.user.address %}
+                                        {{ item.status.user.address }},
+                                        {{ item.status.user.city }}
+                                        {{ item.status.user.state }}
+                                    {% else %}
+                                        &mdash;
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% for label in item.labels %}
+                                        <span class="badge badge-warning">{{ label }}</span>
+                                    {% endfor %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+                {% include "pagination.html" with page_obj=page %}
+            {% else %}
+                <div class="alert alert-success">
+                    Nothing to review{% if reason %} for that reason{% endif %}.
+                </div>
+                <p class="text-muted">
+                    An empty queue can also mean the pipeline has not run since
+                    the review flags shipped &mdash; rows loaded before then hold
+                    NULL, which means &ldquo;never evaluated&rdquo;, not
+                    &ldquo;clean&rdquo;.
+                </p>
+            {% endif %}
+        </div>
+    </body>
+</html>

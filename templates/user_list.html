@@ -1,0 +1,715 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>User List</title>
+        <!-- Bootstrap CSS -->
+        <link rel="stylesheet"
+              href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css">
+        <!-- Custom CSS -->
+        <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+        <link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}">
+        <style>
+            #user-row-context-menu {
+                display: none;
+                position: fixed;
+                z-index: 1060;
+                min-width: 12rem;
+            }
+            #user-row-context-menu.is-open {
+                display: block;
+            }
+        </style>
+    </head>
+    <body>
+        <nav class="navbar navbar-expand-md navbar-light bg-light">
+            <a class="navbar-brand" href="/">GoodLoan Sales Portal</a>
+            <!-- Navbar Toggler Button -->
+            <button class="navbar-toggler"
+                    type="button"
+                    data-toggle="collapse"
+                    data-target="#navbarNav"
+                    aria-controls="navbarNav"
+                    aria-expanded="false"
+                    aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <!-- Navbar Links -->
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ml-auto">
+                    {% if perms.auth_app.can_access_bulk_pdf_generation %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'bulk_pdf_generation' %}">Bulk PDF Generation</a>
+                    </li>
+                    {% endif %}
+                    {% if perms.auth_app.can_manage_dnc %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'dnc_list' %}">Do Not Call List</a>
+                    </li>
+                    {% endif %}
+                    {% if perms.auth_app.can_manage_base_rates %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'base_rates' %}">Base Rates</a>
+                    </li>
+                    {% endif %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'review_queue' %}">Review Queue</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'logout' %}">Logout</a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+        <!-- Main Content -->
+        <div class="container">
+            {% if request.user.is_authenticated %}
+                <p class="lead">Welcome back, {{ request.user.first_name }}. Great to see you again!</p>
+            {% endif %}
+            <h1 class="my-4">GoodLoan Clients</h1>
+            
+            <!-- Client Tabs -->
+            <div class="mb-4">
+                <ul class="nav nav-tabs" id="clientTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link {% if show_favorites %}active{% endif %}" 
+                           id="my-clients-tab" 
+                           href="{% url 'user_list' %}?favorites=true{% if request.GET.state %}&state={{ request.GET.state }}{% endif %}{% if request.GET.level %}&level={{ request.GET.level }}{% endif %}" 
+                           role="tab" 
+                           aria-controls="my-clients" 
+                           aria-selected="{% if show_favorites %}true{% else %}false{% endif %}">
+                           <img src="{% static 'images/icons/heart.svg' %}" width="16" alt="Favorite" style="margin-top: -2px;"> My Clients
+                        </a>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link {% if not show_favorites %}active{% endif %}" 
+                           id="all-clients-tab" 
+                           href="{% url 'user_list' %}{% if request.GET.q %}?q={{ request.GET.q }}{% endif %}{% if request.GET.state %}{% if request.GET.q %}&{% else %}?{% endif %}state={{ request.GET.state }}{% endif %}{% if request.GET.level %}{% if request.GET.q or request.GET.state %}&{% else %}?{% endif %}level={{ request.GET.level }}{% endif %}" 
+                           role="tab" 
+                           aria-controls="all-clients" 
+                           aria-selected="{% if not show_favorites %}true{% else %}false{% endif %}">
+                            All Clients
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="d-flex justify-content-between align-items-end mb-4">
+                <!-- Search and Filters -->
+                <form method="get" action="{% url 'user_list' %}" class="form-inline search-user-form align-items-end">
+                    {% if show_favorites %}<input type="hidden" name="favorites" value="true">{% endif %}
+                    {% if request.GET.sort %}<input type="hidden" name="sort" value="{{ request.GET.sort }}">{% endif %}
+                    <div>
+                        <label for="q" class="justify-content-start">Search Client</label>
+                        <input type="text"
+                        name="q"
+                        class="form-control mr-2 mb-2"
+                        placeholder="Search by name, phone, email or address..."
+                        value="{{ request.GET.q }}">
+                    </div>
+                    {% comment %}
+                    EXSTNGIMPL-321: State moved into the drawer (Borrower group).
+                    The row could not hold a fourth control, let alone the new
+                    "More filters" button, and the ticket is explicit that State
+                    is what moves. The `state` GET parameter is unchanged, so
+                    existing links and bookmarks keep working.
+                    {% endcomment %}
+
+                    <div>
+                        <label for="level" class="justify-content-start">Type</label>
+                        <select name="level" class="form-control mr-2 mb-2">
+                            <option value="">All Client Types</option>
+                            {% for level in levels %}
+                                <option value="{{ level.value }}"
+                                        {% if level.value|stringformat:"s" == level_filter|stringformat:"s" %}selected{% endif %}>
+                                    {{ level.display }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-modern mb-2">
+                        <img src="{% static 'images/search.svg' %}"
+                            alt="Search"
+                            class="btn-icon mr-2">
+                        <span class="btn-text">Search</span>
+                    </button>
+
+                    {% comment %}
+                    The badge shows the NUMBER, not "2 active" -- worth ~45px on a
+                    control sharing a row with the search box and Type.
+                    {% endcomment %}
+                    <button type="button"
+                            class="btn btn-outline-secondary btn-modern mb-2 ml-2"
+                            data-toggle="collapse"
+                            data-target="#clientFilterDrawer"
+                            aria-expanded="{% if drawer_open %}true{% else %}false{% endif %}"
+                            aria-controls="clientFilterDrawer"
+                            data-active-filter-count="{{ filter_active_count }}">
+                        <span class="btn-text">More filters</span>
+                        {% if filter_active_count %}
+                            <span class="badge badge-primary ml-1">{{ filter_active_count }}</span>
+                        {% endif %}
+                    </button>
+                </form>
+
+                <a href="{% url 'add_new_client' %}" class="btn btn-primary btn-modern mb-2">
+                    <img src="{% static 'images/circle-plus.svg' %}"
+                        alt="Add Client"
+                        class="btn-icon mr-2">
+                    <span class="btn-text">Add Client</span>
+                </a>
+                <a href="{% url 'quick_register' %}" class="btn btn-outline-primary btn-modern mb-2 ml-2">
+                    <span class="btn-text">Quick Register</span>
+                </a>
+            </div>
+
+            {% include "partials/saved_views.html" %}
+
+            {% include "partials/filter_drawer.html" %}
+
+            {% if revealed_dropped %}
+                {% comment %}
+                The cap dropped a column. Say so: a silent truncation reads as
+                "covered everything", and the drawer is still the record of
+                everything that was asked.
+                {% endcomment %}
+                <p class="revealed-columns-notice mb-2">
+                    {{ revealed_dropped }} filtered field{{ revealed_dropped|pluralize }}
+                    not shown as a column &mdash; open <strong>More filters</strong> to see every value in play.
+                </p>
+            {% endif %}
+
+            <div class="sort-by mb-3">
+                <span class="sort-by__label">Sort by</span>
+                <div class="sort-by__chips">
+                    {% for opt in sort_options %}
+                    <a href="{{ opt.url }}"
+                       class="sort-chip {% if opt.selected %}sort-chip--selected{% endif %}"
+                       aria-pressed="{% if opt.selected %}true{% else %}false{% endif %}"
+                       title="{% if opt.selected %}Remove this sort{% else %}Add this sort{% endif %}">
+                        <span class="sort-chip__icon" aria-hidden="true">
+                            {% if opt.selected %}
+                            <svg class="sort-chip__check" width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M10 3L4.5 8.5L2 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            {% else %}
+                            <span class="sort-chip__circle"></span>
+                            {% endif %}
+                        </span>
+                        <span class="sort-chip__label">{{ opt.label }}</span>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            {% if q %}
+                <!-- Display exact matches -->
+                {% if exact_page_obj and exact_page_obj|length > 0 %}
+                    <div class="mb-3">
+                        <p class="text-success font-weight-bold mb-2">
+                            Exact matches for "{{ q }}" ({{ exact_page_obj.paginator.count }} total)
+                        </p>
+                        <!-- User Table -->
+                        <table class="table table-hover user-table">
+                            <thead>
+                            <tr>
+                                {% if request.GET.sort %}
+                                <th scope="col" class="border-0">Name</th>
+                                <th scope="col" class="border-0">City</th>
+                                <th scope="col" class="border-0">State</th>
+                                <th scope="col" class="border-0">Phone Number</th>
+                                <th scope="col" class="border-0">Savings</th>
+                                <th scope="col" class="border-0">Accounts</th>
+                                <th scope="col" class="border-0">FICO</th>
+                                <th scope="col" class="border-0">Utilization</th>
+                                <th scope="col" class="border-0">Non-Mortgage</th>
+                                <th scope="col" class="border-0">High CC Debt</th>
+                                {% else %}
+                                <th scope="col" class="border-0">Name</th>
+                                <th scope="col" class="border-0">Address</th>
+                                <th scope="col" class="border-0">City</th>
+                                <th scope="col" class="border-0">State</th>
+                                <th scope="col" class="border-0">Email</th>
+                                <th scope="col" class="border-0">Phone Number</th>
+                                <th scope="col" class="border-0">Loan Type</th>
+                                {% endif %}
+                                {% for col in revealed_columns %}
+                                <th scope="col" class="border-0 revealed-col">
+                                    {% if col.sort_key %}
+                                    {# chips and columns are one system: this header toggles the chip that ranks the same metric #}
+                                    <a href="?{{ request.GET.urlencode }}&sort={{ col.sort_key }}" class="revealed-col__sort">{{ col.label }}</a>
+                                    {% else %}
+                                    {{ col.label }}
+                                    {% endif %}
+                                </th>
+                                {% endfor %}
+                            </tr>
+                            </thead>
+                            <tbody class="bg-white">
+                            {% for user in exact_page_obj %}
+                                {% if request.GET.sort %}
+                                {% include "user_table_row_sort.html" with user=user %}
+                                {% else %}
+                                {% include "user_table_row.html" with user=user %}
+                                {% endif %}
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                        
+                        <!-- Exact matches pagination -->
+                        {% if exact_page_obj.paginator.num_pages > 1 %}
+                        <nav aria-label="Exact matches pagination" class="mt-3">
+                            <ul class="pagination justify-content-center">
+                                <!-- First page -->
+                                <li class="page-item{% if not exact_page_obj.has_previous %} disabled{% endif %}">
+                                    <a class="page-link"
+                                       href="{% if exact_page_obj.has_previous %}?exact_page=1{% for key,value in request.GET.items %}{% if key != 'exact_page' and key != 'close_page' and key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}{% else %}#{% endif %}"
+                                       aria-label="First"
+                                       {% if not exact_page_obj.has_previous %} tabindex="-1" aria-disabled="true"{% endif %}>&laquo;</a>
+                                </li>
+                                <!-- Previous page -->
+                                <li class="page-item{% if not exact_page_obj.has_previous %} disabled{% endif %}">
+                                    <a class="page-link"
+                                       href="{% if exact_page_obj.has_previous %}?exact_page={{ exact_page_obj.previous_page_number }}{% for key,value in request.GET.items %}{% if key != 'exact_page' and key != 'close_page' and key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}{% else %}#{% endif %}"
+                                       aria-label="Previous"
+                                       {% if not exact_page_obj.has_previous %} tabindex="-1" aria-disabled="true"{% endif %}>&lsaquo;</a>
+                                </li>
+
+                                <!-- Page numbers with smart range -->
+                                {% with ''|center:exact_page_obj.paginator.num_pages as range %}
+                                {% for _ in range %}
+                                    {% with forloop.counter as num %}
+                                        {% if num == exact_page_obj.number %}
+                                            <!-- Current page -->
+                                            <li class="page-item active">
+                                                <span class="page-link">{{ num }}</span>
+                                            </li>
+                                        {% elif num <= 3 or num >= exact_page_obj.paginator.num_pages|add:"-2" or num >= exact_page_obj.number|add:"-2" and num <= exact_page_obj.number|add:"2" %}
+                                            <!-- Show first 3 pages, last 3 pages, and 2 pages around current page -->
+                                            <li class="page-item">
+                                                <a class="page-link"
+                                                   href="?exact_page={{ num }}{% for key,value in request.GET.items %}{% if key != 'exact_page' and key != 'close_page' and key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">{{ num }}</a>
+                                            </li>
+                                        {% elif num == 4 and exact_page_obj.number > 6 or num == exact_page_obj.paginator.num_pages|add:"-3" and exact_page_obj.number < exact_page_obj.paginator.num_pages|add:"-5" %}
+                                            <!-- Show ellipsis when there are gaps -->
+                                            <li class="page-item disabled">
+                                                <span class="page-link">...</span>
+                                            </li>
+                                        {% endif %}
+                                    {% endwith %}
+                                {% endfor %}
+                                {% endwith %}
+
+                                <!-- Next page -->
+                                <li class="page-item{% if not exact_page_obj.has_next %} disabled{% endif %}">
+                                    <a class="page-link"
+                                       href="{% if exact_page_obj.has_next %}?exact_page={{ exact_page_obj.next_page_number }}{% for key,value in request.GET.items %}{% if key != 'exact_page' and key != 'close_page' and key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}{% else %}#{% endif %}"
+                                       aria-label="Next"
+                                       {% if not exact_page_obj.has_next %} tabindex="-1" aria-disabled="true"{% endif %}>&rsaquo;</a>
+                                </li>
+                                <!-- Last page -->
+                                <li class="page-item{% if not exact_page_obj.has_next %} disabled{% endif %}">
+                                    <a class="page-link"
+                                       href="{% if exact_page_obj.has_next %}?exact_page={{ exact_page_obj.paginator.num_pages }}{% for key,value in request.GET.items %}{% if key != 'exact_page' and key != 'close_page' and key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}{% else %}#{% endif %}"
+                                       aria-label="Last"
+                                       {% if not exact_page_obj.has_next %} tabindex="-1" aria-disabled="true"{% endif %}>&raquo;</a>
+                                </li>
+                            </ul>
+                        </nav>
+                        {% endif %}
+                    </div>
+                {% endif %}
+
+                <!-- Display close matches -->
+                {% if close_page_obj and close_page_obj|length > 0 %}
+                    <div class="mb-3">
+                        <p class="text-info font-weight-bold mb-2">
+                            Close matches for "{{ q }}" ({{ close_page_obj.paginator.count }} total)
+                        </p>
+                        <!-- User Table -->
+                        <table class="table table-hover user-table">
+                            <thead>
+                            <tr>
+                                {% if request.GET.sort %}
+                                <th scope="col" class="border-0">Name</th>
+                                <th scope="col" class="border-0">City</th>
+                                <th scope="col" class="border-0">State</th>
+                                <th scope="col" class="border-0">Phone Number</th>
+                                <th scope="col" class="border-0">Savings</th>
+                                <th scope="col" class="border-0">Accounts</th>
+                                <th scope="col" class="border-0">FICO</th>
+                                <th scope="col" class="border-0">Utilization</th>
+                                <th scope="col" class="border-0">Non-Mortgage</th>
+                                <th scope="col" class="border-0">High CC Debt</th>
+                                {% else %}
+                                <th scope="col" class="border-0">Name</th>
+                                <th scope="col" class="border-0">Address</th>
+                                <th scope="col" class="border-0">City</th>
+                                <th scope="col" class="border-0">State</th>
+                                <th scope="col" class="border-0">Email</th>
+                                <th scope="col" class="border-0">Phone Number</th>
+                                <th scope="col" class="border-0">Loan Type</th>
+                                {% endif %}
+                                {% for col in revealed_columns %}
+                                <th scope="col" class="border-0 revealed-col">
+                                    {% if col.sort_key %}
+                                    {# chips and columns are one system: this header toggles the chip that ranks the same metric #}
+                                    <a href="?{{ request.GET.urlencode }}&sort={{ col.sort_key }}" class="revealed-col__sort">{{ col.label }}</a>
+                                    {% else %}
+                                    {{ col.label }}
+                                    {% endif %}
+                                </th>
+                                {% endfor %}
+                            </tr>
+                            </thead>
+                            <tbody class="bg-white">
+                            {% for user in close_page_obj %}
+                                {% if request.GET.sort %}
+                                {% include "user_table_row_sort.html" with user=user %}
+                                {% else %}
+                                {% include "user_table_row.html" with user=user %}
+                                {% endif %}
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                        
+                        <!-- Close matches pagination -->
+                        {% if close_page_obj.paginator.num_pages > 1 %}
+                        <nav aria-label="Close matches pagination" class="mt-3">
+                            <ul class="pagination justify-content-center">
+                                <!-- First page -->
+                                <li class="page-item{% if not close_page_obj.has_previous %} disabled{% endif %}">
+                                    <a class="page-link"
+                                       href="{% if close_page_obj.has_previous %}?close_page=1{% for key,value in request.GET.items %}{% if key != 'exact_page' and key != 'close_page' and key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}{% else %}#{% endif %}"
+                                       aria-label="First"
+                                       {% if not close_page_obj.has_previous %} tabindex="-1" aria-disabled="true"{% endif %}>&laquo;</a>
+                                </li>
+                                <!-- Previous page -->
+                                <li class="page-item{% if not close_page_obj.has_previous %} disabled{% endif %}">
+                                    <a class="page-link"
+                                       href="{% if close_page_obj.has_previous %}?close_page={{ close_page_obj.previous_page_number }}{% for key,value in request.GET.items %}{% if key != 'exact_page' and key != 'close_page' and key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}{% else %}#{% endif %}"
+                                       aria-label="Previous"
+                                       {% if not close_page_obj.has_previous %} tabindex="-1" aria-disabled="true"{% endif %}>&lsaquo;</a>
+                                </li>
+
+                                <!-- Page numbers with smart range -->
+                                {% with ''|center:close_page_obj.paginator.num_pages as range %}
+                                {% for _ in range %}
+                                    {% with forloop.counter as num %}
+                                        {% if num == close_page_obj.number %}
+                                            <!-- Current page -->
+                                            <li class="page-item active">
+                                                <span class="page-link">{{ num }}</span>
+                                            </li>
+                                        {% elif num <= 3 or num >= close_page_obj.paginator.num_pages|add:"-2" or num >= close_page_obj.number|add:"-2" and num <= close_page_obj.number|add:"2" %}
+                                            <!-- Show first 3 pages, last 3 pages, and 2 pages around current page -->
+                                            <li class="page-item">
+                                                <a class="page-link"
+                                                   href="?close_page={{ num }}{% for key,value in request.GET.items %}{% if key != 'exact_page' and key != 'close_page' and key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">{{ num }}</a>
+                                            </li>
+                                        {% elif num == 4 and close_page_obj.number > 6 or num == close_page_obj.paginator.num_pages|add:"-3" and close_page_obj.number < close_page_obj.paginator.num_pages|add:"-5" %}
+                                            <!-- Show ellipsis when there are gaps -->
+                                            <li class="page-item disabled">
+                                                <span class="page-link">...</span>
+                                            </li>
+                                        {% endif %}
+                                    {% endwith %}
+                                {% endfor %}
+                                {% endwith %}
+
+                                <!-- Next page -->
+                                <li class="page-item{% if not close_page_obj.has_next %} disabled{% endif %}">
+                                    <a class="page-link"
+                                       href="{% if close_page_obj.has_next %}?close_page={{ close_page_obj.next_page_number }}{% for key,value in request.GET.items %}{% if key != 'exact_page' and key != 'close_page' and key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}{% else %}#{% endif %}"
+                                       aria-label="Next"
+                                       {% if not close_page_obj.has_next %} tabindex="-1" aria-disabled="true"{% endif %}>&rsaquo;</a>
+                                </li>
+                                <!-- Last page -->
+                                <li class="page-item{% if not close_page_obj.has_next %} disabled{% endif %}">
+                                    <a class="page-link"
+                                       href="{% if close_page_obj.has_next %}?close_page={{ close_page_obj.paginator.num_pages }}{% for key,value in request.GET.items %}{% if key != 'exact_page' and key != 'close_page' and key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}{% else %}#{% endif %}"
+                                       aria-label="Last"
+                                       {% if not close_page_obj.has_next %} tabindex="-1" aria-disabled="true"{% endif %}>&raquo;</a>
+                                </li>
+                            </ul>
+                        </nav>
+                        {% endif %}
+                    </div>
+                {% endif %}
+
+                <!-- Display other results (fuzzy matches) -->
+                {% if fuzzy_page_obj and fuzzy_page_obj|length > 0 %}
+                    <div class="mb-3">
+                        <p class="text-warning font-weight-bold mb-2">
+                            {% if is_email_search %}
+                                Other email matches for "{{ q }}" ({{ fuzzy_page_obj.paginator.count }} total)
+                            {% elif is_phone_search %}
+                                Other phone matches for "{{ q }}" ({{ fuzzy_page_obj.paginator.count }} total)
+                            {% elif is_address_search %}
+                                Address matches for "{{ q }}" ({{ fuzzy_page_obj.paginator.count }} total)
+                            {% else %}
+                                Other matches for "{{ q }}" ({{ fuzzy_page_obj.paginator.count }} total)
+                            {% endif %}
+                        </p>
+                        <!-- User Table -->
+                        <table class="table table-hover user-table">
+                            <thead>
+                            <tr>
+                                {% if request.GET.sort %}
+                                <th scope="col" class="border-0">Name</th>
+                                <th scope="col" class="border-0">City</th>
+                                <th scope="col" class="border-0">State</th>
+                                <th scope="col" class="border-0">Phone Number</th>
+                                <th scope="col" class="border-0">Savings</th>
+                                <th scope="col" class="border-0">Accounts</th>
+                                <th scope="col" class="border-0">FICO</th>
+                                <th scope="col" class="border-0">Utilization</th>
+                                <th scope="col" class="border-0">Non-Mortgage</th>
+                                <th scope="col" class="border-0">High CC Debt</th>
+                                {% else %}
+                                <th scope="col" class="border-0">Name</th>
+                                <th scope="col" class="border-0">Address</th>
+                                <th scope="col" class="border-0">City</th>
+                                <th scope="col" class="border-0">State</th>
+                                <th scope="col" class="border-0">Email</th>
+                                <th scope="col" class="border-0">Phone Number</th>
+                                <th scope="col" class="border-0">Loan Type</th>
+                                {% endif %}
+                                {% for col in revealed_columns %}
+                                <th scope="col" class="border-0 revealed-col">
+                                    {% if col.sort_key %}
+                                    {# chips and columns are one system: this header toggles the chip that ranks the same metric #}
+                                    <a href="?{{ request.GET.urlencode }}&sort={{ col.sort_key }}" class="revealed-col__sort">{{ col.label }}</a>
+                                    {% else %}
+                                    {{ col.label }}
+                                    {% endif %}
+                                </th>
+                                {% endfor %}
+                            </tr>
+                            </thead>
+                            <tbody class="bg-white">
+                            {% for user in fuzzy_page_obj %}
+                                {% if request.GET.sort %}
+                                {% include "user_table_row_sort.html" with user=user %}
+                                {% else %}
+                                {% include "user_table_row.html" with user=user %}
+                                {% endif %}
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                        
+                        <!-- Fuzzy matches pagination -->
+                        {% if fuzzy_page_obj.paginator.num_pages > 1 %}
+                        <nav aria-label="Fuzzy matches pagination" class="mt-3">
+                            <ul class="pagination justify-content-center">
+                                <!-- First page -->
+                                <li class="page-item{% if not fuzzy_page_obj.has_previous %} disabled{% endif %}">
+                                    <a class="page-link"
+                                       href="{% if fuzzy_page_obj.has_previous %}?page=1{% for key,value in request.GET.items %}{% if key != 'exact_page' and key != 'close_page' and key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}{% else %}#{% endif %}"
+                                       aria-label="First"
+                                       {% if not fuzzy_page_obj.has_previous %} tabindex="-1" aria-disabled="true"{% endif %}>&laquo;</a>
+                                </li>
+                                <!-- Previous page -->
+                                <li class="page-item{% if not fuzzy_page_obj.has_previous %} disabled{% endif %}">
+                                    <a class="page-link"
+                                       href="{% if fuzzy_page_obj.has_previous %}?page={{ fuzzy_page_obj.previous_page_number }}{% for key,value in request.GET.items %}{% if key != 'exact_page' and key != 'close_page' and key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}{% else %}#{% endif %}"
+                                       aria-label="Previous"
+                                       {% if not fuzzy_page_obj.has_next %} tabindex="-1" aria-disabled="true"{% endif %}>&lsaquo;</a>
+                                </li>
+
+                                <!-- Page numbers with smart range -->
+                                {% with ''|center:fuzzy_page_obj.paginator.num_pages as range %}
+                                {% for _ in range %}
+                                    {% with forloop.counter as num %}
+                                        {% if num == fuzzy_page_obj.number %}
+                                            <!-- Current page -->
+                                            <li class="page-item active">
+                                                <span class="page-link">{{ num }}</span>
+                                            </li>
+                                        {% elif num <= 3 or num >= fuzzy_page_obj.paginator.num_pages|add:"-2" or num >= fuzzy_page_obj.number|add:"-2" and num <= fuzzy_page_obj.number|add:"2" %}
+                                            <!-- Show first 3 pages, last 3 pages, and 2 pages around current page -->
+                                            <li class="page-item">
+                                                <a class="page-link"
+                                                   href="?page={{ num }}{% for key,value in request.GET.items %}{% if key != 'exact_page' and key != 'close_page' and key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">{{ num }}</a>
+                                            </li>
+                                        {% elif num == 4 and fuzzy_page_obj.number > 6 or num == fuzzy_page_obj.paginator.num_pages|add:"-3" and fuzzy_page_obj.number < fuzzy_page_obj.paginator.num_pages|add:"-5" %}
+                                            <!-- Show ellipsis when there are gaps -->
+                                            <li class="page-item disabled">
+                                                <span class="page-link">...</span>
+                                            </li>
+                                        {% endif %}
+                                    {% endwith %}
+                                {% endfor %}
+                                {% endwith %}
+
+                                <!-- Next page -->
+                                <li class="page-item{% if not fuzzy_page_obj.has_next %} disabled{% endif %}">
+                                    <a class="page-link"
+                                       href="{% if fuzzy_page_obj.has_next %}?page={{ fuzzy_page_obj.next_page_number }}{% for key,value in request.GET.items %}{% if key != 'exact_page' and key != 'close_page' and key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}{% else %}#{% endif %}"
+                                       aria-label="Next"
+                                       {% if not fuzzy_page_obj.has_next %} tabindex="-1" aria-disabled="true"{% endif %}>&rsaquo;</a>
+                                </li>
+                                <!-- Last page -->
+                                <li class="page-item{% if not fuzzy_page_obj.has_next %} disabled{% endif %}">
+                                    <a class="page-link"
+                                       href="{% if fuzzy_page_obj.has_next %}?page={{ fuzzy_page_obj.paginator.num_pages }}{% for key,value in request.GET.items %}{% if key != 'exact_page' and key != 'close_page' and key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}{% else %}#{% endif %}"
+                                       aria-label="Last"
+                                       {% if not fuzzy_page_obj.has_next %} tabindex="-1" aria-disabled="true"{% endif %}>&raquo;</a>
+                                </li>
+                            </ul>
+                        </nav>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            {% else %}
+                <!-- No search query - show all users -->
+                {% if page_obj %}
+                    <!-- User Table -->
+                    <table class="table table-hover user-table">
+                        <thead>
+                        <tr>
+                            {% if request.GET.sort %}
+                            <th scope="col" class="border-0">Name</th>
+                            <th scope="col" class="border-0">City</th>
+                            <th scope="col" class="border-0">State</th>
+                            <th scope="col" class="border-0">Phone Number</th>
+                            <th scope="col" class="border-0">Savings</th>
+                            <th scope="col" class="border-0">Accounts</th>
+                            <th scope="col" class="border-0">FICO</th>
+                            <th scope="col" class="border-0">Utilization</th>
+                            <th scope="col" class="border-0">Non-Mortgage</th>
+                            <th scope="col" class="border-0">High CC Debt</th>
+                            {% else %}
+                            <th scope="col" class="border-0">Name</th>
+                            <th scope="col" class="border-0">Address</th>
+                            <th scope="col" class="border-0">City</th>
+                            <th scope="col" class="border-0">State</th>
+                            <th scope="col" class="border-0">Email</th>
+                            <th scope="col" class="border-0">Phone Number</th>
+                            <th scope="col" class="border-0">Loan Type</th>
+                            {% endif %}
+                            {% for col in revealed_columns %}
+                            <th scope="col" class="border-0 revealed-col">
+                                {% if col.sort_key %}
+                                <a href="?{{ request.GET.urlencode }}&sort={{ col.sort_key }}" class="revealed-col__sort">{{ col.label }}</a>
+                                {% else %}
+                                {{ col.label }}
+                                {% endif %}
+                            </th>
+                            {% endfor %}
+                        </tr>
+                        </thead>
+                        <tbody class="bg-white">
+                        {% for user in page_obj %}
+                            {% if request.GET.sort %}
+                            {% include "user_table_row_sort.html" with user=user %}
+                            {% else %}
+                            {% include "user_table_row.html" with user=user %}
+                            {% endif %}
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <!-- No results message -->
+                    <div class="text-center my-5">
+                        <p class="text-muted">No users found matching your criteria.</p>
+                    </div>
+                {% endif %}
+            {% endif %}
+           
+            <!-- Main pagination (only for non-search results) -->
+            {% if page_obj and not q %}
+                {% include "pagination.html" %}
+            {% endif %}
+        </div>
+        <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"
+                crossorigin="anonymous"></script>
+        <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"
+                crossorigin="anonymous"></script>
+        <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/js/bootstrap.min.js"
+                crossorigin="anonymous"></script>
+        
+        <div id="user-row-context-menu"
+             class="border bg-white shadow rounded py-1"
+             role="menu"
+             aria-hidden="true">
+            <button type="button"
+                    class="dropdown-item text-left border-0 bg-transparent w-100"
+                    role="menuitem"
+                    id="ctx-open-new-window">
+                Open in new window
+            </button>
+        </div>
+        
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                const menu = document.getElementById('user-row-context-menu');
+                const openNewWindowBtn = document.getElementById('ctx-open-new-window');
+                let contextHref = null;
+
+                function hideContextMenu() {
+                    menu.classList.remove('is-open');
+                    menu.setAttribute('aria-hidden', 'true');
+                    contextHref = null;
+                }
+
+                function showContextMenu(clientX, clientY, href) {
+                    contextHref = href;
+                    menu.style.left = clientX + 'px';
+                    menu.style.top = clientY + 'px';
+                    menu.classList.add('is-open');
+                    menu.setAttribute('aria-hidden', 'false');
+                }
+
+                document.querySelectorAll('.clickable-row').forEach(function(row) {
+                    row.addEventListener('click', function() {
+                        const href = this.getAttribute('data-href');
+                        if (href) {
+                            var w = window.open(href, '_blank');
+                            if (w) w.opener = null;
+                        }
+                    });
+                    row.addEventListener('contextmenu', function(e) {
+                        const href = this.getAttribute('data-href');
+                        if (!href) {
+                            return;
+                        }
+                        e.preventDefault();
+                        showContextMenu(e.clientX, e.clientY, href);
+                    });
+                });
+
+                openNewWindowBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    if (contextHref) {
+                        var w = window.open(contextHref, '_blank');
+                        if (w) w.opener = null;
+                    }
+                    hideContextMenu();
+                });
+
+                menu.addEventListener('mousedown', function(e) {
+                    e.stopPropagation();
+                });
+
+                document.addEventListener('click', function(e) {
+                    if (!menu.classList.contains('is-open')) {
+                        return;
+                    }
+                    if (!menu.contains(e.target)) {
+                        hideContextMenu();
+                    }
+                });
+
+                document.addEventListener('keydown', function(e) {
+                    if (e.key === 'Escape') {
+                        hideContextMenu();
+                    }
+                });
+
+                window.addEventListener('scroll', hideContextMenu, true);
+            });
+        </script>
+    </body>
+</html>

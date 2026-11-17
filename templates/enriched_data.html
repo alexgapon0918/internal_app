@@ -1,0 +1,140 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Personal Records - {{ user.first_name }} {{ user.last_name }}</title>
+        <link rel="stylesheet"
+              href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css">
+        <link rel="stylesheet"
+              href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+        <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+        <style>
+            .card-header {
+                background-color: #f8f9fa;
+                cursor: pointer;
+            }
+            .list-group-item {
+                border: none;
+            }
+            .fa-icon {
+                margin-right: 10px;
+            }
+        </style>
+    </head>
+    <body>
+        <nav class="navbar navbar-expand-md navbar-light bg-light">
+            <a class="navbar-brand" href="/">GoodLoan Sales Portal</a>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ml-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'user_detail' user.user_id %}">« Back to User Details</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'logout' %}">Logout</a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+        <div class="container mt-4">
+            <h2 class="mb-4">Personal Records for {{ user.first_name }} {{ user.last_name }}</h2>
+            <div class="card mb-3">
+                <div class="card-header">
+                    <i class="fas fa-user fa-icon"></i><strong>Personal Information</strong>
+                </div>
+                <div class="card-body">
+                    <p>
+                        <strong>Name:</strong> {{ person_data.name.firstName }} {{ person_data.name.middleName }} {{ person_data.name.lastName }}
+                    </p>
+                    <p>
+                        <strong>Age:</strong> {{ person_data.age }}
+                    </p>
+                </div>
+            </div>
+            <div class="card mb-3">
+                <div class="card-header"
+                     data-toggle="collapse"
+                     data-target="#addressesCollapse"
+                     aria-expanded="true">
+                    <i class="fas fa-home fa-icon"></i><strong>Addresses ({{ person_data.addresses|length }})</strong>
+                </div>
+                <div id="addressesCollapse" class="collapse show">
+                    <ul class="list-group list-group-flush">
+                        {% for address in person_data.addresses %}
+                            <li class="list-group-item">
+                                <strong>{{ address.street }}
+                                    {% if address.unit %}, {{ address.unit }}{% endif %}
+                                </strong>
+                                <br>
+                                {{ address.city }}, {{ address.state }} {{ address.zip }}
+                                <br>
+                                <small>First Reported: {{ address.firstReportedDate }} | Last Reported: {{ address.lastReportedDate }}</small>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            <div class="card mb-3">
+                <div class="card-header"
+                     data-toggle="collapse"
+                     data-target="#phonesCollapse"
+                     aria-expanded="true">
+                    <i class="fas fa-phone fa-icon"></i><strong>Phones ({{ person_data.phones|length }})</strong>
+                </div>
+                <div id="phonesCollapse" class="collapse show">
+                    <ul class="list-group list-group-flush">
+                        {% for phone in person_data.phones %}
+                            <li class="list-group-item">
+                                <strong>{{ phone.number }}</strong> ({{ phone.type }},
+                                {% if phone.isConnected %}
+                                    Connected
+                                {% else %}
+                                    Disconnected
+                                {% endif %}
+                                )
+                                <br>
+                                <small>First Reported: {{ phone.firstReportedDate }} | Last Reported: {{ phone.lastReportedDate }}</small>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            <div class="card mb-3">
+                <div class="card-header"
+                     data-toggle="collapse"
+                     data-target="#emailsCollapse"
+                     aria-expanded="true">
+                    <i class="fas fa-envelope fa-icon"></i><strong>Emails ({{ person_data.emails|length }})</strong>
+                </div>
+                <div id="emailsCollapse" class="collapse show">
+                    <ul class="list-group list-group-flush">
+                        {% for email in person_data.emails %}
+                            <li class="list-group-item">
+                                <strong>{{ email.email }}</strong> (
+                                {% if email.isValidated %}
+                                    Validated
+                                {% else %}
+                                    Not Validated
+                                {% endif %}
+                                ,
+                                {% if email.isBusiness %}
+                                    Business
+                                {% else %}
+                                    Personal
+                                {% endif %}
+                                )
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"
+                crossorigin="anonymous"></script>
+        <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"
+                crossorigin="anonymous"></script>
+        <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/js/bootstrap.min.js"
+                crossorigin="anonymous"></script>
+    </body>
+</html>

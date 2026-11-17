@@ -1,0 +1,209 @@
+{
+  "lender": "Rocket Mortgage",
+  "channel": "correspondent",
+  "source_file": "RocketMortgage-Rate_Sheet-PDF-Correspondent-2026-10-14_01-54-55-PM.pdf",
+  "source_pages": "p1 (effective time; 'Today's Pricing' summary, not used for prices); p8 'VA Full Doc - Rates & Pricing' (30 Year VA Full Doc, 30 Year VA Full Doc Jumbo); p9 'VA Non-Credit Qual. IRRRL - Pricing & Adjustments' (30 Year VA IRRRL, 30 Year VA IRRRL Jumbo, and the 'Government LLPAs' block); p10 'VA Credit Qualifying IRRRL' carries an identical Government LLPAs block (checked) and is recorded in not_represented. p4 is 'Conventional - Pricing Adjustments' and does not apply to VA.",
+  "effective": "2026-10-14T13:03:00-04:00",
+  "lock_days": 30,
+  "price_convention_note": "Ladders are the 30-Day column of the per-product tables on pp. 8-9, copied exactly as printed. Rocket quotes these as price with 100.000 = par and higher = more credit (e.g. 30 Year VA Full Doc 5.490 -> 94.322, 7.750 -> 102.563), which is already the schema convention, so no conversion was applied to ladders. The 15-Day column is identical to 30-Day on every row used. The page-1 'Avg. Rocket Pro Price' column is a two-rate summary per product (with '+/-' and 'Difference', which look like the change since the prior sheet) and is NOT the lock price: for 30 Year VA Full Doc it shows 6.625% 99.795 / 6.125% 97.545 while the p8 ladder has 99.793 / 97.543, and its 30 Year VA IRRRL figures (6.740% 100.266, 6.240% 98.096) match the p10 Credit Qualifying IRRRL ladder, not the p9 Non-Credit Qual ladder used here. The per-product ladders are the prices a correspondent lock is made at, so they were used. Adjustments ('Government LLPAs', p9) are quoted as cost to the borrower (positive = worse: VA FICO < 540 is 0.750, VA FICO >= 700 is -0.125, Compass Credit is -0.200, smaller loans in the Government Loan Ladder cost more), so value = -cost. va_30_high_balance = '30 Year VA Full Doc Jumbo' and va_irrrl_30_high_balance = '30 Year VA IRRRL Jumbo': Rocket calls VA loans above the conforming loan limit 'Jumbo'; the sheet does not print the limit. va_irrrl_30 uses the p9 Non-Credit Qualifying IRRRL (standard streamline, the lower of the two IRRRL ladders); see not_represented for the Credit Qualifying ladder. Effective time is the p1 banner 'October 14, 2026 01:03 PM'; the sheet prints no time zone, Eastern (Rocket, Detroit; EDT -04:00) is assumed. The file name's 01-54-55-PM is a print/download time, not the pricing time. Range bounds for '> 90%', '> 100%' and the loan ladder's '$85,001'/'$110,001' starts are written as 90.01, 100.01, 85000.01, 110000.01 so no amount falls between tiers. VA FICO 640-699 has no adjustment on the sheet (no row).",
+  "products": {
+    "va_30": [
+      ["5.490", "94.322"],
+      ["5.625", "94.795"],
+      ["5.750", "96.345"],
+      ["5.875", "96.815"],
+      ["5.990", "97.190"],
+      ["6.125", "97.543"],
+      ["6.250", "98.767"],
+      ["6.375", "99.169"],
+      ["6.490", "99.503"],
+      ["6.625", "99.793"],
+      ["6.750", "100.702"],
+      ["6.875", "100.921"],
+      ["6.990", "101.168"],
+      ["7.125", "101.463"],
+      ["7.250", "101.883"],
+      ["7.375", "102.074"],
+      ["7.490", "102.260"],
+      ["7.625", "102.469"],
+      ["7.750", "102.563"]
+    ],
+    "va_30_high_balance": [
+      ["5.490", "94.202"],
+      ["5.625", "94.675"],
+      ["5.750", "96.177"],
+      ["5.875", "96.647"],
+      ["5.990", "97.022"],
+      ["6.125", "97.375"],
+      ["6.250", "98.568"],
+      ["6.375", "98.969"],
+      ["6.490", "99.304"],
+      ["6.625", "99.593"],
+      ["6.750", "100.267"],
+      ["6.875", "100.487"],
+      ["6.990", "100.733"],
+      ["7.125", "101.029"],
+      ["7.250", "101.387"],
+      ["7.375", "101.577"],
+      ["7.490", "101.763"],
+      ["7.625", "101.973"],
+      ["7.750", "102.017"]
+    ],
+    "va_irrrl_30": [
+      ["5.490", "94.372"],
+      ["5.625", "94.845"],
+      ["5.740", "95.306"],
+      ["5.875", "96.865"],
+      ["5.990", "97.240"],
+      ["6.125", "97.593"],
+      ["6.240", "98.026"],
+      ["6.375", "99.219"],
+      ["6.490", "99.553"],
+      ["6.625", "99.843"],
+      ["6.740", "100.196"],
+      ["6.875", "100.971"],
+      ["6.990", "101.218"],
+      ["7.125", "101.513"],
+      ["7.240", "101.743"],
+      ["7.375", "102.124"],
+      ["7.490", "102.310"],
+      ["7.625", "102.519"],
+      ["7.740", "102.607"]
+    ],
+    "va_irrrl_30_high_balance": [
+      ["5.490", "94.252"],
+      ["5.625", "94.725"],
+      ["5.740", "95.186"],
+      ["5.875", "96.697"],
+      ["5.990", "97.072"],
+      ["6.125", "97.425"],
+      ["6.240", "97.858"],
+      ["6.375", "99.019"],
+      ["6.490", "99.354"],
+      ["6.625", "99.643"],
+      ["6.740", "99.997"],
+      ["6.875", "100.537"],
+      ["6.990", "100.783"],
+      ["7.125", "101.079"],
+      ["7.240", "101.309"],
+      ["7.375", "101.627"],
+      ["7.490", "101.813"],
+      ["7.625", "102.023"],
+      ["7.740", "102.111"],
+      ["7.750", "102.067"]
+    ]
+  },
+  "adjustments": [
+    {
+      "name": "VA FICO < 540",
+      "value": "-0.750",
+      "when": {
+        "products": ["va_30", "va_30_high_balance", "va_irrrl_30", "va_irrrl_30_high_balance"],
+        "fico": [null, 539]
+      }
+    },
+    {
+      "name": "VA FICO 540-579",
+      "value": "-0.750",
+      "when": {
+        "products": ["va_30", "va_30_high_balance", "va_irrrl_30", "va_irrrl_30_high_balance"],
+        "fico": [540, 579]
+      }
+    },
+    {
+      "name": "VA FICO 580-619",
+      "value": "-0.750",
+      "when": {
+        "products": ["va_30", "va_30_high_balance", "va_irrrl_30", "va_irrrl_30_high_balance"],
+        "fico": [580, 619]
+      }
+    },
+    {
+      "name": "VA FICO 620-639",
+      "value": "-0.750",
+      "when": {
+        "products": ["va_30", "va_30_high_balance", "va_irrrl_30", "va_irrrl_30_high_balance"],
+        "fico": [620, 639]
+      }
+    },
+    {
+      "name": "VA FICO >= 700",
+      "value": "0.125",
+      "when": {
+        "products": ["va_30", "va_30_high_balance", "va_irrrl_30", "va_irrrl_30_high_balance"],
+        "fico": [700, null]
+      }
+    },
+    {
+      "name": "VA Full Doc Refi LTV > 90%",
+      "value": "-1.125",
+      "when": {
+        "products": ["va_30", "va_30_high_balance"],
+        "ltv": [90.01, null]
+      }
+    },
+    {
+      "name": "VA LTV > 100% (Excludes RM Serviced IRRRLs)",
+      "value": "-0.500",
+      "when": {
+        "products": ["va_30", "va_30_high_balance", "va_irrrl_30", "va_irrrl_30_high_balance"],
+        "ltv": [100.01, null]
+      }
+    },
+    {
+      "name": "Manufactured Home",
+      "value": "-0.250",
+      "when": {
+        "products": ["va_30", "va_30_high_balance", "va_irrrl_30", "va_irrrl_30_high_balance"],
+        "property_type": ["Manufactured"]
+      }
+    },
+    {
+      "name": "New York Property (Excludes Co-Ops)",
+      "value": "-0.250",
+      "when": {
+        "products": ["va_30", "va_30_high_balance", "va_irrrl_30", "va_irrrl_30_high_balance"],
+        "states": ["NY"]
+      }
+    },
+    {
+      "name": "<=$85,000",
+      "value": "-1.000",
+      "when": {
+        "products": ["va_30", "va_30_high_balance", "va_irrrl_30", "va_irrrl_30_high_balance"],
+        "loan_amount": [null, 85000]
+      }
+    },
+    {
+      "name": "$85,001 - $110,000",
+      "value": "-0.400",
+      "when": {
+        "products": ["va_30", "va_30_high_balance", "va_irrrl_30", "va_irrrl_30_high_balance"],
+        "loan_amount": [85000.01, 110000]
+      }
+    },
+    {
+      "name": "$110,001 - $125,000",
+      "value": "-0.200",
+      "when": {
+        "products": ["va_30", "va_30_high_balance", "va_irrrl_30", "va_irrrl_30_high_balance"],
+        "loan_amount": [110000.01, 125000]
+      }
+    }
+  ],
+  "price_limits": {
+    "max_price": "106.000",
+    "min_price": null
+  },
+  "not_represented": [
+    "Credit Qualifying IRRRL (p10): '30 Year VA IRRRL' and '30 Year VA IRRRL Jumbo' 30-Day prices are exactly 0.070 higher than the p9 Non-Credit Qual ladders on every rate row (same rates). Schema has one IRRRL ladder; if GoodLoan IRRRLs are credit-qualifying, add +0.070 to va_irrrl_30 / va_irrrl_30_high_balance.",
+    "VA Vantage Pricing Adjustments (p9, cost): Vantage < 560 0.750, 560-599 0.750, 600-639 0.750, 640-659 0.750, >= 720 -0.125 (i.e. values -0.750 / +0.125). The schema prices on FICO only.",
+    "Compass Credit (p9 Miscellaneous): -0.200 cost, i.e. +0.200 to price, for loans eligible for Rocket's Compass program; eligibility is not printed and not expressible.",
+    "'VA LTV > 100%' excludes Rocket-Mortgage-serviced IRRRLs (no servicer condition in the schema; recorded as applying to all VA loans with LTV > 100).",
+    "'New York Property' excludes co-ops (pipeline prices SFR, so recorded as applying to all NY loans).",
+    "Rate Premium Cap = 106.00 (p9 footnote) recorded as price_limits.max_price.",
+    "Commitment Period (60-Day 0.130, 90-Day 0.500, 180-Day 1.250) and Extensions/Relocks/Product Flips: lock-term costs, not applicable to a 30-day lock.",
+    "VA ARM Full Doc Refi LTV > 90 (4.000) and ARM Cap: ARM only, out of scope.",
+    "No VA adjusters on the sheet for occupancy, units, condo or other property types beyond Manufactured Home, and none for cash-out beyond 'VA Full Doc Refi LTV > 90%' or for state beyond New York."
+  ]
+}

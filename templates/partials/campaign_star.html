@@ -1,0 +1,8 @@
+{% load static %}
+{% if user.has_campaign %}
+    {% if user.is_checksnap_campaign %}
+    <img src="{% static 'images/blue_star.svg' %}" width="16" alt="CheckSnap campaign" class="ml-2" style="margin-top: -4px;">
+    {% else %}
+    <img src="{% static 'images/star.svg' %}" width="16" alt="Campaign" class="ml-2" style="margin-top: -4px;">
+    {% endif %}
+{% endif %}

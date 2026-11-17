@@ -1,0 +1,183 @@
+{
+  "lender": "Rocket Mortgage",
+  "channel": "correspondent",
+  "source_file": "RocketMortgage-Rate_Sheet-PDF-Correspondent-2026-10-14_01-54-55-PM.pdf",
+  "source_pages": "p1 (effective time; summary not used for prices); p5 'FHA Full Doc - Rates & Pricing' (30 Year FHA Full Doc, 30 Year FHA Full Doc Jumbo); p6 'FHA Non-Credit Qual. Streamline - Rates & Pricing' (30 Year FHA SL, 30 Year FHA SL Jumbo); p7 'FHA Credit Qualifying Streamline' (recorded in not_represented); p9 'Government LLPAs' block (Government FHA Adjusters, Miscellaneous, Geography, Government Loan Ladder, Rate Premium Cap), printed identically on p10. Pages 5-7 carry no adjusters of their own. p4 is 'Conventional - Pricing Adjustments' and does not apply to FHA.",
+  "effective": "2026-10-14T13:03:00-04:00",
+  "lock_days": 30,
+  "price_convention_note": "Ladders are the 30-Day column of the per-product tables on pp. 5-6, copied exactly as printed. Rocket quotes price with 100.000 = par and higher = more credit (e.g. 30 Year FHA Full Doc 5.490 -> 94.499, 7.750 -> 103.446), already the schema convention, so no conversion. The 15-Day column equals 30-Day on every row used. The page-1 'Avg. Rocket Pro Price' is a two-rate summary (for 30 Year FHA Full Doc, 6.625% 100.193 and 6.250% 98.853, which match the p5 ladder) and was not used; the per-product ladders are the correspondent lock prices. Adjustments ('Government LLPAs', p9) are quoted as cost to the borrower (positive = worse: FHA <600 is 1.500 and falls as the score rises, Compass Credit is -0.200, smaller loans cost more), so value = -cost. The 'Government FHA Adjusters' rows are labelled 'FHA <600', 'FHA 600-619', 'FHA 620-639', 'FHA 640-659' with no score type printed; they are read as FICO tiers (the VA rows in the same block say 'VA FICO'), and 660+ has no adjustment. fha_30_high_balance = '30 Year FHA Full Doc Jumbo' and fha_streamline_30_high_balance = '30 Year FHA SL Jumbo': Rocket calls loans above the conforming loan limit 'Jumbo'; the sheet does not print the limit. fha_30 is used for cash-out and rate/term full-doc refinances: the sheet has one full-doc ladder and no purpose-specific FHA adjusters. fha_streamline_30 uses the p6 Non-Credit Qualifying Streamline (the lower of the two streamline ladders); see not_represented for Credit Qualifying. No FHA adjuster on the sheet depends on note rate, LTV, occupancy or units, so no note_rate, ltv, occupancy or units conditions are used. Effective time is the p1 banner 'October 14, 2026 01:03 PM'; no time zone is printed, Eastern (EDT -04:00) is assumed. Loan-ladder lower bounds '$85,001' and '$110,001' are written as 85000.01 and 110000.01 so no amount falls between tiers.",
+  "products": {
+    "fha_30": [
+      ["5.490", "94.499"],
+      ["5.625", "95.032"],
+      ["5.750", "96.353"],
+      ["5.875", "96.894"],
+      ["5.990", "97.381"],
+      ["6.125", "97.855"],
+      ["6.250", "98.853"],
+      ["6.375", "99.332"],
+      ["6.490", "99.764"],
+      ["6.625", "100.193"],
+      ["6.750", "100.844"],
+      ["6.875", "101.271"],
+      ["6.990", "101.649"],
+      ["7.125", "102.083"],
+      ["7.250", "102.420"],
+      ["7.375", "102.563"],
+      ["7.490", "102.924"],
+      ["7.625", "103.203"],
+      ["7.750", "103.446"]
+    ],
+    "fha_30_high_balance": [
+      ["5.490", "94.379"],
+      ["5.625", "94.912"],
+      ["5.750", "96.185"],
+      ["5.875", "96.726"],
+      ["5.990", "97.213"],
+      ["6.125", "97.687"],
+      ["6.250", "98.653"],
+      ["6.375", "99.132"],
+      ["6.490", "99.565"],
+      ["6.625", "99.993"],
+      ["6.750", "100.410"],
+      ["6.875", "100.836"],
+      ["6.990", "101.215"],
+      ["7.125", "101.649"],
+      ["7.250", "101.986"],
+      ["7.375", "102.067"],
+      ["7.490", "102.427"],
+      ["7.625", "102.706"],
+      ["7.750", "102.950"]
+    ],
+    "fha_streamline_30": [
+      ["5.490", "94.549"],
+      ["5.625", "95.082"],
+      ["5.740", "95.619"],
+      ["5.875", "96.944"],
+      ["5.990", "97.431"],
+      ["6.125", "97.905"],
+      ["6.240", "98.334"],
+      ["6.375", "99.382"],
+      ["6.490", "99.814"],
+      ["6.625", "100.243"],
+      ["6.740", "100.609"],
+      ["6.875", "101.321"],
+      ["6.990", "101.699"],
+      ["7.125", "102.133"],
+      ["7.240", "102.444"],
+      ["7.375", "102.613"],
+      ["7.490", "102.974"],
+      ["7.625", "103.253"],
+      ["7.740", "103.478"]
+    ],
+    "fha_streamline_30_high_balance": [
+      ["5.490", "94.429"],
+      ["5.625", "94.962"],
+      ["5.740", "95.499"],
+      ["5.875", "96.776"],
+      ["5.990", "97.263"],
+      ["6.125", "97.737"],
+      ["6.240", "98.166"],
+      ["6.375", "99.182"],
+      ["6.490", "99.615"],
+      ["6.625", "100.043"],
+      ["6.740", "100.410"],
+      ["6.875", "100.886"],
+      ["6.990", "101.265"],
+      ["7.125", "101.699"],
+      ["7.240", "102.010"],
+      ["7.375", "102.117"],
+      ["7.490", "102.477"],
+      ["7.625", "102.756"],
+      ["7.740", "102.981"],
+      ["7.750", "102.951"]
+    ]
+  },
+  "adjustments": [
+    {
+      "name": "FHA <600",
+      "value": "-1.500",
+      "when": {
+        "products": ["fha_30", "fha_30_high_balance", "fha_streamline_30", "fha_streamline_30_high_balance"],
+        "fico": [null, 599]
+      }
+    },
+    {
+      "name": "FHA 600-619",
+      "value": "-1.250",
+      "when": {
+        "products": ["fha_30", "fha_30_high_balance", "fha_streamline_30", "fha_streamline_30_high_balance"],
+        "fico": [600, 619]
+      }
+    },
+    {
+      "name": "FHA 620-639",
+      "value": "-0.650",
+      "when": {
+        "products": ["fha_30", "fha_30_high_balance", "fha_streamline_30", "fha_streamline_30_high_balance"],
+        "fico": [620, 639]
+      }
+    },
+    {
+      "name": "FHA 640-659",
+      "value": "-0.350",
+      "when": {
+        "products": ["fha_30", "fha_30_high_balance", "fha_streamline_30", "fha_streamline_30_high_balance"],
+        "fico": [640, 659]
+      }
+    },
+    {
+      "name": "Manufactured Home",
+      "value": "-0.250",
+      "when": {
+        "products": ["fha_30", "fha_30_high_balance", "fha_streamline_30", "fha_streamline_30_high_balance"],
+        "property_type": ["Manufactured"]
+      }
+    },
+    {
+      "name": "New York Property (Excludes Co-Ops)",
+      "value": "-0.250",
+      "when": {
+        "products": ["fha_30", "fha_30_high_balance", "fha_streamline_30", "fha_streamline_30_high_balance"],
+        "states": ["NY"]
+      }
+    },
+    {
+      "name": "<=$85,000",
+      "value": "-1.000",
+      "when": {
+        "products": ["fha_30", "fha_30_high_balance", "fha_streamline_30", "fha_streamline_30_high_balance"],
+        "loan_amount": [null, 85000]
+      }
+    },
+    {
+      "name": "$85,001 - $110,000",
+      "value": "-0.400",
+      "when": {
+        "products": ["fha_30", "fha_30_high_balance", "fha_streamline_30", "fha_streamline_30_high_balance"],
+        "loan_amount": [85000.01, 110000]
+      }
+    },
+    {
+      "name": "$110,001 - $125,000",
+      "value": "-0.200",
+      "when": {
+        "products": ["fha_30", "fha_30_high_balance", "fha_streamline_30", "fha_streamline_30_high_balance"],
+        "loan_amount": [110000.01, 125000]
+      }
+    }
+  ],
+  "price_limits": {
+    "max_price": "106.000",
+    "min_price": null
+  },
+  "not_represented": [
+    "Credit Qualifying Streamline (p7): '30 Year FHA SL' and '30 Year FHA SL Jumbo' 30-Day prices are exactly 0.070 higher than the p6 Non-Credit Qual ladders on every rate row (same rates). If GoodLoan streamlines are credit-qualifying, add +0.070 to fha_streamline_30 / fha_streamline_30_high_balance.",
+    "Compass Credit (p9 Miscellaneous, Government LLPAs): -0.200 cost, i.e. +0.200 to price, for loans eligible for Rocket's Compass program; eligibility is not printed and not expressible.",
+    "'New York Property' excludes co-ops (pipeline prices SFR, so recorded as applying to all NY loans).",
+    "Rate Premium Cap = 106.00 (p9 footnote, Government LLPAs) recorded as price_limits.max_price.",
+    "Commitment Period (60-Day 0.130, 90-Day 0.500, 180-Day 1.250) and Extensions/Relocks/Product Flips: lock-term costs, not applicable to a 30-day lock.",
+    "The 'FHA' credit tiers print no score type; no Vantage-based FHA table exists on the sheet.",
+    "No FHA adjusters on the sheet for LTV, cash-out, occupancy, units, condo, or rate-dependent hits; state only for New York."
+  ]
+}

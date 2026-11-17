@@ -1,0 +1,994 @@
+{% load static %}
+{% load filters %}
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Add New Client</title>
+        <!-- Bootstrap CSS -->
+        <link rel="stylesheet"
+              href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css">
+        <!-- Custom CSS -->
+        <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+        <link rel="stylesheet" href="{% static 'css/numeric-validation.css' %}">
+        <link rel="stylesheet" href="{% static 'css/date-validation.css' %}">
+        <link rel="stylesheet" href="{% static 'css/phone-validation.css' %}">
+        <link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}">
+        <style>
+            .old-version {
+                display: none;
+            }
+            .new-version {
+                display: block;
+            }
+        </style>
+    </head>
+    <body>
+        <!-- Navigation Bar -->
+        <nav class="navbar navbar-expand-md navbar-light bg-light">
+            <a class="navbar-brand" href="/">GoodLoan Sales Portal</a>
+            <!-- Navbar Toggler Button -->
+            <button class="navbar-toggler"
+                    type="button"
+                    data-toggle="collapse"
+                    data-target="#navbarNav"
+                    aria-controls="navbarNav"
+                    aria-expanded="false"
+                    aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <!-- Navbar Links -->
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ml-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'user_list' %}">&laquo; Back to User List</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'quick_register' %}">Quick Register (7 fields)</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'logout' %}">Logout</a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+        <div class="container-fluid">
+            <div class="d-flex justify-content-between">
+                <a href="{% url 'user_list' %}" class="btn btn-modern btn-primary">Back</a>
+                <button id="versionToggle" class="btn btn-outline-secondary btn-modern">Switch to Old Version</button>
+            </div>
+
+            <div class="old-version">
+                <h1 class="my-4">Add New Client</h1>
+                {% if messages %}
+                    <div class="mt-3">
+                        {% for message in messages %}
+                            {% if message.tags == 'error' %}
+                                <div class="alert alert-danger">{{ message }}</div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                <form method="post" class="user-form">
+                    {% csrf_token %}
+                    
+                    <div class="card mb-4">
+                        <div class="card-header">User Details</div>
+                        <div class="card-body">{{ user_form.as_p }}</div>
+                    </div>
+    
+                    <div class="card mb-4">
+                        <div class="card-header">Financial Metrics</div>
+                        <div class="card-body">{{ financial_metrics_formset.as_p }}</div>
+                    </div>
+    
+                    <div class="card mb-4">
+                        <div class="card-header">Financial Status</div>
+                        <div class="card-body">{{ financial_status_formset.as_p }}</div>
+                    </div>
+    
+                    <button type="submit" class="btn btn-success">Create Client</button>
+                    <a href="{% url 'user_list' %}" class="btn btn-secondary">Cancel</a>
+                </form>
+            </div>
+
+            <div class="row new-version">
+                <div class="col-md-12">
+                    <h1 class="my-4">Add New Client</h1>
+                    <form id="newClientForm" method="post">
+                        {% csrf_token %}
+                        <h4>User Details</h4>
+                    <div class="card mb-3">
+                        <div class="card-body">
+                            <div class="row mb-3">
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">First Name</p>
+                                    <input type="text" class="form-control" name="first_name">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Middle Name</p>
+                                    <input type="text" class="form-control" name="middle_name">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Last Name</p>
+                                    <input type="text" class="form-control" name="last_name">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Phone</p>
+                                    <input type="text" class="form-control phone-field" name="phone">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Email</p>
+                                    <input type="email" class="form-control email-field" name="email">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Co-borrower's Name</p>
+                                    <input type="text" class="form-control" name="spouse_name">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Address</p>
+                                    <input type="text" class="form-control" name="address">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">State</p>
+                                    <select class="form-control" name="state">
+                                        <option value="">Select State</option>
+                                        <option value="AL">Alabama</option>
+                                        <option value="AK">Alaska</option>
+                                        <option value="AZ">Arizona</option>
+                                        <option value="AR">Arkansas</option>
+                                        <option value="CA">California</option>
+                                        <option value="CO">Colorado</option>
+                                        <option value="CT">Connecticut</option>
+                                        <option value="DE">Delaware</option>
+                                        <option value="FL">Florida</option>
+                                        <option value="GA">Georgia</option>
+                                        <option value="HI">Hawaii</option>
+                                        <option value="ID">Idaho</option>
+                                        <option value="IL">Illinois</option>
+                                        <option value="IN">Indiana</option>
+                                        <option value="IA">Iowa</option>
+                                        <option value="KS">Kansas</option>
+                                        <option value="KY">Kentucky</option>
+                                        <option value="LA">Louisiana</option>
+                                        <option value="ME">Maine</option>
+                                        <option value="MD">Maryland</option>
+                                        <option value="MA">Massachusetts</option>
+                                        <option value="MI">Michigan</option>
+                                        <option value="MN">Minnesota</option>
+                                        <option value="MS">Mississippi</option>
+                                        <option value="MO">Missouri</option>
+                                        <option value="MT">Montana</option>
+                                        <option value="NE">Nebraska</option>
+                                        <option value="NV">Nevada</option>
+                                        <option value="NH">New Hampshire</option>
+                                        <option value="NJ">New Jersey</option>
+                                        <option value="NM">New Mexico</option>
+                                        <option value="NY">New York</option>
+                                        <option value="NC">North Carolina</option>
+                                        <option value="ND">North Dakota</option>
+                                        <option value="OH">Ohio</option>
+                                        <option value="OK">Oklahoma</option>
+                                        <option value="OR">Oregon</option>
+                                        <option value="PA">Pennsylvania</option>
+                                        <option value="RI">Rhode Island</option>
+                                        <option value="SC">South Carolina</option>
+                                        <option value="SD">South Dakota</option>
+                                        <option value="TN">Tennessee</option>
+                                        <option value="TX">Texas</option>
+                                        <option value="UT">Utah</option>
+                                        <option value="VT">Vermont</option>
+                                        <option value="VA">Virginia</option>
+                                        <option value="WA">Washington</option>
+                                        <option value="WV">West Virginia</option>
+                                        <option value="WI">Wisconsin</option>
+                                        <option value="WY">Wyoming</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">City</p>
+                                    <input type="text" class="form-control" name="city">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">ZIP</p>
+                                    <input type="text" class="form-control zip-field" name="zip" maxlength="5">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Birth Date</p>
+                                    <input type="text" class="form-control birth-date-field w-100" name="birth_date" placeholder="MM/YYYY">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">FICO</p>
+                                    <input type="text" class="form-control fico-field" name="fico" maxlength="3">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Open Accounts Count</p>
+                                    <input type="text" class="form-control numeric-field" name="open_accounts_count">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Credit card utilization</p>
+                                    <input type="text" class="form-control numeric-field" name="credit_card_utilization">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Debt to income</p>
+                                    <input type="text" class="form-control numeric-field" name="debt_to_income">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Created Date</p>
+                                    <input type="text" class="form-control" name="created_date" readonly>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Type</p>
+                                    <select class="form-control" name="type">
+                                        {% render_portal_client_type_options %}
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h4>Financial Status</h4>
+                    <div class="card mb-3">
+                        <div class="card-body">
+                            <h5 class="card-title mb-3">MORTGAGE</h5>
+                            <div class="row mb-3">
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Home Market Value</p>
+                                    <input type="text" class="form-control numeric-field" name="home_market_value">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Created At</p>
+                                    <input type="text" class="form-control" name="created_at" readonly>
+                                </div>
+                                <div class="col-md-4 mb-3"></div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Purchase Price</p>
+                                    <input type="text" class="form-control numeric-field" name="purchase_price">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Purchase Date</p>
+                                    <input type="text" class="form-control date-field w-100" name="purchase_date" placeholder="MM/DD/YYYY">
+                                </div>
+                                <div class="col-md-4 mb-3"></div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Original Loan Amount</p>
+                                    <input type="text" class="form-control numeric-field" name="original_loan_amount">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Original Loan Date</p>
+                                    <input type="text" class="form-control date-field w-100" name="original_loan_date" placeholder="MM/DD/YYYY">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">VA Loan Date</p>
+                                    <input type="text" class="form-control date-field w-100" name="va_loan_date" placeholder="MM/DD/YYYY">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Property Taxes</p>
+                                    <input type="text" class="form-control numeric-field" name="property_taxes">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Homeowners Insurance (Annual)</p>
+                                    <input type="text"
+                                           class="form-control numeric-field"
+                                           name="homeowners_insurance_annual"
+                                           placeholder="e.g., 1500">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Lender</p>
+                                    <input type="text" class="form-control" name="lender">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Number Of Secondary Mortgages</p>
+                                    <input type="text" class="form-control numeric-field" name="secondary_mortgages_count">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1"
+                                       data-mortgage-label="Mortgage Total Balance"
+                                       data-dscr-mortgage-label="Primary Mortgage Balance">Mortgage Total Balance</p>
+                                    <input type="text" class="form-control numeric-field" name="mortgage_total_balance">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1"
+                                       data-mortgage-label="Mortgage Monthly Payment"
+                                       data-dscr-mortgage-label="Primary Mortgage Payment">Mortgage Monthly Payment</p>
+                                    <input type="text" class="form-control numeric-field" name="mortgage_monthly_payment">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Mortgage Current Rate</p>
+                                    <input type="text" class="form-control rate-field" name="mortgage_current_rate" placeholder="X.XX%">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Mortgage Highest Balance</p>
+                                    <input type="text" class="form-control numeric-field" name="mortgage_highest_balance">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Mortgage Highest Payment</p>
+                                    <input type="text" class="form-control numeric-field" name="mortgage_highest_payment">
+                                </div>
+                                <div class="col-md-12 mb-2 dscr-only-hint" style="display: none;">
+                                    <small class="text-muted">For DSCR clients, Mortgage Total Balance and Mortgage Monthly Payment are the primary mortgage. Mortgage Highest is the largest single tradeline within that total and is not added on top of it.</small>
+                                </div>
+                            </div>
+
+                            <!-- OTHER DEBTS Section -->
+                            <h5 class="card-title mb-3 mt-4">OTHER DEBTS</h5>
+                            <div class="row mb-3">
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Total Revolving Debt</p>
+                                    <input type="text" class="form-control numeric-field" name="total_revolving_debt">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Total Revolving Monthly Payments</p>
+                                    <input type="text" class="form-control numeric-field" name="total_revolving_monthly_payments">
+                                </div>
+                                <div class="col-md-4 mb-3"></div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Total Installment Debt</p>
+                                    <input type="text" class="form-control numeric-field" name="total_installment_debt">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Total Installment Debt Without Student Loans</p>
+                                    <input type="text" class="form-control numeric-field" name="total_installment_debt_without_student_loans">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Total EST Installment Monthly Payments</p>
+                                    <input type="text" class="form-control numeric-field" name="total_est_installment_monthly_payments">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Total Auto Loan Debt</p>
+                                    <input type="text" class="form-control numeric-field" name="total_auto_loan_debt">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Total Auto Loan Max Payment</p>
+                                    <input type="text" class="form-control numeric-field" name="total_auto_loan_max_payment">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Total Auto Loan Max Payment 2</p>
+                                    <input type="text" class="form-control numeric-field" name="total_auto_loan_max_payment_2">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Total Student Loan Debt</p>
+                                    <input type="text" class="form-control numeric-field" name="total_student_loan_debt">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Total Student Loan Monthly Payment</p>
+                                    <input type="text" class="form-control numeric-field" name="total_student_loan_monthly_payment">
+                                </div>
+                            </div>
+
+                            <!-- TOTAL Section -->
+                            <h5 class="card-title mb-3 mt-4">TOTAL</h5>
+                            <div class="row mb-3">
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Total Non-Mortgage Balances</p>
+                                    <input type="text" class="form-control numeric-field" name="total_non_mortgage_balances">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Total Balances With Mortgage</p>
+                                    <input type="text" class="form-control numeric-field" name="total_balances_with_mortgage">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Total Of All Monthly Payments</p>
+                                    <input type="text" class="form-control numeric-field" name="total_of_all_monthly_payments">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Mortgage Current Term Length</p>
+                                    <input type="text" class="form-control numeric-field" name="mortgage_current_term_length">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">New Term With GoodLoan</p>
+                                    <input type="text" class="form-control numeric-field" name="new_term_with_goodloan">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-4">
+                        <button type="button" class="btn btn-outline-danger btn-modern" onclick="cancelChanges()">Cancel Changes</button>
+                        <button type="button" class="btn btn-primary btn-modern" onclick="saveNewClient()">
+                            <img src="{% static 'images/icons/circle-save.svg' %}"
+                                    alt="Save"
+                                    class="btn-icon mr-2">
+                            Save
+                        </button>
+                    </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="modal fade" id="cancelConfirmModal" tabindex="-1" role="dialog" aria-labelledby="cancelConfirmModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content" style="border-radius: 12px !important;">
+                    <div class="modal-body text-center">
+                        <h4 class="modal-title mb-3 font-weight-bold">Save Changes?</h4>
+                        <p class="mb-4">You've made changes that aren't saved yet. Would you like to keep them before leaving?</p>
+                        <div class="d-flex justify-content-center gap-3">
+                            <button type="button" class="btn btn-primary btn-modern rounded-pill mr-2" id="saveChangesConfirm">
+                                <img src="{% static 'images/icons/circle-save.svg' %}"
+                                     alt="Save"
+                                     class="btn-icon mr-2">
+                                Save Changes
+                            </button>
+                            <button type="button" class="btn btn-modern btn-outline-light" id="cancelAndLeave">
+                                Cancel
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"
+                crossorigin="anonymous"></script>
+        <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"
+                crossorigin="anonymous"></script>
+        <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/js/bootstrap.min.js"
+                crossorigin="anonymous"></script>
+        <!-- Validation JavaScript -->
+        <script src="{% static 'js/numeric-validation.js' %}"></script>
+        <script src="{% static 'js/date-validation.js' %}"></script>
+        <script src="{% static 'js/phone-validation.js' %}"></script>
+        
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                const toggleButton = document.getElementById('versionToggle');
+                const oldVersion = document.querySelector('.old-version');
+                const newVersion = document.querySelector('.new-version');
+                
+                let isOldVersionVisible = false;
+                
+                toggleButton.addEventListener('click', function() {
+                    if (isOldVersionVisible) {
+                        oldVersion.style.display = 'none';
+                        newVersion.style.display = 'block';
+                        toggleButton.textContent = 'Switch to Old Version';
+                        isOldVersionVisible = false;
+                    } else {
+                        oldVersion.style.display = 'block';
+                        newVersion.style.display = 'none';
+                        toggleButton.textContent = 'Switch to New Version';
+                        isOldVersionVisible = true;
+                    }
+                });
+            });
+        </script>
+        
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                initializeNewVersionValidation();
+                
+                document.getElementById('saveChangesConfirm').addEventListener('click', saveChangesFromModal);
+                document.getElementById('cancelAndLeave').addEventListener('click', cancelAndLeave);
+            });
+            
+            function initializeNewVersionValidation() {
+                setTodayDate();
+                
+                const newVersionContainer = document.querySelector('.new-version');
+                if (!newVersionContainer) return;
+                
+                const emailFields = newVersionContainer.querySelectorAll('.email-field');
+                emailFields.forEach(function(field) {
+                    field.addEventListener('blur', validateEmail);
+                    field.addEventListener('input', clearEmailError);
+                });
+                
+                const dateFields = newVersionContainer.querySelectorAll('.date-field');
+                dateFields.forEach(function(field) {
+                    field.addEventListener('blur', validateDate);
+                    field.addEventListener('input', formatDateInput);
+                });
+                
+                const birthDateFields = newVersionContainer.querySelectorAll('.birth-date-field');
+                birthDateFields.forEach(function(field) {
+                    field.addEventListener('blur', validateBirthDate);
+                    field.addEventListener('input', formatBirthDateInput);
+                });
+                
+                const zipFields = newVersionContainer.querySelectorAll('.zip-field');
+                zipFields.forEach(function(field) {
+                    field.addEventListener('input', formatZipInput);
+                    field.addEventListener('blur', validateZip);
+                });
+                
+                const ficoFields = newVersionContainer.querySelectorAll('.fico-field');
+                ficoFields.forEach(function(field) {
+                    field.addEventListener('input', formatFicoInput);
+                    field.addEventListener('blur', validateFico);
+                });
+                
+                const rateFields = newVersionContainer.querySelectorAll('.rate-field');
+                rateFields.forEach(function(field) {
+                    field.addEventListener('input', formatRateInput);
+                    field.addEventListener('blur', validateRate);
+                });
+            }
+            
+            function validateEmail(event) {
+                const field = event.target;
+                const value = field.value.trim();
+                
+                if (value === '') {
+                    removeFieldError(field);
+                    return;
+                }
+                
+                const existingError = field.parentNode.querySelector('.field-error-message');
+                if (existingError) {
+                    return;
+                }
+                
+                clearEmailError(event);
+                
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailRegex.test(value)) {
+                    showFieldError(field, 'WRONG EMAIL FORMAT');
+                }
+            }
+            
+            function clearEmailError(event) {
+                const field = event.target;
+                removeFieldError(field);
+            }
+            
+            function formatDateInput(event) {
+                const field = event.target;
+                let value = field.value.replace(/\D/g, '');
+                
+                if (value.length >= 2) {
+                    value = value.substring(0, 2) + '/' + value.substring(2);
+                }
+                if (value.length >= 5) {
+                    value = value.substring(0, 5) + '/' + value.substring(5, 9);
+                }
+                
+                field.value = value;
+            }
+            
+            function validateDate(event) {
+                const field = event.target;
+                const value = field.value.trim();
+                
+                if (value === '') {
+                    removeFieldError(field);
+                    return;
+                }
+                
+                const existingError = field.parentNode.querySelector('.field-error-message');
+                if (existingError) {
+                    return;
+                }
+                
+                removeFieldError(field);
+                
+                const dateRegex = /^(0[1-9]|1[0-2])\/(0[1-9]|[12][0-9]|3[01])\/\d{4}$/;
+                if (!dateRegex.test(value)) {
+                    showFieldError(field, 'INVALID DATE FORMAT');
+                    return;
+                }
+                
+                const parts = value.split('/');
+                const month = parseInt(parts[0]);
+                const day = parseInt(parts[1]);
+                const year = parseInt(parts[2]);
+                
+                const date = new Date(year, month - 1, day);
+                if (date.getMonth() !== month - 1 || date.getDate() !== day || date.getFullYear() !== year) {
+                    showFieldError(field, 'INVALID DATE');
+                    return;
+                }
+                
+                if (year < 1900 || year > 2100) {
+                    showFieldError(field, 'Year must be between 1900 and 2100.');
+                    return;
+                }
+            }
+            
+            function formatBirthDateInput(event) {
+                const field = event.target;
+                let value = field.value.replace(/\D/g, '');
+                
+                if (value.length >= 2) {
+                    value = value.substring(0, 2) + '/' + value.substring(2, 6);
+                }
+                
+                field.value = value;
+            }
+            
+            function validateBirthDate(event) {
+                const field = event.target;
+                const value = field.value.trim();
+                
+                if (value === '') {
+                    removeFieldError(field);
+                    return;
+                }
+                
+                const existingError = field.parentNode.querySelector('.field-error-message');
+                if (existingError) {
+                    return;
+                }
+                
+                removeFieldError(field);
+                
+                const birthDateRegex = /^(0[1-9]|1[0-2])\/\d{4}$/;
+                if (!birthDateRegex.test(value)) {
+                    showFieldError(field, 'INVALID BIRTH DATE FORMAT');
+                    return;
+                }
+                
+                const parts = value.split('/');
+                const month = parseInt(parts[0]);
+                const year = parseInt(parts[1]);
+                
+                if (month < 1 || month > 12) {
+                    showFieldError(field, 'INVALID MONTH');
+                    return;
+                }
+                
+                const currentYear = new Date().getFullYear();
+                if (year < 1900 || year > currentYear) {
+                    showFieldError(field, 'INVALID YEAR');
+                    return;
+                }
+            }
+            
+            function formatZipInput(event) {
+                const field = event.target;
+                let value = field.value.replace(/\D/g, '');
+                if (value.length > 5) {
+                    value = value.substring(0, 5);
+                }
+                field.value = value;
+            }
+            
+            function validateZip(event) {
+                const field = event.target;
+                const value = field.value.trim();
+                
+                if (value === '') {
+                    removeFieldError(field);
+                    return;
+                }
+                
+                const existingError = field.parentNode.querySelector('.field-error-message');
+                if (existingError) {
+                    return;
+                }
+                
+                removeFieldError(field);
+                
+                if (value.length !== 5) {
+                    showFieldError(field, 'ZIP CODE MUST BE 5 DIGITS');
+                }
+            }
+            
+            function formatFicoInput(event) {
+                const field = event.target;
+                let value = field.value.replace(/\D/g, '');
+                if (value.length > 3) {
+                    value = value.substring(0, 3);
+                }
+                field.value = value;
+            }
+            
+            function validateFico(event) {
+                const field = event.target;
+                const value = field.value.trim();
+                
+                if (value === '') {
+                    removeFieldError(field);
+                    return;
+                }
+                
+                const existingError = field.parentNode.querySelector('.field-error-message');
+                const existingNumericError = field.parentNode.querySelector('.numeric-error-message');
+                if (existingError || existingNumericError) {
+                    return;
+                }
+                
+                removeFieldError(field);
+                
+                const ficoValue = parseInt(value);
+                if (ficoValue < 300 || ficoValue > 850) {
+                    showFieldError(field, 'WRONG FICO FORMAT');
+                }
+            }
+            
+            function formatRateInput(event) {
+                const field = event.target;
+                let value = field.value.replace(/[^\d.]/g, '');
+                
+                const parts = value.split('.');
+                if (parts.length > 2) {
+                    value = parts[0] + '.' + parts.slice(1).join('');
+                }
+                
+                field.value = value;
+            }
+            
+            function validateRate(event) {
+                const field = event.target;
+                const value = field.value.trim();
+                
+                if (value === '') {
+                    removeFieldError(field);
+                    return;
+                }
+                
+                const existingError = field.parentNode.querySelector('.field-error-message');
+                const existingNumericError = field.parentNode.querySelector('.numeric-error-message');
+                if (existingError || existingNumericError) {
+                    return;
+                }
+                
+                removeFieldError(field);
+                
+                const rateValue = parseFloat(value);
+                if (isNaN(rateValue) || rateValue < 0 || rateValue > 100) {
+                    showFieldError(field, 'RATE MUST BE BETWEEN 0% AND 100%');
+                }
+            }
+            
+            function setTodayDate() {
+                const today = new Date();
+                const month = String(today.getMonth() + 1).padStart(2, '0');
+                const day = String(today.getDate()).padStart(2, '0');
+                const year = today.getFullYear();
+                const todayString = `${month}/${day}/${year}`;
+                
+                const createdDateField = document.querySelector('input[name="created_date"]');
+                if (createdDateField) {
+                    createdDateField.value = todayString;
+                }
+                
+                const createdAtField = document.querySelector('input[name="created_at"]');
+                if (createdAtField) {
+                    createdAtField.value = todayString;
+                }
+            }
+            
+            function showFieldError(field, message) {
+                removeFieldError(field);
+                
+                field.style.borderColor = '#dc3545';
+                field.style.boxShadow = '0 0 0 0.2rem rgba(220, 53, 69, 0.25)';
+                
+                const errorDiv = document.createElement('div');
+                errorDiv.className = 'field-error-message';
+                errorDiv.style.cssText = `
+                    color: #dc3545;
+                    font-size: 0.875rem;
+                    margin-top: 0.25rem;
+                    display: block;
+                    font-weight: 500;
+                `;
+                errorDiv.textContent = message;
+                
+                field.parentNode.appendChild(errorDiv);
+            }
+            
+            function removeFieldError(field) {
+                field.style.borderColor = '';
+                field.style.boxShadow = '';
+                
+                const existingError = field.parentNode.querySelector('.field-error-message');
+                if (existingError) {
+                    existingError.remove();
+                }
+            }
+            
+            function saveNewClient() {
+                console.log('saveNewClient called');
+                
+                if (!validateNewClientForm()) {
+                    console.log('Form validation failed');
+                    return;
+                }
+                
+                
+                const saveButton = document.querySelector('button[onclick="saveNewClient()"]');
+                const originalText = saveButton.innerHTML;
+                saveButton.innerHTML = '<span class="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true"></span>Saving...';
+                saveButton.disabled = true;
+                
+                const formData = new FormData(document.getElementById('newClientForm'));
+                
+                
+                fetch('{% url "save_new_client" %}', {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showMessage('success', data.message);
+                        
+                        setTimeout(() => {
+                            window.location.href = data.redirect_url;
+                        }, 1500);
+                    } else {
+                        showMessage('error', data.message);
+                        
+                        saveButton.innerHTML = originalText;
+                        saveButton.disabled = false;
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showMessage('error', 'An error occurred while saving the client.');
+                    
+                    saveButton.innerHTML = originalText;
+                    saveButton.disabled = false;
+                });
+            }
+            
+            function cancelChanges() {
+                $('#cancelConfirmModal').modal('show');
+            }
+            
+            function saveChangesFromModal() {
+               
+                $('#cancelConfirmModal').modal('hide');
+                
+                saveNewClient();
+            }
+            
+            function cancelAndLeave() {
+                $('#cancelConfirmModal').modal('hide');
+                
+                const form = document.getElementById('newClientForm');
+                if (form) {
+                    form.reset();
+                }
+                
+                setTodayDate();
+                
+                clearAllFieldErrors();
+            }
+            
+            function validateNewClientForm() {
+                let isValid = true;
+                
+                const newVersionContainer = document.querySelector('.new-version');
+                if (!newVersionContainer) {
+                    console.error('New version container not found');
+                    return false;
+                }
+                
+                clearAllFieldErrors();
+                
+                const requiredFields = [
+                    { name: 'first_name', label: 'First Name' },
+                    { name: 'last_name', label: 'Last Name' }
+                ];
+                
+                requiredFields.forEach(field => {
+                    const input = newVersionContainer.querySelector(`[name="${field.name}"]`);
+                    if (!input || !input.value.trim()) {
+                        if (input) {
+                            showFieldError(input, `${field.label} is required.`);
+                        }
+                        isValid = false;
+                    }
+                });
+                
+                const emailField = newVersionContainer.querySelector('[name="email"]');
+                if (emailField && emailField.value.trim()) {
+                    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                    if (!emailRegex.test(emailField.value.trim())) {
+                        showFieldError(emailField, 'WRONG EMAIL FORMAT');
+                        isValid = false;
+                    }
+                }
+                
+                const ficoField = newVersionContainer.querySelector('[name="fico"]');
+                if (ficoField && ficoField.value.trim()) {
+                    const ficoValue = parseInt(ficoField.value);
+                    if (isNaN(ficoValue) || ficoValue < 300 || ficoValue > 850) {
+                        showFieldError(ficoField, 'WRONG FICO FORMAT');
+                        isValid = false;
+                    }
+                }
+                
+                const birthDateField = newVersionContainer.querySelector('[name="birth_date"]');
+                if (birthDateField && birthDateField.value.trim()) {
+                    const birthDateRegex = /^(0[1-9]|1[0-2])\/\d{4}$/;
+                    if (!birthDateRegex.test(birthDateField.value.trim())) {
+                        showFieldError(birthDateField, 'INVALID BIRTH DATE FORMAT');
+                        isValid = false;
+                    }
+                }
+                
+                const openAccountsField = newVersionContainer.querySelector('[name="open_accounts_count"]');
+                if (openAccountsField && openAccountsField.value.trim()) {
+                    const openAccountsValue = parseInt(openAccountsField.value);
+                    if (isNaN(openAccountsValue) || openAccountsValue < 0) {
+                        showFieldError(openAccountsField, 'OPEN ACCOUNTS COUNT MUST BE A POSITIVE NUMBER');
+                        isValid = false;
+                    }
+                }
+                
+                const dateFields = newVersionContainer.querySelectorAll('.date-field');
+                dateFields.forEach(field => {
+                    if (field.value.trim()) {
+                        const dateRegex = /^(0[1-9]|1[0-2])\/(0[1-9]|[12][0-9]|3[01])\/\d{4}$/;
+                        if (!dateRegex.test(field.value.trim())) {
+                            showFieldError(field, 'INVALID DATE FORMAT');
+                            isValid = false;
+                        } else {
+                            const parts = field.value.split('/');
+                            const month = parseInt(parts[0]);
+                            const day = parseInt(parts[1]);
+                            const year = parseInt(parts[2]);
+                            
+                            const date = new Date(year, month - 1, day);
+                            if (date.getMonth() !== month - 1 || date.getDate() !== day || date.getFullYear() !== year) {
+                                showFieldError(field, 'INVALID DATE');
+                                isValid = false;
+                            } else if (year < 1900 || year > 2100) {
+                                showFieldError(field, 'Year must be between 1900 and 2100.');
+                                isValid = false;
+                            }
+                        }
+                    }
+                });
+                
+                const rateFields = newVersionContainer.querySelectorAll('.rate-field');
+                rateFields.forEach(field => {
+                    if (field.value.trim()) {
+                        const rateValue = parseFloat(field.value);
+                        if (isNaN(rateValue) || rateValue < 0 || rateValue > 100) {
+                            showFieldError(field, 'RATE MUST BE BETWEEN 0% AND 100%');
+                            isValid = false;
+                        }
+                    }
+                });
+                
+                return isValid;
+            }
+            
+            function clearAllFieldErrors() {
+                const newVersionContainer = document.querySelector('.new-version');
+                if (!newVersionContainer) return;
+                
+                const errorMessages = newVersionContainer.querySelectorAll('.field-error-message, .numeric-error-message');
+                errorMessages.forEach(error => error.remove());
+                
+                const errorFields = newVersionContainer.querySelectorAll('.form-control');
+                errorFields.forEach(field => {
+                    field.style.borderColor = '';
+                    field.style.boxShadow = '';
+                });
+            }
+            
+            function showMessage(type, message) {
+                const existingMessages = document.querySelectorAll('.alert');
+                existingMessages.forEach(msg => msg.remove());
+                
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `alert alert-${type === 'success' ? 'success' : 'danger'} alert-dismissible fade show`;
+                messageDiv.innerHTML = `
+                    ${message}
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                `;
+                
+                const container = document.querySelector('.container-fluid');
+                container.insertBefore(messageDiv, container.firstChild);
+                
+                setTimeout(() => {
+                    if (messageDiv.parentNode) {
+                        messageDiv.remove();
+                    }
+                }, 5000);
+            }
+        </script>
+        {% include "partials/dscr_mortgage_type_script.html" %}
+    </body>
+</html> 

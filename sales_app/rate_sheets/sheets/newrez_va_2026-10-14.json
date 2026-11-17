@@ -1,0 +1,4797 @@
+{
+ "lender": "Newrez",
+ "channel": "wholesale",
+ "source_file": "Newrez WHL_10_14_2026 8_02_04 PM.xlsx",
+ "source_pages": "tabs 'VA' (VA Fixed 30 A9:F33, VA High Balance Fixed 30 A76:F98, 30-day column C), 'Newrez - VA Loan Amt FICO' (C7:P25 loan amount x FICO, C27:P45 second home / investment), 'Newrez - Gov State & Misc' (C8:F60 state, VA column F; H9:I24 adjustments), 'Newrez - Spec VA' (C7:O72, read; not applied - see not_represented); 'Newrez Fee Sheet' and 'Data' read for cross-check (Data rows 810-830 and the VHBF30 rows repeat the VA tab ladders)",
+ "effective": "2026-10-14T14:20:00-05:00",
+ "lock_days": 30,
+ "price_convention_note": "Newrez quotes cost in points, not price: on the VA tab the 30-day figure falls as the rate rises (VA Fixed 30: 5.008 at 5.750%, -1.387 at 7.500%), negative = rebate, and the workbook's other LLPA tabs use the same sign (low-FICO hits positive, 'Max Rebate' -1.5, Fannie LLPA grid positive). Ladders converted as price = 100 - cost (e.g. 5.008 -> 94.992, -0.356 -> 100.356). Every adjustment on the LLPA tabs is also cost (positive = borrower pays), converted as value = -cost (e.g. FICO 580-599 <50K 2.734 -> -2.734; Streamline/IRRRL -0.125 -> +0.125). Adjustment cells hold binary floats such as 0.8869999999999996; each was confirmed to be within 1e-9 of a 3-decimal value and written at 3 decimals. Loan amount bands are read as '<50K' = up to 49,999.99, 'X to <Y' = [X, Y - 0.01], '1M+' = 1,000,000 and up. LTV bands on the Gov tab ('0-20', '20-40', ...) overlap at their edges as printed; read as [0,20], [20.01,40], ... and all are 0.000, so the reading does not change any price. Effective time is the sheet's 'Generated at: 10/14/2026 02:20:00 PM US/Central' (VA!N3), CDT = UTC-5; the file name's '8_02_04 PM' is the export time, not the pricing time.",
+ "products": {
+  "va_30": [
+   [
+    "5.750",
+    "94.992"
+   ],
+   [
+    "5.875",
+    "95.758"
+   ],
+   [
+    "5.990",
+    "96.302"
+   ],
+   [
+    "6.000",
+    "96.348"
+   ],
+   [
+    "6.125",
+    "96.752"
+   ],
+   [
+    "6.250",
+    "97.461"
+   ],
+   [
+    "6.375",
+    "98.170"
+   ],
+   [
+    "6.490",
+    "98.634"
+   ],
+   [
+    "6.500",
+    "98.697"
+   ],
+   [
+    "6.625",
+    "98.792"
+   ],
+   [
+    "6.750",
+    "99.302"
+   ],
+   [
+    "6.875",
+    "99.923"
+   ],
+   [
+    "6.990",
+    "100.323"
+   ],
+   [
+    "7.000",
+    "100.356"
+   ],
+   [
+    "7.125",
+    "100.369"
+   ],
+   [
+    "7.250",
+    "100.202"
+   ],
+   [
+    "7.375",
+    "101.031"
+   ],
+   [
+    "7.490",
+    "101.414"
+   ],
+   [
+    "7.500",
+    "101.387"
+   ],
+   [
+    "7.625",
+    "101.341"
+   ],
+   [
+    "7.750",
+    "99.380"
+   ]
+  ],
+  "va_30_high_balance": [
+   [
+    "5.750",
+    "94.654"
+   ],
+   [
+    "5.875",
+    "95.420"
+   ],
+   [
+    "5.990",
+    "95.965"
+   ],
+   [
+    "6.000",
+    "96.011"
+   ],
+   [
+    "6.125",
+    "96.414"
+   ],
+   [
+    "6.250",
+    "97.217"
+   ],
+   [
+    "6.375",
+    "97.926"
+   ],
+   [
+    "6.490",
+    "98.391"
+   ],
+   [
+    "6.500",
+    "98.453"
+   ],
+   [
+    "6.625",
+    "98.548"
+   ],
+   [
+    "6.750",
+    "99.100"
+   ],
+   [
+    "6.875",
+    "99.554"
+   ],
+   [
+    "6.990",
+    "99.954"
+   ],
+   [
+    "7.000",
+    "99.987"
+   ],
+   [
+    "7.125",
+    "100.000"
+   ],
+   [
+    "7.250",
+    "99.834"
+   ],
+   [
+    "7.375",
+    "100.288"
+   ],
+   [
+    "7.500",
+    "100.643"
+   ],
+   [
+    "7.625",
+    "100.597"
+   ]
+  ]
+ },
+ "adjustments": [
+  {
+   "name": "FICO 580-599, loan amount <50K",
+   "value": "-2.734",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     580,
+     599
+    ],
+    "loan_amount": [
+     null,
+     49999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 600-619, loan amount <50K",
+   "value": "-2.728",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     600,
+     619
+    ],
+    "loan_amount": [
+     null,
+     49999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 620-639, loan amount <50K",
+   "value": "-2.364",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     620,
+     639
+    ],
+    "loan_amount": [
+     null,
+     49999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 640-659, loan amount <50K",
+   "value": "-1.575",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     640,
+     659
+    ],
+    "loan_amount": [
+     null,
+     49999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 660-679, loan amount <50K",
+   "value": "-1.218",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     660,
+     679
+    ],
+    "loan_amount": [
+     null,
+     49999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 680-699, loan amount <50K",
+   "value": "-0.871",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     680,
+     699
+    ],
+    "loan_amount": [
+     null,
+     49999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 700-719, loan amount <50K",
+   "value": "-0.887",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     700,
+     719
+    ],
+    "loan_amount": [
+     null,
+     49999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 720-739, loan amount <50K",
+   "value": "-0.843",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     720,
+     739
+    ],
+    "loan_amount": [
+     null,
+     49999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 740-759, loan amount <50K",
+   "value": "-0.819",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     740,
+     759
+    ],
+    "loan_amount": [
+     null,
+     49999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 760-779, loan amount <50K",
+   "value": "-0.665",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     760,
+     779
+    ],
+    "loan_amount": [
+     null,
+     49999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 780-799, loan amount <50K",
+   "value": "-0.659",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     780,
+     799
+    ],
+    "loan_amount": [
+     null,
+     49999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 800-999, loan amount <50K",
+   "value": "-0.653",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     800,
+     999
+    ],
+    "loan_amount": [
+     null,
+     49999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 580-599, loan amount 50K to <75K",
+   "value": "-2.233",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     580,
+     599
+    ],
+    "loan_amount": [
+     50000,
+     74999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 600-619, loan amount 50K to <75K",
+   "value": "-2.227",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     600,
+     619
+    ],
+    "loan_amount": [
+     50000,
+     74999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 620-639, loan amount 50K to <75K",
+   "value": "-1.487",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     620,
+     639
+    ],
+    "loan_amount": [
+     50000,
+     74999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 640-659, loan amount 50K to <75K",
+   "value": "-0.448",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     640,
+     659
+    ],
+    "loan_amount": [
+     50000,
+     74999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 660-679, loan amount 50K to <75K",
+   "value": "-0.091",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     660,
+     679
+    ],
+    "loan_amount": [
+     50000,
+     74999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 680-699, loan amount 50K to <75K",
+   "value": "0.256",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     680,
+     699
+    ],
+    "loan_amount": [
+     50000,
+     74999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 700-719, loan amount 50K to <75K",
+   "value": "0.239",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     700,
+     719
+    ],
+    "loan_amount": [
+     50000,
+     74999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 720-739, loan amount 50K to <75K",
+   "value": "0.284",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     720,
+     739
+    ],
+    "loan_amount": [
+     50000,
+     74999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 740-759, loan amount 50K to <75K",
+   "value": "0.307",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     740,
+     759
+    ],
+    "loan_amount": [
+     50000,
+     74999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 760-779, loan amount 50K to <75K",
+   "value": "0.312",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     760,
+     779
+    ],
+    "loan_amount": [
+     50000,
+     74999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 780-799, loan amount 50K to <75K",
+   "value": "0.318",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     780,
+     799
+    ],
+    "loan_amount": [
+     50000,
+     74999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 800-999, loan amount 50K to <75K",
+   "value": "0.323",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     800,
+     999
+    ],
+    "loan_amount": [
+     50000,
+     74999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 580-599, loan amount 75K to <100K",
+   "value": "-2.343",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     580,
+     599
+    ],
+    "loan_amount": [
+     75000,
+     99999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 600-619, loan amount 75K to <100K",
+   "value": "-2.337",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     600,
+     619
+    ],
+    "loan_amount": [
+     75000,
+     99999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 620-639, loan amount 75K to <100K",
+   "value": "-1.598",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     620,
+     639
+    ],
+    "loan_amount": [
+     75000,
+     99999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 640-659, loan amount 75K to <100K",
+   "value": "-0.558",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     640,
+     659
+    ],
+    "loan_amount": [
+     75000,
+     99999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 660-679, loan amount 75K to <100K",
+   "value": "-0.201",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     660,
+     679
+    ],
+    "loan_amount": [
+     75000,
+     99999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 680-699, loan amount 75K to <100K",
+   "value": "0.146",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     680,
+     699
+    ],
+    "loan_amount": [
+     75000,
+     99999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 700-719, loan amount 75K to <100K",
+   "value": "0.130",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     700,
+     719
+    ],
+    "loan_amount": [
+     75000,
+     99999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 720-739, loan amount 75K to <100K",
+   "value": "0.175",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     720,
+     739
+    ],
+    "loan_amount": [
+     75000,
+     99999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 740-759, loan amount 75K to <100K",
+   "value": "0.198",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     740,
+     759
+    ],
+    "loan_amount": [
+     75000,
+     99999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 760-779, loan amount 75K to <100K",
+   "value": "0.202",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     760,
+     779
+    ],
+    "loan_amount": [
+     75000,
+     99999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 780-799, loan amount 75K to <100K",
+   "value": "0.208",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     780,
+     799
+    ],
+    "loan_amount": [
+     75000,
+     99999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 800-999, loan amount 75K to <100K",
+   "value": "0.214",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     800,
+     999
+    ],
+    "loan_amount": [
+     75000,
+     99999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 580-599, loan amount 100K to <150K",
+   "value": "-2.116",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     580,
+     599
+    ],
+    "loan_amount": [
+     100000,
+     149999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 600-619, loan amount 100K to <150K",
+   "value": "-2.110",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     600,
+     619
+    ],
+    "loan_amount": [
+     100000,
+     149999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 620-639, loan amount 100K to <150K",
+   "value": "-1.496",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     620,
+     639
+    ],
+    "loan_amount": [
+     100000,
+     149999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 640-659, loan amount 100K to <150K",
+   "value": "-0.456",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     640,
+     659
+    ],
+    "loan_amount": [
+     100000,
+     149999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 660-679, loan amount 100K to <150K",
+   "value": "-0.099",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     660,
+     679
+    ],
+    "loan_amount": [
+     100000,
+     149999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 680-699, loan amount 100K to <150K",
+   "value": "-0.002",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     680,
+     699
+    ],
+    "loan_amount": [
+     100000,
+     149999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 700-719, loan amount 100K to <150K",
+   "value": "-0.018",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     700,
+     719
+    ],
+    "loan_amount": [
+     100000,
+     149999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 720-739, loan amount 100K to <150K",
+   "value": "0.027",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     720,
+     739
+    ],
+    "loan_amount": [
+     100000,
+     149999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 740-759, loan amount 100K to <150K",
+   "value": "0.050",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     740,
+     759
+    ],
+    "loan_amount": [
+     100000,
+     149999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 760-779, loan amount 100K to <150K",
+   "value": "0.054",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     760,
+     779
+    ],
+    "loan_amount": [
+     100000,
+     149999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 780-799, loan amount 100K to <150K",
+   "value": "0.060",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     780,
+     799
+    ],
+    "loan_amount": [
+     100000,
+     149999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 800-999, loan amount 100K to <150K",
+   "value": "0.066",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     800,
+     999
+    ],
+    "loan_amount": [
+     100000,
+     149999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 580-599, loan amount 150K to <200K",
+   "value": "-1.764",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     580,
+     599
+    ],
+    "loan_amount": [
+     150000,
+     199999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 600-619, loan amount 150K to <200K",
+   "value": "-1.758",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     600,
+     619
+    ],
+    "loan_amount": [
+     150000,
+     199999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 620-639, loan amount 150K to <200K",
+   "value": "-1.294",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     620,
+     639
+    ],
+    "loan_amount": [
+     150000,
+     199999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 640-659, loan amount 150K to <200K",
+   "value": "-0.205",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     640,
+     659
+    ],
+    "loan_amount": [
+     150000,
+     199999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 660-679, loan amount 150K to <200K",
+   "value": "0.003",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     660,
+     679
+    ],
+    "loan_amount": [
+     150000,
+     199999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 680-699, loan amount 150K to <200K",
+   "value": "0.100",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     680,
+     699
+    ],
+    "loan_amount": [
+     150000,
+     199999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 700-719, loan amount 150K to <200K",
+   "value": "0.083",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     700,
+     719
+    ],
+    "loan_amount": [
+     150000,
+     199999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 720-739, loan amount 150K to <200K",
+   "value": "0.128",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     720,
+     739
+    ],
+    "loan_amount": [
+     150000,
+     199999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 740-759, loan amount 150K to <200K",
+   "value": "0.151",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     740,
+     759
+    ],
+    "loan_amount": [
+     150000,
+     199999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 760-779, loan amount 150K to <200K",
+   "value": "0.156",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     760,
+     779
+    ],
+    "loan_amount": [
+     150000,
+     199999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 780-799, loan amount 150K to <200K",
+   "value": "0.160",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     780,
+     799
+    ],
+    "loan_amount": [
+     150000,
+     199999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 800-999, loan amount 150K to <200K",
+   "value": "0.168",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     800,
+     999
+    ],
+    "loan_amount": [
+     150000,
+     199999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 580-599, loan amount 200K to <250K",
+   "value": "-1.507",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     580,
+     599
+    ],
+    "loan_amount": [
+     200000,
+     249999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 600-619, loan amount 200K to <250K",
+   "value": "-1.501",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     600,
+     619
+    ],
+    "loan_amount": [
+     200000,
+     249999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 620-639, loan amount 200K to <250K",
+   "value": "-0.637",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     620,
+     639
+    ],
+    "loan_amount": [
+     200000,
+     249999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 640-659, loan amount 200K to <250K",
+   "value": "0.052",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     640,
+     659
+    ],
+    "loan_amount": [
+     200000,
+     249999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 660-679, loan amount 200K to <250K",
+   "value": "0.110",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     660,
+     679
+    ],
+    "loan_amount": [
+     200000,
+     249999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 680-699, loan amount 200K to <250K",
+   "value": "0.257",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     680,
+     699
+    ],
+    "loan_amount": [
+     200000,
+     249999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 700-719, loan amount 200K to <250K",
+   "value": "0.240",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     700,
+     719
+    ],
+    "loan_amount": [
+     200000,
+     249999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 720-739, loan amount 200K to <250K",
+   "value": "0.286",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     720,
+     739
+    ],
+    "loan_amount": [
+     200000,
+     249999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 740-759, loan amount 200K to <250K",
+   "value": "0.309",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     740,
+     759
+    ],
+    "loan_amount": [
+     200000,
+     249999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 760-779, loan amount 200K to <250K",
+   "value": "0.314",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     760,
+     779
+    ],
+    "loan_amount": [
+     200000,
+     249999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 780-799, loan amount 200K to <250K",
+   "value": "0.318",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     780,
+     799
+    ],
+    "loan_amount": [
+     200000,
+     249999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 800-999, loan amount 200K to <250K",
+   "value": "0.325",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     800,
+     999
+    ],
+    "loan_amount": [
+     200000,
+     249999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 580-599, loan amount 250K to <300K",
+   "value": "-1.573",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     580,
+     599
+    ],
+    "loan_amount": [
+     250000,
+     299999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 600-619, loan amount 250K to <300K",
+   "value": "-1.567",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     600,
+     619
+    ],
+    "loan_amount": [
+     250000,
+     299999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 620-639, loan amount 250K to <300K",
+   "value": "-0.603",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     620,
+     639
+    ],
+    "loan_amount": [
+     250000,
+     299999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 640-659, loan amount 250K to <300K",
+   "value": "0.087",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     640,
+     659
+    ],
+    "loan_amount": [
+     250000,
+     299999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 660-679, loan amount 250K to <300K",
+   "value": "0.144",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     660,
+     679
+    ],
+    "loan_amount": [
+     250000,
+     299999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 680-699, loan amount 250K to <300K",
+   "value": "0.291",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     680,
+     699
+    ],
+    "loan_amount": [
+     250000,
+     299999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 700-719, loan amount 250K to <300K",
+   "value": "0.275",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     700,
+     719
+    ],
+    "loan_amount": [
+     250000,
+     299999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 720-739, loan amount 250K to <300K",
+   "value": "0.320",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     720,
+     739
+    ],
+    "loan_amount": [
+     250000,
+     299999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 740-759, loan amount 250K to <300K",
+   "value": "0.343",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     740,
+     759
+    ],
+    "loan_amount": [
+     250000,
+     299999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 760-779, loan amount 250K to <300K",
+   "value": "0.348",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     760,
+     779
+    ],
+    "loan_amount": [
+     250000,
+     299999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 780-799, loan amount 250K to <300K",
+   "value": "0.354",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     780,
+     799
+    ],
+    "loan_amount": [
+     250000,
+     299999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 800-999, loan amount 250K to <300K",
+   "value": "0.359",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     800,
+     999
+    ],
+    "loan_amount": [
+     250000,
+     299999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 580-599, loan amount 300K to <350K",
+   "value": "-1.575",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     580,
+     599
+    ],
+    "loan_amount": [
+     300000,
+     349999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 600-619, loan amount 300K to <350K",
+   "value": "-1.569",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     600,
+     619
+    ],
+    "loan_amount": [
+     300000,
+     349999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 620-639, loan amount 300K to <350K",
+   "value": "-0.605",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     620,
+     639
+    ],
+    "loan_amount": [
+     300000,
+     349999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 640-659, loan amount 300K to <350K",
+   "value": "0.234",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     640,
+     659
+    ],
+    "loan_amount": [
+     300000,
+     349999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 660-679, loan amount 300K to <350K",
+   "value": "0.292",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     660,
+     679
+    ],
+    "loan_amount": [
+     300000,
+     349999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 680-699, loan amount 300K to <350K",
+   "value": "0.415",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     680,
+     699
+    ],
+    "loan_amount": [
+     300000,
+     349999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 700-719, loan amount 300K to <350K",
+   "value": "0.399",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     700,
+     719
+    ],
+    "loan_amount": [
+     300000,
+     349999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 720-739, loan amount 300K to <350K",
+   "value": "0.444",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     720,
+     739
+    ],
+    "loan_amount": [
+     300000,
+     349999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 740-759, loan amount 300K to <350K",
+   "value": "0.442",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     740,
+     759
+    ],
+    "loan_amount": [
+     300000,
+     349999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 760-779, loan amount 300K to <350K",
+   "value": "0.446",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     760,
+     779
+    ],
+    "loan_amount": [
+     300000,
+     349999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 780-799, loan amount 300K to <350K",
+   "value": "0.452",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     780,
+     799
+    ],
+    "loan_amount": [
+     300000,
+     349999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 800-999, loan amount 300K to <350K",
+   "value": "0.458",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     800,
+     999
+    ],
+    "loan_amount": [
+     300000,
+     349999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 580-599, loan amount 350K to <400K",
+   "value": "-1.609",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     580,
+     599
+    ],
+    "loan_amount": [
+     350000,
+     399999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 600-619, loan amount 350K to <400K",
+   "value": "-1.603",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     600,
+     619
+    ],
+    "loan_amount": [
+     350000,
+     399999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 620-639, loan amount 350K to <400K",
+   "value": "-0.639",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     620,
+     639
+    ],
+    "loan_amount": [
+     350000,
+     399999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 640-659, loan amount 350K to <400K",
+   "value": "0.200",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     640,
+     659
+    ],
+    "loan_amount": [
+     350000,
+     399999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 660-679, loan amount 350K to <400K",
+   "value": "0.258",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     660,
+     679
+    ],
+    "loan_amount": [
+     350000,
+     399999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 680-699, loan amount 350K to <400K",
+   "value": "0.381",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     680,
+     699
+    ],
+    "loan_amount": [
+     350000,
+     399999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 700-719, loan amount 350K to <400K",
+   "value": "0.365",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     700,
+     719
+    ],
+    "loan_amount": [
+     350000,
+     399999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 720-739, loan amount 350K to <400K",
+   "value": "0.410",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     720,
+     739
+    ],
+    "loan_amount": [
+     350000,
+     399999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 740-759, loan amount 350K to <400K",
+   "value": "0.408",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     740,
+     759
+    ],
+    "loan_amount": [
+     350000,
+     399999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 760-779, loan amount 350K to <400K",
+   "value": "0.412",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     760,
+     779
+    ],
+    "loan_amount": [
+     350000,
+     399999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 780-799, loan amount 350K to <400K",
+   "value": "0.417",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     780,
+     799
+    ],
+    "loan_amount": [
+     350000,
+     399999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 800-999, loan amount 350K to <400K",
+   "value": "0.424",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     800,
+     999
+    ],
+    "loan_amount": [
+     350000,
+     399999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 580-599, loan amount 400K to <450K",
+   "value": "-1.571",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     580,
+     599
+    ],
+    "loan_amount": [
+     400000,
+     449999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 600-619, loan amount 400K to <450K",
+   "value": "-1.565",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     600,
+     619
+    ],
+    "loan_amount": [
+     400000,
+     449999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 620-639, loan amount 400K to <450K",
+   "value": "-0.602",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     620,
+     639
+    ],
+    "loan_amount": [
+     400000,
+     449999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 640-659, loan amount 400K to <450K",
+   "value": "0.237",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     640,
+     659
+    ],
+    "loan_amount": [
+     400000,
+     449999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 660-679, loan amount 400K to <450K",
+   "value": "0.296",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     660,
+     679
+    ],
+    "loan_amount": [
+     400000,
+     449999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 680-699, loan amount 400K to <450K",
+   "value": "0.418",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     680,
+     699
+    ],
+    "loan_amount": [
+     400000,
+     449999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 700-719, loan amount 400K to <450K",
+   "value": "0.402",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     700,
+     719
+    ],
+    "loan_amount": [
+     400000,
+     449999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 720-739, loan amount 400K to <450K",
+   "value": "0.447",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     720,
+     739
+    ],
+    "loan_amount": [
+     400000,
+     449999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 740-759, loan amount 400K to <450K",
+   "value": "0.445",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     740,
+     759
+    ],
+    "loan_amount": [
+     400000,
+     449999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 760-779, loan amount 400K to <450K",
+   "value": "0.449",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     760,
+     779
+    ],
+    "loan_amount": [
+     400000,
+     449999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 780-799, loan amount 400K to <450K",
+   "value": "0.454",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     780,
+     799
+    ],
+    "loan_amount": [
+     400000,
+     449999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 800-999, loan amount 400K to <450K",
+   "value": "0.461",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     800,
+     999
+    ],
+    "loan_amount": [
+     400000,
+     449999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 580-599, loan amount 450K to <500K",
+   "value": "-1.632",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     580,
+     599
+    ],
+    "loan_amount": [
+     450000,
+     499999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 600-619, loan amount 450K to <500K",
+   "value": "-1.626",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     600,
+     619
+    ],
+    "loan_amount": [
+     450000,
+     499999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 620-639, loan amount 450K to <500K",
+   "value": "-0.662",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     620,
+     639
+    ],
+    "loan_amount": [
+     450000,
+     499999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 640-659, loan amount 450K to <500K",
+   "value": "0.177",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     640,
+     659
+    ],
+    "loan_amount": [
+     450000,
+     499999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 660-679, loan amount 450K to <500K",
+   "value": "0.235",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     660,
+     679
+    ],
+    "loan_amount": [
+     450000,
+     499999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 680-699, loan amount 450K to <500K",
+   "value": "0.358",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     680,
+     699
+    ],
+    "loan_amount": [
+     450000,
+     499999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 700-719, loan amount 450K to <500K",
+   "value": "0.372",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     700,
+     719
+    ],
+    "loan_amount": [
+     450000,
+     499999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 720-739, loan amount 450K to <500K",
+   "value": "0.385",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     720,
+     739
+    ],
+    "loan_amount": [
+     450000,
+     499999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 740-759, loan amount 450K to <500K",
+   "value": "0.385",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     740,
+     759
+    ],
+    "loan_amount": [
+     450000,
+     499999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 760-779, loan amount 450K to <500K",
+   "value": "0.389",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     760,
+     779
+    ],
+    "loan_amount": [
+     450000,
+     499999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 780-799, loan amount 450K to <500K",
+   "value": "0.394",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     780,
+     799
+    ],
+    "loan_amount": [
+     450000,
+     499999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 800-999, loan amount 450K to <500K",
+   "value": "0.401",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     800,
+     999
+    ],
+    "loan_amount": [
+     450000,
+     499999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 580-599, loan amount 500K to <600K",
+   "value": "-1.584",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     580,
+     599
+    ],
+    "loan_amount": [
+     500000,
+     599999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 600-619, loan amount 500K to <600K",
+   "value": "-1.578",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     600,
+     619
+    ],
+    "loan_amount": [
+     500000,
+     599999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 620-639, loan amount 500K to <600K",
+   "value": "-0.614",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     620,
+     639
+    ],
+    "loan_amount": [
+     500000,
+     599999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 640-659, loan amount 500K to <600K",
+   "value": "0.224",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     640,
+     659
+    ],
+    "loan_amount": [
+     500000,
+     599999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 660-679, loan amount 500K to <600K",
+   "value": "0.283",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     660,
+     679
+    ],
+    "loan_amount": [
+     500000,
+     599999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 680-699, loan amount 500K to <600K",
+   "value": "0.406",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     680,
+     699
+    ],
+    "loan_amount": [
+     500000,
+     599999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 700-719, loan amount 500K to <600K",
+   "value": "0.419",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     700,
+     719
+    ],
+    "loan_amount": [
+     500000,
+     599999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 720-739, loan amount 500K to <600K",
+   "value": "0.434",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     720,
+     739
+    ],
+    "loan_amount": [
+     500000,
+     599999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 740-759, loan amount 500K to <600K",
+   "value": "0.482",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     740,
+     759
+    ],
+    "loan_amount": [
+     500000,
+     599999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 760-779, loan amount 500K to <600K",
+   "value": "0.487",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     760,
+     779
+    ],
+    "loan_amount": [
+     500000,
+     599999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 780-799, loan amount 500K to <600K",
+   "value": "0.492",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     780,
+     799
+    ],
+    "loan_amount": [
+     500000,
+     599999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 800-999, loan amount 500K to <600K",
+   "value": "0.498",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     800,
+     999
+    ],
+    "loan_amount": [
+     500000,
+     599999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 580-599, loan amount 600K to <700K",
+   "value": "-1.604",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     580,
+     599
+    ],
+    "loan_amount": [
+     600000,
+     699999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 600-619, loan amount 600K to <700K",
+   "value": "-1.598",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     600,
+     619
+    ],
+    "loan_amount": [
+     600000,
+     699999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 620-639, loan amount 600K to <700K",
+   "value": "-0.635",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     620,
+     639
+    ],
+    "loan_amount": [
+     600000,
+     699999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 640-659, loan amount 600K to <700K",
+   "value": "0.204",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     640,
+     659
+    ],
+    "loan_amount": [
+     600000,
+     699999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 660-679, loan amount 600K to <700K",
+   "value": "0.263",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     660,
+     679
+    ],
+    "loan_amount": [
+     600000,
+     699999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 680-699, loan amount 600K to <700K",
+   "value": "0.385",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     680,
+     699
+    ],
+    "loan_amount": [
+     600000,
+     699999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 700-719, loan amount 600K to <700K",
+   "value": "0.399",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     700,
+     719
+    ],
+    "loan_amount": [
+     600000,
+     699999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 720-739, loan amount 600K to <700K",
+   "value": "0.414",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     720,
+     739
+    ],
+    "loan_amount": [
+     600000,
+     699999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 740-759, loan amount 600K to <700K",
+   "value": "0.462",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     740,
+     759
+    ],
+    "loan_amount": [
+     600000,
+     699999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 760-779, loan amount 600K to <700K",
+   "value": "0.466",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     760,
+     779
+    ],
+    "loan_amount": [
+     600000,
+     699999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 780-799, loan amount 600K to <700K",
+   "value": "0.471",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     780,
+     799
+    ],
+    "loan_amount": [
+     600000,
+     699999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 800-999, loan amount 600K to <700K",
+   "value": "0.478",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     800,
+     999
+    ],
+    "loan_amount": [
+     600000,
+     699999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 580-599, loan amount 700K to <800K",
+   "value": "-1.751",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     580,
+     599
+    ],
+    "loan_amount": [
+     700000,
+     799999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 600-619, loan amount 700K to <800K",
+   "value": "-1.745",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     600,
+     619
+    ],
+    "loan_amount": [
+     700000,
+     799999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 620-639, loan amount 700K to <800K",
+   "value": "-0.781",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     620,
+     639
+    ],
+    "loan_amount": [
+     700000,
+     799999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 640-659, loan amount 700K to <800K",
+   "value": "0.058",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     640,
+     659
+    ],
+    "loan_amount": [
+     700000,
+     799999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 660-679, loan amount 700K to <800K",
+   "value": "0.116",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     660,
+     679
+    ],
+    "loan_amount": [
+     700000,
+     799999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 680-699, loan amount 700K to <800K",
+   "value": "0.238",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     680,
+     699
+    ],
+    "loan_amount": [
+     700000,
+     799999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 700-719, loan amount 700K to <800K",
+   "value": "0.252",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     700,
+     719
+    ],
+    "loan_amount": [
+     700000,
+     799999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 720-739, loan amount 700K to <800K",
+   "value": "0.267",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     720,
+     739
+    ],
+    "loan_amount": [
+     700000,
+     799999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 740-759, loan amount 700K to <800K",
+   "value": "0.315",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     740,
+     759
+    ],
+    "loan_amount": [
+     700000,
+     799999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 760-779, loan amount 700K to <800K",
+   "value": "0.320",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     760,
+     779
+    ],
+    "loan_amount": [
+     700000,
+     799999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 780-799, loan amount 700K to <800K",
+   "value": "0.325",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     780,
+     799
+    ],
+    "loan_amount": [
+     700000,
+     799999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 800-999, loan amount 700K to <800K",
+   "value": "0.331",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     800,
+     999
+    ],
+    "loan_amount": [
+     700000,
+     799999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 580-599, loan amount 800K to <900K",
+   "value": "-1.642",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     580,
+     599
+    ],
+    "loan_amount": [
+     800000,
+     899999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 600-619, loan amount 800K to <900K",
+   "value": "-1.636",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     600,
+     619
+    ],
+    "loan_amount": [
+     800000,
+     899999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 620-639, loan amount 800K to <900K",
+   "value": "-0.672",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     620,
+     639
+    ],
+    "loan_amount": [
+     800000,
+     899999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 640-659, loan amount 800K to <900K",
+   "value": "0.168",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     640,
+     659
+    ],
+    "loan_amount": [
+     800000,
+     899999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 660-679, loan amount 800K to <900K",
+   "value": "0.225",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     660,
+     679
+    ],
+    "loan_amount": [
+     800000,
+     899999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 680-699, loan amount 800K to <900K",
+   "value": "0.348",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     680,
+     699
+    ],
+    "loan_amount": [
+     800000,
+     899999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 700-719, loan amount 800K to <900K",
+   "value": "0.362",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     700,
+     719
+    ],
+    "loan_amount": [
+     800000,
+     899999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 720-739, loan amount 800K to <900K",
+   "value": "0.377",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     720,
+     739
+    ],
+    "loan_amount": [
+     800000,
+     899999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 740-759, loan amount 800K to <900K",
+   "value": "0.425",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     740,
+     759
+    ],
+    "loan_amount": [
+     800000,
+     899999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 760-779, loan amount 800K to <900K",
+   "value": "0.429",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     760,
+     779
+    ],
+    "loan_amount": [
+     800000,
+     899999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 780-799, loan amount 800K to <900K",
+   "value": "0.435",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     780,
+     799
+    ],
+    "loan_amount": [
+     800000,
+     899999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 800-999, loan amount 800K to <900K",
+   "value": "0.441",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     800,
+     999
+    ],
+    "loan_amount": [
+     800000,
+     899999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 580-599, loan amount 900K to <1M",
+   "value": "-1.776",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     580,
+     599
+    ],
+    "loan_amount": [
+     900000,
+     999999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 600-619, loan amount 900K to <1M",
+   "value": "-1.770",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     600,
+     619
+    ],
+    "loan_amount": [
+     900000,
+     999999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 620-639, loan amount 900K to <1M",
+   "value": "-0.806",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     620,
+     639
+    ],
+    "loan_amount": [
+     900000,
+     999999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 640-659, loan amount 900K to <1M",
+   "value": "0.034",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     640,
+     659
+    ],
+    "loan_amount": [
+     900000,
+     999999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 660-679, loan amount 900K to <1M",
+   "value": "0.091",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     660,
+     679
+    ],
+    "loan_amount": [
+     900000,
+     999999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 680-699, loan amount 900K to <1M",
+   "value": "0.213",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     680,
+     699
+    ],
+    "loan_amount": [
+     900000,
+     999999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 700-719, loan amount 900K to <1M",
+   "value": "0.227",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     700,
+     719
+    ],
+    "loan_amount": [
+     900000,
+     999999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 720-739, loan amount 900K to <1M",
+   "value": "0.242",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     720,
+     739
+    ],
+    "loan_amount": [
+     900000,
+     999999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 740-759, loan amount 900K to <1M",
+   "value": "0.292",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     740,
+     759
+    ],
+    "loan_amount": [
+     900000,
+     999999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 760-779, loan amount 900K to <1M",
+   "value": "0.295",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     760,
+     779
+    ],
+    "loan_amount": [
+     900000,
+     999999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 780-799, loan amount 900K to <1M",
+   "value": "0.301",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     780,
+     799
+    ],
+    "loan_amount": [
+     900000,
+     999999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 800-999, loan amount 900K to <1M",
+   "value": "0.307",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     800,
+     999
+    ],
+    "loan_amount": [
+     900000,
+     999999.99
+    ]
+   }
+  },
+  {
+   "name": "FICO 580-599, loan amount 1M+",
+   "value": "-1.640",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     580,
+     599
+    ],
+    "loan_amount": [
+     1000000,
+     null
+    ]
+   }
+  },
+  {
+   "name": "FICO 600-619, loan amount 1M+",
+   "value": "-1.634",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     600,
+     619
+    ],
+    "loan_amount": [
+     1000000,
+     null
+    ]
+   }
+  },
+  {
+   "name": "FICO 620-639, loan amount 1M+",
+   "value": "-0.670",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     620,
+     639
+    ],
+    "loan_amount": [
+     1000000,
+     null
+    ]
+   }
+  },
+  {
+   "name": "FICO 640-659, loan amount 1M+",
+   "value": "0.168",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     640,
+     659
+    ],
+    "loan_amount": [
+     1000000,
+     null
+    ]
+   }
+  },
+  {
+   "name": "FICO 660-679, loan amount 1M+",
+   "value": "0.225",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     660,
+     679
+    ],
+    "loan_amount": [
+     1000000,
+     null
+    ]
+   }
+  },
+  {
+   "name": "FICO 680-699, loan amount 1M+",
+   "value": "0.350",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     680,
+     699
+    ],
+    "loan_amount": [
+     1000000,
+     null
+    ]
+   }
+  },
+  {
+   "name": "FICO 700-719, loan amount 1M+",
+   "value": "0.363",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     700,
+     719
+    ],
+    "loan_amount": [
+     1000000,
+     null
+    ]
+   }
+  },
+  {
+   "name": "FICO 720-739, loan amount 1M+",
+   "value": "0.377",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     720,
+     739
+    ],
+    "loan_amount": [
+     1000000,
+     null
+    ]
+   }
+  },
+  {
+   "name": "FICO 740-759, loan amount 1M+",
+   "value": "0.426",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     740,
+     759
+    ],
+    "loan_amount": [
+     1000000,
+     null
+    ]
+   }
+  },
+  {
+   "name": "FICO 760-779, loan amount 1M+",
+   "value": "0.430",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     760,
+     779
+    ],
+    "loan_amount": [
+     1000000,
+     null
+    ]
+   }
+  },
+  {
+   "name": "FICO 780-799, loan amount 1M+",
+   "value": "0.435",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     780,
+     799
+    ],
+    "loan_amount": [
+     1000000,
+     null
+    ]
+   }
+  },
+  {
+   "name": "FICO 800-999, loan amount 1M+",
+   "value": "0.442",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "fico": [
+     800,
+     999
+    ],
+    "loan_amount": [
+     1000000,
+     null
+    ]
+   }
+  },
+  {
+   "name": "Second home / investment (every FICO and loan amount cell is 0.500)",
+   "value": "-0.500",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "occupancy": [
+     "Second home",
+     "Investment"
+    ]
+   }
+  },
+  {
+   "name": "State AK (Alaska)",
+   "value": "-0.042",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "states": [
+     "AK"
+    ]
+   }
+  },
+  {
+   "name": "State AL (Alabama)",
+   "value": "-0.008",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "states": [
+     "AL"
+    ]
+   }
+  },
+  {
+   "name": "State AR (Arkansas)",
+   "value": "0.002",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "states": [
+     "AR"
+    ]
+   }
+  },
+  {
+   "name": "State AZ (Arizona)",
+   "value": "0.125",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "states": [
+     "AZ"
+    ]
+   }
+  },
+  {
+   "name": "State CA (California)",
+   "value": "0.003",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "states": [
+     "CA"
+    ]
+   }
+  },
+  {
+   "name": "State CO (Colorado)",
+   "value": "0.081",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "states": [
+     "CO"
+    ]
+   }
+  },
+  {
+   "name": "State CT (Connecticut)",
+   "value": "-0.023",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "states": [
+     "CT"
+    ]
+   }
+  },
+  {
+   "name": "State DC (District of Columbia)",
+   "value": "-0.027",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "states": [
+     "DC"
+    ]
+   }
+  },
+  {
+   "name": "State DE (Delaware)",
+   "value": "0.002",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "states": [
+     "DE"
+    ]
+   }
+  },
+  {
+   "name": "State FL (Florida)",
+   "value": "0.048",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "states": [
+     "FL"
+    ]
+   }
+  },
+  {
+   "name": "State GA (Georgia)",
+   "value": "0.096",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "states": [
+     "GA"
+    ]
+   }
+  },
+  {
+   "name": "State HI (Hawaii)",
+   "value": "-0.017",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "states": [
+     "HI"
+    ]
+   }
+  },
+  {
+   "name": "State IA (Iowa)",
+   "value": "-0.017",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "states": [
+     "IA"
+    ]
+   }
+  },
+  {
+   "name": "State ID (Idaho)",
+   "value": "-0.027",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "states": [
+     "ID"
+    ]
+   }
+  },
+  {
+   "name": "State IL (Illinois)",
+   "value": "-0.048",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "states": [
+     "IL"
+    ]
+   }
+  },
+  {
+   "name": "State IN (Indiana)",
+   "value": "-0.019",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "states": [
+     "IN"
+    ]
+   }
+  },
+  {
+   "name": "State KS (Kansas)",
+   "value": "-0.017",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "states": [
+     "KS"
+    ]
+   }
+  },
+  {
+   "name": "State KY (Kentucky)",
+   "value": "0.004",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "states": [
+     "KY"
+    ]
+   }
+  },
+  {
+   "name": "State LA (Louisiana)",
+   "value": "-0.002",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "states": [
+     "LA"
+    ]
+   }
+  },
+  {
+   "name": "State MA (Massachusetts)",
+   "value": "-0.051",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "states": [
+     "MA"
+    ]
+   }
+  },
+  {
+   "name": "State MD (Maryland)",
+   "value": "-0.063",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "states": [
+     "MD"
+    ]
+   }
+  },
+  {
+   "name": "State ME (Maine)",
+   "value": "-0.013",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "states": [
+     "ME"
+    ]
+   }
+  },
+  {
+   "name": "State MI (Michigan)",
+   "value": "0.040",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "states": [
+     "MI"
+    ]
+   }
+  },
+  {
+   "name": "State MN (Minnesota)",
+   "value": "-0.023",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "states": [
+     "MN"
+    ]
+   }
+  },
+  {
+   "name": "State MO (Missouri)",
+   "value": "-0.004",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "states": [
+     "MO"
+    ]
+   }
+  },
+  {
+   "name": "State MS (Mississippi)",
+   "value": "-0.004",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "states": [
+     "MS"
+    ]
+   }
+  },
+  {
+   "name": "State MT (Montana)",
+   "value": "-0.030",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "states": [
+     "MT"
+    ]
+   }
+  },
+  {
+   "name": "State NC (North Carolina)",
+   "value": "-0.052",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "states": [
+     "NC"
+    ]
+   }
+  },
+  {
+   "name": "State ND (North Dakota)",
+   "value": "-0.029",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "states": [
+     "ND"
+    ]
+   }
+  },
+  {
+   "name": "State NE (Nebraska)",
+   "value": "-0.010",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "states": [
+     "NE"
+    ]
+   }
+  },
+  {
+   "name": "State NH (New Hampshire)",
+   "value": "-0.011",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "states": [
+     "NH"
+    ]
+   }
+  },
+  {
+   "name": "State NJ (New Jersey)",
+   "value": "-0.092",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "states": [
+     "NJ"
+    ]
+   }
+  },
+  {
+   "name": "State NM (New Mexico)",
+   "value": "-0.019",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "states": [
+     "NM"
+    ]
+   }
+  },
+  {
+   "name": "State NV (Nevada)",
+   "value": "0.043",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "states": [
+     "NV"
+    ]
+   }
+  },
+  {
+   "name": "State NY (New York)",
+   "value": "-0.067",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "states": [
+     "NY"
+    ]
+   }
+  },
+  {
+   "name": "State OH (Ohio)",
+   "value": "-0.021",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "states": [
+     "OH"
+    ]
+   }
+  },
+  {
+   "name": "State OK (Oklahoma)",
+   "value": "0.008",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "states": [
+     "OK"
+    ]
+   }
+  },
+  {
+   "name": "State OR (Oregon)",
+   "value": "-0.044",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "states": [
+     "OR"
+    ]
+   }
+  },
+  {
+   "name": "State PA (Pennsylvania)",
+   "value": "-0.050",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "states": [
+     "PA"
+    ]
+   }
+  },
+  {
+   "name": "State RI (Rhode Island)",
+   "value": "-0.034",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "states": [
+     "RI"
+    ]
+   }
+  },
+  {
+   "name": "State SC (South Carolina)",
+   "value": "-0.004",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "states": [
+     "SC"
+    ]
+   }
+  },
+  {
+   "name": "State SD (South Dakota)",
+   "value": "-0.011",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "states": [
+     "SD"
+    ]
+   }
+  },
+  {
+   "name": "State TN (Tennessee)",
+   "value": "0.096",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "states": [
+     "TN"
+    ]
+   }
+  },
+  {
+   "name": "State TX (Texas)",
+   "value": "0.127",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "states": [
+     "TX"
+    ]
+   }
+  },
+  {
+   "name": "State UT (Utah)",
+   "value": "0.002",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "states": [
+     "UT"
+    ]
+   }
+  },
+  {
+   "name": "State VA (Virginia)",
+   "value": "-0.021",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "states": [
+     "VA"
+    ]
+   }
+  },
+  {
+   "name": "State VT (Vermont)",
+   "value": "-0.032",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "states": [
+     "VT"
+    ]
+   }
+  },
+  {
+   "name": "State WA (Washington)",
+   "value": "0.033",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "states": [
+     "WA"
+    ]
+   }
+  },
+  {
+   "name": "State WI (Wisconsin)",
+   "value": "0.017",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "states": [
+     "WI"
+    ]
+   }
+  },
+  {
+   "name": "State WV (West Virginia)",
+   "value": "-0.006",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "states": [
+     "WV"
+    ]
+   }
+  },
+  {
+   "name": "State WY (Wyoming)",
+   "value": "-0.025",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "states": [
+     "WY"
+    ]
+   }
+  },
+  {
+   "name": "LTV/CLTV 0-20 LTV",
+   "value": "0.000",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "ltv": [
+     0,
+     20
+    ]
+   }
+  },
+  {
+   "name": "LTV/CLTV 20-40 LTV",
+   "value": "0.000",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "ltv": [
+     20.01,
+     40
+    ]
+   }
+  },
+  {
+   "name": "LTV/CLTV 40-60 LTV",
+   "value": "0.000",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "ltv": [
+     40.01,
+     60
+    ]
+   }
+  },
+  {
+   "name": "LTV/CLTV 60-70 LTV",
+   "value": "0.000",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "ltv": [
+     60.01,
+     70
+    ]
+   }
+  },
+  {
+   "name": "LTV/CLTV 70-80 LTV",
+   "value": "0.000",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "ltv": [
+     70.01,
+     80
+    ]
+   }
+  },
+  {
+   "name": "LTV/CLTV 80-100 LTV",
+   "value": "0.000",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "ltv": [
+     80.01,
+     100
+    ]
+   }
+  },
+  {
+   "name": "LTV/CLTV 100-200 LTV",
+   "value": "0.000",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "ltv": [
+     100.01,
+     200
+    ]
+   }
+  },
+  {
+   "name": "Manufactured home",
+   "value": "-0.500",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "property_type": [
+     "Manufactured"
+    ]
+   }
+  },
+  {
+   "name": "Streamline / IRRRL (no separate IRRRL ladder; priced on VA Fixed 30 / VA High Balance Fixed 30)",
+   "value": "0.125",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "purpose": [
+     "irrrl"
+    ]
+   }
+  },
+  {
+   "name": "Cash-Out",
+   "value": "0.125",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "purpose": [
+     "cash_out"
+    ]
+   }
+  },
+  {
+   "name": "VA Cash-Out >90 LTV, note rate 4-5.25 (Spec VA col O)",
+   "value": "-3.125",
+   "when": {
+    "purpose": [
+     "cash_out"
+    ],
+    "ltv": [
+     90.01,
+     null
+    ],
+    "note_rate": [
+     null,
+     5.299
+    ]
+   }
+  },
+  {
+   "name": "VA Cash-Out >90 LTV, note rate 5.3-5.75 (Spec VA col O)",
+   "value": "-0.406",
+   "when": {
+    "purpose": [
+     "cash_out"
+    ],
+    "ltv": [
+     90.01,
+     null
+    ],
+    "note_rate": [
+     5.3,
+     5.799
+    ]
+   }
+  },
+  {
+   "name": "VA Cash-Out >90 LTV, note rate 5.8-6.25 (Spec VA col O)",
+   "value": "-1.000",
+   "when": {
+    "purpose": [
+     "cash_out"
+    ],
+    "ltv": [
+     90.01,
+     null
+    ],
+    "note_rate": [
+     5.8,
+     6.299
+    ]
+   }
+  },
+  {
+   "name": "VA Cash-Out >90 LTV, note rate 6.3-6.75 (Spec VA col O)",
+   "value": "-0.781",
+   "when": {
+    "purpose": [
+     "cash_out"
+    ],
+    "ltv": [
+     90.01,
+     null
+    ],
+    "note_rate": [
+     6.3,
+     6.874
+    ]
+   }
+  },
+  {
+   "name": "VA Cash-Out >90 LTV, note rate 6.875-7.125 (Spec VA col O)",
+   "value": "-1.813",
+   "when": {
+    "purpose": [
+     "cash_out"
+    ],
+    "ltv": [
+     90.01,
+     null
+    ],
+    "note_rate": [
+     6.875,
+     7.249
+    ]
+   }
+  },
+  {
+   "name": "VA Cash-Out >90 LTV, note rate 7.25-7.75 (Spec VA col O)",
+   "value": "-2.313",
+   "when": {
+    "purpose": [
+     "cash_out"
+    ],
+    "ltv": [
+     90.01,
+     null
+    ],
+    "note_rate": [
+     7.25,
+     7.874
+    ]
+   }
+  },
+  {
+   "name": "VA Cash-Out >90 LTV, note rate 7.875-8.25 (Spec VA col O)",
+   "value": "-3.906",
+   "when": {
+    "purpose": [
+     "cash_out"
+    ],
+    "ltv": [
+     90.01,
+     null
+    ],
+    "note_rate": [
+     7.875,
+     null
+    ]
+   }
+  }
+ ],
+ "price_limits": {
+  "max_price": null,
+  "min_price": null
+ },
+ "not_represented": [
+  "No separate IRRRL ladder: the VA tab and the Data tab carry only VA Fixed 30 (VF30) and VA High Balance Fixed 30 (VHBF30) for 30-year VA, and 'Additional Products' maps no IRRRL code. IRRRL is priced as an adjustment ('Streamline / IRRRL', Newrez - Gov State & Misc!I20) on those ladders, so va_irrrl_30 and va_irrrl_30_high_balance are left out.",
+  "VA 30 Yr Specified Pay-Ups (Newrez - Spec VA D9:N72): credits by loan amount band (1-85K, 85,001-110K, ..., '300,001-832,750K (Non-NY)') and note rate, from 0.000 to +0.110 as price. Not applied: they depend on note rate (not expressible), are tied to specified-pool delivery eligibility (balance band, non-NY), and the sheet gives no rule that a standard lock receives them. Largest: 110,001-125K at +0.103 (6.300-6.750%) and +0.110 (6.875-7.125%).",
+  "Non-traditional credit (NTC) column, Newrez - VA Loan Amt FICO D9:D25, has no FICO range; as price: <50K -1.125, 50K to <75K -0.250, 75K to <100K -0.250, 100K to <150K 0.100, 150K to <200K 0.100, 200K to <250K 0.150, 250K to <300K 0.200, 300K to <350K 0.250, 350K to <400K 0.250, 400K to <450K 0.250, 450K to <500K 0.250, 500K to <600K 0.250, 600K to <700K 0.300, 700K to <800K 0.350, 800K to <900K 0.400, 900K to <1M 0.450, 1M+ 0.450.",
+  "FICO below 580: the VA Loan Amt FICO grid starts at 580-599; no price is given below 580 (presumed ineligible).",
+  "'Existing Newrez Borrower' (Newrez - Gov State & Misc!I24): cost -0.125, i.e. +0.125 as price; the schema has no condition for an existing Newrez servicing borrower.",
+  "'Buydown' (Newrez - Gov State & Misc!I23): cost 0.250, i.e. -0.250 as price, for temporary buydown products (VF30B1/B15/B2/B3, VHBF30B1/B15/B2/B3 in 'Additional Products'); no schema condition.",
+  "'Newrez VA Special' (Newrez - Gov State & Misc!I19): 0.000 today; a program election with no schema condition.",
+  "Lender fees (Newrez Fee Sheet): wholesale lender fee $1,199 (Conv/Govt) and $199 for VA IRRRL (E4); CL1 admin fee $799 / $175 VA IRRRL; flood $6, MERS $23.70, tax service $85 lender paid, with state exceptions (IA, ME, NC, NJ, NY, TX). Dollar fees, not price adjustments.",
+  "Second home / investment grid (Newrez - VA Loan Amt FICO C27:P45) is 0.500 cost in every cell; recorded as one occupancy adjustment that adds to the primary FICO x loan amount grid. The sheet does not say whether this grid adds to or replaces the primary grid."
+ ]
+}

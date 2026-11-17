@@ -1,0 +1,90 @@
+{% load filters %}{% load humanize %}
+{% comment %}
+EXSTNGIMPL-312 -- the client's own property tax, and what we can honestly say
+about where it is going.
+
+SHOWN BESIDE, NOT INSTEAD OF, the "Property taxes" row above. That row is
+financial_status.property_taxes, a regional model ("Estimated annual property
+taxes (calculation based on the region/state)") carrying a yellow Estimated
+dot, and the financial engine reads it positionally as data[17]. This block
+is a different fact: the tax actually assessed on this parcel, for a stated
+year. Merging them would destroy both -- the estimate feeds the escrow maths
+and the assessment does not.
+
+THE YEAR IS NOT DECORATION. Readings on file run from 2019 to 2026; nine
+clients' most recent county figure is seven years old. Rendering an amount
+without the year it belongs to presents it as this year's bill. The view
+refuses to mark the section available unless both are present, so there is
+no path here that prints a bare number.
+
+WHAT IS DELIBERATELY ABSENT: "your tax may increase again in N months" and an
+estimated amount, both asked for on the ticket. No source we hold or can buy
+from the current provider carries a reassessment schedule; counties reassess
+on schedules that differ by jurisdiction. Zaur, on the ticket: "Any timing or
+dollar amount we showed would be made up... that's a number they'd plan their
+budget around." When a source exists, `increase` below stops being None and
+this block already renders it.
+
+LAYOUT (Salvador, comment 17693 on EXSTNGIMPL-358). The monthly figure is on
+the assessed line in parentheses, not on a line of its own -- floating above
+the next label, it read as part of THAT row. One "See the math" per row, at
+the end of the line, because two of them mid-sentence split the sentence in
+two. The monthly key is the one kept: its formula carries the annual figure
+and its county source as well, so the button loses nothing.
+{% endcomment %}
+{% if property_tax.available %}
+<div class="row" id="property-tax-record">
+    <div class="col-md-4">
+        <p class="detail-item-title text-capitalize">Assessed tax {{ property_tax.snapshot.tax_year }}</p>
+    </div>
+    <div class="col-md-8">
+        <p class="prov-line" id="property-tax-figure">
+            <span class="prov-figure">${{ property_tax.snapshot.annual_amount|whole|intcomma }} (${{ property_tax.snapshot.monthly_amount|whole|intcomma }}/mo)</span>{% include "_provenance_dot.html" with dot=property_tax.provenance %}{% see_the_math "propertyTax.snapshot.monthly_amount" property_tax.snapshot.monthly_amount scope=property_tax.snapshot %}
+        </p>
+    </div>
+</div>
+{% comment %}
+NO "Tax change" ROW WHEN THERE IS NO SECOND READING. Salvador, 17693: "'Only
+one year on file' will show on every client for about a year. Show the row
+only when there's a real increase."
+
+This reverses 312's original call, which narrated the absence so a rep could
+not read a blank row as "the tax did not move". It is his to reverse, and it
+makes this block behave like 358's directly below, which has always been
+absent rather than blank when it has nothing to say.
+
+`increase` is None for every client today, so this removes the only tax-change
+row anyone currently sees.
+
+The `unchanged` branch is KEPT: a second assessment that came back identical
+is a sourced fact and a reassuring one, and it exists because "Down $0.00"
+read as a decrease (review of #405). Raised with Salvador -- his "only when
+there's a real increase" may have meant this too.
+{% endcomment %}
+{% if property_tax.increase %}
+<div class="row" id="property-tax-increase">
+    <div class="col-md-4">
+        <p class="detail-item-title text-capitalize">Tax change</p>
+    </div>
+    <div class="col-md-8">
+        <p>
+            {% comment %}
+            Direction and size are separate: the figure is a magnitude, so a
+            fall does not read "Down $-25.00/mo", and a reassessment that
+            left the bill alone gets its own words rather than "Down $0.00"
+            (review of #405).
+            {% endcomment %}
+            {% if property_tax.increase.unchanged %}
+            No change
+            from {{ property_tax.increase.from_year }} to {{ property_tax.increase.to_year }}
+            {% else %}
+            {% if property_tax.increase.rose %}Up{% else %}Down{% endif %}
+            ${{ property_tax.increase.monthly_size|whole|intcomma }}/mo
+            (${{ property_tax.increase.annual_size|whole|intcomma }}/yr)
+            from {{ property_tax.increase.from_year }} to {{ property_tax.increase.to_year }}{% see_the_math "propertyTax.increase.monthly_size" property_tax.increase.monthly_size scope=property_tax.increase %}
+            {% endif %}
+        </p>
+    </div>
+</div>
+{% endif %}
+{% endif %}

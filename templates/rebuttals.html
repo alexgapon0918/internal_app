@@ -1,0 +1,1569 @@
+{% load static %}
+{% load humanize %}
+{% load mathfilters %}
+{% load filters %}
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Rebuttals Generation</title>
+        <link rel="icon" type="image/x-icon" href="{% static 'favicon8.ico' %}">
+        <link rel="stylesheet" href="{% static 'css/pdf.component.css' %}">
+        <link rel="stylesheet" href="{% static 'css/book-generation/rebuttals.book.css' %}">
+    </head>
+    <body>
+        <div style="position:fixed;top:20px;right:20px;z-index:1000;display:flex;gap:10px;align-items:center; flex-direction: column;">
+            <button
+                type="button"
+                class="download-rebuttals-btn"
+                style="padding:10px 20px;background:#0496ff;color:#fff;border:none;border-radius:5px;text-decoration:none;"
+                onclick="downloadRebuttals()"
+            >
+                Download Rebuttals PDF
+            </button>
+        </div>
+        
+        <div class="rebuttals-container">
+            <section class="rebuttals-letter-container">
+                <div class="cover-page">
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_top.svg' %}" alt="Crop" class="crop-image top-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_top.svg' %}" alt="Crop" class="crop-image top-right" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_bottom.svg' %}" alt="Crop" class="crop-image bottom-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_bottom.svg' %}" alt="Crop" class="crop-image bottom-right" />
+                    <p class="cover-title">what if I<br>have a 2.25<span>%</span><br>mortgage</p>
+                    <p class="benefit-me">Will this still benefit Me?</p>
+                    <p class="to-all-rates">This applies to all rates.</p>
+                    <p class="cover-yes">YES</p>
+                    <div class="cover-footer">
+                        <div class="user-info">
+                            <p><span>{{ user.first_name|title }} {{ user.last_name|title }}</span></p>
+                            <p>Client ID: {{ user.user_id }}</p>
+                            <p>{{ user.address }},<br> {{ user.city }}, {{ user.state }} {{ user.zip_code|format_zip }}</p>
+                        </div>
+                        <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/header-logo2.svg' %}" alt="Dot lines" class="logo" style="height: 3rem;" />
+                    </div>
+                    <p class="cover-percent">%</p>
+                </div>
+                <div class="picture-chart-page">
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_top.svg' %}" alt="Crop" class="crop-image top-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_top.svg' %}" alt="Crop" class="crop-image top-right" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_bottom.svg' %}" alt="Crop" class="crop-image bottom-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_bottom.svg' %}" alt="Crop" class="crop-image bottom-right" />
+                    <p class="chart-page-title">{{ user.first_name|title }}, look at the full picture</p>
+                    <div class="pie-charts-row">
+                        <div class="chart-item">
+                            <div class="chart-wrapper">
+                                <svg class="svg-pie-chart" viewBox="0 0 300 300">
+                                    <defs>
+                                        <pattern id="diagonal-stripe-pattern" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="scale(1.4 1.4)">
+                                            <path d="M 5 5 L 0 0 M 5.5 0.5 L 4.5 -0.5 M 0.5 5.5 L -0.5 4.5" stroke="#FF4343" stroke-width="1"/>
+                                        </pattern>
+                                    </defs>
+                                    
+                                    {% for item in chart_balance %}
+                                    <path class="pie-slice" 
+                                          d="{{ item.svg_path }}" 
+                                          fill="{% if item.pattern_id %}url(#{{ item.pattern_id }}){% else %}{{ item.color }}{% endif %}" 
+                                          stroke="#fff" 
+                                          stroke-width="4"
+                                          data-name="{{ item.label }}"
+                                          data-percentage="{{ item.pct }}">
+                                    </path>
+                                    {% endfor %}
+                                    <path class="pie-slice" 
+                                          d="{{ balance_mortgage_svg_path }}" 
+                                          fill="#EAF1F7" 
+                                          stroke="#fff" 
+                                          stroke-width="4"
+                                          data-name="Mortgage"
+                                          data-percentage="{{ balance_remaining }}">
+                                    </path>
+                                    
+                                    {% for item in chart_balance %}
+                                    <image class="pie-icon" 
+                                           x="{{ item.icon_x }}" 
+                                           y="{{ item.icon_y }}" 
+                                           href="{% static item.icon_path %}"
+                                           width="35" 
+                                           height="35">
+                                    </image>
+                                    {% endfor %}
+                                    <image class="pie-icon" 
+                                           x="{{ balance_mortgage_icon_x }}" 
+                                           y="{{ balance_mortgage_icon_y }}" 
+                                           href="{% static 'images/icons/white-home-icon.svg' %}"
+                                           width="35" 
+                                           height="35">
+                                    </image>
+                                </svg>
+                            </div>
+                            <div class="chart-info-wrapper">
+                                <p class="total-value"><span data-figure="current_total_balance">${{ calculated_data.display.totalCurrentBalance|intcomma }}</span></p>
+                                <p class="total-text">Your TOTAL<br>BALANCES</p>
+                            </div>
+                            <p class="chart-header">
+                                <span>{{ calculated_data.display.years.remainingTermCurrentMortgage|intcomma }}+ years</span><br>Estimated<br>pay off time<br> with minimum<br> payments
+                            </p>
+                            <div class="chart-footer">
+                                {% for s in chart_balance %}
+                                <p class="chart-footer-text">{{ s.label }} — {{ s.pct_text }}%</p>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div class="chart-item">
+                            <div class="chart-wrapper">
+                                <svg class="svg-pie-chart" viewBox="0 0 300 300">
+                                    <!-- Pie slices for payments -->
+                                    {% for item in chart_payment %}
+                                    <path class="pie-slice" 
+                                          d="{{ item.svg_path }}" 
+                                          fill="{{ item.color }}" 
+                                          stroke="#fff" 
+                                          stroke-width="4"
+                                          data-name="{{ item.label }}"
+                                          data-percentage="{{ item.pct }}">
+                                    </path>
+                                    {% endfor %}
+                                    <!-- Mortgage slice (remaining) -->
+                                    <path class="pie-slice" 
+                                          d="{{ payment_mortgage_svg_path }}" 
+                                          fill="#EAF1F7" 
+                                          stroke="#fff" 
+                                          stroke-width="4"
+                                          data-name="Mortgage"
+                                          data-percentage="{{ payment_remaining }}">
+                                    </path>
+                                    
+                                    <!-- Icons on pie slices -->
+                                    {% for item in chart_payment %}
+                                    <image class="pie-icon" 
+                                           x="{{ item.icon_x }}" 
+                                           y="{{ item.icon_y }}" 
+                                           href="{% static item.icon_path %}"
+                                           width="35" 
+                                           height="35">
+                                    </image>
+                                    {% endfor %}
+                                    <!-- Mortgage icon -->
+                                    <image class="pie-icon" 
+                                           x="{{ payment_mortgage_icon_x }}" 
+                                           y="{{ payment_mortgage_icon_y }}" 
+                                           href="{% static 'images/icons/white-home-icon.svg' %}"
+                                           width="35" 
+                                           height="35">
+                                    </image>
+                                </svg>
+                            </div>
+                            <div class="chart-info-wrapper">
+                                <p class="total-value"><span data-figure="current_total_payment">${{ calculated_data.display.totalMonthlyPayment|intcomma }}</span></p>
+                                <p class="total-text">Your TOTAL<br>Payments</p>
+                            </div>
+                            <p class="chart-header">
+                                Your non-<br>mortgage<br> payment is <span>{{ calculated_data.display.share_text.nonMortgagePaymentShare }}%</span><br> of total<br> payments
+                            </p>
+                            <div class="chart-footer">
+                                {% for s in chart_payment %}
+                                <p class="chart-footer-text">{{ s.label }} — {{ s.pct_text }}%</p>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="outside-loan-wrapper">
+                        <div class="outside-loan">
+                            <p class="outside-loan-title">
+                                You owe<span>{% if calculated_data.calculatedData.totalCurrentBalance >= 1000000 %}
+                                        <span data-figure="current_total_balance">{{ calculated_data.display.compact.totalCurrentBalance }}</span>{% elif calculated_data.calculatedData.totalCurrentBalance >= 1000 %}
+                                        <span data-figure="current_total_balance">{{ calculated_data.display.compact.totalCurrentBalance }}</span>{% else %}
+                                        <span data-figure="current_total_balance">${{ calculated_data.display.totalCurrentBalance|intcomma }}</span>{% endif %}</span>, including
+                                <span>
+                                    {% if calculated_data.calculatedData.nonMortgageBalance >= 1000000 %}
+                                        <span data-figure="non_mortgage_balance">{{ calculated_data.display.compact.nonMortgageBalance }}</span>{% elif calculated_data.calculatedData.nonMortgageBalance >= 1000 %}
+                                        <span data-figure="non_mortgage_balance">{{ calculated_data.display.compact.nonMortgageBalance }}</span>{% else %}
+                                        <span data-figure="non_mortgage_balance">${{ calculated_data.display.nonMortgageBalance|intcomma }}</span>{% endif %}
+                                </span>outside of your {{ print_copy.debt_outside_loan_phrase }}, and it takes
+                                <span>
+                                    {% if calculated_data.calculatedData.totalMonthlyPayment >= 1000000 %}
+                                        <span data-figure="current_total_payment">{{ calculated_data.display.compact.totalMonthlyPayment }}</span>/mo{% elif calculated_data.calculatedData.totalMonthlyPayment >= 1000 %}
+                                        <span data-figure="current_total_payment">{{ calculated_data.display.compact.totalMonthlyPayment }}</span>/mo{% else %}
+                                        <span data-figure="current_total_payment">${{ calculated_data.display.totalMonthlyPayment|intcomma }}</span>/mo{% endif %}
+                                </span> just to avoid being late on your monthly payments.
+                            </p>
+                            <p class="outside-loan-desc">That’s why your overall rate isn’t as low as you think.  Sadly, it’s much higher.</p>
+                        </div>
+                    </div>
+                    <div class="balance-payment-wrapper">
+                        <div class="balance-payment-item">
+                            <p class="balance-payment-title">Your balances</p>
+                            <svg class="red-solid-line" width="100" height="4" viewBox="0 0 100 4">
+                                <defs>
+                                    <pattern id="red-diagonal-stripe-pattern" patternUnits="userSpaceOnUse" width="2" height="2" patternTransform="scale(0.5 0.5)">
+                                        <path d="M 2 2 L 0 0 M 2.5 0.5 L 1.5 -0.5 M 0.5 2.5 L -0.5 1.5" stroke="#FF4343" stroke-width="0.35"/>
+                                    </pattern>
+                                </defs>
+                                <rect width="100" height="4" fill="url(#red-diagonal-stripe-pattern)"/>
+                            </svg>
+                        </div>
+                        <div class="balance-payment-item">
+                            <p class="balance-payment-title">Your Payments</p>
+                        </div>
+                    </div>
+                    <div class="balance-payment-wrapper">
+                        <div class="item-group">
+                            <div class="balance-column">
+                                {% include "partials/print_rebuttal_mortgage_balance_rows.html" %}
+                                <div class="balance-item">
+                                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/icons/red-car-icon.svg' %}" alt="Car Icon" />
+                                    <div>
+                                        <p class="item-title">AUTO LOANs</p>
+                                        <p class="item-value">${{calculated_data.display.autoLoanTotalBalance|intcomma}}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="balance-column">
+                                <div class="balance-item">
+                                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/icons/red-card-icon.svg' %}" alt="Revolving Icon" />
+                                    <div>
+                                        <p class="item-title">Revolving</p>
+                                        <p class="item-value">${{calculated_data.display.revolvingDebt|intcomma}}</p>
+                                    </div>
+                                </div>
+                                <div class="balance-item">
+                                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/icons/red-label-icon.svg' %}" alt="Label Icon" />
+                                    <div>
+                                        <p class="item-title">INSTALLMENT</p>
+                                        <p class="item-value">${{calculated_data.display.installmentDebt|intcomma}}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="item-group">
+                            <div class="balance-column">
+                                {% include "partials/print_rebuttal_mortgage_payment_rows.html" %}
+                                <div class="balance-item">
+                                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/icons/red-car-icon.svg' %}" alt="Car Icon" />
+                                    <div>
+                                        <p class="item-title">AUTO LOANs</p>
+                                        <p class="item-value">${{calculated_data.display.autoLoanTotalMonthlyPayment|intcomma}}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="balance-column">
+                                <div class="balance-item">
+                                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/icons/red-card-icon.svg' %}" alt="Revolving Icon" />
+                                    <div>
+                                        <p class="item-title">REVOLVING</p>
+                                        <p class="item-value">${{calculated_data.display.revolvingDebtMonthlyPayment|intcomma}}</p>
+                                    </div>
+                                </div>
+                                <div class="balance-item">
+                                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/icons/red-label-icon.svg' %}" alt="Label Icon" />
+                                    <div>
+                                        <p class="item-title">INSTALLMENT</p>
+                                        <p class="item-value">${{calculated_data.display.installmentMonthlyPayment|intcomma}}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="doing-card">
+                        <div class="doing-card-item">
+                            <p class="item-title">You are paying</p>
+                            <p class="item-value"><span data-figure="current_total_payment">${{ calculated_data.display.totalMonthlyPayment|intcomma }}</span></p>
+                            <p class="item-title">per month in Total <span class="item-title-bold">minimum payments</span></p>
+                            <p class="item-desc">mortgage + non-mortgage</p>
+                        </div>
+                        <div class="doing-card-item">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/rebuttals/coin-red.svg' %}" alt="Coin" />
+                        </div>
+                        <div class="doing-card-item">
+                            <p class="item-title"><span class="item-special">Just</span><span style="padding-left: 3.4rem;">To be On track</span><br>to stay in debt <br><span class="item-title-bold">Until You are</span></p>
+                            <div class="item-old-wrapper">
+                                <p class="item-value">{{ calculated_data.display.ageWhenCurrentDebtPaid }}</p>
+                                <p class="item-old">YEARS<br>OLD</p>
+                            </div>
+                            <p class="item-desc">if you don’t borrow more</p>
+                        </div>
+                    </div>
+                    <div class="equity-group">
+                        <div class="equity-card">
+                            <p class="equity-text">Sticking to Your low rate<br>is keeping you in debt for</p>
+                            <p class="equity-title">{{ calculated_data.display.years.remainingTermCurrentMortgage|intcomma }} yrs</p>
+                            <p class="equity-text footer-text">of monthly payments</p>
+                        </div>
+                        <div class="equity-card">
+                            <p class="equity-text">Holding on to your low<br>rate only generates</p>
+                            <p class="equity-title">${{ calculated_data.display.monthlyHomeEquityCurrently|intcomma }}/mo</p>
+                            <p class="equity-text footer-text">{{ print_copy.rebuttal_equity_footer }}</p>
+                        </div>
+                        {% if calculated_data.calculatedData.potentialTaxBenefitsStartingFirstYear > calculated_data.calculatedData.currentYearlyTaxBenefit %}
+                        <div class="equity-card">
+                            <p class="equity-text">And to top it off, it only<br>gives you</p>
+                            <p class="equity-title">limited</p>
+                            <p class="equity-text footer-text">tax benefits</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <p class="page-disclaimer" style="text-align: center; margin-top: 1rem;">Estimates shown are scenario-based and depend on verified borrower information and underwriting. Not a guarantee of savings, timing, or approval.</p>
+                </div>
+
+                <div class="how-borrowing-page">
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_top.svg' %}" alt="Crop" class="crop-image top-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_top.svg' %}" alt="Crop" class="crop-image top-right" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_bottom.svg' %}" alt="Crop" class="crop-image bottom-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_bottom.svg' %}" alt="Crop" class="crop-image bottom-right" />
+                    <p class="borrowing-title">borrowing at current rates<br> Can benefit you</p>
+                    <div class="circle-chart">
+                        <div class="chart-row" style="top: -0.3rem;">
+                            <div class="chart-item">
+                                <p class="item-value"><span data-figure="current_total_payment">${{ calculated_data.display.totalMonthlyPayment|intcomma }}</span></p>
+                                <p class="item-desc">total<br>payments</p>
+                            </div>
+                            <p class="chart-text">{{ print_copy.rebuttal_equity_building_text }}</p>
+                        </div>
+                        <div class="chart-row" style="top: 4.3rem;">
+                            {% for payment in sorted_payments %}
+                            <div class="chart-item" {% if forloop.first %}style="padding-left: 0;"{% elif forloop.counter == 2 %}style="position: absolute; left: 7.8rem;"{% elif forloop.counter == 3 %}style="position: absolute; left: 14.5rem;"{% elif forloop.counter == 4 %}style="position: absolute; left: 22.1rem;"{% endif %}>
+                                <p class="item-value">${{ payment.value|intcomma }}</p>
+                                <p class="item-desc">{{ payment.description|safe }}</p>
+                            </div>
+                            {% endfor %}
+                            <div class="chart-item" style="position: absolute; left: 33.1rem;">
+                                <p class="item-value">${{ savings_equation.goodloan_payment|intcomma }}</p>
+                                <p class="item-desc">goodloan<br>payment</p>
+                            </div>
+                            {% if calculated_data.display.show.totalMonthlySavingsWithTaxes %}
+                            <div class="chart-item" style="position: absolute; left: 39.8rem;">
+                                <p class="item-value"><span data-figure="monthly_savings">${{ calculated_data.display.totalMonthlySavingsWithTaxes|intcomma }}</span></p>
+                                <p class="item-desc">goodloan<br>savings</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                        <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/rebuttals/red-blue-lines.svg' %}" alt="Blue Red Circle" class="blue-red-circle" />
+                    </div>
+                    <div class="accounts-paid">
+                        {% if unpaid_debt.remains %}
+                            {# EXSTNGIMPL-396: not every account is paid off when a balance stays outside the loan. #}
+                            <p class="accounts-paid-title">{% if calculated_data.display.show.totalMonthlySavingsWithTaxes %}<span data-figure="monthly_savings">${{ calculated_data.display.totalMonthlySavingsWithTaxes|intcomma }}</span> Saved Every Month. {% endif %}${{ unpaid_debt.balance|intcomma }} stays outside this loan. </p>
+                            <p class="accounts-paid-desc">Your new payment is modeled to be lower than today’s total payments, and the debts in your plan are modeled to be paid off. ${{ unpaid_debt.balance|intcomma }} in other balances is not covered by this loan; its payments continue and are counted in your savings.{% if unpaid_debt.keeps_student_loans %} Student loans you're keeping: ${{ unpaid_debt.kept_student_balance|intcomma }}.{% endif %}</p>
+                        {% elif unpaid_debt.keeps_student_loans %}
+                            {# EXSTNGIMPL-355: student loans kept on purpose are not unpaid debt. #}
+                            <p class="accounts-paid-title">{% if calculated_data.display.show.totalMonthlySavingsWithTaxes %}<span data-figure="monthly_savings">${{ calculated_data.display.totalMonthlySavingsWithTaxes|intcomma }}</span> Saved Every Month. {% endif %}Debts in your plan paid off. </p>
+                            <p class="accounts-paid-desc">Your new payment is modeled to be lower than today’s total payments, and the debts in your plan are modeled to be paid off in full. Student loans you're keeping: ${{ unpaid_debt.kept_student_balance|intcomma }}.</p>
+                        {% else %}
+                        {% if calculated_data.calculatedData.openAccountsCount and calculated_data.calculatedData.openAccountsCount > 3 %}
+                            {% if calculated_data.display.show.totalMonthlySavingsWithTaxes %}
+                            <p class="accounts-paid-title">All {{ calculated_data.display.openAccountsCount|intcomma }} Accounts Paid Off. {% if calculated_data.display.show.totalMonthlySavingsWithTaxes %}<span data-figure="monthly_savings">${{ calculated_data.display.totalMonthlySavingsWithTaxes|intcomma }}</span> Saved<br>every month.{% endif %} One Lower Payment. </p>
+                            {% endif %}
+                        {% else %}
+                            {% if calculated_data.display.show.totalMonthlySavingsWithTaxes %}
+                            <p class="accounts-paid-title">All Your Accounts Paid Off. {% if calculated_data.display.show.totalMonthlySavingsWithTaxes %}<span data-figure="monthly_savings">${{ calculated_data.display.totalMonthlySavingsWithTaxes|intcomma }}</span> Saved<br>every month.{% endif %} One Lower Payment. </p>
+                            {% endif %}
+                        {% endif %}
+                        <p class="accounts-paid-desc">Your new payment will be lower than today’s total payments and every debt you carry now will be paid off in full. No juggling bills, no extra interest stacking up, no “minimum payment” trap.</p>
+                        {% endif %}
+                    </div>
+                    <div class="doing-card">
+                        {% if calculated_data.display.show.totalMonthlySavingsWithTaxes %}
+                        <div class="doing-card-item">
+                            <p class="item-title">You’ll be saving</p>
+                            <p class="item-value" style="color: var(--color-secondary-blue);"><span data-figure="monthly_savings">${{ calculated_data.display.totalMonthlySavingsWithTaxes|intcomma }}</span></p>
+                            <p class="item-title">per month in<br> <span class="item-title-bold">{% if savings_equation.kept_payment %}One loan payment{% else %}One payment{% endif %}</span></p>
+                            <p class="item-desc">mortgage + non-mortgage</p>
+                        </div>
+                        {% endif %}
+                        <div class="doing-card-item">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/rebuttals/coin-blue.svg' %}" alt="Coin" />
+                        </div>
+                        <div class="doing-card-item">
+                            <p class="item-title">Allowing you To <span style="white-space: nowrap;">become <span class="item-title-bold">completely</span></span> <br><span class="item-title-bold">debt-free In</span></p>
+                            <div class="item-old-wrapper" style="align-items: flex-end;">
+                                <p class="item-value" style="color: var(--color-secondary-blue);"><span data-figure="goodloan_term_years">{{ calculated_data.display.years.termGoodLoanSavingsApplied|intcomma }}</span></p>
+                                <p class="item-old" style="color: var(--color-secondary-blue); padding-bottom: 0.4rem;">YEARS</p>
+                            </div>
+                            <p class="item-desc">if you don’t borrow more</p>
+                        </div>
+                    </div>
+                    <div class="equity-group">
+                        {% if calculated_data.display.show.termReductionWithSavingsAppliedToRemainingTerm %}
+                        <div class="equity-card">
+                            <p class="equity-text">You Can pay<br>everything off</p>
+                            <p class="equity-title"><span data-figure="years_saved">{{ calculated_data.display.termReductionWithSavingsAppliedToRemainingTerm|intcomma }}</span></p>
+                            <p class="equity-text footer-text">years earlier</p>
+                        </div>
+                        {% endif %}
+                        <div class="equity-card">
+                            <p class="equity-text">You can<br> build</p>
+                            <p class="equity-title">${{ calculated_data.display.monthlyHomeEquityGoodloanWithSavings|intcomma }}</p>
+                            <p class="equity-text footer-text">{{ print_copy.rebuttal_equity_monthly_footer }}</p>
+                        </div>
+                        {% if calculated_data.calculatedData.potentialTaxBenefitsStartingFirstYear > calculated_data.calculatedData.currentYearlyTaxBenefit %}
+                        <div class="equity-card">
+                            <p class="equity-text">You will be<br> picking up a</p>
+                            <p class="equity-title">${{ calculated_data.display.potentialTaxBenefitsStartingFirstYear|intcomma }}</p>
+                            <p class="equity-text footer-text">tax benefits</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <p class="page-disclaimer" style="text-align: center; margin-top: 1rem;">{{ print_copy.rebuttal_page_disclaimer }}</p>
+                </div>
+
+                <div class="big-changes-page">
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_top.svg' %}" alt="Crop" class="crop-image top-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_top.svg' %}" alt="Crop" class="crop-image top-right" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_bottom.svg' %}" alt="Crop" class="crop-image bottom-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_bottom.svg' %}" alt="Crop" class="crop-image bottom-right" />
+                    <p class="big-changes-title">Big Changes<br>big opportunities</p>
+                    <p class="big-changes-desc">With GoodLoan, you can take control, get debt-free faster, and finally stop sending your hard-earned money to every lender on Wall Street.</p>
+                    <div class="laurel-row">
+                        {% if calculated_data.display.show.termReductionWithSavingsAppliedToRemainingTerm %}
+                        <div class="laurel-item">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-left.svg' %}" alt="Laurel" class="laurel-image" />
+                            <div class="text-wrapper">
+                                <p class="laurel-title">Early Payoff</p>
+                                {% if calculated_data.display.termReductionWithSavingsAppliedToRemainingTerm == 1 %}
+                                <p class="laurel-text">Shave <span data-figure="years_saved">{{ calculated_data.display.termReductionWithSavingsAppliedToRemainingTerm|intcomma }}</span> year<br> off your current<br>payoff date</p>
+                                {% else %}
+                                <p class="laurel-text">Shave <span data-figure="years_saved">{{ calculated_data.display.termReductionWithSavingsAppliedToRemainingTerm|intcomma }}</span> years<br> off your current<br>payoff date</p>
+                                {% endif %}
+                            </div>
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-right.svg' %}" alt="Laurel" class="laurel-image" />
+                        </div>
+                        {% endif %}
+                        <div class="laurel-item">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-left.svg' %}" alt="Laurel" class="laurel-image" />
+                            <div class="text-wrapper">
+                                <p class="laurel-title">More equity</p>
+                                <p class="laurel-text">Multiply the amount you<br>have going towards<br>principal ${{calculated_data.display.monthlyHomeEquityGoodloanWithSavings|intcomma}}</p>
+                            </div>
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-right.svg' %}" alt="Laurel" class="laurel-image" />
+                        </div>
+                        <div class="laurel-item">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-left.svg' %}" alt="Laurel" class="laurel-image" />
+                            <div class="text-wrapper">
+                                <p class="laurel-title">Tax benefits</p>
+                                <p class="laurel-text">Write off ${{calculated_data.display.potentialTaxBenefitsStartingFirstYear|intcomma}}/year<br> instead of letting it slip<br> away</p>
+                            </div>
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-right.svg' %}" alt="Laurel" class="laurel-image" />
+                        </div>
+                    </div>
+                    <div style="display: flex; justify-content: center; margin-top: 1.2rem;">
+                        <div class="laurel-row" style="width: 75%;">
+                            {% if calculated_data.display.show.totalMonthlySavingsWithTaxes %}
+                            <div class="laurel-item">
+                                <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-left.svg' %}" alt="Laurel" class="laurel-image" />
+                                <div class="text-wrapper">
+                                    <p class="laurel-title">{% if savings_equation.kept_payment %}One loan payment{% else %}One payment{% endif %}</p>
+                                    <p class="laurel-text"><span data-figure="monthly_savings">${{ calculated_data.display.totalMonthlySavingsWithTaxes|intcomma }}</span> lower than <br>what you pay now</p>
+                                </div>
+                                <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-right.svg' %}" alt="Laurel" class="laurel-image" />
+                            </div>
+                            {% endif %}
+                            <div class="laurel-item">
+                                <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-left.svg' %}" alt="Laurel" class="laurel-image" />
+                                <div class="text-wrapper">
+                                    {% if unpaid_debt.remains %}
+                                    <p class="laurel-title">Less debt</p>
+                                    <p class="laurel-text">${{ unpaid_debt.balance|intcomma }} still owed<br>outside this loan</p>
+                                    {% elif unpaid_debt.keeps_student_loans %}
+                                    <p class="laurel-title">Debts paid off</p>
+                                    <p class="laurel-text">Student loans you're<br>keeping: ${{ unpaid_debt.kept_student_balance|intcomma }}</p>
+                                    {% else %}
+                                    <p class="laurel-title">No other debts</p>
+                                    {% if calculated_data.calculatedData.openAccountsCount and calculated_data.calculatedData.openAccountsCount > 3 %}
+                                    <p class="laurel-text">All {{ calculated_data.display.openAccountsCount|intcomma }} accounts<br>paid off</p>
+                                    {% else %}
+                                    <p class="laurel-text">All your accounts<br>paid off</p>
+                                    {% endif %}
+                                    {% endif %}
+                                </div>
+                                <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-right.svg' %}" alt="Laurel" class="laurel-image" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="with-saving-button" style="margin-top: 1rem;">
+                        with reinvestment of savings
+                    </div>
+                    <div class="before-after-wrapper">
+                        <div class="before-after-card">
+                            <p class="before-after-title">Before</p>
+                            {% if calculated_data.calculatedData.openAccountsCount and calculated_data.calculatedData.openAccountsCount > 3 %}
+                            <p class="before-after-subtitle">
+                                {{ calculated_data.display.openAccountsCount }} payments = 
+                                {% if calculated_data.calculatedData.totalMonthlyPayment >= 1000000 %}
+                                    <span data-figure="current_total_payment">{{ calculated_data.display.compact.totalMonthlyPayment }}</span>{% elif calculated_data.calculatedData.totalMonthlyPayment >= 1000 %}
+                                    <span data-figure="current_total_payment">{{ calculated_data.display.compact.totalMonthlyPayment }}</span>{% else %}
+                                    <span data-figure="current_total_payment">${{ calculated_data.display.totalMonthlyPayment|intcomma }}</span>{% endif %}/mo minimum
+                            </p>
+                            {% else %}
+                            <p class="before-after-subtitle">
+                                All payments = 
+                                {% if calculated_data.calculatedData.totalMonthlyPayment >= 1000000 %}
+                                    <span data-figure="current_total_payment">{{ calculated_data.display.compact.totalMonthlyPayment }}</span>/mo minimum
+                                {% elif calculated_data.calculatedData.totalMonthlyPayment >= 1000 %}
+                                    <span data-figure="current_total_payment">{{ calculated_data.display.compact.totalMonthlyPayment }}</span>/mo minimum
+                                {% else %}
+                                    <span data-figure="current_total_payment">${{ calculated_data.display.totalMonthlyPayment|intcomma}}</span>/mo minimum
+                                {% endif %}
+                            </p>
+                            {% endif %}
+                            <p class="before-after-text">debt-free at {{ calculated_data.display.ageWhenCurrentDebtPaid|intcomma }}</p>
+                            <p class="before-after-text">retirement saddled with debt</p>
+                        </div>
+                        <div class="before-after-card">
+                            <p class="before-after-title">After</p>
+                            {% comment %}
+                            Debts the plan leaves (unticked accounts, what the loan was
+                            too small to absorb, kept student loans) are still paid, so
+                            the card names them beside the new payment. Same rounded
+                            terms as the savings equation (ssp_figures).
+                            {% endcomment %}
+                            {% if savings_equation.kept_payment %}
+                            <p class="before-after-subtitle" data-after-kept="1">
+                                One payment of ${{ savings_equation.goodloan_payment|intcomma }}/mo, plus ${{ savings_equation.kept_payment|intcomma }}/mo on the debts you keep
+                            </p>
+                            {% else %}
+                            <p class="before-after-subtitle">
+                                One payment = 
+                                {% if calculated_data.calculatedData.newTotalMonthlyPayment >= 1000000 %}
+                                    {{ calculated_data.display.compact.newTotalMonthlyPayment }}/mo
+                                {% elif calculated_data.calculatedData.newTotalMonthlyPayment >= 1000 %}
+                                    {{ calculated_data.display.compact.newTotalMonthlyPayment }}/mo
+                                {% else %}
+                                    ${{ calculated_data.display.newTotalMonthlyPayment|intcomma}}/mo
+                                {% endif %}
+                            </p>
+                            {% endif %}
+                            <p class="before-after-text">debt-free at {{ calculated_data.display.ageWhenGoodloanDebtPaid|intcomma }}</p>
+                            <p class="before-after-text">{% if savings_equation.kept_payment %}fully paid off home{% else %}fully paid off home + no debt{% endif %}</p>
+                        </div>
+                    </div>
+                    <div class="using-goodloan-wrapper">
+                        By using GoodLoan, you can eliminate {% with payments=calculated_data.calculatedData.totalMonthlyPaymentsEliminated %}{% if payments == 'all' %}all the {% else %}the {{ calculated_data.display.totalMonthlyPaymentsEliminated|intcomma }}{% endif %}{% endwith %} individual monthly payments due over the next <span data-figure="goodloan_term_years">{{calculated_data.display.years.termGoodLoanSavingsApplied}}</span> years, clear every balance you have, own your home outright{% if calculated_data.display.show.termReductionWithSavingsAppliedToRemainingTerm %}, and keep the following <span data-figure="years_saved">{{calculated_data.display.termReductionWithSavingsAppliedToRemainingTerm}}</span> years of income in your family’s hands instead of the bank’s{% endif %}.
+                    </div>
+                    <div class="home-outright-chart">
+                        <div class="chart-info-wrapper">
+                            {% if percent_year <= 30 %}
+                            <div class="chart-home-wrapper" style="right: 0;">
+                                <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/rebuttals/home.png' %}" alt="Home" />
+                            </div>
+                            <div class="chart-desc-info" style="left: {{ percent_year|add:4 }}%;">
+                                <p class="info-title" style="max-width: 11.95rem;">After this date, you own<br> your home outright.</p>
+                                {% if calculated_data.financialData.homeMarketValue >= 1000000 %}
+                                <p class="info-text" style="max-width: 11.95rem;">Keep {{ calculated_data.display.compact.homeMarketValue }} in value<br><span>and</span> <span data-figure="current_total_payment">${{calculated_data.display.totalMonthlyPayment|intcomma}}</span>/month cashflow.</p>
+                                {% elif calculated_data.financialData.homeMarketValue >= 1000 %}
+                                <p class="info-text" style="max-width: 11.95rem;">Keep {{ calculated_data.display.compact.homeMarketValue }} in value<br><span>and</span> <span data-figure="current_total_payment">${{calculated_data.display.totalMonthlyPayment|intcomma}}</span>/month cashflow.</p>
+                                {% else %}
+                                <p class="info-text" style="max-width: 11.95rem;">Keep ${{calculated_data.display.homeMarketValue|intcomma}} in value<br><span>and</span> <span data-figure="current_total_payment">${{calculated_data.display.totalMonthlyPayment|intcomma}}</span>/month cashflow.</p>
+                                {% endif %}
+                            </div>
+                            {% elif percent_year >= 65 %}
+                            <div class="chart-home-wrapper" style="left: 0;">
+                                <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/rebuttals/home.png' %}" alt="Home" />
+                            </div>
+                            <div class="chart-desc-info" style="right: {{ remaing_percent|add:10 }}%;">
+                                <p class="info-title" style="max-width: 11.95rem;">After this date, you own<br> your home outright.</p>
+                                {% if calculated_data.financialData.homeMarketValue >= 1000000 %}
+                                <p class="info-text" style="max-width: 11.95rem;">Keep {{ calculated_data.display.compact.homeMarketValue }} in value<br><span>and</span> <span data-figure="current_total_payment">${{calculated_data.display.totalMonthlyPayment|intcomma}}</span>/month cashflow.</p>
+                                {% elif calculated_data.financialData.homeMarketValue >= 1000 %}
+                                <p class="info-text" style="max-width: 11.95rem;">Keep {{ calculated_data.display.compact.homeMarketValue }} in value<br><span>and</span> <span data-figure="current_total_payment">${{calculated_data.display.totalMonthlyPayment|intcomma}}</span>/month cashflow.</p>
+                                {% else %}
+                                <p class="info-text" style="max-width: 11.95rem;">Keep ${{calculated_data.display.homeMarketValue|intcomma}} in value<br><span>and</span> <span data-figure="current_total_payment">${{calculated_data.display.totalMonthlyPayment|intcomma}}</span>/month cashflow.</p>
+                                {% endif %}
+                            </div>
+                            {% else %}
+                            <div class="chart-home-wrapper" style="left: 0;">
+                                <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/rebuttals/home.png' %}" alt="Home" />
+                            </div>
+                            <div class="chart-desc-info" style="left: {{ percent_year|add:3 }}%;">
+                                <p class="info-title" style="max-width: 11.95rem;">After this date, you own your home outright.</p>
+                                {% if calculated_data.financialData.homeMarketValue >= 1000000 %}
+                                <p class="info-text" style="max-width: 11.95rem;">Keep {{ calculated_data.display.compact.homeMarketValue }} in value<br><span>and</span> <span data-figure="current_total_payment">${{calculated_data.display.totalMonthlyPayment|intcomma}}</span>/month cashflow.</p>
+                                {% elif calculated_data.financialData.homeMarketValue >= 1000 %}
+                                <p class="info-text" style="max-width: 11.95rem;">Keep {{ calculated_data.display.compact.homeMarketValue }} in value<br><span>and</span> <span data-figure="current_total_payment">${{calculated_data.display.totalMonthlyPayment|intcomma}}</span>/month cashflow.</p>
+                                {% else %}
+                                <p class="info-text" style="max-width: 11.95rem;">Keep ${{calculated_data.display.homeMarketValue|intcomma}} in value<br><span>and</span> <span data-figure="current_total_payment">${{calculated_data.display.totalMonthlyPayment|intcomma}}</span>/month cashflow.</p>
+                                {% endif %}
+                            </div>
+                            {% endif %}
+                            
+                            <div class="chart-pointer" style="left: {{ percent_year }}%;">
+                                <div class="laurel-item">
+                                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-left.svg' %}" alt="Laurel" class="laurel-image" />
+                                    <p>debt-free<br>date</p>
+                                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-right.svg' %}" alt="Laurel" class="laurel-image" />
+                                </div>
+                                <div class="pointer-dash-line"></div>
+                            </div>
+                        </div>
+                        <div class="chart-rounded-wrapper">
+                            {%if percent_year < 15 %}
+                            <div class="goodloan-item" style="width: {{ percent_year }}%; justify-content: flex-start; white-space: nowrap; padding-left: 0.6rem;"><span style="color: #0463D7;">GOODLOAN</span></div>
+                            {% else %}
+                            <div class="goodloan-item" style="width: {{ percent_year }}%;"><span style="color: #0463D7;">GOODLOAN</span></div>
+                            {% endif %}
+                            {%if remaing_percent < 20 %}
+                            <div class="current-plan-item" style="width: {{ remaing_percent }}%; justify-content: flex-end; white-space: nowrap; padding-right: 0.6rem;"><span style="color: #FF4343;">CURRENT PLAN</span></div>
+                            {% else %}
+                            <div class="current-plan-item" style="width: {{ remaing_percent }}%;"><span style="color: #FF4343;">CURRENT PLAN</span></div>
+                            {% endif %}
+                        </div>
+                        <div class="circle-wrapper">
+                            <div class="pointer-item" style="left: {{ percent_year }}%;"></div>
+                        </div>
+                        <div class="year-wrapper">
+                            <div class="year-item" style="left: 0%;"><p class="year-text">{{ current_year }}</p></div>
+                          
+                            {% for tick in tick_years_with_positions %}
+                              <div class="year-item{% if forloop.last and tick.year == payoff_year %} last-tick-year{% endif %}" style="left: {{ tick.position }}%;"><p class="year-text">{{ tick.year }}</p></div>
+                            {% endfor %}
+                          
+                            <div class="year-last-item" style="left: 100%;"><p class="year-text">{{ payoff_year }}</p></div>
+                          
+                            <div class="year-pointer-item" style="left: {{ percent_year }}%;">
+                              <p class="year-text">{{ pointer_year }}</p>
+                            </div>
+                          </div>
+                    </div>
+                    <p class="changes-footer-text">Do you really want to be in debt<br> until you’re {{ calculated_data.display.ageWhenCurrentDebtPaid|intcomma }} years old?</p>
+                    <p class="page-disclaimer" style="text-align: center; margin-top: 0.5rem;">Based on current minimums, your estimated payoff timeline extends to age 78</p>
+                </div>
+
+                <div class="total-debt-page">
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_top.svg' %}" alt="Crop" class="crop-image top-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_top.svg' %}" alt="Crop" class="crop-image top-right" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_bottom.svg' %}" alt="Crop" class="crop-image bottom-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_bottom.svg' %}" alt="Crop" class="crop-image bottom-right" />
+                    <div class="debt-header">
+                        <div class="debt-card">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/rebuttals/circle-car.svg' %}" alt="Car" class="debt-image" />
+                            <p class="debt-value">${{ calculated_data.display.autoLoanTotalBalance|intcomma }}</p>
+                            <p class="debt-text">Car Loan Debt</p>
+                        </div>
+                        <div class="debt-card">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/rebuttals/circle-home.svg' %}" alt="Home" class="debt-image" />
+                            <p class="debt-value">${{ calculated_data.display.mortgageOverallBalance|intcomma }}</p>
+                            <p class="debt-text">Mortgage Debt</p>
+                        </div>
+                        <div class="debt-card">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/rebuttals/circle-card.svg' %}" alt="Card" class="debt-image" />
+                            <p class="debt-value">${{ calculated_data.display.revolvingDebt|intcomma }}</p>
+                            <p class="debt-text">Revolving Debt</p>
+                        </div>
+                        <div class="debt-card">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/rebuttals/circle-label.svg' %}" alt="Label" class="debt-image" />
+                            <p class="debt-value">${{ calculated_data.display.installmentDebt|intcomma }}</p>
+                            <p class="debt-text">Other Debts</p>
+                        </div>
+                    </div>
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/rebuttals/dot-red-line.svg' %}" alt="Dot Red" class="dot-red" style="margin-top: 1.05rem; margin-bottom: 1.05rem;" />
+                    <p class="total-devt-value"><span data-figure="current_total_balance">${{ calculated_data.display.totalCurrentBalance|intcomma }}</span></p>
+                    <p class="total-devt-text">Current Total Debt Balance</p>
+                    <div class="highlights-row">
+                        <div class="highlights-left">
+                            <div class="near-term-card current-plan" style="width: 100%;">
+                                <p class="text-badge-bold text-red">current plan</p>
+                            </div>
+                        </div>
+                        <div style="width: 1%;"></div>
+                        <div class="highlights-center">
+                            <p class="highlight-text">Highlights</p>
+                        </div>
+                        <div style="width: 1%;"></div>
+                        <div class="highlights-right">
+                            <div class="near-term-card goodloan-plan" style="width: 100%; justify-content: flex-end;">
+                                <p class="text-badge-bold text-blue">goodloan plan</p>
+                            </div>
+                        </div>
+                    </div>
+                    {% if calculated_data.display.show.totalMonthlySavingsWithTaxes %}
+                    <div class="highlights-row">
+                        <div class="highlights-left">
+                            <div class="highlight-card">
+                                <p class="current-price text-red" style="margin-top: 0.8rem;">$0</p>
+                                <p class="current-text" style="text-align: left; margin-top: 0.5rem;">
+                                    Your current debts aren’t set up for monthly payment savings
+                                </p>
+                            </div>
+                        </div>
+                        <div style="width: 1%;"></div>
+                        <div class="highlights-center">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/red-circle-line.svg' %}" alt="Dot lines" class="red-circle-line" />
+                            <p class="saving-text">monthly savings</p>
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/blue-circle-line.svg' %}" alt="Dot lines" class="blue-circle-line" />
+                        </div>
+                        <div style="width: 1%;"></div>
+                        <div class="highlights-left">
+                            <div class="highlight-right-card">
+                                <p class="current-price text-accent-blue" style="margin-top: 0.8rem;" contenteditable="true"><span data-figure="monthly_savings">${{ calculated_data.display.totalMonthlySavingsWithTaxes|intcomma }}</span></p>
+                                <p class="current-text" style="text-align: right; margin-top: 0.5rem;">
+                                    Keep more of your money working for you 
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% if show_effective_rate_benefit %}
+                    <div class="highlights-row">
+                        <div class="highlights-left">
+                            <div class="highlight-card">
+                                <p class="current-price text-red" style="margin-top: 0.8rem;" contenteditable="true">{{ calculated_data.display.currentBlendedRate }}%</p>
+                                <p class="current-text" style="text-align: left; margin-top: 0.5rem;">
+                                    Long loan terms and high costs can work against you
+                                </p>
+                            </div>
+                        </div>
+                        <div style="width: 1%;"></div>
+                        <div class="highlights-center">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/red-circle-line.svg' %}" alt="Dot lines" class="red-circle-line" />
+                            <p class="saving-text">blended vs <br> effective<br>rate</p>
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/blue-circle-line.svg' %}" alt="Dot lines" class="blue-circle-line" />
+                        </div>
+                        <div style="width: 1%;"></div>
+                        <div class="highlights-left">
+                            <div class="highlight-right-card">
+                                <p class="current-price text-accent-blue" style="margin-top: 0.8rem;" contenteditable="true"><span data-figure="effective_rate">{{ calculated_data.calculatedData.effectiveRateWithGoodLoan }}</span></p>
+                                <p class="current-text" style="text-align: right; margin-top: 0.5rem;">
+                                    BLower your real cost with smarter cash flow
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="highlights-row">
+                        <div class="highlights-left">
+                            <div class="highlight-card">
+                                <p class="current-price text-red" style="margin-top: 0.8rem;" contenteditable="true">$0</p>
+                                <p class="current-text" style="text-align: left; margin-top: 0.5rem;">
+                                    Current loan doesn’t allow you to access any additional equity
+                                </p>
+                            </div>
+                        </div>
+                        <div style="width: 1%;"></div>
+                        <div class="highlights-center">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/red-circle-line.svg' %}" alt="Dot lines" class="red-circle-line" />
+                            <p class="saving-text">Cash <br> Available</p>
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/blue-circle-line.svg' %}" alt="Dot lines" class="blue-circle-line" />
+                        </div>
+                        <div style="width: 1%;"></div>
+                        <div class="highlights-left">
+                            <div class="highlight-right-card">
+                                {% if calculated_data.calculatedData.totalAvailableCashOut >= 1000000 %}
+                                    <p class="current-price text-accent-blue" style="margin-top: 0.8rem;" contenteditable="true"><span data-figure="cash_available">{{ calculated_data.display.compact.totalAvailableCashOut }}</span></p>
+                                {% elif calculated_data.calculatedData.totalAvailableCashOut >= 1000 %}
+                                    <p class="current-price text-accent-blue" style="margin-top: 0.8rem;" contenteditable="true"><span data-figure="cash_available">{{ calculated_data.display.compact.totalAvailableCashOut }}</span></p>
+                                {% else %}
+                                    <p class="current-price text-accent-blue" style="margin-top: 0.8rem;" contenteditable="true"><span data-figure="cash_available">${{ calculated_data.display.totalAvailableCashOut|intcomma }}</span></p>
+                                {% endif %}
+                                <p class="current-text" style="text-align: right; margin-top: 0.5rem;">
+                                    May access up to 100% of your home’s value (eligibility applies)
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {%if calculated_data.calculatedData.potentialTaxBenefitsStartingFirstYear > calculated_data.calculatedData.currentYearlyTaxBenefit or not show_effective_rate_benefit %}
+                    <div class="highlights-row">
+                        <div class="highlights-left">
+                            <div class="highlight-card">
+                                {% if calculated_data.calculatedData.currentYearlyTaxBenefit >= 1000000 %}
+                                    <p class="current-price text-red" style="margin-top: 0.8rem;" contenteditable="true">{{ calculated_data.display.compact.currentYearlyTaxBenefit }}</p>
+                                {% elif calculated_data.calculatedData.currentYearlyTaxBenefit >= 1000 %}
+                                    <p class="current-price text-red" style="margin-top: 0.8rem;" contenteditable="true">{{ calculated_data.display.compact.currentYearlyTaxBenefit }}</p>
+                                {% else %}
+                                    <p class="current-price text-red" style="margin-top: 0.8rem;" contenteditable="true">${{ calculated_data.display.currentYearlyTaxBenefit|intcomma }}</p>
+                                {% endif %}
+                                <p class="current-text" style="text-align: left; margin-top: 0.5rem;">
+                                    The majority of your current debts aren’t tax optimized 
+                                </p>
+                            </div>
+                        </div>
+                        <div style="width: 1%;"></div>
+                        <div class="highlights-center">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/red-circle-line.svg' %}" alt="Dot lines" class="red-circle-line" />
+                            <p class="saving-text">Tax<br> Deduction</p>
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/blue-circle-line.svg' %}" alt="Dot lines" class="blue-circle-line" />
+                        </div>
+                        <div style="width: 1%;"></div>
+                        <div class="highlights-left">
+                            <div class="highlight-right-card">
+                                {% if calculated_data.calculatedData.potentialTaxBenefitsStartingFirstYear >= 1000000 %}
+                                    <p class="current-price text-accent-blue" style="margin-top: 0.8rem;" contenteditable="true">{{ calculated_data.display.compact.potentialTaxBenefitsStartingFirstYear }}</p>
+                                {% elif calculated_data.calculatedData.potentialTaxBenefitsStartingFirstYear >= 1000 %}
+                                    <p class="current-price text-accent-blue" style="margin-top: 0.8rem;" contenteditable="true">{{ calculated_data.display.compact.potentialTaxBenefitsStartingFirstYear }}</p>
+                                {% else %}
+                                    <p class="current-price text-accent-blue" style="margin-top: 0.8rem;" contenteditable="true">${{ calculated_data.display.potentialTaxBenefitsStartingFirstYear|intcomma }}</p>
+                                {% endif %}
+                                <p class="current-text" style="text-align: right; margin-top: 0.5rem;">
+                                    Estimated tax benefits<br> based on your plan
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="highlights-row">
+                        <div class="highlights-left">
+                            <div class="highlight-card">
+                                <p class="current-price text-red" style="margin-top: 0.8rem;" contenteditable="true">$0</p>
+                                <p class="current-text" style="text-align: left; margin-top: 0.5rem;">
+                                    Current loan doesn’t allow you to access any additional equity
+                                </p>
+                            </div>
+                        </div>
+                        <div style="width: 1%;"></div>
+                        <div class="highlights-center">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/red-circle-line.svg' %}" alt="Dot lines" class="red-circle-line" />
+                            <p class="saving-text">Cash <br> Available</p>
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/blue-circle-line.svg' %}" alt="Dot lines" class="blue-circle-line" />
+                        </div>
+                        <div style="width: 1%;"></div>
+                        <div class="highlights-left">
+                            <div class="highlight-right-card">
+                                {% if calculated_data.calculatedData.totalAvailableCashOut >= 1000000 %}
+                                    <p class="current-price text-accent-blue" style="margin-top: 0.8rem;" contenteditable="true"><span data-figure="cash_available">{{ calculated_data.display.compact.totalAvailableCashOut }}</span></p>
+                                {% elif calculated_data.calculatedData.totalAvailableCashOut >= 1000 %}
+                                    <p class="current-price text-accent-blue" style="margin-top: 0.8rem;" contenteditable="true"><span data-figure="cash_available">{{ calculated_data.display.compact.totalAvailableCashOut }}</span></p>
+                                {% else %}
+                                    <p class="current-price text-accent-blue" style="margin-top: 0.8rem;" contenteditable="true"><span data-figure="cash_available">${{ calculated_data.display.totalAvailableCashOut|intcomma }}</span></p>
+                                {% endif %}
+                                <p class="current-text" style="text-align: right; margin-top: 0.5rem;">
+                                    {{ print_copy.highlights_property_value_line }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    <div class="highlights-row">
+                        <div class="highlights-left">
+                            <div class="highlight-card" style="padding-top: 0;">
+                                <p class="current-price text-red" style="margin-top: 0.8rem;" contenteditable="true">{{ calculated_data.display.years.remainingTermCurrentMortgage|intcomma }} YRS</p>
+                                <p class="current-text" style="text-align: left; margin-top: 0.5rem;">
+                                    Your current setup<br> slows down payoff
+                                </p>
+                            </div>
+                        </div>
+                        <div style="width: 1%;"></div>
+                        <div class="highlights-center" style="margin-top: -1.5rem;">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/red-circle-line.svg' %}" alt="Dot lines" class="red-circle-line" />
+                            <p class="saving-text">repayment<br> Term</p>
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/blue-circle-line.svg' %}" alt="Dot lines" class="blue-circle-line" />
+                        </div>
+                        <div style="width: 1%;"></div>
+                        <div class="highlights-left">
+                            <div class="highlight-right-card" style="padding-top: 0;">
+                                <p class="current-price text-accent-blue" style="margin-top: 0.8rem;" contenteditable="true"><span data-figure="goodloan_term_years">{{ calculated_data.display.years.termGoodLoanSavingsApplied|intcomma }}</span> YRS</p>
+                                <p class="current-text" style="text-align: right; margin-top: 0.5rem;">
+                                    More principal can be paid each month gets you debt-free faster
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="highlights-row">
+                        <div class="highlights-left">
+                            <div class="highlight-card">
+                                {% with yearly_equity=calculated_data.display.yearlyHomeEquityCurrently %}
+                                    {% if yearly_equity >= 1000000 %}
+                                        <p class="current-price text-red" style="margin-top: 0.8rem; position: relative; z-index: 2;" contenteditable="true">{{ calculated_data.display.compact.yearlyHomeEquityCurrently }}</p>
+                                    {% elif yearly_equity >= 1000 %}
+                                        <p class="current-price text-red" style="margin-top: 0.8rem; position: relative; z-index: 2;" contenteditable="true">{{ calculated_data.display.compact.yearlyHomeEquityCurrently }}</p>
+                                    {% else %}
+                                        <p class="current-price text-red" style="margin-top: 0.8rem; position: relative; z-index: 2;" contenteditable="true">${{ yearly_equity|intcomma }}</p>
+                                    {% endif %}
+                                {% endwith %}
+                                <p class="current-text" style="text-align: left; margin-top: 0.5rem;">
+                                    Even with a low rate mortgage your equity builds slowly
+                                </p>
+                            </div>
+                        </div>
+                        <div style="width: 1%;"></div>
+                        <div class="highlights-center">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/red-circle-line.svg' %}" alt="Dot lines" class="red-circle-line" />
+                            <p class="saving-text">{{ print_copy.rebuttal_highlights_equity_label|safe }}</p>
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/blue-circle-line.svg' %}" alt="Dot lines" class="blue-circle-line" />
+                        </div>
+                        <div style="width: 1%;"></div>
+                        <div class="highlights-left">
+                            <div class="highlight-right-card">
+                                {% with yearly_equity=calculated_data.display.yearlyEquityBuiltWithGoodLoan %}
+                                    {% if yearly_equity >= 1000000 %}
+                                        <p class="current-price text-accent-blue" style="margin-top: 0.8rem; position: relative; z-index: 2;" contenteditable="true">{{ calculated_data.display.compact.yearlyEquityBuiltWithGoodLoan }}</p>
+                                    {% elif yearly_equity >= 1000 %}
+                                        <p class="current-price text-accent-blue" style="margin-top: 0.8rem; position: relative; z-index: 2;" contenteditable="true">{{ calculated_data.display.compact.yearlyEquityBuiltWithGoodLoan }}</p>
+                                    {% else %}
+                                        <p class="current-price text-accent-blue" style="margin-top: 0.8rem; position: relative; z-index: 2;" contenteditable="true">${{ yearly_equity|intcomma }}</p>
+                                    {% endif %}
+                                {% endwith %}
+                                <p class="current-text" style="text-align: right; margin-top: 0.5rem;">
+                                    Build equity and a solid foundation much faster
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="highlights-row" style="margin-top: 1rem;">
+                        <div class="highlights-center" style="display: flex; justify-content: center; width: 100%;">
+                            <div class="final-result-card" style="width: 100%;">
+                                <p>...future total Debt Balance in <span style="color: inherit;" contenteditable="true"><span data-figure="goodloan_term_years">{{ calculated_data.display.years.termGoodLoanSavingsApplied|intcomma }}</span></span> years...</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="feature-row">
+                        <div class="feature-card">
+                            <p class="feature-title" contenteditable="true">${{ calculated_data.display.futureBalanceWithGoodloanTerm|intcomma }}</p>
+                            <div class="feature-info">
+                                <p class="feature-desc">+monthly payments</p>
+                            </div>
+                        </div>
+                        <div style="width: 1%;"></div>
+                        <div class="feature-card">
+                            <p class="feature-title">debt free!</p>
+                            <div class="feature-info">
+                                <p class="feature-desc">+free cash flow</p>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="page-disclaimer" style="text-align: center; margin-top: 1rem;">Tax figures are illustrative and depend on filing status, itemization, loan purpose, and current law. GoodLoan does not provide tax advice. Consult a qualified tax professional. “Effective Rate” is a modeled metric, not your mortgage note rate or APR. Your actual rate and APR are shown on your Loan Estimate and Closing Disclosure.</p>
+                </div>
+
+                <div class="come-down-page filled-page">
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_top.svg' %}" alt="Crop" class="crop-image top-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_top.svg' %}" alt="Crop" class="crop-image top-right" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_bottom.svg' %}" alt="Crop" class="crop-image bottom-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_bottom.svg' %}" alt="Crop" class="crop-image bottom-right" />
+                    <p class="come-down-title">Waiting for rates to come down or want to try to tackle Your debt on your own?</p>
+                    <div class="laurel-wrapper">
+                        <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-left.svg' %}" alt="Laurel" />
+                        <div>
+                            <p class="cash-title">Time = Money</p>
+                            <p class="cash-text">(especially in finance)</p>
+                        </div>
+                        <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-right.svg' %}" alt="Laurel" />
+                    </div>
+                    <p class="come-down-subtitle">Every month you keep things the same, you:</p>
+                    <div class="equity-group">
+                        {% if calculated_data.display.show.totalMonthlySavingsWithTaxes %}
+                        <div class="equity-card">
+                            <p class="equity-title"><span data-figure="monthly_savings">${{ calculated_data.display.totalMonthlySavingsWithTaxes|intcomma }}</span></p>
+                            <p class="equity-text">lose in savings</p>
+                        </div>
+                        {% endif %}
+                        <div class="equity-card">
+                            <p class="equity-title">${{ calculated_data.display.interestMonthlyTotalCurrently|intcomma }}</p>
+                            <p class="equity-text">Burn in interest</p>
+                        </div>
+                        {% if calculated_data.calculatedData.potentialTaxBenefitsStartingFirstYear > calculated_data.calculatedData.currentYearlyTaxBenefit %}
+                        <div class="equity-card">
+                            <p class="equity-title">${{ calculated_data.display.monthlyTaxSavingsWithGoodloan|intcomma }}</p>
+                            <p class="equity-text">Miss out on tax benefits</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% if calculated_data.calculatedData.potentialTaxBenefitsStartingFirstYear > calculated_data.calculatedData.currentYearlyTaxBenefit %}
+                    <p class="come-down-subtitle">How much faster can You become debt-free?</p>
+                    {% else %}
+                    <p class="come-down-subtitle" style="margin-top: 4.5rem; margin-bottom: 2.5rem;">How much faster can You become debt-free?</p>
+                    {% endif %}
+                    <div class="become-card">
+                        <p class="paying-extra-text">If you are already paying extra towards your monthly payments,<br>combining that with our plan, would result in:</p>
+                        {% if calculated_data.display.show.totalMonthlySavingsWithTaxes %}
+                        <div class="become-row">
+                            {%with total_monthly=calculated_data.display.monthlyHomeEquityGoodloanWithSavings %}
+                            {%with total_monthly_taxes=calculated_data.display.totalMonthlySavingsWithTaxes %}
+                            <div class="become-item">
+                                <p class="become-text">${{ calculated_data.display.principalPortionGoodloan|intcomma }}</p>
+                                <p class="become-text-desc">PRINCIPAL PORTION OF<br> GOODLOAN PAYMENT</p>
+                            </div>
+                            {% endwith %}
+                            {% endwith %}
+                            <div class="become-symbol">+</div>
+                            <div class="become-item">
+                                <div class="editable-item">
+                                    <p class="become-text">$</p>
+                                    <div class="editable-text-wrapper">
+                                        <p class="editable-text has-padding"><span data-figure="monthly_savings">{{ calculated_data.display.totalMonthlySavingsWithTaxes|intcomma }}</span></p>
+                                        <div class="divider"></div>
+                                    </div>
+                                </div>
+                                <p class="become-text-desc">current or future<br>extra payment</p>
+                            </div>
+                            <div class="become-symbol">=</div>
+                            <div class="become-item">
+                                <div class="editable-item">
+                                    <p class="become-text">$</p>
+                                    <div class="editable-text-wrapper">
+                                        <p class="editable-text has-padding">{{ calculated_data.display.monthlyHomeEquityGoodloanWithSavings|intcomma }}</p>
+                                        <div class="divider"></div>
+                                    </div>
+                                </div>
+                                <p class="become-text-desc">total equity<br> built monthly </p>
+                            </div>
+                        </div>
+                        {% endif %}
+                        <div class="become-row">
+                            <div class="become-item">
+                                <p class="become-text"><span data-figure="loan_amount">${{ calculated_data.display.newLoanAmountGoodLoan|intcomma }}</span></p>
+                                <p class="become-text-desc">total debt</p>
+                            </div>
+                            <div class="become-symbol">/</div>
+                            <div class="become-item">
+                                <div class="editable-item">
+                                    <p class="become-text">$</p>
+                                    <div class="editable-text-wrapper">
+                                        <p class="editable-text has-padding">{{ calculated_data.display.monthlyHomeEquityGoodloanWithSavings|intcomma }}</p>
+                                        <div class="divider"></div>
+                                    </div>
+                                </div>
+                                <p class="become-text-desc">total equity<br> built monthly </p>
+                            </div>
+                            <div class="become-symbol">=</div>
+                            <div class="become-item">
+                                <div class="editable-item">
+                                    <div class="editable-text-wrapper">
+                                        <p class="editable-text">{{ calculated_data.display.termGoodLoanSavingsApplied|intcomma }}</p>
+                                        <div class="divider"></div>
+                                    </div>
+                                </div>
+                                <p class="become-text-desc" style="margin-top: 0.4rem;">remaining term<br>in months</p>
+                            </div>
+                        </div>
+                        <div class="become-row">
+                            <div class="become-item">
+                                <div class="editable-item">
+                                    <div class="editable-text-wrapper">
+                                        <p class="editable-text">{{ calculated_data.display.termGoodLoanSavingsApplied|intcomma }}</p>
+                                        <div class="divider"></div>
+                                    </div>
+                                </div>
+                                <p class="become-text-desc" style="margin-top: 0.4rem;">remaining term<br>in months </p>
+                            </div>
+                            <div class="become-symbol">/</div>
+                            <div class="become-item">
+                                <p class="become-text">12</p>
+                                <p class="become-text-desc">months</p>
+                            </div>
+                            
+                            <div class="become-symbol">=</div>
+                            <div class="become-item">
+                                <div class="editable-item">
+                                    <div class="editable-text-wrapper">
+                                        <p class="editable-text"><span data-figure="goodloan_term_years">{{ calculated_data.display.years.termGoodLoanSavingsApplied }}</span></p>
+                                        <div class="divider"></div>
+                                    </div>
+                                </div>
+                                <p class="become-text-desc" style="margin-top: 0.4rem;">remaining term<br>in years</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="many-months-card" style="margin-top: 1.15rem;">
+                        <p class="come-down-subtitle">The Cost of Waiting</p>
+                        {%with total_savings=calculated_data.display.totalMonthlySavingsWithTaxes total_monthly_payment=calculated_data.display.totalMonthlyPayment total_liability_payment=calculated_data.display.totalLiabilityPayment %}
+                        {% if calculated_data.calculatedData.potentialTaxBenefitsStartingFirstYear > calculated_data.calculatedData.currentYearlyTaxBenefit %}
+                        {% if calculated_data.display.show.totalMonthlySavingsWithTaxes %}
+                        <div class="become-row">
+                            <div class="become-item">
+                                <p class="become-text">${{ savings_equation.before_tax|intcomma }}</p>
+                                <p class="become-text-desc">Your goodloan<br> saving</p>
+                            </div>
+                            <div class="become-symbol" style="color: var(--color-primary-red);">+</div>
+                            <div class="become-item">
+                                <p class="become-text">${{ savings_equation.tax_savings|intcomma }}</p>
+                                <p class="become-text-desc">monthly Tax<br>Savings</p>
+                            </div>
+                            <div class="become-symbol" style="color: var(--color-primary-red);">=</div>
+                            <div class="become-last-item">
+                                <p class="become-text">${{ total_savings|intcomma }}</p>
+                                <p class="become-text-desc">Total Monthly<br>Savings</p>
+                            </div>
+                        </div>
+                        {% endif %}    
+                        {% endif %}   
+                        {% if calculated_data.display.show.totalMonthlySavingsWithTaxes %}
+                        <div class="become-row">
+                            <div class="become-item">
+                                <p class="become-text">${{ total_savings|intcomma }}</p>
+                                <p class="become-text-desc">your Monthly<br>Savings</p>
+                            </div>
+                            <div class="become-symbol" style="color: var(--color-primary-red);">*</div>
+                            <div class="become-item">
+                                <div class="editable-item">
+                                    <div class="editable-text-wrapper">
+                                        <p class="editable-text">6/24/60</p>
+                                        <div class="divider"></div>
+                                    </div>
+                                </div>
+                                <p class="become-text-desc" style="margin-top: 0.4rem;">months you<br> want to delay</p>
+                            </div>
+                            <div class="become-symbol" style="color: var(--color-primary-red);">=</div>
+                            <div class="become-last-item">
+                                <div class="editable-item">
+                                    <div class="editable-text-wrapper">
+                                        <p class="editable-text">${{ calculated_data.display.savingsOver6Months|intcomma }}/${{ calculated_data.display.savingsOver24Months|intcomma }}/${{ calculated_data.display.savingsOver60Months|intcomma }}</p>
+                                        <div class="divider"></div>
+                                    </div>
+                                </div>
+                                <p class="become-text-desc" style="margin-top: 0.4rem;">you lose during<br> this period</p>
+                            </div>
+                        </div>
+                        {% endif %}
+                        {% endwith %}
+                    </div>
+                </div>
+
+                <div class="come-down-page blank-page">
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_top.svg' %}" alt="Crop" class="crop-image top-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_top.svg' %}" alt="Crop" class="crop-image top-right" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_bottom.svg' %}" alt="Crop" class="crop-image bottom-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_bottom.svg' %}" alt="Crop" class="crop-image bottom-right" />
+                    <p class="come-down-title">Waiting for rates to come down or want to try to tackle Your debt on your own?</p>
+                    <div class="laurel-wrapper">
+                        <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-left.svg' %}" alt="Laurel" />
+                        <div>
+                            <p class="cash-title">Time = Money</p>
+                            <p class="cash-text">(especially in finance)</p>
+                        </div>
+                        <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-right.svg' %}" alt="Laurel" />
+                    </div>
+                    <p class="come-down-subtitle">Every month you keep things the same, you:</p>
+                    <div class="equity-group">
+                        {% if calculated_data.display.show.totalMonthlySavingsWithTaxes %}
+                        <div class="equity-card">
+                            <p class="equity-title"><span data-figure="monthly_savings">${{ calculated_data.display.totalMonthlySavingsWithTaxes|intcomma }}</span></p>
+                            <p class="equity-text">lose in savings</p>
+                        </div>
+                        {% endif %}
+                        <div class="equity-card">
+                            <p class="equity-title">${{ calculated_data.display.interestMonthlyTotalCurrently|intcomma }}</p>
+                            <p class="equity-text">Burn in interest</p>
+                        </div>
+                        {% if calculated_data.calculatedData.potentialTaxBenefitsStartingFirstYear > calculated_data.calculatedData.currentYearlyTaxBenefit %}
+                        <div class="equity-card">
+                            <p class="equity-title">${{ calculated_data.display.monthlyTaxSavingsWithGoodloan|intcomma }}</p>
+                            <p class="equity-text">Miss out on tax benefits</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% if calculated_data.calculatedData.potentialTaxBenefitsStartingFirstYear > calculated_data.calculatedData.currentYearlyTaxBenefit %}
+                    <p class="come-down-subtitle">How much faster can You become debt-free?</p>
+                    {% else %}
+                    <p class="come-down-subtitle" style="margin-top: 4.5rem; margin-bottom: 2.5rem;">How much faster can You become debt-free?</p>
+                    {% endif %}
+                    <div class="become-card">
+                        <p class="paying-extra-text">If you are already paying extra towards your monthly payments,<br>combining that with our plan, would result in:</p>
+                        {%with total_monthly=calculated_data.display.monthlyHomeEquityGoodloanWithSavings %}
+                        {%with total_monthly_taxes=calculated_data.display.totalMonthlySavingsWithTaxes %}
+                        {%with total_debt=calculated_data.display.newLoanAmountGoodLoan %}
+                        <div class="become-row" style="padding-top: 0.5rem;">
+                            <div class="become-item">
+                                <p class="become-text">${{ calculated_data.display.principalPortionGoodloan|intcomma }}</p>
+                                <p class="become-text-desc">PRINCIPAL PORTION OF<br> GOODLOAN PAYMENT</p>
+                            </div>
+                            <div class="become-symbol">+</div>
+                            <div class="become-item">
+                                <div class="editable-item">
+                                    <p class="become-text">$</p>
+                                    <div class="editable-text-wrapper">
+                                        <p class="editable-text has-padding" style="padding-left: 0.3rem;">X,XXX</p>
+                                        <div class="divider"></div>
+                                    </div>
+                                </div>
+                                <p class="become-text-desc">current or future<br>extra payment</p>
+                            </div>
+                            <div class="become-symbol">=</div>
+                            <div class="become-item">
+                                <div class="editable-item">
+                                    <p class="become-text">$</p>
+                                    <div class="editable-text-wrapper">
+                                        <p class="editable-text has-padding" style="padding-left: 0.3rem;">{{ calculated_data.display.principalPortionGoodloan|intcomma }}+X,XXX</p>
+                                        <div class="divider"></div>
+                                    </div>
+                                </div>
+                                <p class="become-text-desc">total equity<br> built monthly </p>
+                            </div>
+                        </div>
+                        <div class="become-row">
+                            <div class="become-item">
+                                <p class="become-text">${{ total_debt|intcomma }}</p>
+                                <p class="become-text-desc">total debt</p>
+                            </div>
+                            <div class="become-symbol">/</div>
+                            <div class="become-item">
+                                <div class="editable-item">
+                                    <p class="become-text">$</p>
+                                    <div class="editable-text-wrapper">
+                                        <p class="editable-text has-padding" style="padding-left: 0.3rem;">{{ calculated_data.display.principalPortionGoodloan|intcomma }}+X,XXX</p>
+                                        <div class="divider"></div>
+                                    </div>
+                                </div>
+                                <p class="become-text-desc">total equity<br> built monthly </p>
+                            </div>
+                            <div class="become-symbol">=</div>
+                            <div class="become-item">
+                                <div class="editable-item">
+                                    <div class="editable-text-wrapper">
+                                        <p class="editable-text">${{ total_debt|intcomma }} / ({{ calculated_data.display.principalPortionGoodloan|intcomma }}+X,XXX)</p>
+                                        <div class="divider"></div>
+                                    </div>
+                                </div>
+                                <p class="become-text-desc" style="margin-top: 0.4rem;">remaining term<br>in months</p>
+                            </div>
+                        </div>
+                        <div class="become-row">
+                            <div class="become-item">
+                                <div class="editable-item">
+                                    <div class="editable-text-wrapper">
+                                        <p class="editable-text">${{ total_debt|intcomma }} / ({{ calculated_data.display.principalPortionGoodloan|intcomma }}+X,XXX)</p>
+                                        <div class="divider"></div>
+                                    </div>
+                                </div>
+                                <p class="become-text-desc" style="margin-top: 0.4rem;">remaining term<br>in months </p>
+                            </div>
+                            <div class="become-symbol">/</div>
+                            <div class="become-item">
+                                <p class="become-text">12</p>
+                                <p class="become-text-desc">months</p>
+                            </div>
+                            
+                            <div class="become-symbol">=</div>
+                            <div class="become-item">
+                                <div class="editable-item">
+                                    <div class="editable-text-wrapper">
+                                        <p class="editable-text" style="white-space: nowrap;">${{ total_debt|intcomma }} /<br> ({{ calculated_data.display.principalPortionGoodloan|intcomma }}+X,XXX) / 12</p>
+                                        <div class="divider"></div>
+                                    </div>
+                                </div>
+                                <p class="become-text-desc" style="margin-top: 0.4rem;">remaining term<br>in years</p>
+                            </div>
+                        </div>
+                        {% endwith %}
+                        {% endwith %}
+                        {% endwith %}
+                    </div>
+                    <div class="many-months-card">
+                        <p class="come-down-subtitle">The Cost of Waiting</p>
+                        {%with total_savings=calculated_data.display.totalMonthlySavingsWithTaxes total_monthly_payment=calculated_data.display.totalMonthlyPayment total_liability_payment=calculated_data.display.totalLiabilityPayment %}
+                        {% if calculated_data.calculatedData.potentialTaxBenefitsStartingFirstYear > calculated_data.calculatedData.currentYearlyTaxBenefit %}
+                        {% if calculated_data.display.show.totalMonthlySavingsWithTaxes %}
+                        <div class="become-row" style="padding-top: 0.6rem;">
+                            <div class="become-item">
+                                <p class="become-text">${{ savings_equation.before_tax|intcomma }}</p>
+                                <p class="become-text-desc">Your goodloan<br> saving</p>
+                            </div>
+                            <div class="become-symbol" style="color: var(--color-primary-red);">+</div>
+                            <div class="become-item">
+                                <p class="become-text">${{ savings_equation.tax_savings|intcomma }}</p>
+                                <p class="become-text-desc">monthly Tax<br>Savings</p>
+                            </div>
+                            <div class="become-symbol" style="color: var(--color-primary-red);">=</div>
+                            <div class="become-last-item">
+                                <p class="become-text">${{ total_savings|intcomma }}</p>
+                                <p class="become-text-desc">Total Monthly<br>Savings</p>
+                            </div>
+                        </div>
+                        {% endif %}     
+                        {% endif %}
+                        {% if calculated_data.display.show.totalMonthlySavingsWithTaxes %}
+                        <div class="become-row">
+                            <div class="become-item">
+                                <p class="become-text">${{ total_savings|intcomma }}</p>
+                                <p class="become-text-desc">your Monthly<br>Savings</p>
+                            </div>
+                            <div class="become-symbol" style="color: var(--color-primary-red);">*</div>
+                            <div class="become-item">
+                                <div class="editable-item">
+                                    <div class="editable-text-wrapper">
+                                        <p class="editable-text">MONTHS</p>
+                                        <div class="divider"></div>
+                                    </div>
+                                </div>
+                                <p class="become-text-desc" style="margin-top: 0.4rem;">months you<br> want to delay</p>
+                            </div>
+                            <div class="become-symbol" style="color: var(--color-primary-red);">=</div>
+                            <div class="become-last-item">
+                                <div class="editable-item">
+                                    <div class="editable-text-wrapper">
+                                        <p class="editable-text"><span data-figure="monthly_savings">${{ calculated_data.display.totalMonthlySavingsWithTaxes|intcomma }}</span>*XXX</p>
+                                        <div class="divider"></div>
+                                    </div>
+                                </div>
+                                <p class="become-text-desc" style="margin-top: 0.4rem;">you lose during<br> this period</p>
+                            </div>
+                        </div>
+                        {% endif %}
+                        {% endwith %}
+                    </div>
+                </div>
+
+                <div class="power-money-page">
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_top.svg' %}" alt="Crop" class="crop-image top-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_top.svg' %}" alt="Crop" class="crop-image top-right" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_bottom.svg' %}" alt="Crop" class="crop-image bottom-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_bottom.svg' %}" alt="Crop" class="crop-image bottom-right" />
+                    <p class="power-money-title">The power of your money</p>
+                    {% if calculated_data.display.show.totalMonthlySavingsWithTaxes %}
+                    <p class="power-money-desc">When you get a GoodLoan, you free up monthly savings by paying off higher cost debt. Imagine having an extra <span data-figure="monthly_savings">${{calculated_data.display.totalMonthlySavingsWithTaxes|intcomma}}</span> every month.</p>
+                    {% endif %}
+                    <div class="really-means">
+                        <p class="really-means-title">What it really means for you</p>
+                        <div class="rally-means-group">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/rebuttals/arrow-line.svg' %}" alt="Arrow" class="arrow-image" />
+                            {% if calculated_data.display.show.totalMonthlySavingsWithTaxes %}
+                            <div class="rally-means-item">
+                                <p class="rally-means-title">Near-Term Security</p>
+                                {% if calculated_data.calculatedData.savingsInvestedHYSA5years >= 1000000 %}
+                                    <p class="rally-means-subtitle">{{ calculated_data.display.compact.savingsInvestedHYSA5years }} in 5 Years</p>
+                                {% elif calculated_data.calculatedData.savingsInvestedHYSA5years >= 1000 %}
+                                    <p class="rally-means-subtitle">{{ calculated_data.display.compact.savingsInvestedHYSA5years }} in 5 Years</p>
+                                {% else %}
+                                    <p class="rally-means-subtitle">${{calculated_data.display.savingsInvestedHYSA5years|intcomma}} in 5 Years</p>
+                                {% endif %}
+                                <p class="rally-means-text">Save <span data-figure="monthly_savings">${{calculated_data.display.totalMonthlySavingsWithTaxes|intcomma}}</span>/month in a HYSA at 4%. In just 5 years, that's {% if calculated_data.calculatedData.savingsInvestedHYSA5years >= 1000000 %}{{ calculated_data.display.compact.savingsInvestedHYSA5years }}{% elif calculated_data.calculatedData.savingsInvestedHYSA5years >= 1000 %}{{ calculated_data.display.compact.savingsInvestedHYSA5years }}{% else %}${{calculated_data.display.savingsInvestedHYSA5years|intcomma}}{% endif %} set aside, cash ready for a car, repairs, or emergencies.</p>
+                            </div>
+                            {% endif %}
+                            {% if calculated_data.display.show.totalMonthlySavingsWithTaxes %}
+                            <div class="rally-means-item">
+                                <p class="rally-means-title">Medium-Term Growth</p>
+                                {% if calculated_data.calculatedData.savingsInvestedMidTerm10years >= 1000000 %}
+                                    <p class="rally-means-subtitle">{{ calculated_data.display.compact.savingsInvestedMidTerm10years }} in 10 Years</p>
+                                {% elif calculated_data.calculatedData.savingsInvestedMidTerm10years >= 1000 %}
+                                    <p class="rally-means-subtitle">{{ calculated_data.display.compact.savingsInvestedMidTerm10years }} in 10 Years</p>
+                                {% else %}
+                                    <p class="rally-means-subtitle">${{calculated_data.display.savingsInvestedMidTerm10years|intcomma}} in 10 Years</p>
+                                {% endif %}
+                                <p class="rally-means-text">Keep the <span data-figure="monthly_savings">${{calculated_data.display.totalMonthlySavingsWithTaxes|intcomma}}</span>/month flowing into a 5% growth fund. In 10 years, it grows to {% if calculated_data.calculatedData.savingsInvestedMidTerm10years >= 1000000 %}{{ calculated_data.display.compact.savingsInvestedMidTerm10years }}{% elif calculated_data.calculatedData.savingsInvestedMidTerm10years >= 1000 %}{{ calculated_data.display.compact.savingsInvestedMidTerm10years }}{% else %}${{calculated_data.display.savingsInvestedMidTerm10years|intcomma}}{% endif %}, enough to cover college or big life goals.</p>
+                            </div>
+                            {% endif %}
+                            {% if calculated_data.display.show.totalMonthlySavingsWithTaxes %}
+                            <div class="rally-means-item">
+                                <p class="rally-means-title">Long-Term Wealth</p>
+                                {% if calculated_data.calculatedData.savingsInvestedLongTerm20years >= 1000000 %}
+                                    <p class="rally-means-subtitle">{{ calculated_data.display.compact.savingsInvestedLongTerm20years }} in 20 Years</p>
+                                {% elif calculated_data.calculatedData.savingsInvestedLongTerm20years >= 1000 %}
+                                    <p class="rally-means-subtitle">{{ calculated_data.display.compact.savingsInvestedLongTerm20years }} in 20 Years</p>
+                                {% else %}
+                                    <p class="rally-means-subtitle">${{calculated_data.display.savingsInvestedLongTerm20years|intcomma}} in 20 Years</p>
+                                {% endif %}
+                                <p class="rally-means-text">Invest the same <span data-figure="monthly_savings">${{calculated_data.display.totalMonthlySavingsWithTaxes|intcomma}}</span>/month in an index fund at 7% growth. In 20 years, it can compound into {% if calculated_data.calculatedData.savingsInvestedLongTerm20years >= 1000000 %}{{ calculated_data.display.compact.savingsInvestedLongTerm20years }}{% elif calculated_data.calculatedData.savingsInvestedLongTerm20years >= 1000 %}{{ calculated_data.display.compact.savingsInvestedLongTerm20years }}{% else %}${{calculated_data.display.savingsInvestedLongTerm20years|intcomma}}{% endif %}, a foundation for real financial freedom.</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <p class="power-money-subtitle">The Opportunity in Investing</p>
+                    {% if calculated_data.display.show.totalMonthlySavingsWithTaxes %}
+                    <p class="opportunity-text">Did you know that by investing <span><span data-figure="monthly_savings">${{calculated_data.display.totalMonthlySavingsWithTaxes|intcomma}}</span></span> monthly, starting today... you could potentially<br> earn over <span>${{calculated_data.display.savingsInvestedSNP10y|intcomma}}</span> in returns over the next <span>10</span> years, assuming a moderate annual growth rate?</p>
+                    {% endif %}
+                    {% if calculated_data.display.show.totalMonthlySavingsWithTaxes %}
+                    <p class="opportunity-text">If you continue to invest consistently over the next 30 years, your <span><span data-figure="monthly_savings">${{calculated_data.display.totalMonthlySavingsWithTaxes|intcomma}}</span></span> monthly investment could grow to <span>${{calculated_data.display.savingsInvestedSNP30y|intcomma}}</span> or more, significantly increasing your wealth!</p>
+                    {% endif %}
+                    <div class="equity-group">
+                        {% if calculated_data.display.show.totalMonthlySavingsWithTaxes %}
+                        <div class="equity-card">
+                            <p class="equity-title"><span data-figure="monthly_savings">${{calculated_data.display.totalMonthlySavingsWithTaxes|intcomma}}</span></p>
+                            <p class="equity-text footer-text">Monthly Investment</p>
+                        </div>
+                        {% endif %}
+                        <div class="equity-card">
+                            <p class="equity-title">${{calculated_data.display.savingsInvestedSNP10y|intcomma}}</p>
+                            <p class="equity-text footer-text">10 Year Investment</p>
+                        </div>
+                        <div class="equity-card">
+                            <p class="equity-title">${{calculated_data.display.savingsInvestedSNP30y|intcomma}}</p>
+                            <p class="equity-text footer-text">30 year  Investment</p>
+                        </div>
+                    </div>
+                    <img style="width: 100%; margin-bottom:0.75rem;" src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/rebuttals/line-chart.svg' %}" alt="Line Chart" class="line-chart-image" />
+                    <div class="really-means" style="margin-bottom: 0; padding-bottom: 0.7rem;">
+                        <p class="really-means-title" style="margin-bottom: 0;">That's <span>{{ calculated_data.display.savingsInvestedSNP30yMultiple|intcomma }}</span> times you initially invested monthly!</p>
+                    </div>
+                    <p class="page-disclaimer" style="text-align: center; margin-top: 1rem;">Hypothetical illustration only. Not investment advice and not a guarantee. Projection assumes 9.9% annual return compounded monthly with equal monthly contributions added monthly; excludes taxes, fees, inflation, and market volatility. Actual results may differ.</p>   
+                </div>
+
+                <div class="last-cover-page">
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_top.svg' %}" alt="Crop" class="crop-image top-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_top.svg' %}" alt="Crop" class="crop-image top-right" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_bottom.svg' %}" alt="Crop" class="crop-image bottom-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_bottom.svg' %}" alt="Crop" class="crop-image bottom-right" />
+                    <div class="info-qr-wrapper">
+                        <div class="info-wrapper">
+                            <p class="info-title">Visit <br><a href="https://www.goodloan.ai">goodloan.ai</a></p>
+                            {# EXSTNGIMPL-318: never print the name-derived guess generate_credentials returns when cognito_username is NULL/empty. #}
+                            {% if has_cognito_account %}
+                            <p class="info-desc">Username: <span class="info-text">{{ username_database }}</span></p>
+                            <p class="info-desc">{% include "partials/_dashboard_login_hint.html" %}</p>
+                            {% else %}
+                            {% include "partials/credentials/no_account_cta.html" with title_class="info-desc" text_class="info-desc" %}
+                            {% endif %}
+                            <div style="display: flex; justify-content: center; padding-top: 1.5rem; padding-bottom: 1.5rem;">
+                                <div class="or">or</div>
+                            </div>
+                            <p class="info-title">Call <br> <a href="tel:8665990088" style="text-decoration: none;">(866) 599-0088</a></p>
+                            <p class="info-desc" style="font-size: 1rem;"><span class="info-text">{{ print_copy.specialists_cta }}</span></p>
+                        </div>
+                        <div style="width: 1%;"></div>
+                        <div class="qr-wrapper">
+                            <a href="https://www.goodloan.ai/dashboard" style="margin-bottom: 0.75rem;">
+                                <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/black-dashboard-qr.svg' %}" alt="QR" />
+                            </a>
+                            <a href="https://www.goodloan.ai/dashboard" class="text-link">goodloan.ai/dashboard</a>
+                        </div>
+                    </div>
+                    <div class="laurel-row" style="margin-top: 2rem;">
+                        {% if calculated_data.display.show.totalMonthlySavingsWithTaxes %}
+                        <div class="laurel-card" style="width: 32%;">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-left.svg' %}" alt="Laurel" />
+                            <div>
+                                <p class="laurel-price" contenteditable="true"><span data-figure="monthly_savings">${{ calculated_data.display.totalMonthlySavingsWithTaxes|intcomma }}</span></p>
+                                <p class="laurel-desc">Monthly Savings</p>
+                            </div>
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-right.svg' %}" alt="Laurel" />
+                        </div>
+                        {% endif %}
+                        <div style="width: 3%;"></div>
+                        <div class="laurel-card" style="width: 32%;">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-left.svg' %}" alt="Laurel" />
+                            <div>
+                                <p class="laurel-price" contenteditable="true"><span data-figure="effective_rate">{{ calculated_data.calculatedData.effectiveRateWithGoodLoan }}</span></p>
+                                <p class="laurel-desc">Effective Rate</p>
+                            </div>
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-right.svg' %}" alt="Laurel" />
+                        </div>
+                        <div style="width: 3%;"></div>
+                        {% if calculated_data.display.show.termReductionWithSavingsAppliedToRemainingTerm %}
+                        <div class="laurel-card" style="width: 32%;">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-left.svg' %}" alt="Laurel" />
+                            <div>
+                                <p class="laurel-price" contenteditable="true"><span data-figure="years_saved">{{ calculated_data.display.termReductionWithSavingsAppliedToRemainingTerm|intcomma }}</span> YRS</p>
+                                <p class="laurel-desc">Term Reduction</p>
+                            </div>
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-right.svg' %}" alt="Laurel" />
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="laurel-row" style="margin-top: 0.75rem; margin-bottom: 0.5rem;">
+                        <div class="laurel-card" style="width: 49%;">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-left.svg' %}" alt="Laurel" />
+                            <div>
+                                {% with yearly_equity=calculated_data.display.yearlyHomeEquityGoodloan %}
+                                    {% if yearly_equity > 1000000 %}
+                                        <p class="laurel-price" contenteditable="true">{{ calculated_data.display.compact.yearlyHomeEquityGoodloan }}</p>
+                                    {% elif yearly_equity > 1000 %}
+                                        <p class="laurel-price" contenteditable="true">{{ calculated_data.display.compact.yearlyHomeEquityGoodloan }}</p>
+                                    {% else %}
+                                        <p class="laurel-price" contenteditable="true">${{ yearly_equity|intcomma }}</p>
+                                    {% endif %}
+                                {% endwith %}
+                                <p class="laurel-desc">{{ print_copy.laurel_equity_annual }}</p>
+                            </div>
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-right.svg' %}" alt="Laurel" />
+                        </div>
+                        <div style="width: 2%;"></div>
+                        <div class="laurel-card" style="width: 49%;">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-left.svg' %}" alt="Laurel" />
+                            <div>
+                                {% if calculated_data.calculatedData.potentialTaxBenefitsStartingFirstYear >= 1000000 %}
+                                    <p class="laurel-price" contenteditable="true">{{ calculated_data.display.compact.potentialTaxBenefitsStartingFirstYear }}</p>
+                                {% elif calculated_data.calculatedData.potentialTaxBenefitsStartingFirstYear >= 1000 %}
+                                    <p class="laurel-price" contenteditable="true">{{ calculated_data.display.compact.potentialTaxBenefitsStartingFirstYear }}</p>
+                                {% else %}
+                                    <p class="laurel-price" contenteditable="true">${{ calculated_data.display.potentialTaxBenefitsStartingFirstYear|intcomma }}</p>
+                                {% endif %}
+                                <p class="laurel-desc">Federal Tax Deduction</p>
+                            </div>
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-right.svg' %}" alt="Laurel" />
+                        </div>
+                    </div>
+                    <div class="with-saving-button" style="margin-bottom: 1rem;">
+                        with reinvestment of savings
+                    </div>
+                    <div class="footer-logo-wrapper">
+                        <div class="footer-info-wrapper">
+                            <p>Offers Team Goodloan.ai</p>
+                            <p>(866) 599-0088</p> 
+                            <p> info@goodloan.ai</p>
+                            <p style="margin-bottom: 0;">3401 W Cypress St, Tampa, FL 33609</p>
+                            <p class="page-disclaimer" style="margin-top: 1rem;">{{ print_copy.rebuttal_footer_disclaimer|safe }}</p>   
+                        </div>
+                        <div class="cover-logo">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/cover-logo.svg' %}" alt="Logo" />
+                            <p class="logo-title">GoodLoan.ai</p>
+                        </div>
+                    </div>
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/cover-footer.svg' %}" alt="Cover Footer" class="cover-footer-image" />
+                </div>
+            </section>
+        </div>
+
+        <script>
+            function getCookie(name) {
+                let cookieValue = null;
+                if (document.cookie && document.cookie !== '') {
+                    const cookies = document.cookie.split(';');
+                    for (let i = 0; i < cookies.length; i++) {
+                        const cookie = cookies[i].trim();
+                        if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                            break;
+                        }
+                    }
+                }
+                return cookieValue;
+            }
+
+            function sanitize(val) {
+                return (val || '').toString().trim().toLowerCase().replace(/\s+/g, '_');
+            }
+
+            function downloadRebuttals() {
+                const html = document.querySelector('.rebuttals-container').outerHTML;
+                const downloadButton = document.querySelector('button[onclick="downloadRebuttals()"]');
+                
+                if (downloadButton) {
+                    downloadButton.style.display = 'none';
+                }
+
+                // Use server-side image generation for rebuttals
+                const userId = "{{ user.user_id }}";
+                const url = `/user/${userId}/download_rebuttals/`;
+                
+                const firstName = sanitize("{{ user.first_name }}");
+                const lastName = sanitize("{{ user.last_name }}");
+                const address = sanitize("{{ user.address }}");
+                const city = sanitize("{{ user.city }}");
+                const zip = sanitize("{{ user.zip_code|format_zip }}");
+                const rebuttalsFilename = `gl_rebuttals_${firstName}_${lastName}_${address}_${city}_${zip}.zip`;
+                
+                fetch(url, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": getCookie('csrftoken')
+                    },
+                    body: JSON.stringify({ html: html })
+                })
+                .then(response => {
+                    if (!response.ok) throw new Error('Network response was not ok');
+                    return response.blob();
+                })
+                .then(blob => {
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.style.display = 'none';
+                    a.href = url;
+                    a.download = rebuttalsFilename;
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    
+                    if (downloadButton) {
+                        downloadButton.style.display = 'block';
+                    }
+                })
+                .catch(error => {
+                    alert('Failed to generate rebuttals PDFs: ' + error);
+                    if (downloadButton) {
+                        downloadButton.style.display = 'block';
+                    }
+                });
+            }
+            
+        </script>
+    </body>
+</html> 

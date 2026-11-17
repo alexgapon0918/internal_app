@@ -1,0 +1,126 @@
+{% load static %}
+{% load humanize %}
+{% load mathfilters %}
+{% load filters %}
+{% comment %}
+DSCR book page 7 (footer 6 / 10) -- "Years Off Your Payoff". EXSTNGIMPL-288.
+
+The main book's term-reduction page in DSCR form: same .monthly-expenses-page
+base, same equation table, same statistics graphic. Overrides under
+.dscr-payoff-page.
+
+Shares every input with page 6 through dscr_cashflow -- "financing and debt
+payments" is that page's PITIA plus consumer debt, and "kept as income" is its
+cash flow today. Derived once in cashflow_summary so the two pages cannot
+disagree.
+
+Its rows carry TWO equals signs (rent - costs = kept = years), which is why
+cells three and four both lead with "=" rather than an operator.
+
+TWO PLACES THE DESIGN CONTRADICTS ITSELF, resolved here in favour of the
+arithmetic -- flag on the ticket if the design is right and this is wrong:
+
+  * The bottom pills read "22 OR 11.1" but are labelled "Be Debt-Free In", so
+    both should be payoff times. 11.1 is the REDUCTION (22 - 10.9); the new
+    payoff is 10.9, which is what the table row above it says. This page prints
+    the new payoff in the pill and keeps 11.1 for the reduction badge.
+  * The reduction badge reads "8.7 YEARS", which matches neither figure. The
+    headline says 11 years off, and 22 - 10.9 is 11.1, so 11.1 it is.
+
+The design's pro tip also says "the fifteen doors" where the client has four --
+this uses the door count.
+{% endcomment %}
+                <div class="monthly-expenses-page dscr-payoff-page">
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_top.svg' %}" alt="Crop" class="crop-image top-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_top.svg' %}" alt="Crop" class="crop-image top-right" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_bottom.svg' %}" alt="Crop" class="crop-image bottom-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_bottom.svg' %}" alt="Crop" class="crop-image bottom-right" />
+
+                    {% with state=dscr_cashflow.years_off|benefit_state %}
+                    <p class="monthly-page-title{% if state != "positive" %} monthly-page-title--muted{% endif %}"{% if state == "positive" %} style="white-space: nowrap;"{% else %} style="margin-bottom: 1.35rem;"{% endif %}>{% if state == "positive" %}<span style="color: inherit;" contenteditable="true">{{ dscr_cashflow.years_off|whole }}</span> YRS{% elif state == "none" %}{% include "partials/_no_benefit.html" %}{% else %}&mdash;{% endif %}</p>
+                    {% endwith %}
+                    <p class="monthly-page-subtitle">Years Off Your Payoff</p>
+
+                    <p class="monthly-page-subtext">
+                        {% if dscr_cashflow.term_current_years %}On your current path, the debt on your {{ dscr_cashflow.door_count }} doors is gone in {{ dscr_cashflow.term_current_years|whole }} years. {% endif %}After the recapitalization, the same {{ dscr_cashflow.door_count }} doors still collect {{ dscr_cashflow.gross_rent|money }} a month, but the payments become {{ dscr_cashflow.pitia_new|money }}. That leaves {{ dscr_cashflow.cash_flow_new|money }} every month. Put all of it back into principal and the {{ dscr_cashflow.new_loan_amount|money }} loan clears in {{ dscr_cashflow.term_new_pretty|default_if_none:"&mdash;" }}{% if dscr_cashflow.interest_never_paid %}, with {{ dscr_cashflow.interest_never_paid|money }} of interest never paid{% endif %}.
+                    </p>
+
+                    <div class="monthly-expenses-flex-table" style="padding: 1.5rem 1.6rem;">
+                        <div class="monthly-expenses-flex-row">
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount monthly-expenses-flex-cell--current">
+                                <span style="color: inherit; padding: 0;" contenteditable="true">{{ dscr_cashflow.gross_rent|money }}</span>
+                                <p class="monthly-expenses-text">PORTFOLIO<br> RENT</p>
+                            </div>
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount monthly-expenses-flex-cell--current">
+                                <span>&ndash;</span><span style="color: inherit; padding: 0;" contenteditable="true">{{ dscr_cashflow.financing_and_debt|money }}</span>
+                                <p class="monthly-expenses-text" style="padding-left: 2rem;">FINANCING<br> AND DEBT<br> PAYMENTS</p>
+                            </div>
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount monthly-expenses-flex-cell--current">
+                                <span>=</span><span style="color: inherit; padding: 0;" contenteditable="true">{{ dscr_cashflow.cash_flow_today|money }}</span>
+                                <p class="monthly-expenses-text" style="padding-left: 2rem;">CASH<br> FLOW</p>
+                            </div>
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount total--amount monthly-expenses-flex-cell--savings-red">
+                                <span>=</span><span style="color: inherit; padding: 0; white-space: nowrap;" contenteditable="true">{% if dscr_cashflow.term_current_years %}{{ dscr_cashflow.term_current_years|whole }} YRS{% else %}&mdash;{% endif %}</span>
+                                <p class="monthly-expenses-text monthly-expenses-flex-cell--savings-red" style="padding-left: 2rem;">UNTIL FREE<br> AND CLEAR</p>
+                            </div>
+                        </div>
+                        <div class="monthly-expenses-flex-row">
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount monthly-expenses-flex-cell--current">
+                                <span style="color: inherit; padding: 0;" contenteditable="true">{{ dscr_cashflow.gross_rent|money }}</span>
+                                <p class="monthly-expenses-text">PORTFOLIO<br> RENT</p>
+                            </div>
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount monthly-expenses-flex-cell--current">
+                                <span>&ndash;</span><span style="color: inherit; padding: 0;" contenteditable="true">{{ dscr_cashflow.pitia_new|money }}</span>
+                                <p class="monthly-expenses-text" style="padding-left: 2rem;">FINANCING<br> AND DEBT<br> PAYMENTS</p>
+                            </div>
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount monthly-expenses-flex-cell--current">
+                                <span>=</span><span style="color: inherit; padding: 0;" contenteditable="true">{{ dscr_cashflow.cash_flow_new|money }}</span>
+                                <p class="monthly-expenses-text" style="padding-left: 2rem;">CASH<br> FLOW</p>
+                            </div>
+                            {% with cfstate=dscr_cashflow.years_off|benefit_state %}
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount total--amount {% if cfstate == "positive" %}monthly-expenses-flex-cell--savings-blue{% else %}monthly-expenses-flex-cell--current{% endif %}">
+                                <span>=</span><span style="color: inherit; padding: 0; white-space: nowrap;" contenteditable="true">{% if dscr_cashflow.term_new_accelerated_years %}{{ dscr_cashflow.term_new_accelerated_years|whole }} YRS{% else %}&mdash;{% endif %}</span>
+                                <p class="monthly-expenses-text {% if cfstate == "positive" %}monthly-expenses-flex-cell--savings-blue{% endif %}" style="padding-left: 2rem;">{% if dscr_cashflow.interest_never_paid %}{{ dscr_cashflow.interest_never_paid|money }} OF<br> INTEREST NEVER<br> PAID{% else %}UNTIL FREE<br> AND CLEAR{% endif %}</p>
+                            </div>
+                            {% endwith %}
+                        </div>
+                    </div>
+
+                    <div class="tip-card">
+                        <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/yellow_star.svg' %}" alt="Tip Star" />
+                        <p class="tip-text">
+                            <span>Pro tip:</span> The rent does the work here. Every dollar the {{ dscr_cashflow.door_count }} doors produce goes straight to the balance{% if dscr_cashflow.years_off|benefit_state == "positive" %}, which is why the clock moves so far{% endif %}.
+                        </p>
+                    </div>
+
+                    {% with ystate=dscr_cashflow.years_off|benefit_state %}
+                    <div class="statistics-card-wrapper">
+                        <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/statistics.svg' %}" alt="Statistics" />
+                        <div class="monthly-statistics-symbol">
+                            <div class="satistics-wrapper">
+                                <p class="satistics-text">Be Debt-Free In</p>
+                                <p class="satistics-value" contenteditable="true">{% if dscr_cashflow.term_current_years %}{{ dscr_cashflow.term_current_years|whole }}{% else %}&mdash;{% endif %}</p>
+                            </div>
+                            <p class="satistics-or-text">or</p>
+                            <div class="satistics-wrapper">
+                                <p class="satistics-text">Be Debt-Free In</p>
+                                <p class="satistics-value" contenteditable="true">{% if dscr_cashflow.term_new_accelerated_years %}{{ dscr_cashflow.term_new_accelerated_years|whole }}{% else %}&mdash;{% endif %}</p>
+                            </div>
+                        </div>
+                        <p class="chart-value{% if ystate != "positive" %} chart-value--muted{% endif %}">{% if ystate == "positive" %}&darr; <span style="color: inherit;" contenteditable="true">{{ dscr_cashflow.years_off|whole }}</span> years{% elif ystate == "none" %}{% if dscr_cashflow.years_off < 0 %}&uarr; <span style="color: inherit;" contenteditable="true">{{ dscr_cashflow.years_off|whole|cut:"-" }}</span> years longer{% else %}no change{% endif %}{% else %}&mdash;{% endif %}</p>
+                    </div>
+
+                    <div class="statistics-text-wrapper">
+                        <p class="statistics-footer-text red">Years</p>
+                        <div style="width: 14%;"></div>
+                        <p class="statistics-footer-text blue">Years</p>
+                    </div>
+                    {% endwith %}
+
+                    <p class="monthly-footer-text">paid by rent, not by you</p>
+
+                    <div style="display: flex; justify-content: flex-end;">
+                        <p class="page-disclaimer">Payoff timeline is modeled. Term reduction assumes payments are made as shown, no new borrowing, and modeled savings applied as illustrated.<br>Actual payoff time can be longer or shorter based on rates, rents, balances, final terms, and payment behavior.</p>
+                    </div>
+                    <div class="page-number even" style="margin-top: -1.1rem;">6 / 10</div>
+                </div>

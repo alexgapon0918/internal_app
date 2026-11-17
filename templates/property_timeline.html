@@ -1,0 +1,909 @@
+{% load static %}
+{% load filters %}
+<!DOCTYPE html>
+<html>
+    <head>
+        {% comment %}
+        Declared, not inherited. Django sends `charset=utf-8` on the response,
+        so the served page was fine -- but the moment this HTML is read
+        without that header (saved to disk, opened from a file, captured by a
+        tool) the era pills render as "1997a€"today". The page is full of en
+        dashes and ellipses; one line of markup makes it independent of who
+        is serving it.
+        {% endcomment %}
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Property &amp; Loan Record — {{ user.first_name }} {{ user.last_name }}</title>
+        <link rel="stylesheet"
+              href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css">
+        <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+        <link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}">
+        {% comment %}
+        Preloaded because the rail's geometry assumes this face. Object Sans
+        arriving late is not a flash of unstyled text here, it is a frame of
+        the page measured in a font nobody designed it for.
+        {% endcomment %}
+        <link rel="preload" as="font" type="font/woff2" crossorigin
+              href="{% static 'fonts/ObjectSans-Regular.woff2' %}">
+        <link rel="preload" as="font" type="font/woff2" crossorigin
+              href="{% static 'fonts/ObjectSans-Medium.woff2' %}">
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+        <style>
+            /* Palette validated against six colour checks on 2026-09-16:
+               green/red alone fails deuteranopia (delta-E 4.0) and
+               slate/blue reads as grey, which is why every verdict carries
+               WORDS as well as a dot and every node kind differs in FILL and
+               STROKE PATTERN, not just hue. Do not re-derive; the working is
+               in docs/superpowers/specs/2026-09-17-property-timeline-tab-design.md. */
+            :root {
+                --ink: #131F2A; --muted: #566674; --faint: #8C9DAB;
+                --rule: #C4D0DA; --rule-soft: #E3EAF0;
+                --page: #F0F4F8; --card: #FFFFFF;
+                --accent: #2176D2; --deed-blue: #1F6FB2;
+                --second: #7C4DDB; --green: #2C6B4C; --crimson: #B4303D;
+
+                /* ---- the type scale ----------------------------------------
+                   Six sizes, one ramp: 32 / 24 / 20 / 16 / 14 / 12. It used to
+                   be eleven, half of them inside an SVG that scaled them by
+                   whatever the container width happened to be, so no size on
+                   the page was a size anyone had chosen.
+
+                   Weights are the four REAL Object Sans faces (400 / 500 /
+                   700 / 900) declared in styles.css. Nothing here asks for a
+                   weight the family does not contain, so nothing is
+                   synthesised -- a synthesised bold is smeared outlines with
+                   invented widths, and that was half of what looked wrong.
+
+                   Per design system §21.2: Object Sans, Medium first, screen
+                   titles ~32px, section headers ~20px, column headers ALL CAPS
+                   11-12px tracked, body 16px, all figures tabular. */
+                --t-title: 2rem;        /* 32px */
+                --t-stat: 1.5rem;       /* 24px */
+                --t-section: 1.25rem;   /* 20px */
+                --t-body: 1rem;         /* 16px */
+                --t-small: .875rem;     /* 14px */
+                --t-label: .75rem;      /* 12px */
+
+                --w-regular: 400;
+                --w-medium: 500;
+                --w-bold: 700;
+            }
+
+            /* No tabular figures, deliberately, against §21.2.
+               Object Sans has proportional figures only and no tabular set.
+               Synthesising one was tried and shipped and was wrong: the only
+               sane common advance is the `0` width, `1` is 419 against 733,
+               and every `1` then floats in a pocket of air -- `$611,364`
+               renders as `$61 1,364`, `11 Sep 2003` as `1 1 Sep 2003`. It
+               reads as a broken number rather than an aligned column, and the
+               alignment it buys is marginal because the money columns are
+               right-aligned and their right edges line up either way.
+               The real fix is a redrawn `1` from whoever owns the typeface.
+               Working is in scripts/fonts/build_webfonts.py. */
+
+            body {
+                background: var(--page);
+                color: var(--ink);
+                font-size: var(--t-body);
+                line-height: 1.5;
+            }
+            .wrap { max-width: 1320px; margin: 0 auto; padding: 0 1.25rem 3rem; }
+
+            /* One family for this whole page, so `font-weight` is what picks
+               a face. styles.css still carries the older three-family scheme
+               ("Object Sans Bold" is its own family) and its `h1, h2` rule
+               would otherwise pin both headings to the Bold file whatever
+               weight is asked for -- which is how the section headers came
+               out bold against §21.2's Medium. New work should set a weight,
+               not a family name. */
+            .wrap, .wrap h1, .wrap h2 {
+                font-family: "Object Sans", system-ui, sans-serif;
+            }
+
+            /* One label style, used for every uppercase micro-label on the
+               page: the eyebrow, the stat captions, the table column heads
+               and the rail's own flags. Tracking at this size is not
+               decoration -- caps set tight at 12px are measurably slower to
+               read, which is the whole reason §21.2 specifies it. */
+            .eyebrow, .stat dt, .facts th, .stamp {
+                font-size: var(--t-label);
+                font-weight: var(--w-medium);
+                letter-spacing: .08em;
+                text-transform: uppercase;
+                color: var(--faint);
+            }
+            .eyebrow { color: var(--accent); margin: 0 0 .25rem; }
+
+            /* The two halves of the header never separate onto their own
+               lines. Left to wrap, the stamp drops below the name -- and as
+               the only item on that line it goes hard LEFT while
+               `text-align: right` still right-aligns its two lines inside
+               it, which reads as a ragged indented block rather than a
+               dateline. It needs a long name AND a long address, so it is
+               invisible on most clients and unmissable on some: 6 of a
+               12-client sample on screen, 10 of 12 in the PDF, where the
+               page is ~340px narrower.
+
+               `nowrap` alone would not do it, because a flex item will not
+               shrink below its min-content width -- the left block would
+               keep demanding the whole name and address on one line and
+               overflow instead. `min-width: 0` releases that, and `.who`
+               already wraps, so the address tucks under the name.
+
+               ALL of the squeeze goes to the left, because only the left
+               can take it gracefully: a name and an address have obvious
+               places to break, and a dateline does not. Shared, it broke as
+               "PUBLIC RECORD & / CREDIT FILE / CAPTURED 18 AUG / 2026" --
+               four lines with an orphaned year, which is worse in that
+               corner than the wrap this rule is here to fix. The left block
+               can shrink to its longest single word before anything
+               overflows, which is about 200px; it is never offered less
+               than 690. */
+            .record-head {
+                display: flex; align-items: flex-end; justify-content: space-between;
+                gap: 1.5rem; flex-wrap: nowrap;
+                border-bottom: 2px solid var(--ink); padding-bottom: .7rem; margin-bottom: 1.25rem;
+            }
+            .record-head > div:first-child { min-width: 0; }
+            .record-head > div:last-child { flex: none; }
+            .who { display: flex; align-items: baseline; gap: .75rem; flex-wrap: wrap; }
+            .who h1 {
+                font-size: var(--t-title); font-weight: var(--w-medium);
+                margin: 0; letter-spacing: -.015em; line-height: 1.15;
+            }
+            .cwhere { font-size: var(--t-body); color: var(--muted); }
+            .cid { font-size: var(--t-small); color: var(--faint); }
+            /* Two fixed phrases with a `<br>` between them. `nowrap` keeps
+               each on the line it was written as; there is no width at
+               which breaking "PUBLIC RECORD & CREDIT FILE" mid-phrase reads
+               better than letting the name beside it wrap instead. */
+            .stamp {
+                color: var(--muted); text-align: right; line-height: 1.7;
+                white-space: nowrap;
+            }
+
+            /* Stat tiles. Wrap rather than scroll -- a figure a rep has to
+               scroll sideways to reach is a figure they will not quote. */
+            .stats { display: flex; flex-wrap: wrap; gap: .6rem; margin-bottom: 1.75rem; }
+            .stat {
+                flex: 1 1 9.5rem; background: var(--card); border: 1px solid var(--rule-soft);
+                border-radius: .7rem; padding: .75rem .9rem;
+            }
+            .stat dt { margin-bottom: .25rem; }
+            .stat dd {
+                margin: 0; font-size: var(--t-stat); font-weight: var(--w-medium);
+                line-height: 1.2; letter-spacing: -.01em;
+            }
+
+            .sec-head {
+                display: flex; align-items: baseline; gap: .8rem; flex-wrap: wrap;
+                margin: 0 0 .75rem;
+            }
+            .sec-head h2 {
+                font-size: var(--t-section); font-weight: var(--w-medium); margin: 0;
+            }
+            .sec-head .count {
+                font-size: var(--t-small); color: var(--faint); margin-left: auto;
+            }
+            .card {
+                background: var(--card); border: 1px solid var(--rule-soft);
+                border-radius: .9rem; padding: 1rem 1.1rem; margin-bottom: 1.8rem;
+            }
+
+            /* Era pills are plain links carrying ?era=, so the rail narrows
+               with no JavaScript and the state survives a reload, a PDF
+               capture and the back button. */
+            .eras { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .75rem; }
+            .era {
+                font-size: var(--t-small); padding: .3rem .85rem; border-radius: 999px;
+                border: 1px solid var(--rule-soft); color: var(--muted);
+                background: var(--card); text-decoration: none; white-space: nowrap;
+            }
+            .era:hover { color: var(--ink); border-color: var(--rule); text-decoration: none; }
+            .era.on {
+                background: #E8F1FB; border-color: #BBD8F5; color: var(--accent);
+                font-weight: var(--w-medium);
+            }
+
+            /* ---- the rail ----------------------------------------------------
+               No viewBox, on purpose. A viewBox scales its contents, and the
+               labels used to live inside it, so a "12px" label was 12 viewBox
+               units drawn at whatever container-width / viewBox-width came to
+               -- about 14px here, less on a laptop, and never the size the
+               HTML beside it used.
+
+               Now the axes are split. Horizontal positions are PERCENTAGES,
+               which SVG takes natively on line/rect/text, so the rail still
+               stretches to its container. Vertical positions are pixels and do
+               not scale. Labels are HTML at the same percentages, so their type
+               is real CSS pixels everywhere.
+
+               min-width is what makes the Python packing sound: layout.py packs
+               against DESIGN_W and the stage is never narrower than that, so a
+               layout that clears here cannot collide there. Wider only ever
+               spreads the lanes further apart. */
+            .rail-scroll { overflow-x: auto; }
+            .rail-stage { position: relative; min-width: 1160px; }
+            svg.rail { display: block; width: 100%; overflow: visible; }
+
+            .spine { stroke: var(--ink); stroke-width: 1.6; }
+            .spine-pre { stroke: var(--rule); stroke-width: 1.6; stroke-dasharray: 4 3; }
+            .stem { stroke: var(--rule); stroke-width: .9; }
+            .nowline { stroke: var(--faint); stroke-width: .75; stroke-dasharray: 2 3; }
+            .tickline { stroke: var(--rule-soft); stroke-width: .75; }
+
+            .n { stroke-width: 1.5; }
+            .n-pre { fill: #FFF; stroke: var(--rule); }
+            .n-purchase { fill: var(--ink); stroke: var(--ink); }
+            .n-loan { fill: #FFF; stroke: var(--ink); }
+            .n-refi { fill: #FFF; stroke: var(--accent); }
+            .n-second { fill: var(--second); stroke: var(--second); }
+            .n-transfer { fill: #FFF; stroke: var(--faint); stroke-dasharray: 2 1.6; }
+            .n-claim { fill: #FFF; stroke: var(--crimson); stroke-dasharray: 1.6 1.4; }
+
+            .bar-n-refi, .bar-n-loan, .bar-n-purchase { fill: #DCEAF9; }
+            .bar-n-second { fill: #EAE0FC; }
+
+            /* The two flags drawn inside the SVG. Same 12px tracked caps as
+               every other micro-label, set in px because nothing in the rail
+               scales any more. */
+            .t-flag {
+                fill: var(--accent); font-size: 11px; font-weight: 500;
+                letter-spacing: .09em;
+            }
+            .t-tick { fill: var(--faint); font-size: 12px; }
+
+            /* ---- rail labels, as HTML ----------------------------------------
+               One fixed lane per label, centred on the x layout.py chose.
+               Because the lane is a constant the browser can wrap inside it,
+               nothing has to predict how wide a lender name will render -- which
+               is what the old per-character width table tried to do, against
+               the wrong font, with textLength forcing the glyphs to match its
+               answer. That forcing is where the stretched and squeezed letter
+               spacing came from. It is gone: text sets at its natural width. */
+            .tl-label {
+                position: absolute;
+                width: 150px;
+                margin-left: -75px;       /* centre the lane on its x */
+                text-align: center;
+            }
+            /* Real text, so a rep can select a lender name and paste it into
+               a note. As SVG glyphs forced to a textLength they were barely
+               selectable and pasted with the stretching baked in. */
+            .tl-label > div { line-height: 17px; }
+            .tl-label.is-faded { opacity: .55; }
+
+            /* These three never wrap, and that is a VERTICAL rule, not a
+               horizontal one. layout.py budgets one 17px row for each of
+               them and two for the lender name below, and it does that
+               without ever measuring the text -- which is the whole reason
+               the packing is trustworthy. A line that wraps where the budget
+               says it will not makes the block taller than the tier it was
+               placed in and pushes it into the row beneath.
+
+               It costs nothing to forbid, because all three come from a
+               closed vocabulary: a date from `pretty_date`, one of the eight
+               strings in KINDS, and money, which has no space to break at.
+               The free-text line is `.l-det` below, and that one is budgeted
+               and clamped for exactly the two lines it may take.
+
+               On screen this changes nothing -- at a 150px lane none of them
+               wrapped anyway. It matters in the PDF, where the lane is the
+               same share of a narrower rail: "Bought the home" is within a
+               few pixels of 117px there and broke in half. */
+            .l-date, .l-kind, .l-amt { white-space: nowrap; }
+            .l-date { font-size: var(--t-label); color: var(--faint); }
+            .l-kind { font-size: var(--t-small); font-weight: var(--w-medium); color: var(--ink); }
+            .l-amt { font-size: var(--t-small); font-weight: var(--w-medium); color: var(--ink); }
+            .l-det {
+                font-size: var(--t-label); color: var(--muted);
+                /* Two lines, then an ellipsis the browser places. The lender
+                   name used to be cut to a character count in Python and the
+                   count was derived from the same wrong widths. */
+                display: -webkit-box; -webkit-box-orient: vertical;
+                -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
+            }
+            .k-refinance { color: var(--accent); }
+            .k-second { color: var(--second); }
+            .k-credit-claim { color: var(--crimson); }
+            .k-prior-owner { color: var(--muted); }
+
+            /* The legend is HTML now. As SVG it was placed by assuming every
+               character was 5.6px wide -- the exact averaging mistake the rest
+               of the rail had already been fixed for. A flex row cannot get it
+               wrong. */
+            .legend {
+                display: flex; flex-wrap: wrap; gap: .4rem 1.25rem;
+                list-style: none; margin: .85rem 0 0; padding: .75rem 0 0;
+                border-top: 1px solid var(--rule-soft);
+                font-size: var(--t-label); color: var(--muted);
+            }
+            .legend li { display: flex; align-items: center; gap: .4rem; }
+            .legend svg { flex: none; }
+
+            /* Facts table. Fixed layout with named widths: left to itself the
+               fact column takes everything and the two source columns collide,
+               so "$56,000 $56,000" reads as one number. */
+            table.facts { width: 100%; table-layout: fixed; margin: 0; }
+            .facts th {
+                border-bottom: 1px solid var(--rule); padding: 0 .75rem .45rem 0;
+            }
+            .facts td {
+                padding: .6rem .75rem .6rem 0; border-bottom: 1px solid var(--rule-soft);
+                vertical-align: baseline; font-size: var(--t-body);
+            }
+            .facts tr:last-child td { border-bottom: 0; }
+            /* Widths measured against the narrowest place this table is ever
+               drawn, which is the PDF clone at 910px -- not the 1249px it
+               gets on screen. There the old 19% left a source column 161px
+               of text, and the verdict column sat on 346px to hold at most
+               "Agree — 22 days apart" at 166px. The slack was in the wrong
+               place; this moves 6 points of it to the two columns that
+               overflow. */
+            .facts .c-fact { width: 20%; }
+            .facts .c-val {
+                width: 25%; text-align: right;
+                white-space: nowrap; font-weight: var(--w-medium);
+            }
+            /* A lender is the one value here that is a NAME, and names do not
+               fit a column sized for money. `table-layout: fixed` means an
+               over-long one cannot widen its column, and `nowrap` means it
+               cannot wrap inside it either, so it paints straight over the
+               neighbouring source and the verdict beside it -- measured at
+               123px of overlap on a real client, in the PDF, whose first page
+               looked perfect. Truncating instead would be worse: a lender
+               name silently cut to "NATIONSTAR MORTGA" is a name a rep may
+               read out.
+
+               Only a name wraps. Money and dates keep the single line
+               `nowrap` is there for, and `kind` already knows which is which,
+               so the template says so rather than the stylesheet guessing
+               from the text. `break-word` covers the name that arrives as one
+               unbroken 40-character token. */
+            .facts .c-val-text {
+                white-space: normal; overflow-wrap: break-word;
+            }
+            .facts .c-verdict { width: 30%; padding-left: 1.5rem; }
+            .verdict {
+                display: inline-flex; align-items: center; gap: .45rem;
+                font-size: var(--t-small);
+            }
+            .verdict::before {
+                content: ""; width: .5rem; height: .5rem; border-radius: 50%; flex: none;
+            }
+            .v-agree::before { background: var(--green); }
+            .v-near::before { background: var(--green); opacity: .45; }
+            .v-conflict::before, .v-apart::before { background: var(--crimson); }
+            .v-conflict, .v-apart { color: var(--crimson); font-weight: var(--w-medium); }
+            .v-credit_only::before, .v-deed_only::before, .v-neither::before {
+                background: #FFF; border: 1px solid var(--faint);
+            }
+            .v-credit_only, .v-deed_only, .v-neither { color: var(--muted); }
+
+            @media print {
+                .no-print { display: none !important; }
+                /* Never clip the rail into a scroll box on paper. */
+                .rail-scroll { overflow: visible !important; }
+            }
+
+            /* ---- the state the page is put into for a PDF capture ----------
+               html2canvas does NOT emulate print media, so `@media print`
+               above buys the PDF nothing. Everything the capture needs has to
+               be a class the click handler adds and removes.
+
+               The figure rules are neutralised here as a GUARD, not because
+               anything on the page sets them today. html2canvas rasterises by
+               re-drawing every run onto a canvas, and a 2D canvas has no
+               `font-variant-numeric` -- so any such text is MEASURED from the
+               DOM with the feature applied and DRAWN without it. The error
+               accumulates along the string and surfaces as gaps inside money:
+               "$227, 000", "8 Oct 201 6". If anyone re-enables tabular
+               figures, this keeps the PDF readable. */
+            .pdf-capture .no-print { display: none !important; }
+            .pdf-capture .rail-scroll { overflow: visible !important; }
+
+            /* ---- the rail has to FIT the sheet, not hang off it ------------
+               html2pdf lays its clone out at the PAGE's inner width -- 980px
+               for letter landscape at a 10mm margin -- which leaves this card
+               about 910px. `min-width: 1160px` held the rail at 1160 inside
+               that, and with `overflow: visible` above, 215px of EVERY rail
+               was painted outside the canvas. Outside the canvas is not
+               clipped or scaled, it is gone: the tail of the spine, the last
+               year tick and the TODAY flag went missing on every client ever
+               downloaded, and on a client whose last event lands late a whole
+               label was sliced mid-word ("27 De", "Origi", "$43").
+
+               Releasing the minimum is safe only because the lane below moves
+               with it. Everything else across the rail is already a
+               percentage, so it simply redraws narrower; the type does not
+               scale, because the vertical axis is still pixels and the label
+               sizes are still CSS px. Scaling the rail instead was the
+               obvious fix and the wrong one -- it would put the labels back
+               at a size nobody chose, which is the whole thing the viewBox
+               was removed to stop. */
+            .pdf-capture .rail-stage { min-width: 0; }
+            /* The lane in the same units as everything else it has to stay
+               clear of. layout.py packs against this exact share of the rail,
+               so the two cannot disagree; see `_lane()` for why a lane in
+               pixels is what forced the minimum in the first place. */
+            .pdf-capture .tl-label {
+                width: {{ layout.lane_pct }}%;
+                margin-left: -{{ layout.lane_half_pct }}%;
+            }
+            /* A heading and the card it introduces are one unit. This is for
+               the browser's own Ctrl-P path only -- html2pdf gets explicit
+               breaks computed in the download handler instead, because
+               `page-break-inside` made things WORSE there: it pushed a block
+               that was taller than a page onto the next one, which the block
+               then overran anyway, leaving a screen of dead space behind it
+               and an empty sheet at the end. */
+            @media print {
+                .block, .stat, tr { break-inside: avoid; page-break-inside: avoid; }
+            }
+            /* No trailing space to spill onto a sheet of its own. */
+            .pdf-capture { padding-bottom: 0 !important; }
+            /* html2pdf clones this element into a bare container, where the
+               header's top margin no longer collapses against anything. That
+               put ~26px between the top of the element and the top of the
+               canvas, so every measured position was 26px optimistic and the
+               rail came up just short of fitting. Zero it and the two agree.
+               Measured with a pixel ruler rendered through the real PDF. */
+            .pdf-capture .record-head { margin-top: 0 !important; }
+
+            /* A record sheet can be denser than a screen, and here density
+               buys a whole page: a typical client overflows the first sheet
+               by about 70px, so tightening the chrome by roughly that much
+               puts the rail on page one with the figures instead of alone on
+               page two. Type sizes are untouched -- only the air around the
+               blocks. */
+            .pdf-capture .record-head { margin-bottom: .45rem !important;
+                                        padding-bottom: .3rem !important; }
+            .pdf-capture .stats { margin-bottom: .6rem !important; }
+
+            /* Squeezing the air was not enough -- measured across all 1,101
+               clients with a stored record, the tree was still pushed onto a
+               sheet of its own for 326 of them.
+
+               The tiles are the reason. They are a six-across grid on screen
+               and the PDF clone is laid out at 980px, where they WRAP TO TWO
+               ROWS: 147px of chrome where one row is 70. That second row is
+               most of the ~66px the tree overflows by.
+
+               Forcing them onto one row was tried and measured and is worse:
+               narrower tiles wrap their own contents instead, so each tile
+               grows taller and the saving mostly evaporates (tree still
+               pushed for 144 clients against 61 here).
+
+               So on paper the tiles become what they are -- six figures --
+               set as one line of running text. Same words, same order, same
+               values, no boxes. Over the same 1,101 clients that takes the
+               tree off its own sheet for 265 more of them and removes 420
+               sheets of paper. The tiles are untouched on screen, where they
+               are a scannable grid and there is no page to overflow. */
+            .pdf-capture .stats { display: block !important; }
+            .pdf-capture .stat {
+                display: inline !important; background: none !important;
+                border: 0 !important; border-radius: 0 !important;
+                padding: 0 !important; margin: 0 1.1rem 0 0 !important;
+            }
+            .pdf-capture .stat dt { display: inline !important;
+                                    margin: 0 .3rem 0 0 !important; }
+            .pdf-capture .stat dd { display: inline !important;
+                                    font-size: var(--t-body) !important; }
+
+            /* The eyebrow says "Property & loan record"; the stamp in the
+               opposite corner says "Public record & credit file" and carries
+               the capture date. On a sheet that is a line of chrome saying
+               what the document already says twice over. */
+            .pdf-capture .eyebrow { display: none !important; }
+            .pdf-capture .sec-head { margin-bottom: .45rem !important; }
+            .pdf-capture .card { padding: .7rem .9rem !important;
+                                 margin-bottom: 1rem !important; }
+            .pdf-capture .legend { margin-top: .5rem !important;
+                                   padding-top: .5rem !important; }
+            .pdf-capture .alert { margin-bottom: .7rem !important;
+                                  padding: .6rem .9rem !important; }
+            .pdf-capture,
+            .pdf-capture * {
+                font-variant-numeric: normal !important;
+                font-feature-settings: normal !important;
+            }
+        </style>
+    </head>
+    <body>
+        <nav class="navbar navbar-expand-md navbar-light bg-light no-print">
+            <a class="navbar-brand" href="/">GoodLoan Sales Portal</a>
+            <ul class="navbar-nav ml-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'user_detail' user.user_id %}">&laquo; Back to User Details</a>
+                </li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'logout' %}">Logout</a></li>
+            </ul>
+        </nav>
+
+        <div class="wrap" id="timeline-page">
+            {% if messages %}
+                <div class="mt-3 no-print">
+                    {% for message in messages %}
+                        {% if message.tags == 'error' %}
+                            <div class="alert alert-danger">{{ message }}</div>
+                        {% else %}
+                            <div class="alert alert-info">{{ message }}</div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <div class="record-head mt-4">
+                <div>
+                    <p class="eyebrow">Property &amp; loan record</p>
+                    <div class="who">
+                        <h1>{{ user.first_name }} {{ user.last_name }}</h1>
+                        <span class="cid">Client {{ user.user_id }}</span>
+                        <span class="cwhere">
+                            {{ user.address }}, {{ user.city }} {{ user.state }} {{ user.zip_code|format_zip }}
+                        </span>
+                    </div>
+                </div>
+                <div class="d-flex align-items-end" style="gap: 1rem;">
+                    <div class="stamp">
+                        Public record &amp; credit file<br>
+                        {% if record %}
+                            Captured {{ record.fetched_at|date:"j M Y" }}
+                        {% else %}
+                            Not yet retrieved
+                        {% endif %}
+                        <form method="post"
+                              action="{% url 'property_timeline_refresh' user.user_id %}"
+                              class="d-inline no-print"
+                              onsubmit="this.querySelector('button').disabled = true;">
+                            {% csrf_token %}
+                            <button type="submit"
+                                    class="btn btn-sm btn-link p-0 align-baseline"
+                                    {% if budget_left <= 0 %}disabled
+                                    title="This month's records allowance is spent"{% endif %}>
+                                Refresh
+                            </button>
+                        </form>
+                    </div>
+                    <button id="downloadPdf" class="btn btn-modern btn-primary no-print">Download PDF</button>
+                </div>
+            </div>
+
+            {% if budget_left <= 0 %}
+                <div class="alert alert-warning no-print">
+                    This month's public-records allowance is spent, so Refresh is unavailable.
+                    Anything already retrieved is still shown below.
+                </div>
+            {% endif %}
+
+            {% if record and not record.name_confirmed and record.payload %}
+                <div class="alert alert-warning">
+                    The county lists a different owner at this address. The records below
+                    may describe someone else — check before quoting anything.
+                </div>
+            {% endif %}
+
+            {% if timeline.flags %}
+                <div class="alert alert-info">
+                    <strong>Recorded events to check:</strong>
+                    {{ timeline.flags|join:", " }}.
+                    A flag describes the property, not necessarily your client — one
+                    recorded payload carries a death flag for the seller's trust.
+                </div>
+            {% endif %}
+
+            <dl class="stats">
+                {% for s in stats %}
+                    <div class="stat"><dt>{{ s.label }}</dt><dd>{{ s.value }}</dd></div>
+                {% endfor %}
+            </dl>
+
+            {% comment %}
+            Each heading is wrapped with the card it introduces so a PDF page
+            break cannot separate them -- see the `pagebreak.avoid` list in
+            the download handler. The wrapper carries no styling of its own.
+            {% endcomment %}
+            <section class="block">
+            <div class="sec-head">
+                <h2>This property, as an event tree</h2>
+                <span class="count">
+                    {{ layout.events|length }} event{{ layout.events|length|pluralize }}
+                    {% if layout.span_label %}&middot; {{ layout.span_label }}{% endif %}
+                    {% if layout.bars %}&middot; {{ layout.bars|length }} lien{{ layout.bars|length|pluralize }} still open{% endif %}
+                </span>
+            </div>
+
+            <div class="card">
+                {% if layout.empty %}
+                    <p class="mb-0 text-muted">No dated property events on record.</p>
+                {% else %}
+                    {% if layout.eras %}
+                        <div class="eras no-print">
+                            <a class="era {% if not layout.era %}on{% endif %}"
+                               href="{% url 'property_timeline_view' user.user_id %}">{{ layout.span_label }}</a>
+                            {% for e in layout.eras %}
+                                <a class="era {% if layout.era == e.key %}on{% endif %}"
+                                   href="?era={{ e.key }}">{{ e.label }}</a>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <div class="rail-scroll">
+                        <div class="rail-stage" style="height: {{ layout.height }}px">
+                            <svg class="rail" height="{{ layout.height }}"
+                                 role="img"
+                                 aria-label="A time-proportional event line for this client's property, oldest on the left, today on the right.">
+                                {% for t in layout.ticks %}
+                                    <line class="tickline" x1="{{ t.x }}%" y1="{{ layout.rail_y }}"
+                                          x2="{{ t.x }}%" y2="{{ layout.tick_y }}"/>
+                                    <text class="t-tick" x="{{ t.x }}%" y="{{ layout.tick_label_y }}"
+                                          text-anchor="middle">{{ t.label }}</text>
+                                {% endfor %}
+
+                                {% if layout.owned_from_x %}
+                                    <line class="spine-pre" x1="0" y1="{{ layout.rail_y }}"
+                                          x2="{{ layout.owned_from_x }}%" y2="{{ layout.rail_y }}"/>
+                                    <line class="spine" x1="{{ layout.owned_from_x }}%" y1="{{ layout.rail_y }}"
+                                          x2="{{ layout.today_x }}%" y2="{{ layout.rail_y }}"/>
+                                {% else %}
+                                    <line class="spine" x1="0" y1="{{ layout.rail_y }}"
+                                          x2="{{ layout.today_x }}%" y2="{{ layout.rail_y }}"/>
+                                {% endif %}
+
+                                {% for b in layout.bars %}
+                                    <line class="stem" x1="{{ b.x }}%" y1="{{ b.drop_y1 }}"
+                                          x2="{{ b.x }}%" y2="{{ b.drop_y2 }}"/>
+                                    <rect class="bar-{{ b.klass }}" x="{{ b.x }}%" y="{{ b.y }}"
+                                          width="{{ b.w }}%" height="{{ b.h }}" rx="{{ b.rx }}"/>
+                                    <text class="t-flag" x="{{ b.label_x }}%" y="{{ b.label_y }}"
+                                          dx="8">OPEN</text>
+                                {% endfor %}
+
+                                {% for e in layout.events %}
+                                    <g class="{% if e.faded %}is-faded{% endif %}"
+                                       {% if e.faded %}opacity=".55"{% endif %}>
+                                        {% for s in e.stem %}
+                                            <line class="stem" x1="{{ s.x1 }}%" y1="{{ s.y1 }}"
+                                                  x2="{{ s.x2 }}%" y2="{{ s.y2 }}"/>
+                                        {% endfor %}
+                                        <circle class="n {{ e.node_class }}" cx="{{ e.node_x_pct }}%"
+                                                cy="{{ layout.rail_y }}" r="{{ e.r }}"/>
+                                    </g>
+                                {% endfor %}
+
+                                <line class="nowline" x1="{{ layout.today_x }}%" y1="20"
+                                      x2="{{ layout.today_x }}%" y2="{{ layout.nowline_bottom }}"/>
+                                <text class="t-flag" x="{{ layout.today_x }}%" y="14"
+                                      text-anchor="middle">TODAY</text>
+                            </svg>
+
+                            {% comment %}
+                            The labels sit OUTSIDE the svg, over it. That is the
+                            whole point: HTML text is laid out by the browser at
+                            real CSS pixel sizes and wraps by itself, so nothing
+                            here has to predict how wide a string will render.
+                            The percentage left welds each lane to its node at
+                            any container width.
+                            {% endcomment %}
+                            {% for e in layout.events %}
+                                <div class="tl-label{% if e.faded %} is-faded{% endif %}"
+                                     style="left: {{ e.x_pct }}%; top: {{ e.y }}px">
+                                    {% for line in e.lines %}
+                                        <div class="{{ line.cls }}">{{ line.text }}</div>
+                                    {% endfor %}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <ul class="legend">
+                        {% for l in layout.legend %}
+                            <li>
+                                <svg width="11" height="11" aria-hidden="true">
+                                    <circle class="n {{ l.klass }}" cx="5.5" cy="5.5" r="4"/>
+                                </svg>{{ l.text }}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+            </section>
+
+            {% comment %}
+            block-splittable: this section, and only this section, may flow
+            across a page boundary in the PDF rather than be pushed whole to
+            the next sheet. It is a table of rows. The event tree above is
+            not marked, and must not be -- it is a single time-proportional
+            rail and half a rail is worse than a short page. See WASTE_CAP in
+            the download handler.
+            {% endcomment %}
+            <section class="block block-splittable">
+            <div class="sec-head">
+                <h2>The two sources, fact by fact</h2>
+                <span class="count">
+                    {{ facts.count }} fact{{ facts.count|pluralize }}
+                    &middot; {{ facts.conflicts }} conflict{{ facts.conflicts|pluralize }}
+                </span>
+            </div>
+
+            <div class="card">
+                {% if findings.status == "no_data" %}
+                    <p class="mb-0">No usable public record for this address. This client needs manual
+                       entry through the Review Queue; no amount of refreshing will fix it.</p>
+                {% else %}
+                    <table class="facts">
+                        <thead>
+                            <tr>
+                                <th class="c-fact">Fact</th>
+                                <th class="c-val">Credit file</th>
+                                <th class="c-val">Title &amp; deed</th>
+                                <th class="c-verdict">Verdict</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for f in facts.facts %}
+                            <tr>
+                                <td class="c-fact">{{ f.label }}</td>
+                                {% comment %}
+                                The kind rides onto the cell so the stylesheet
+                                can let a NAME wrap without letting a number
+                                break. It is the same `kind` facts.py already
+                                formats the value with, so the two can never
+                                disagree about what this cell holds.
+                                {% endcomment %}
+                                <td class="c-val c-val-{{ f.kind }}">{{ f.credit_display }}</td>
+                                <td class="c-val c-val-{{ f.kind }}">{{ f.deed_display }}</td>
+                                <td class="c-verdict">
+                                    <span class="verdict v-{{ f.verdict }}">{{ f.verdict_text }}</span>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                {% endif %}
+            </div>
+            </section>
+        </div>
+
+        <script>
+            document.getElementById('downloadPdf').addEventListener('click', function () {
+                const element = document.getElementById('timeline-page');
+                // Everything the capture needs is one class; see .pdf-capture
+                // in the stylesheet for why each part of it is there.
+                element.classList.add('pdf-capture');
+
+                const restore = function () {
+                    element.classList.remove('pdf-capture');
+                    element.querySelectorAll('[data-pdf-marker]').forEach(
+                        function (n) { n.remove(); });
+                };
+                const opt = {
+                    margin: 10,
+                    filename: 'property-record-{{ user.user_id }}.pdf',
+                    image: { type: 'jpeg', quality: 0.98 },
+                    // No `width` and no `windowWidth`. Both were tried and
+                    // both are wrong here. html2pdf lays its clone out at the
+                    // page's inner width and then derives the page height
+                    // from `canvas.width`; forcing a wider canvas inflates
+                    // that height, so it under-counts pages and slices
+                    // through content. Letting the canvas match the clone
+                    // keeps the two halves of the arithmetic consistent.
+                    html2canvas: { scale: 2, useCORS: true },
+                    // Nothing automatic. Pagination is done below, against
+                    // html2pdf's own clone; any mode enabled here would move
+                    // blocks around underneath that and undo it.
+                    pagebreak: { mode: [] },
+                    jsPDF: { unit: 'mm', format: 'letter', orientation: 'landscape' }
+                };
+                // --- pagination, measured on html2pdf's OWN clone -----------
+                // html2pdf does not rasterise this element. It clones it into
+                // a container whose width is the PAGE's inner width -- 980px
+                // for letter landscape at a 10mm margin -- and rasterises
+                // that. At 980px the text wraps differently, so the clone is
+                // taller than the live page and every position in it differs:
+                // on a 15-event client the rail sits at 285..917 here and at
+                // 436..1069 there. Measuring the live DOM and hoping, which is
+                // what the first two attempts did, cut the rail in half and
+                // left a blank sheet behind. `html2canvas.width` does not help
+                // -- it sizes the canvas, not the clone's layout.
+                //
+                // So wait for the clone, measure THAT, and push any section
+                // that would straddle a page boundary down to the next one
+                // with a spacer. A section taller than a whole page is left
+                // alone, because moving it cannot help and only wastes a
+                // sheet. Reading each rect inside the loop means later
+                // sections already account for earlier spacers.
+                //
+                // The rail's horizontal positions are PERCENTAGES, which a
+                // browser resolves against the svg's laid-out width.
+                // html2canvas does not lay an <svg> out -- it serialises it
+                // and draws the result as an image -- so those percentages
+                // resolve against whatever viewport the serialised copy
+                // declares, and with none declared the rail drifted off its
+                // own labels and both OPEN lien bars vanished. Pinning the
+                // width as a real attribute gives it that viewport.
+                //
+                // It has to be the width the svg has IN THE CLONE. Measuring
+                // it on this page instead looks equivalent and is not: the
+                // clone is laid out at the page's inner width, and now that
+                // the rail's minimum is released for the capture the two
+                // differ by about 340px -- exactly the sort of drift this
+                // attribute exists to prevent. Same reason the pagination
+                // below measures the clone: nothing about the live DOM
+                // describes the thing being rasterised.
+                //
+                // Only the width. The height is already a fixed pixel value
+                // from the layout; it is the stylesheet that makes the width
+                // fluid.
+                // Pushing a whole section down is not free: the gap it leaves
+                // is blank paper. Measured across all 1,101 clients with a
+                // stored record, the unconditional rule leaves blank space
+                // for 910 of them and more than half a sheet for 328.
+                //
+                // So the rule now has a ceiling. When pushing would waste
+                // more than WASTE_CAP of a sheet, a section that can safely
+                // be split is left to flow across the boundary instead.
+                //
+                // Only `.block-splittable` may take that route, and only the
+                // fact table carries it. It is a table of rows and a row
+                // boundary is a natural place to break. The event tree never
+                // carries it: it is one time-proportional rail, and cutting
+                // that is what put half-rails and blank sheets in front of
+                // reps the first time round.
+                //
+                // The cap is what keeps an orphaned heading from coming back.
+                // It only fires when a QUARTER of a page is still unused,
+                // which is the heading plus several rows -- so by
+                // construction, the split never lands right under the
+                // heading. A much lower cap would start firing in the narrow
+                // gaps where it could.
+                const WASTE_CAP = 0.25;
+                const paginate = function (clone, pageH) {
+                    const top = clone.getBoundingClientRect().top;
+                    clone.querySelectorAll('.block').forEach(function (block) {
+                        const box = block.getBoundingClientRect();
+                        const start = box.top - top;
+                        const pageEnd = (Math.floor(start / pageH) + 1) * pageH;
+                        if (start + box.height <= pageEnd) { return; }
+                        if (box.height > pageH) { return; }
+                        const gap = pageEnd - start;
+                        if (gap > pageH * WASTE_CAP
+                            && block.classList.contains('block-splittable')) {
+                            return;
+                        }
+                        const spacer = document.createElement('div');
+                        spacer.style.height = gap + 'px';
+                        block.parentNode.insertBefore(spacer, block);
+                    });
+                };
+
+                // Both of the above, in the one place that has the clone.
+                const prepare = function (worker) {
+                    const container = worker.prop.container;
+                    const clone = container && container.querySelector('#timeline-page');
+                    const pageH = worker.prop.pageSize.inner.px.height;
+                    if (!clone) { return; }
+                    const svg = clone.querySelector('svg.rail');
+                    if (svg) {
+                        svg.setAttribute(
+                            'width', Math.round(svg.getBoundingClientRect().width));
+                    }
+                    // Width first: pagination reads heights, and a text block
+                    // that has not settled at its final width has not settled
+                    // at its final height either.
+                    if (pageH) { paginate(clone, pageH); }
+                };
+
+                const worker = html2pdf().set(opt).from(element);
+                worker.toContainer()
+                    .then(function () { prepare(worker); })
+                    .toCanvas().toPdf().save()
+                    .then(restore, function (err) {
+                        restore();
+                        console.error('Error generating PDF:', err);
+                    });
+            });
+        </script>
+    </body>
+</html>

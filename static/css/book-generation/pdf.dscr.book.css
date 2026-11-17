@@ -1,0 +1,1438 @@
+/* DSCR book -- EXSTNGIMPL-288. Overrides only.
+ *
+ * Loaded after pdf.component.css, pdf.book.css and pdf.short.book.css, so
+ * every page here already has its geometry (9.2677in x 12.6929in), crop marks,
+ * fonts and the .total-debt-page comparison grid. This file changes what the
+ * DSCR design changes and nothing else.
+ *
+ * generate_pdf_from_html extracts the inner HTML of .pdf-container, so
+ * .dscr-book-container does NOT exist in the PDF pass. Every selector below is
+ * scoped to a page class instead -- .dscr-cover-page, .dscr-about-page,
+ * .dscr-portfolio-page -- so preview and PDF get identical rules. Same trap
+ * pdf.short.book.css documents at the top.
+ */
+
+/* =======================================================================
+   Page 1 -- cover
+   ======================================================================= */
+
+/* dscr_cover.png is full-bleed via the shared .cover-banner rule and carries
+   the keys and their light ground already. This colour is sampled from the
+   PNG's own edge so a failed image load degrades to the right ground rather
+   than to white. */
+.dscr-cover-page {
+  background-color: #E1E2E2;
+}
+
+.dscr-cover-page .cover-page-title {
+  font-size: 4.1rem;
+  line-height: 1.05;
+  margin-bottom: 1.25rem;
+}
+
+.dscr-cover-page .cover-client-info p {
+  font-size: 1rem;
+  margin-bottom: 0.2rem;
+}
+
+/* The holding entity reads as part of the name block, one step down from the
+   client's own name. */
+.dscr-cover-page .cover-client-info .cover-holding-entity {
+  font-family: var(--font-family-regular);
+  color: black;
+}
+
+.dscr-cover-page .cover-footer-wrapper {
+  bottom: 4.5rem;
+  align-items: flex-end;
+}
+
+.dscr-cover-page .benefit-analysis-content .benefit-text {
+  font-size: 1rem;
+  margin-bottom: 0.35rem;
+}
+
+/* The cover carries the phone number in the DSCR design -- the other books
+   hold it back to the About page. */
+.dscr-cover-page .benefit-analysis-content .cover-phone {
+  font-size: 1.85rem;
+  font-family: var(--font-family-bold);
+  color: var(--color-accent-blue);
+  line-height: 1;
+}
+
+.dscr-cover-page .cover-logo {
+  width: 16rem;
+}
+
+/* =======================================================================
+   Page 2 -- About GoodLoan
+   ======================================================================= */
+
+/* Four TOC rows instead of five, and no second group, so the block needs less
+   room than the short book leaves it. */
+.dscr-about-page .goodloan-table-of-contents {
+  margin-bottom: 1.5rem;
+}
+
+.dscr-about-page .goodloan-table-of-contents .contents-numbers-text .number-text,
+.dscr-about-page .goodloan-table-of-contents .contents-titles .number-text {
+  padding: 0.55rem 0.75rem;
+  font-size: 1rem;
+}
+
+.dscr-about-page .about-goodloan-page-title {
+  font-size: 2.85rem;
+  margin-bottom: 0.9rem;
+}
+
+/* The lead paragraph is the DSCR pitch and outranks the two shared ones. */
+/* p.dscr-lead-text, not .dscr-lead-text: the .finances-content-text rule
+   below has the same specificity and comes after it, so the plain class
+   selector lost and the lead paragraph rendered at the body size. Sized to
+   wrap over four lines, as the design does. */
+.dscr-about-page .about-goodloan-page-content p.dscr-lead-text {
+  font-size: 1.38rem;
+  font-family: var(--font-family-medium);
+  line-height: 1.3;
+  margin-bottom: 1rem;
+}
+
+.dscr-about-page .about-goodloan-page-content .finances-content-text {
+  font-size: 1.2rem;
+  line-height: 1.35;
+}
+
+/* Prescreened-offer opt-out. Legally required wording, so it is small but it
+   must stay legible in print -- do not drop this below 0.62rem. */
+.dscr-about-page .dscr-prescreen-notice {
+  font-size: 0.74rem;
+  font-family: var(--font-family-regular);
+  color: #78797F;
+  line-height: 1.35;
+  margin-top: 1rem;
+}
+
+/* In flow. The type above is sized to fill the page, so this lands just
+   above the footer on its own -- anchoring it absolutely only moved the empty
+   space from below the block to above it. */
+.dscr-about-page .cash-available-wrapper {
+  margin-top: 1.5rem;
+}
+
+/* Footer: page number left, disclaimer filling the rest, baselines aligned. */
+.dscr-about-page .dscr-page-footer {
+  position: absolute;
+  bottom: 0.55in;
+  left: 0;
+  width: 100%;
+  padding: 0 0.85in;
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.dscr-about-page .dscr-page-footer .page-number {
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.dscr-about-page .dscr-page-footer .page-disclaimer {
+  margin: 0;
+  flex: 1;
+  text-align: left;
+}
+
+/* Page 5 carries the same footer as page 1: folio left, disclosure beside it.
+   .page-number defaults to text-align:right, which has nothing to range
+   against once the element is sized to its content, so it is set explicitly. */
+.dscr-cashflow-page .dscr-page-footer {
+  position: absolute;
+  bottom: 0.55in;
+  left: 0;
+  width: 100%;
+  padding: 0 0.85in;
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.dscr-cashflow-page .dscr-page-footer .page-number {
+  margin: 0;
+  flex-shrink: 0;
+  text-align: left;
+}
+
+.dscr-cashflow-page .dscr-page-footer .page-disclaimer {
+  margin: 0;
+  flex: 1;
+  text-align: left;
+}
+
+/* =======================================================================
+   Page 3 -- portfolio improvements
+   ======================================================================= */
+
+.dscr-portfolio-page .rtotal-debt-title {
+  font-size: 2.6rem;
+  margin-bottom: 0.9rem;
+  text-align: center;
+}
+
+/* Disclosure and folio share a line here, folio right. .page-number.even
+   carries text-align:left for the short book's spreads, so it is overridden
+   rather than dropped -- the class also drives margins elsewhere. */
+.dscr-portfolio-page .dscr-page-footer {
+  display: flex;
+  align-items: flex-end;
+  gap: 1rem;
+}
+
+.dscr-portfolio-page .dscr-page-footer .page-disclaimer {
+  flex: 1;
+  margin: 0;
+}
+
+.dscr-portfolio-page .dscr-page-footer .page-number.even {
+  flex-shrink: 0;
+  margin: 0;
+  text-align: right;
+}
+
+/* The red rule sits under the title here, above the headline figure -- the
+   short book puts it below its debt cards. */
+.dscr-portfolio-page .dot-red {
+  margin-bottom: 0.25rem;
+}
+
+.dscr-portfolio-page .total-devt-value {
+  font-size: 3.7rem;
+  margin-top: 0.4rem;
+}
+
+.dscr-portfolio-page .total-devt-text {
+  margin-bottom: 1.1rem;
+}
+
+/* Five comparison rows plus a header row and two cards fill one page, and the
+   sizes below are set so they fill it -- measured at 12.6929in, ~15px of slack
+   above the trim. There is no second page to spill onto, so after ANY change
+   here re-measure: the .page-number must still sit inside the page box. The
+   short book's own values leave 1.8in of dead space at five rows because it
+   only ever draws four. */
+.dscr-portfolio-page .highlights-row {
+  margin-bottom: 0.55rem;
+}
+
+.dscr-portfolio-page .highlight-card .current-price,
+.dscr-portfolio-page .highlight-right-card .current-price {
+  font-size: 3.5rem;
+  margin-top: 0.7rem;
+}
+
+.dscr-portfolio-page .highlight-card .current-text,
+.dscr-portfolio-page .highlight-right-card .current-text {
+  font-size: 1.05rem;
+  margin-top: 0.25rem;
+  line-height: 1.15;
+}
+
+.dscr-portfolio-page .highlights-row .saving-text {
+  font-size: 1.1rem;
+}
+
+.dscr-portfolio-page .dscr-modelled-row {
+  margin-top: 0.9rem;
+  margin-bottom: 0.6rem;
+}
+
+.dscr-portfolio-page .highlights-center .final-result-card {
+  width: 100%;
+  background-color: #F1F1F2;
+}
+
+.dscr-portfolio-page .highlights-center .final-result-card p {
+  font-size: 1.3rem;
+  margin-top: 0;
+}
+
+.dscr-portfolio-page .feature-row {
+  margin-top: 0.5rem;
+  margin-bottom: 1.2rem;
+}
+
+.dscr-portfolio-page .feature-title {
+  font-size: 3.1rem;
+}
+
+.dscr-portfolio-page .feature-info .feature-desc {
+  font-size: 1rem;
+}
+
+/* =======================================================================
+   Pages 4 and 5 -- portfolio snapshot, monthly cost
+   =======================================================================
+   These two pages share a construction the other books do not have: a
+   left card naming rows and a right card carrying their figures, sitting
+   side by side with their rows aligned. The alignment is NOT done with a
+   grid spanning both cards -- each card is independent so its border can
+   round -- it comes from both sides using the same row height. So
+   .dscr-prop-row, .dscr-debt-row and .dscr-figure-row must keep matching
+   heights; change one and change the others.
+   ======================================================================= */
+
+/* Inner table rule for the snapshot and cost cards. Lighter than the card
+   borders so the box reads as the boundary and these as row separators. */
+.dscr-snapshot-page,
+.dscr-cost-page {
+  --dscr-rule: #E8E9EC;
+  padding: 0 0.85in;
+  padding-top: 0.95in;
+  page-break-after: always;
+  position: relative;
+  height: 12.6929in;
+}
+
+.dscr-snapshot-page .dscr-snapshot-title,
+.dscr-cost-page .dscr-cost-title {
+  font-family: var(--font-family-bold);
+  color: var(--color-black);
+  line-height: 1.1;
+  margin-bottom: 1.1rem;
+}
+
+/* Two lines by design, with an explicit <br>. */
+.dscr-snapshot-page .dscr-snapshot-title {
+  font-size: 3rem;
+}
+
+/* ONE line by design. Sized to fit "What's Costing You Every Month" across the
+   text column -- go larger and it wraps, which costs a line the page does not
+   have and leaves the footer overlapped. */
+.dscr-cost-page .dscr-cost-title {
+  font-size: 2.55rem;
+}
+
+.dscr-snapshot-intro {
+  font-size: 1.08rem;
+  font-family: var(--font-family-regular);
+  color: var(--color-black);
+  line-height: 1.4;
+  margin-bottom: 1.4rem;
+}
+
+.dscr-snapshot-intro .bold-text {
+  font-family: var(--font-family-bold);
+  color: var(--color-black);
+}
+
+/* The monthly cost, in red -- the figure the page argues against. */
+.dscr-snapshot-intro .cost-text {
+  font-family: var(--font-family-bold);
+  color: var(--color-primary-red);
+}
+
+/* One label card + one figure card. */
+.dscr-snapshot-block {
+  display: flex;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.dscr-prop-card,
+.dscr-debt-card {
+  width: 49.7%;
+  border: 1px solid var(--color-accent-blue);
+  border-radius: 0.6rem;
+  padding: 0.85rem 0.9rem;
+}
+
+/* The debt page's cards are the problem, not the opportunity, so red. */
+.dscr-debt-card {
+  border-color: var(--color-primary-red);
+}
+
+/* The label band and the figure card's header band are locked to ONE height
+   (2.4rem). That is what makes the first data row on the left line up with the
+   first figure on the right -- the two cards are separate boxes, so nothing
+   else aligns them. Change this and change .dscr-figure-head to match. */
+.dscr-prop-card-label,
+.dscr-debt-card-label {
+  height: 2.4rem;
+  display: flex;
+  align-items: center;
+  font-size: 0.82rem;
+  font-family: var(--font-family-bold);
+  color: var(--color-accent-blue);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  border-bottom: 1px solid var(--dscr-rule);
+}
+
+.dscr-debt-card-label {
+  color: var(--color-primary-red);
+}
+
+.dscr-prop-row,
+.dscr-debt-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  /* Locked to .dscr-figure-row -- see the block comment above. */
+  height: 2.55rem;
+  border-bottom: 1px solid var(--dscr-rule);
+}
+
+/* No rule under the last element of a card -- the card's own border is there.
+   In the investments card the last element is the total row, so the four
+   property rows keep theirs and the rule above the total is row 4's. */
+.dscr-prop-card > *:last-child,
+.dscr-debt-card > *:last-child,
+.dscr-figure-card > *:last-child {
+  border-bottom: none;
+}
+
+.dscr-prop-icon img,
+.dscr-debt-icon img {
+  /* The DSCR row icons ship at 22x22 with their circle baked in, so this is
+     the circle's diameter, not a glyph size. */
+  width: 1.5rem;
+  height: 1.5rem;
+  display: block;
+}
+
+/* Numbered bullet for each investment property. */
+.dscr-prop-index {
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 50%;
+  background-color: var(--color-accent-blue);
+  color: var(--color-white);
+  font-size: 0.7rem;
+  font-family: var(--font-family-bold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.dscr-prop-address {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.05;
+}
+
+.dscr-prop-street {
+  font-size: 0.95rem;
+  font-family: var(--font-family-bold);
+  color: var(--color-black);
+}
+
+.dscr-prop-city {
+  font-size: 0.75rem;
+  font-family: var(--font-family-regular);
+  color: var(--color-accent-blue);
+}
+
+/* Holding entity, right-aligned and allowed two lines -- an LLC name is long
+   and truncating it on a client's own cover-adjacent page reads as an error. */
+.dscr-prop-entity {
+  width: 30%;
+  font-size: 0.66rem;
+  font-family: var(--font-family-regular);
+  color: var(--color-accent-blue);
+  text-align: right;
+  line-height: 1.1;
+}
+
+.dscr-prop-total,
+.dscr-debt-total-label {
+  font-size: 1rem;
+  font-family: var(--font-family-bold);
+  color: var(--color-black);
+  height: 2.55rem;
+  display: flex;
+  align-items: center;
+}
+
+/* The "known accounts only" note is not a table row, so it must not be treated
+   as the card's last ruled element. */
+.dscr-figure-card .dscr-figure-partial {
+  border-bottom: none;
+}
+
+/* Out of flow. In flow this note added ~12px to the figure card, and the debt
+   card beside it stretches to match -- which is the empty band under "Total
+   Balances" on the left. The design has no such note, so the cards should
+   close on their last row and the note sits in the padding below it. */
+.dscr-cost-page .dscr-figure-card {
+  position: relative;
+  padding-bottom: 1.15rem;
+}
+
+/* jane, 2026-09-28: "add a small line break between Your Personal Debts and
+   Your Business & Investment Debts so they read as two groups rather than one
+   continuous table." The 1rem the blocks carry by default was not enough to
+   separate them. */
+.dscr-cost-page .dscr-snapshot-block + .dscr-snapshot-block {
+  margin-top: 0.9rem;
+}
+
+.dscr-cost-page .dscr-figure-card .dscr-figure-partial {
+  position: absolute;
+  right: 0.9rem;
+  bottom: 0.2rem;
+  margin-top: 0;
+}
+
+.dscr-debt-label {
+  flex: 1;
+  font-size: 0.95rem;
+  font-family: var(--font-family-bold);
+  color: var(--color-black);
+}
+
+/* ---- figure cards ---- */
+
+.dscr-figure-card {
+  width: 49.7%;
+  border: 1px solid #DCDDE1;
+  border-radius: 0.6rem;
+  padding: 0.85rem 0.9rem;
+}
+
+.dscr-figure-head,
+.dscr-figure-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.dscr-figure-head > span,
+.dscr-figure-row > span {
+  flex: 1;
+}
+
+/* Rent is the narrowest figure on page 4, so it gives width back to the value
+   column, which carries the longest ($1,400,000). */
+.dscr-snapshot-page .dscr-figure-head.three > span:last-child,
+.dscr-snapshot-page .dscr-figure-row.three > span:last-child {
+  flex: 0 0 22%;
+}
+
+/* Page 5's last column holds "Share Of All Payments", which needs room for a
+   two-line header -- at page 4's 22% the first line wraps as well and the
+   header runs to three. */
+.dscr-cost-page .dscr-figure-head.three > span:last-child,
+.dscr-cost-page .dscr-figure-row.three > span:last-child {
+  flex: 0 0 27%;
+}
+
+.dscr-figure-head {
+  /* Matches .dscr-prop-card-label / .dscr-debt-card-label -- see there. */
+  height: 2.4rem;
+  align-items: flex-end;
+  font-size: 0.68rem;
+  font-family: var(--font-family-medium);
+  color: #9AAFC2;
+  text-transform: uppercase;
+  line-height: 1.15;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--dscr-rule);
+}
+
+.dscr-figure-row {
+  /* Matches .dscr-prop-row / .dscr-debt-row. */
+  height: 2.55rem;
+  font-size: 0.95rem;
+  font-family: var(--font-family-medium);
+  border-bottom: 1px solid var(--dscr-rule);
+}
+
+.dscr-figure-value {
+  color: var(--color-black);
+}
+
+.dscr-figure-equity {
+  color: var(--color-accent-blue);
+  font-family: var(--font-family-bold);
+}
+
+.dscr-figure-rent,
+.dscr-figure-share {
+  color: var(--color-black);
+}
+
+/* Payments are what the page is arguing about, so they carry the red. */
+.dscr-figure-cost {
+  color: var(--color-primary-red);
+  font-family: var(--font-family-bold);
+}
+
+/* The primary residence has one row and no total, so its figures are the
+   headline for that card and sized up to match the card's height. */
+.dscr-figure-row.primary {
+  height: 2.35rem;
+}
+
+.dscr-figure-row.primary .dscr-figure-value,
+.dscr-figure-row.primary .dscr-figure-equity {
+  font-size: 1.5rem;
+  font-family: var(--font-family-bold);
+}
+
+.dscr-figure-row.total {
+  font-size: 1.1rem;
+  font-family: var(--font-family-bold);
+  border-bottom: none;
+}
+
+.dscr-figure-row.total .dscr-figure-value,
+.dscr-figure-row.total .dscr-figure-rent,
+.dscr-figure-row.total .dscr-figure-share {
+  font-family: var(--font-family-bold);
+  color: var(--color-black);
+}
+
+/* Printed only when a section has an unsourced row. */
+.dscr-figure-partial {
+  font-size: 0.6rem;
+  font-family: var(--font-family-medium);
+  color: #9AAFC2;
+  text-transform: uppercase;
+  text-align: right;
+  margin-top: 0.15rem;
+}
+
+/* ---- page 4: footnote, laurels, benefit strip ---- */
+
+.dscr-snapshot-footnote {
+  display: flex;
+  gap: 0.4rem;
+  font-size: 0.62rem;
+  font-family: var(--font-family-regular);
+  color: #78797F;
+  line-height: 1.35;
+  margin-bottom: 1.2rem;
+}
+
+.dscr-snapshot-footnote .bold-text {
+  font-family: var(--font-family-bold);
+  color: var(--color-black);
+}
+
+.dscr-snapshot-footnote .footnote-mark {
+  flex-shrink: 0;
+  width: 0.72rem;
+  height: 0.72rem;
+  border-radius: 50%;
+  border: 1px solid #9AAFC2;
+  color: #78797F;
+  font-size: 0.5rem;
+  font-family: var(--font-family-bold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 0.1rem;
+}
+
+.dscr-laurel-block {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.dscr-laurel-block .laurel {
+  height: 5.4rem;
+}
+
+.dscr-laurel-figures {
+  text-align: center;
+}
+
+.dscr-laurel-value {
+  font-size: 3.9rem;
+  font-family: var(--font-family-heavy);
+  color: var(--color-accent-blue);
+  line-height: 1;
+}
+
+.dscr-laurel-label {
+  font-size: 1rem;
+  font-family: var(--font-family-bold);
+  color: var(--color-black);
+  text-transform: uppercase;
+  margin-top: 0.2rem;
+}
+
+.dscr-laurel-sub {
+  font-size: 0.72rem;
+  font-family: var(--font-family-regular);
+  color: #78797F;
+  margin-top: 0.2rem;
+}
+
+.dscr-benefit-strip {
+  display: flex;
+  gap: 0.8rem;
+  background-color: #F0F7FE;
+  border: 1px solid #CFE4FA;
+  border-radius: 0.75rem;
+  padding: 1.3rem 1.1rem;
+  margin-bottom: 1rem;
+}
+
+.dscr-benefit-col {
+  flex: 1;
+  text-align: center;
+}
+
+.dscr-benefit-value {
+  font-size: 1.95rem;
+  font-family: var(--font-family-heavy);
+  color: var(--color-accent-blue);
+  text-transform: uppercase;
+  line-height: 1.1;
+  /* Reserved height so all three column titles sit on one baseline. */
+  min-height: 2.15rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* The middle column is a phrase where the others are short figures, so it is
+   the only one wide enough to wrap -- and a wrap there pushes just that
+   column's title down and the strip reads as misaligned. Held to one line at
+   the largest size that fits the column. */
+.dscr-benefit-value.phrase {
+  font-size: 1.45rem;
+  white-space: nowrap;
+}
+
+.dscr-benefit-title {
+  font-size: 1rem;
+  font-family: var(--font-family-bold);
+  color: var(--color-black);
+  margin-top: 0.2rem;
+}
+
+.dscr-benefit-desc {
+  font-size: 0.78rem;
+  font-family: var(--font-family-regular);
+  color: #4A4B50;
+  line-height: 1.3;
+  margin-top: 0.2rem;
+}
+
+.dscr-reinvest-bar {
+  background-color: var(--color-accent-blue);
+  border-radius: 0.6rem;
+  padding: 0.7rem;
+  font-size: 0.9rem;
+  font-family: var(--font-family-bold);
+  color: var(--color-white);
+  text-transform: uppercase;
+  text-align: center;
+  letter-spacing: 0.03em;
+}
+
+/* ---- page 5: balances bar, unlocked stats, free-up bar ---- */
+
+.dscr-balances-bar {
+  display: flex;
+  align-items: center;
+  background-color: var(--color-primary-red);
+  border-radius: 0.5rem;
+  padding: 0.8rem 0.9rem;
+  margin-bottom: 1.3rem;
+  color: var(--color-white);
+  font-family: var(--font-family-bold);
+}
+
+/* Left label takes the width of a whole label card so the two figures line up
+   under the columns they total. */
+.dscr-balances-bar .dscr-balances-label {
+  width: 49.7%;
+  font-size: 1rem;
+  color: var(--color-white);
+}
+
+.dscr-balances-bar .dscr-balances-figure,
+.dscr-balances-bar .dscr-balances-share {
+  flex: 1;
+  font-size: 1.15rem;
+  color: var(--color-white);
+  text-align: left;
+}
+
+.dscr-unlocked-title {
+  font-size: 2.7rem;
+  font-family: var(--font-family-bold);
+  color: var(--color-black);
+  text-align: center;
+  margin-bottom: 1rem;
+}
+
+.dscr-unlocked-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.dscr-unlocked-col {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+}
+
+.dscr-unlocked-col .laurel {
+  height: 4.1rem;
+}
+
+.dscr-unlocked-figures {
+  text-align: center;
+}
+
+.dscr-unlocked-value {
+  font-size: 2.4rem;
+  font-family: var(--font-family-heavy);
+  /* Black, as the design has them -- the same tone as the title above.
+     The accent blue is reserved for the figure in the free-up bar below. */
+  color: var(--color-black);
+  line-height: 1;
+}
+
+.dscr-unlocked-label {
+  font-size: 0.85rem;
+  font-family: var(--font-family-medium);
+  color: var(--color-black);
+  line-height: 1.2;
+  margin-top: 0.25rem;
+}
+
+.dscr-freeup-bar {
+  border: 1px solid var(--color-accent-blue);
+  border-radius: 0.75rem;
+  padding: 1rem;
+  font-size: 1.45rem;
+  font-family: var(--font-family-bold);
+  color: var(--color-black);
+  text-align: center;
+}
+
+.dscr-freeup-bar .freeup-amount {
+  color: var(--color-accent-blue);
+}
+
+.dscr-freeup-bar .freeup-debt {
+  color: var(--color-primary-red);
+}
+
+/* Shared footer, reused from page 2. `reversed` puts the disclaimer first and
+   the page number on the right, which is how page 5 is drawn. */
+.dscr-snapshot-page .dscr-page-footer,
+.dscr-cost-page .dscr-page-footer {
+  position: absolute;
+  bottom: 0.55in;
+  left: 0;
+  width: 100%;
+  padding: 0 0.85in;
+  display: flex;
+  align-items: flex-end;
+  gap: 1rem;
+}
+
+.dscr-snapshot-page .dscr-page-footer .page-number,
+.dscr-cost-page .dscr-page-footer .page-number {
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.dscr-snapshot-page .dscr-page-footer .page-disclaimer,
+.dscr-cost-page .dscr-page-footer .page-disclaimer {
+  margin: 0;
+  flex: 1;
+  text-align: right;
+}
+
+.dscr-cost-page .dscr-page-footer.reversed .page-disclaimer {
+  text-align: left;
+}
+
+/* =======================================================================
+   Pages 6 and 7 -- monthly cash flow, years off payoff
+   =======================================================================
+   Both inherit .monthly-expenses-page from pdf.book.css: the burst badge,
+   the oversized headline, the equation table, the pro-tip bar and the
+   red/blue statistics graphic all come from there. Only the DSCR deltas
+   are below.
+
+   Page 6's equations have four terms and page 7's have five (two equals
+   signs), so page 7's cells are tighter. Both pages are sized against a
+   fixed trim with no overflow page -- re-measure the disclaimer clearance
+   after any change here.
+   ======================================================================= */
+
+.dscr-cashflow-page,
+.dscr-payoff-page {
+  --dscr-rule: #E8E9EC;
+}
+
+/* The two equation rows are flush by default, which reads as one eight-column
+   block rather than a before and an after. The design separates them. */
+.dscr-cashflow-page .monthly-expenses-flex-row + .monthly-expenses-flex-row,
+.dscr-payoff-page .monthly-expenses-flex-row + .monthly-expenses-flex-row {
+  margin-top: 1.5rem;
+}
+
+/* The equation card is the page's centrepiece, so its figures carry more
+   weight than the main book's default 2rem. */
+.dscr-cashflow-page .monthly-expenses-flex-cell--amount > span,
+.dscr-payoff-page .monthly-expenses-flex-cell--amount > span {
+  font-size: 2.2rem;
+}
+
+.dscr-cashflow-page .monthly-expenses-text,
+.dscr-payoff-page .monthly-expenses-text {
+  font-size: 0.82rem;
+  line-height: 1.15;
+}
+
+/* Page 7 states the interest saved inside a result label, which is longer than
+   any label on page 6 and wraps into the row below at page 6's size. */
+.dscr-payoff-page .monthly-expenses-flex-cell--savings-blue .monthly-expenses-text {
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+/* Five terms instead of four, so a shade smaller than page 6 -- the year
+   results need room for "10.9 YRS" without wrapping. */
+.dscr-payoff-page .monthly-expenses-flex-cell--amount > span {
+  font-size: 2.15rem;
+}
+
+.dscr-payoff-page .monthly-expenses-flex-row + .monthly-expenses-flex-row {
+  margin-top: 1.8rem;
+}
+
+.dscr-payoff-page .monthly-expenses-flex-cell.total--amount > span {
+  white-space: nowrap;
+}
+
+/* Space around the leading operator. In each cell after the first, the first
+   span is the operator ("-" / "="); in the first cell it is the value, which
+   carries an inline padding:0 that keeps this off it. Without it a long term
+   runs straight into the next sign: "$3,280=$959". */
+.dscr-cashflow-page .monthly-expenses-flex-cell--amount > span:first-child,
+.dscr-payoff-page .monthly-expenses-flex-cell--amount > span:first-child {
+  padding: 0 0.4rem;
+}
+
+/* =======================================================================
+   Pages 8 and 9 -- more doors, annual tax deduction
+   ======================================================================= */
+
+.dscr-doors-page,
+.dscr-tax-page {
+  --dscr-rule: #E8E9EC;
+}
+
+/* Direct children only: a span nested in a label (page 9's sub-line) must not
+   pick up the figure size. */
+.dscr-doors-page .monthly-expenses-flex-cell--amount > span,
+.dscr-tax-page .monthly-expenses-flex-cell--amount > span {
+  font-size: 1.95rem;
+}
+
+.dscr-doors-page .monthly-expenses-text,
+.dscr-tax-page .monthly-expenses-text {
+  font-size: 0.78rem;
+  line-height: 1.1;
+}
+
+/* Page 9 is the tightest page in the book: four label lines per row and a
+   fifth on the blue result. The base 2rem intro margin and 2.25rem card padding
+   do not fit alongside that, so both come in here -- along with the gap and
+   sizes below. All of it is load-bearing; re-measure the footer after any
+   change. */
+.dscr-tax-page .monthly-page-subtext {
+  margin-bottom: 1.4rem;
+}
+
+.dscr-tax-page .monthly-expenses-flex-table {
+  padding: 1.7rem 1.6rem;
+}
+
+.dscr-tax-page .monthly-expenses-flex-row + .monthly-expenses-flex-row {
+  margin-top: 1rem;
+}
+
+.dscr-doors-page .monthly-expenses-flex-cell--amount > span:first-child,
+.dscr-tax-page .monthly-expenses-flex-cell--amount > span:first-child {
+  padding: 0 0.4rem;
+}
+
+/* This card held a 17.5rem min-height, which left 180px of empty white under a
+   63px equation. Dropping the floor altogether moved that space to the foot of
+   the page instead, which is no better -- the slack has to go somewhere on a
+   fixed-height trim. 10.5rem keeps the card near the proportion the design
+   shows, and the rest is shared out between the blocks below so the page fills
+   to within ~16px of the footer. */
+.dscr-doors-page .monthly-expenses-flex-table {
+  min-height: 16rem;
+  display: flex;
+  align-items: center;
+}
+
+/* The design sets the three inputs in black and keeps the accent blue for the
+   result alone, so the eye lands on the door count. */
+.dscr-doors-page .monthly-expenses-flex-cell--current,
+.dscr-doors-page .monthly-expenses-flex-cell--current > span {
+  color: var(--color-black);
+}
+
+/* Folio left with the disclosure beside it, same height as the other pages --
+   it was 36px lower, hard against the trim. */
+.dscr-doors-page .dscr-page-footer {
+  position: absolute;
+  bottom: 0.55in;
+  left: 0;
+  width: 100%;
+  padding: 0 0.85in;
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.dscr-doors-page .dscr-page-footer .page-number {
+  margin: 0;
+  flex-shrink: 0;
+  text-align: left;
+}
+
+.dscr-doors-page .dscr-page-footer .page-disclaimer {
+  margin: 0;
+  flex: 1;
+  text-align: left;
+}
+
+/* Page 9 keeps the folio-left row of pages 5 and 7 but stays IN FLOW. This
+   page's closing line runs lower than theirs, and pinning the footer to
+   0.55in off the trim dropped it straight on top of that line. The design
+   has it following the content with white space below, which is what the
+   original (a negative-margin hack) was reaching for. */
+.dscr-cash-page .dscr-page-footer {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-top: 1.1rem;
+}
+
+.dscr-cash-page .dscr-page-footer .page-number {
+  margin: 0;
+  flex-shrink: 0;
+  text-align: left;
+}
+
+.dscr-cash-page .dscr-page-footer .page-disclaimer {
+  margin: 0;
+  flex: 1;
+  text-align: left;
+}
+
+/* Page 8 mirrors the others: disclosure ranged left, folio right. In flow,
+   like page 9 -- its closing line sits low enough that pinning the footer to
+   the trim would land on top of it. */
+.dscr-tax-page .dscr-page-footer {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-top: 1.1rem;
+}
+
+.dscr-tax-page .dscr-page-footer .page-disclaimer {
+  margin: 0;
+  flex: 1;
+  text-align: left;
+}
+
+.dscr-tax-page .dscr-page-footer .page-number {
+  margin: 0;
+  flex-shrink: 0;
+  text-align: right;
+}
+
+/* Page 9's blue result carries a second, quieter line under its label -- the
+   year-on-year increase -- which must not read as part of the label itself. */
+.dscr-tax-page .dscr-tax-more {
+  display: block;
+  margin-top: 0.45rem;
+  font-size: 0.72rem;
+  color: #9AAFC2 !important;
+}
+
+/* Four label lines in the tax rows against three elsewhere, so the labels are
+   allowed more room before the pro-tip bar. */
+.dscr-tax-page .monthly-expenses-flex-cell--savings-blue .monthly-expenses-text {
+  line-height: 1.2;
+}
+
+/* "In Mortgage-Related Deduction" is far longer than the one-word footers the
+   other pages use and wraps out of its half at the inherited size. */
+.dscr-tax-page .statistics-text-wrapper .statistics-footer-text {
+  font-size: 1rem;
+}
+
+/* =======================================================================
+   Page 10 -- your cash available
+   ======================================================================= */
+
+.dscr-cash-page {
+  --dscr-rule: #E8E9EC;
+}
+
+.dscr-cash-page .monthly-expenses-flex-cell--amount > span {
+  font-size: 2.15rem;
+}
+
+.dscr-cash-page .monthly-expenses-text {
+  font-size: 0.8rem;
+  line-height: 1.1;
+}
+
+.dscr-cash-page .monthly-expenses-flex-row + .monthly-expenses-flex-row {
+  margin-top: 1.5rem;
+}
+
+.dscr-cash-page .monthly-expenses-flex-cell--amount > span:first-child {
+  padding: 0 0.4rem;
+}
+
+/* "After $662,000 of payoffs" qualifies the result above it, so it is quieter
+   than the label and must not inherit the figure size -- hence the child
+   selector on the rule above. */
+.dscr-cash-page .dscr-cash-after {
+  display: block;
+  margin-top: 0.4rem;
+  font-size: 0.72rem;
+  color: #9AAFC2 !important;
+}
+
+/* =======================================================================
+   Page 11 -- ready when you are (the last page)
+   =======================================================================
+   Its own layout: no headline figure, and the lower two thirds are the NMLS
+   disclosure in two columns. The disclosure is legally required wording, so
+   its size is a floor -- do NOT take .dscr-legal-item below 0.5rem to win
+   space. Cut a stat or shorten the intro instead.
+   ======================================================================= */
+
+.dscr-ready-page {
+  padding: 0 0.85in;
+  padding-top: 0.95in;
+  page-break-after: always;
+  position: relative;
+  height: 12.6929in;
+}
+
+.dscr-ready-title {
+  font-size: 2.7rem;
+  font-family: var(--font-family-bold);
+  color: var(--color-black);
+  text-align: center;
+  margin-bottom: 0.5rem;
+}
+
+.dscr-ready-subtitle {
+  font-size: 1rem;
+  font-family: var(--font-family-regular);
+  color: var(--color-black);
+  text-align: center;
+  margin-bottom: 1.1rem;
+}
+
+.dscr-ready-stats {
+  border: 1px solid var(--color-accent-blue);
+  border-radius: 0.9rem;
+  padding: 1rem 0.8rem 0.7rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin-bottom: 1.2rem;
+}
+
+.dscr-ready-stat {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  width: 32%;
+}
+
+.dscr-ready-stat .laurel {
+  height: 3.3rem;
+}
+
+.dscr-ready-stat-figures {
+  text-align: center;
+}
+
+/* The design colours the FIGURE only: "10" blue, "NEW DOORS" black, and the
+   caption beneath in blue. Both lines shared this class, so both were blue. */
+.dscr-ready-stat-value {
+  font-size: 1.5rem;
+  font-family: var(--font-family-heavy);
+  color: var(--color-black);
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+.dscr-ready-stat-value .dscr-ready-stat-number {
+  color: var(--color-accent-blue);
+}
+
+.dscr-ready-stat-label {
+  font-size: 0.68rem;
+  font-family: var(--font-family-medium);
+  color: var(--color-accent-blue);
+  text-transform: uppercase;
+  margin-top: 0.2rem;
+}
+
+/* Full-width caption under all three, hence the flex-wrap on the container. */
+.dscr-ready-stats-note {
+  width: 100%;
+  margin-top: 0.6rem;
+  font-size: 0.68rem;
+  font-family: var(--font-family-medium);
+  color: var(--color-black);
+  text-transform: uppercase;
+  text-align: center;
+  /* The design rules this off from the three stats. */
+  border-top: 1px solid #E8E9EC;
+  padding-top: 0.5rem;
+}
+
+.dscr-legal-title {
+  font-size: 1.15rem;
+  font-family: var(--font-family-bold);
+  color: var(--color-black);
+  margin-bottom: 0.5rem;
+}
+
+/* Two columns, balanced by the browser. WeasyPrint supports CSS columns, so
+   the PDF pass gets the same split as the preview. */
+.dscr-legal-columns {
+  column-count: 2;
+  column-gap: 1.1rem;
+  margin-bottom: 1rem;
+}
+
+/* 0.6rem is measured, not chosen: 0.53 left 211px of dead space under the
+   columns and 0.64 overlapped the call-to-action by 30. Sizing UP is the right
+   direction for required wording, so treat this as a floor -- if the disclosure
+   text grows, take the space from the intro or a stat, not from here. */
+.dscr-legal-item {
+  font-size: 0.575rem;
+  font-family: var(--font-family-regular);
+  color: black;
+  line-height: 1.32;
+  margin-bottom: 0.5rem;
+  text-align: justify;
+}
+
+.dscr-legal-item .n {
+  font-family: var(--font-family-bold);
+  color: var(--color-black);
+}
+
+.dscr-legal-item a {
+  color: var(--color-accent-blue);
+  text-decoration: none;
+}
+
+/* Call-to-action strip, pinned so the disclosure above it can reflow without
+   pushing it off the trim. */
+.dscr-ready-cta {
+  position: absolute;
+  bottom: 0.95in;
+  left: 0;
+  width: 100%;
+  padding: 0 0.85in;
+}
+
+/* Page 1's "About GoodLoan" block, repeated here. Those rules live in
+   pdf.short.book.css under .about-goodloan-page, and the short book's own
+   cash block is sized differently -- so these are scoped copies rather than
+   a widened selector over there. */
+.dscr-ready-page .cash-available-wrapper {
+  display: flex;
+  align-items: stretch;
+}
+
+.dscr-ready-page .cash-qr-wrapper {
+  background-color: #F5F9FC;
+  border-radius: 0.75rem;
+  padding: 1rem;
+  width: 20%;
+}
+
+.dscr-ready-page .cash-qr-wrapper .qr-code {
+  width: 100%;
+  display: block;
+}
+
+.dscr-ready-page .cash-gap {
+  width: 1%;
+}
+
+.dscr-ready-page .cash-text-wrapper {
+  width: 79%;
+  background-color: #F5F9FC;
+  border-radius: 0.75rem;
+  padding: 1rem 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  position: relative;
+}
+
+/* Straddles the gap between the two tiles, as it does on page 1. */
+.dscr-ready-page .cash-text-wrapper .arrow-icon {
+  position: absolute;
+  left: 0;
+  top: 7%;
+  transform: translateX(-50%);
+  width: 2.5rem;
+}
+
+.dscr-ready-page .cash-call {
+  flex: 1;
+}
+
+.dscr-ready-page .cash-title {
+  font-size: 1.9rem;
+  font-family: var(--font-family-medium);
+  color: var(--color-secondary-blue);
+  line-height: 1.1;
+}
+
+.dscr-ready-page .cash-call-sub {
+  font-size: 1.15rem;
+  font-family: var(--font-family-medium);
+  color: var(--color-black);
+  margin-top: 0.6rem;
+}
+
+/* The one thing page 1 has no equivalent of. */
+.dscr-ready-page .cash-credentials {
+  width: 38%;
+  flex-shrink: 0;
+}
+
+.dscr-ready-page .cash-credential,
+.dscr-ready-page .cash-credential-title {
+  font-size: 1.05rem;
+  font-family: var(--font-family-medium);
+  color: var(--color-black);
+  line-height: 1.5;
+}
+
+.dscr-ready-page .cash-credential-title {
+  font-family: var(--font-family-bold);
+}
+
+.dscr-ready-page .cash-credential .k {
+  font-family: var(--font-family-bold);
+}
+
+.dscr-ready-number {
+  position: absolute;
+  bottom: 0.55in;
+  right: 0.85in;
+  margin: 0;
+}
+
+/* ---------------------------------------------------------------------------
+   EXSTNGIMPL-288 review, item 1. Where a headline figure is not a benefit the
+   page prints a sentence instead of the number, and the sentence cannot wear
+   the number's type -- "No benefit at current rates" set at 4rem heavy, or in
+   the accent blue reserved for savings, reads as an achievement all over
+   again, and at that size it overflows the page.
+
+   EVERY SELECTOR HERE MATCHES THE SPECIFICITY OF THE RULE IT OVERRIDES.
+   The first attempt used bare single-class modifiers against base rules like
+   `.monthly-expenses-page .monthly-page-title` (0,2,0) and
+   `.dscr-portfolio-page .highlight-right-card .current-price` (0,3,0), so the
+   font-size never applied: pages 2 and 5 printed the sentence at headline
+   size and ran onto a second sheet. Same convention as
+   .soft-pull-benefit-card__value--muted in styles.css: smaller, medium
+   weight, grey.
+   --------------------------------------------------------------------------- */
+
+/* vs .monthly-expenses-page .monthly-page-title (pdf.book.css:2693) */
+.monthly-expenses-page .monthly-page-title--muted {
+  font-size: 1.45rem;
+  font-family: var(--font-family-medium);
+  color: #8a8a8a;
+  line-height: 1.3;
+  white-space: normal;
+  margin-bottom: 0;
+
+  /* The sentence replaces an 11.5rem figure, whose line box is 212px. Without
+     reserving that height everything below shifts up by 182px: on the cash
+     flow page the title slid under the absolutely-positioned "estimates might
+     not be factoring all debts" badge, and on both pages the in-flow footer
+     stranded itself mid-sheet above a 400px hole. Same block, centred, so a
+     page reads identically whether or not the client has a benefit. */
+  min-height: 212px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* vs .dscr-portfolio-page .highlight-right-card .current-price
+   (pdf.dscr.book.css:228) and .total-debt-page ... (pdf.book.css:3083) */
+.dscr-portfolio-page .highlight-right-card .current-price--muted,
+.total-debt-page .highlight-right-card .current-price--muted {
+  font-size: 0.95rem;
+  font-family: var(--font-family-medium);
+  color: #8a8a8a;
+  line-height: 1.3;
+}
+
+/* vs .dscr-unlocked-value (pdf.dscr.book.css:801) */
+.dscr-unlocked-value--muted {
+  font-size: 0.8rem;
+  font-family: var(--font-family-medium);
+  color: #8a8a8a;
+  line-height: 1.25;
+}
+
+/* vs .monthly-statistics-symbol .satistics-wrapper .satistics-value */
+.monthly-statistics-symbol .satistics-wrapper .satistics-value--muted {
+  font-size: 0.85rem;
+  font-family: var(--font-family-medium);
+  color: #8a8a8a;
+  line-height: 1.25;
+}
+
+/* vs .statistics-card-wrapper .chart-value */
+.statistics-card-wrapper .chart-value--muted {
+  font-size: 0.8rem;
+  font-family: var(--font-family-medium);
+  color: #8a8a8a;
+  line-height: 1.25;
+}
+
+/* vs .dscr-freeup-bar .freeup-amount (pdf.dscr.book.css:828) */
+.dscr-freeup-bar .freeup-amount--muted {
+  font-size: 0.85rem;
+  font-family: var(--font-family-medium);
+  color: #8a8a8a;
+}

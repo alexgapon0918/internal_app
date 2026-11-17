@@ -1,0 +1,59 @@
+{% load filters %}{% load humanize %}
+{% comment %}
+EXSTNGIMPL-358 -- the estimated rise in this client's homeowners insurance
+since their closing.
+
+INFERRED, AND IT MUST LOOK IT. The county tax figure above is the parcel's
+own assessment; this is a state-and-coverage market trend applied to the
+premium we already show. A rep may repeat either number to a client, so the
+two must not read as the same kind of fact. Salvador, 2026-10-23: "Put
+'Estimated' in the label itself so a rep sees it without hovering. Style the
+figure differently from the tax figure (muted, not bold) so the two don't
+read as the same kind of number."
+
+Hence: "Estimated" in the label, the basis sentence as a tooltip on the
+figure, and no .prov-figure class -- that is the styling the verified figures
+above use, and borrowing it would say "sourced" about a model.
+
+A HOLLOW DOT, NOT A PROVENANCE DOT. Salvador, comment 17693: "with a hollow
+or grey dot so it lines up and still reads as an estimate." The provenance
+dots (EXSTNGIMPL-315) mark where a figure came from in the client's own file;
+this one came from a national table and a trend, which is not a provenance
+they can express. So .est-dot is a ring, not a disc, and it is not in the
+provenance palette -- see the rule in user_detail.html for why it is not the
+grey he also offered.
+
+WHY THERE IS NO "NOT ENOUGH DATA" ROW. The section is absent whenever the
+trend cannot be computed -- a closing before 2018, an unstable coverage band,
+a flat-default premium -- and those are not states a rep can do anything
+about. 312 above now behaves the same way (Salvador, 17693).
+
+ONE "See the math", at the end of the line. monthly_size is the key kept:
+its formula derives the annual figure first, so the button loses nothing.
+{% endcomment %}
+{% if insurance_increase.available %}
+<div class="row" id="insurance-increase">
+    <div class="col-md-4">
+        <p class="detail-item-title text-capitalize">Estimated insurance change</p>
+    </div>
+    <div class="col-md-8">
+        <p class="text-muted"
+           id="insurance-increase-figure"
+           title="{{ insurance_increase.basis_note }}"
+           data-basis-note="{{ insurance_increase.basis_note }}">
+            <span class="est-dot" aria-label="Estimated" title="Estimated"></span>
+            {% if insurance_increase.increase.unchanged %}
+            No change since {{ insurance_increase.increase.from_year }}
+            {% else %}
+            {% if insurance_increase.increase.rose %}Up{% else %}Down{% endif %}
+            ${{ insurance_increase.increase.monthly_size|whole|intcomma }}/mo
+            (${{ insurance_increase.increase.annual_size|whole|intcomma }}/yr)
+            since {{ insurance_increase.increase.from_year }}{% see_the_math "insuranceIncrease.increase.monthly_size" insurance_increase.increase.monthly_size scope=insurance_increase.increase %}
+            {% endif %}
+        </p>
+        <small class="text-muted row-note" id="insurance-increase-basis">
+            Estimated from state averages for similar coverage, not this client&rsquo;s own policy
+        </small>
+    </div>
+</div>
+{% endif %}

@@ -1,0 +1,157 @@
+{% load static %}
+{% load humanize %}
+{% load mathfilters %}
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <style>
+            body {
+                font-family: Calibri, 'Segoe UI', Arial, sans-serif;
+                color: #222;
+                background-color: #FFF;
+                margin: 0;
+                padding: 20px;
+                font-size: 16px;
+                line-height: 1.45;
+            }
+            p {
+                margin-top: 0;
+                margin-bottom: 14px;
+            }
+            .benefits-table {
+                width: 100%;
+                max-width: 720px;
+                border-collapse: collapse;
+                margin: 16px 0 20px 0;
+                table-layout: fixed;
+                font-size: 13px;
+            }
+            .benefits-table th,
+            .benefits-table td {
+                border: 1px solid #b0b0b0;
+                padding: 8px 6px;
+                text-align: center;
+                vertical-align: middle;
+                word-wrap: break-word;
+            }
+            .benefits-table th {
+                background-color: #e6e6e6;
+                font-weight: bold;
+                color: #222;
+            }
+            .dashboard-block {
+                margin-top: 28px;
+                margin-bottom: 14px;
+            }
+            .process-block {
+                margin-top: 28px;
+            }
+            .compliance-list {
+                margin: 12px 0 16px 22px;
+                padding: 0;
+            }
+            .compliance-list li {
+                margin-bottom: 10px;
+            }
+            @media screen and (max-width: 600px) {
+                body { padding: 10px; }
+                .benefits-table { font-size: 11px; }
+            }
+        </style>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.10/clipboard.min.js"></script>
+    </head>
+    <body>
+        <button id="copyButton" type="button" onclick="copyEmailContent()">Copy Email</button>
+        <p id="copyConfirmation" style="display:none; color: green;">Copied!</p>
+        <div class="container" id="email-content">
+            {% comment %}EXSTNGIMPL-337: one body per program, jane's copy from
+            comment 17177. FHA and Conventional share one ("FHA and Conventional
+            would be the same"), and HELOC / Purchase / unset reach it through the
+            Conventional fallback. VA keeps today's wording -- "we got VA version
+            as default".{% endcomment %}
+            {% if print_variant == "dscr" %}
+                {% include "partials/email/_body_dscr.html" %}
+            {% elif print_variant == "va" %}
+                {% include "partials/email/_body_va.html" %}
+            {% else %}
+                {% include "partials/email/_body_conventional.html" %}
+            {% endif %}
+            <div class="dashboard-block">
+                <p>You can access your client dashboard here:</p>
+                {% if has_cognito_account %}
+                    <p>
+                        <a href="https://www.goodloan.ai/dashboard" target="_blank">Your Personalized Dashboard</a>
+                    </p>
+                    <p>Username <strong>{{ username_database }}</strong></p>
+                    <p>{% include "partials/_dashboard_login_hint.html" %}</p>
+                {% else %}
+                    <p>You can find us here:
+                        <a href="https://www.goodloan.ai/" target="_blank">Goodloan.ai</a>
+                    </p>
+                {% endif %}
+            </div>
+            <div class="process-block">
+                <p>{{ print_copy.email_process_impact }}</p>
+                <p>{{ print_copy.email_escrow_note }}</p>
+                <p>
+                    For more information, I've provided links below to our website, client testimonials, and our regulatory compliance and licensing details:
+                </p>
+                <ul class="compliance-list">
+                    <li>
+                        Check out our website at
+                        <a href="https://goodloan.ai/" target="_blank">Goodloan.ai</a>
+                    </li>
+                    <li>
+                        Follow the link to access our
+                        <a href="https://nmlsconsumeraccess.org/TuringTestPage.aspx?ReturnUrl=/EntityDetails.aspx/COMPANY/1972491"
+                           target="_blank">Company's license verification</a>
+                        and a list of states where we are licensed.
+                    </li>
+                    <li>
+                        {{ nmls_officer_name }}'s NMLS # is {{ loan_officer_nmls }}
+                    </li>
+                </ul>
+                <p>
+                    Should you have any questions or need further assistance, we're at your service and ready to assist.
+                </p>
+                <p>Best, {{ loan_officer_name }}</p>
+            </div>
+        </div>
+        <script>
+        function copyEmailContent() {
+            var emailContent = document.getElementById("email-content");
+            var livePaymentSelect = document.getElementById("paymentDateDropdown");
+            var liveSelectedPayment = livePaymentSelect
+                ? livePaymentSelect.options[livePaymentSelect.selectedIndex].text
+                : "";
+            var clonedContent = emailContent.cloneNode(true);
+            var clonedPaymentSelect = clonedContent.querySelector("#paymentDateDropdown");
+            if (clonedPaymentSelect && liveSelectedPayment) {
+                clonedPaymentSelect.parentNode.replaceChild(
+                    document.createTextNode(liveSelectedPayment),
+                    clonedPaymentSelect
+                );
+            }
+            var tempContainer = document.createElement("div");
+            tempContainer.style.position = "absolute";
+            tempContainer.style.left = "-9999px";
+            tempContainer.appendChild(clonedContent);
+            document.body.appendChild(tempContainer);
+            var range = document.createRange();
+            range.selectNodeContents(tempContainer);
+            var selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
+            document.execCommand("copy");
+            document.body.removeChild(tempContainer);
+            selection.removeAllRanges();
+            var copyConfirmation = document.getElementById("copyConfirmation");
+            copyConfirmation.style.display = "block";
+            setTimeout(function() {
+                copyConfirmation.style.display = "none";
+            }, 2000);
+        }
+        </script>
+    </body>
+</html>

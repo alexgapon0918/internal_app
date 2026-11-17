@@ -1,0 +1,39 @@
+{% comment %}
+The DSCR plan, property by property (dscr_projection: each door priced as its
+own loan, the best combination chosen by dscr_pricing.objective). One partial
+for the dashboard, the portal panel and the book, so all three list the same
+choices. `plan` is a list of dscr_projection properties.
+{% endcomment %}
+{% load filters %}
+{% if plan %}
+<table class="table table-sm finance-table mb-2 dscr-plan-table" id="dscrPlanTable">
+    <thead>
+        <tr>
+            <th scope="col">Property</th>
+            <th scope="col">Plan</th>
+            <th scope="col" class="text-right">LTV</th>
+            <th scope="col" class="text-right">New loan</th>
+            <th scope="col" class="text-right">Rate</th>
+            <th scope="col" class="text-right">Payment</th>
+            <th scope="col" class="text-right">Closing{% if plan_has_points %} + points{% endif %}</th>
+            <th scope="col" class="text-right">Cash out</th>
+            <th scope="col" class="text-right">DSCR</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for d in plan %}
+        <tr{% if d.hard_money %} class="dscr-hard-money"{% endif %}>
+            <td>{{ d.address|default:"Property" }}{% if d.note %}<br><span class="small text-muted">{{ d.note }}</span>{% endif %}</td>
+            <td>{% if d.hard_money %}<strong>Hard money</strong><br><span class="small">interest-only, {{ d.term_months }} months{% see_the_math "dscrPlan.term_months" d.term_months scope=d %}</span>{% else %}{{ d.label }}{% endif %}</td>
+            <td class="text-right">{% if d.ltv is None %}&mdash;{% else %}{% widthratio d.ltv 1 100 %}%{% see_the_math "dscrPlan.ltv" d.ltv scope=d %}{% endif %}</td>
+            <td class="text-right">{% if d.kind == "keep" %}&mdash;{% else %}{{ d.loan|money }}{% see_the_math "dscrPlan.loan" d.loan scope=d %}{% endif %}</td>
+            <td class="text-right">{% if d.rate_pct is None %}&mdash;{% else %}{{ d.rate_pct }}%{% see_the_math "dscrPlan.rate_pct" d.rate_pct scope=d %}{% endif %}</td>
+            <td class="text-right">{{ d.payment|money }}{% see_the_math "dscrPlan.payment" d.payment scope=d %}{% if d.interest_only %} <span class="small">IO</span>{% endif %}</td>
+            <td class="text-right">{% if d.kind == "keep" %}&mdash;{% else %}{{ d.closing_costs|money }}{% see_the_math "dscrPlan.closing_costs" d.closing_costs scope=d %}{% if d.points %} + {{ d.points|money }}{% see_the_math "dscrPlan.points" d.points scope=d %}{% endif %}{% endif %}</td>
+            <td class="text-right">{{ d.net_cash|money }}{% see_the_math "dscrPlan.net_cash" d.net_cash scope=d %}</td>
+            <td class="text-right">{% if d.dscr_ratio is None %}&mdash;{% else %}{{ d.dscr_ratio }}x{% see_the_math "dscrPlan.dscr_ratio" d.dscr_ratio scope=d %}{% if d.ratio_assumed %} <span class="small">(1.00x tier assumed: no rent)</span>{% endif %}{% endif %}</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endif %}

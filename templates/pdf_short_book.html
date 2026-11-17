@@ -1,0 +1,121 @@
+{% load static %}
+{% load humanize %}
+{% load mathfilters %}
+{% load filters %}
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>PDF Short Book Document</title>
+        <link rel="icon" type="image/x-icon" href="{% static 'favicon8.ico' %}">
+        <link rel="stylesheet" href="{% static 'css/pdf.component.css' %}">
+        <link rel="stylesheet" href="{% static 'css/book-generation/pdf.book.css' %}">
+        <link rel="stylesheet" href="{% static 'css/book-generation/pdf.short.book.css' %}">
+    </head>
+    <body>
+        <div style="position:fixed;top:20px;right:20px;z-index:1000;display:flex;gap:10px;align-items:center; flex-direction: column;">
+            <button
+                type="button"
+                class="download-pdf-btn"
+                style="padding:10px 20px;background:#0496ff;color:#fff;border:none;border-radius:5px;text-decoration:none; width: 100%;"
+                onclick="downloadPDF()"
+            >
+                Download Short Book PDF
+            </button>
+        </div>
+        <div class="book-container short-book-container">
+            <section class="pdf-container">
+                {% include "partials/short_book/cover_page.html" %}
+                {% include "partials/short_book/total_debt_page.html" %}
+                {% include "partials/short_book/about_goodloan_page.html" %}
+                {% include "partials/short_book/rising_costs_page.html" %}
+                {% include "partials/short_book/budget_stays_page.html" %}
+                {% include "partials/short_book/monthly_savings_page.html" %}
+                {% include "partials/short_book/term_reduction_page.html" %}
+                {% include "partials/short_book/equity_tax_effective_pages.html" %}
+                {% include "partials/short_book/cash_available_page.html" %}
+                {% include "partials/short_book/super_low_page.html" %}
+                {% include "partials/short_book/current_rate_page.html" %}
+                {% include "partials/short_book/get_started_page.html" %}
+                {% include "partials/short_book/legal_disclosure_page.html" %}
+                {% include "partials/short_book/last_cover_page.html" %}
+            </section>
+        </div>
+
+        <script>
+            function getCookie(name) {
+                let cookieValue = null;
+                if (document.cookie && document.cookie !== '') {
+                    const cookies = document.cookie.split(';');
+                    for (let i = 0; i < cookies.length; i++) {
+                        const cookie = cookies[i].trim();
+                        if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                            break;
+                        }
+                    }
+                }
+                return cookieValue;
+            }
+
+            function parseContentDispositionFilename(header) {
+                if (!header) {
+                    return null;
+                }
+                const match = /filename\*?=(?:UTF-8''|")?([^";]+)/i.exec(header);
+                if (!match) {
+                    return null;
+                }
+                return decodeURIComponent(match[1].replace(/"/g, '').trim());
+            }
+
+            function downloadPDF() {
+                const html = document.querySelector('.book-container').outerHTML;
+
+                const downloadButton = document.querySelector('button[onclick="downloadPDF()"]');
+                if (downloadButton) {
+                    downloadButton.style.display = 'none';
+                }
+
+                const fallbackFilename = "{{ pdf_download_filename|escapejs }}";
+                const url = `{% url 'download_pdf_short_book' user.user_id %}?clickable=${1}`;
+
+                fetch(url, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": getCookie('csrftoken')
+                    },
+                    body: JSON.stringify({ html: html })
+                })
+                .then(response => {
+                    if (!response.ok) throw new Error('Network response was not ok');
+                    const filename = parseContentDispositionFilename(
+                        response.headers.get('Content-Disposition')
+                    ) || fallbackFilename;
+                    return response.blob().then(blob => ({ blob, filename }));
+                })
+                .then(({ blob, filename }) => {
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.style.display = 'none';
+                    a.href = url;
+                    a.download = filename;
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    if (downloadButton) {
+                        downloadButton.style.display = 'block';
+                    }
+                })
+                .catch(error => {
+                    alert('Failed to download PDF: ' + error);
+                    if (downloadButton) {
+                        downloadButton.style.display = 'block';
+                    }
+                });
+            }
+        </script>
+    </body>
+</html>

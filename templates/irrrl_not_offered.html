@@ -1,0 +1,33 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>IRRRL Not Offered - GoodLoan Sales Portal</title>
+        <link rel="stylesheet"
+              href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css">
+        <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+        <style>
+            .ntb-container { max-width: 760px; padding: 50px 15px; }
+            .btn-back { margin-top: 20px; }
+        </style>
+    </head>
+    <body>
+        {% comment %}
+        ISA-07. Rendered with status 409 by IrrrlNotOfferedMiddleware when a
+        document is asked for an IRRRL client whose quote fails VA's net
+        tangible benefit test. Not "something went wrong": the IRRRL is not
+        an offer VA would guarantee, and the notice says why.
+        {% endcomment %}
+        <div class="container ntb-container">
+            <h1 class="h3 mb-4">No IRRRL document for this client</h1>
+            {% include "partials/irrrl_ntb_notice.html" with irrrl_ntb=irrrl_ntb %}
+            {% if user_id %}
+                <a href="{% url 'user_detail' user_id %}" class="btn btn-primary btn-back">Back to User Details</a>
+            {% else %}
+                <a href="{% url 'user_list' %}" class="btn btn-primary btn-back">Back to User List</a>
+            {% endif %}
+        </div>
+    </body>
+</html>

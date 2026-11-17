@@ -1,0 +1,125 @@
+{% load static %}
+{% if show_dscr_gather_docs %}
+<div class="get-started-list-item">
+    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/icons/file-text.svg' %}" alt="File text" />
+    <div>
+        <p class="get-started-list-title">Credit Report</p>
+        <p class="get-started-list-desc">Soft pull to start, hard pull to close</p>
+    </div>
+</div>
+<div class="get-started-list-item">
+    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/icons/file-text.svg' %}" alt="File text" />
+    <div>
+        <p class="get-started-list-title">Rent Roll / Lease Agreements</p>
+        <p class="get-started-list-desc">Directly from you or your property manager</p>
+    </div>
+</div>
+<div class="get-started-list-item">
+    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/icons/file-text.svg' %}" alt="File text" />
+    <div>
+        <p class="get-started-list-title">Mortgage Payoff</p>
+        <p class="get-started-list-desc">From your current servicer</p>
+    </div>
+</div>
+<div class="get-started-list-item">
+    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/icons/file-text.svg' %}" alt="File text" />
+    <div>
+        <p class="get-started-list-title">Title Search</p>
+        <p class="get-started-list-desc">Directly from the title company</p>
+    </div>
+</div>
+{% elif show_conventional_gather_docs %}
+<div class="get-started-list-item">
+    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/icons/file-text.svg' %}" alt="File text" />
+    <div>
+        <p class="get-started-list-title">Credit Report</p>
+        <p class="get-started-list-desc">Soft pull to start, hard pull to close</p>
+    </div>
+</div>
+<div class="get-started-list-item">
+    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/icons/file-text.svg' %}" alt="File text" />
+    <div>
+        <p class="get-started-list-title">Mortgage Payoff</p>
+        <p class="get-started-list-desc">From your current servicer</p>
+    </div>
+</div>
+<div class="get-started-list-item">
+    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/icons/file-text.svg' %}" alt="File text" />
+    <div>
+        <p class="get-started-list-title">Insurance Update</p>
+        <p class="get-started-list-desc">Update mortgage information</p>
+    </div>
+</div>
+<div class="get-started-list-item">
+    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/icons/file-text.svg' %}" alt="File text" />
+    <div>
+        <p class="get-started-list-title">Title Search</p>
+        <p class="get-started-list-desc">Directly from the title company</p>
+    </div>
+</div>
+{% elif show_fha_gather_docs %}
+<div class="get-started-list-item" style="margin-bottom: 1.5rem;">
+    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/icons/file-text.svg' %}" alt="File text" />
+    <div>
+        <p class="get-started-list-title">Credit Report</p>
+        <p class="get-started-list-desc">Soft pull to start, hard pull to close</p>
+    </div>
+</div>
+<div class="get-started-list-item" style="margin-bottom: 1.5rem;">
+    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/icons/file-text.svg' %}" alt="File text" />
+    <div>
+        <p class="get-started-list-title">Mortgage Payoff</p>
+        <p class="get-started-list-desc">From your current servicer</p>
+    </div>
+</div>
+<div class="get-started-list-item" style="margin-bottom: 1.5rem;">
+    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/icons/file-text.svg' %}" alt="File text" />
+    <div>
+        <p class="get-started-list-title">Insurance Update</p>
+        <p class="get-started-list-desc">Update mortgage information</p>
+    </div>
+</div>
+<div class="get-started-list-item" style="margin-bottom: 0.75rem;">
+    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/icons/file-text.svg' %}" alt="File text" />
+    <div>
+        <p class="get-started-list-title">Title Search</p>
+        <p class="get-started-list-desc">Directly from the title company</p>
+    </div>
+</div>
+{% else %}
+<div class="get-started-list-item">
+    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/icons/file-text.svg' %}" alt="File text" />
+    <div>
+        <p class="get-started-list-title">Credit Report</p>
+        <p class="get-started-list-desc">Soft pull to start, hard pull to close</p>
+    </div>
+</div>
+<div class="get-started-list-item">
+    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/icons/file-text.svg' %}" alt="File text" />
+    <div>
+        <p class="get-started-list-title">Certificate Of Eligibility</p>
+        <p class="get-started-list-desc">Directly from the VA</p>
+    </div>
+</div>
+<div class="get-started-list-item">
+    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/icons/file-text.svg' %}" alt="File text" />
+    <div>
+        <p class="get-started-list-title">Mortgage Payoff</p>
+        <p class="get-started-list-desc">From your current servicer</p>
+    </div>
+</div>
+<div class="get-started-list-item">
+    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/icons/file-text.svg' %}" alt="File text" />
+    <div>
+        <p class="get-started-list-title">Insurance Update</p>
+        <p class="get-started-list-desc">Update mortgage information</p>
+    </div>
+</div>
+<div class="get-started-list-item">
+    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/icons/file-text.svg' %}" alt="File text" />
+    <div>
+        <p class="get-started-list-title">Title Search</p>
+        <p class="get-started-list-desc">Directly from the title company</p>
+    </div>
+</div>
+{% endif %}

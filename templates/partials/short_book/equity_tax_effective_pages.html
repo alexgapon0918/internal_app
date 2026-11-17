@@ -1,0 +1,585 @@
+{% load static %}
+{% load humanize %}
+{% load mathfilters %}
+{% load filters %}
+                <div class="monthly-expenses-page">
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_top.svg' %}" alt="Crop" class="crop-image top-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_top.svg' %}" alt="Crop" class="crop-image top-right" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_bottom.svg' %}" alt="Crop" class="crop-image bottom-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_bottom.svg' %}" alt="Crop" class="crop-image bottom-right" />
+                    {% with yearly_equity=calculated_data.display.yearlyHomeEquityGoodloan %}
+                        {% if yearly_equity >= 1000000 %}
+                            <p class="monthly-page-title" contenteditable="true">{{ calculated_data.display.compact.yearlyHomeEquityGoodloan }}</p>
+                        {% elif yearly_equity >= 1000 %}
+                            <p class="monthly-page-title" contenteditable="true">{{ calculated_data.display.compact.yearlyHomeEquityGoodloan }}</p>
+                        {% else %}
+                            <p class="monthly-page-title" contenteditable="true">${{ yearly_equity|intcomma }}</p>
+                        {% endif %}
+                    {% endwith %}
+                    <p class="monthly-page-subtitle">{{ print_copy.yearly_equity_subtitle }}</p>
+                    <p class="monthly-page-subtext" style="margin-bottom: 1.2rem;">
+                        {{ print_copy.yearly_equity_intro|safe }}
+                    </p>
+                    <div class="monthly-expenses-flex-table">
+                        <div class="monthly-expenses-flex-row">
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount monthly-expenses-flex-cell--current" style="width: 55%;">
+                                <span style="color: inherit; padding: 0;" contenteditable="true">${{ calculated_data.display.monthlyHomeEquityCurrently|intcomma }}</span>
+                                <p class="monthly-expenses-text">
+                                    {{ print_copy.current_equity_created_label }}
+                                </p>
+                            </div>
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount monthly-expenses-flex-cell--current" style="width: 15%;">
+                                <span>*</span>12
+                                <p class="monthly-expenses-text" style="padding-left: 2rem;">
+                                    MONTHS
+                                </p>
+                            </div>
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount total--amount monthly-expenses-flex-cell--savings-red" style="width: 35%;">
+                                <span>=</span><span style="color: inherit; padding: 0;" contenteditable="true">${{ calculated_data.display.yearlyHomeEquityCurrently|intcomma }}</span>
+                                <p class="monthly-expenses-text monthly-expenses-flex-cell--savings-red" style="padding-left: 2rem;">
+                                    YEARLY HOME <br> EQUITY BUILT
+                                </p>
+                            </div>
+                        </div>
+                        {% if calculated_data.display.show.totalMonthlySavingsWithTaxes %}
+                        <div class="monthly-expenses-flex-row" style="margin-top: 2rem;">
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount monthly-expenses-flex-cell--current" style="width: 27%;">
+                                (<span style="color: inherit; padding: 0;" contenteditable="true">${{ calculated_data.display.monthlyHomeEquityGoodloanNoSavings|intcomma }}</span>
+                                <p class="monthly-expenses-text">
+                                    PRINCIPAL PORTION<br> OF GOODLOAN <br> PAYMENT
+                                </p>
+                            </div>
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount monthly-expenses-flex-cell--current" style="width: 28%;">
+                                <span>+</span><span style="color: inherit; padding: 0;" contenteditable="true"><span data-figure="monthly_savings">${{ calculated_data.display.totalMonthlySavingsWithTaxes|intcomma }}</span></span>)
+                                <p class="monthly-expenses-text" style="padding-left: 2rem;">
+                                    GOODLOAN<br> MONTHLY <br> SAVINGS
+                                </p>
+                            </div>
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount monthly-expenses-flex-cell--current" style="width: 15%;">
+                                <span>*</span>12
+                                <p class="monthly-expenses-text" style="padding-left: 2rem;">
+                                    MONTHS
+                                </p>
+                            </div>
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount total--amount monthly-expenses-flex-cell--savings-blue" style="width: 35%;">
+                                {% with no_savings=calculated_data.display.monthlyHomeEquityGoodloanNoSavings %}
+                                    {% with with_taxes=calculated_data.display.totalMonthlySavingsWithTaxes %}
+                                        {% with equity_built=calculated_data.display.equityBuiltWithGoodLoan %}
+                                            <span>=</span><span style="color: inherit; padding: 0;" contenteditable="true">${{ calculated_data.display.yearlyEquityBuiltWithGoodLoan|intcomma }}</span>
+                                            {% endwith %}
+                                        {% endwith %}
+                                    {% endwith %}
+                                <p class="monthly-expenses-text monthly-expenses-flex-cell--savings-blue" style="padding-left: 2rem;">
+                                    YEARLY HOME <br> EQUITY BUILT
+                                </p>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="tip-card">
+                        <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/yellow_star.svg' %}" alt="Tip Star" />
+                        <p class="tip-text">
+                            <span>Pro tip:</span>  Think of your net worth like one measure of your financial health–it shows you the difference between what you own (your assets) and what you owe (your debts).
+                        </p>
+                    </div>
+                    <div class="statistics-card-wrapper">
+                        <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/statistics.svg' %}" alt="Statistics" />
+                        <div class="monthly-statistics-symbol">
+                            <div class="satistics-wrapper">
+                                <p class="satistics-text">Pay Just</p>
+                                <p class="satistics-value" contenteditable="true">${{ calculated_data.display.monthlyHomeEquityCurrently|intcomma }}</p>
+                            </div>
+                            <p class="satistics-or-text">or</p>
+                            <div class="satistics-wrapper">
+                                <p class="satistics-text">Build</p>
+                                <p class="satistics-value" contenteditable="true">${{ calculated_data.display.monthlyHomeEquityGoodloanWithSavings|intcomma }}</p>
+                            </div>
+                        </div>
+                        {% if calculated_data.display.show.monthlyHomeEquityIncrease %}
+                        <p class="chart-value">↑ <span style="color: inherit;" contenteditable="true">${{ calculated_data.display.monthlyHomeEquityIncrease|intcomma }}</span></p>
+                        {% endif %}
+                    </div>
+                    <div class="statistics-text-wrapper">
+                        <p class="statistics-footer-text red">Towards Principal</p>
+                        <div style="width: 14%;"></div>
+                        <p class="statistics-footer-text blue">{{ print_copy.in_equity_per_month }}</p>
+                    </div>
+                    <p class="monthly-footer-text">without increasing your total monthly expenses</p>
+                    <div style="display: flex;">
+                        <p class="page-disclaimer">Equity figures are estimates. “Equity built” reflects projected principal reduction based on the balances shown and assumed payment behavior <br>(including reinvesting modeled savings, if shown). It does not guarantee appreciation or resale value. Actual results vary with final terms, verification, <br>and payment history.</p>
+                    </div>
+                    <div class="page-number" style="margin-top: -1.5rem;">7 / 14</div>
+                </div>
+                {%if calculated_data.calculatedData.potentialTaxBenefitsStartingFirstYear > calculated_data.calculatedData.currentYearlyTaxBenefit or not show_effective_rate_benefit %}
+                <div class="monthly-expenses-page">
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_top.svg' %}" alt="Crop" class="crop-image top-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_top.svg' %}" alt="Crop" class="crop-image top-right" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_bottom.svg' %}" alt="Crop" class="crop-image bottom-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_bottom.svg' %}" alt="Crop" class="crop-image bottom-right" />
+                    {% with value=calculated_data.calculatedData.potentialTaxBenefitsStartingFirstYear %}
+                        {% if value >= 1000000 %}
+                            <p class="monthly-page-title" contenteditable="true">{{ calculated_data.display.compact.potentialTaxBenefitsStartingFirstYear }}</p>
+                        {% elif value >= 1000 %}
+                            <p class="monthly-page-title" contenteditable="true">{{ calculated_data.display.compact.potentialTaxBenefitsStartingFirstYear }}</p>
+                        {% else %}
+                            <p class="monthly-page-title" contenteditable="true">${{ calculated_data.display.potentialTaxBenefitsStartingFirstYear|intcomma }}</p>
+                        {% endif %}
+                    {% endwith %}
+                    <p class="monthly-page-subtitle">Annual Tax Deduction</p>
+                    <p class="monthly-page-subtext" style="margin-bottom: 1.2rem;">
+                        The less you have to pay in taxes, the more you can keep from your paycheck. With GoodLoan, you're better positioned to take advantage of federal tax deductions on mortgage interest and property taxes, {{ print_copy.tax_deduction_proceeds_clause }}
+                    </p>
+                    <div class="monthly-expenses-flex-table" style="padding: 1.8rem 1.6rem 1.5rem;">
+                        <div class="monthly-expenses-flex-row">
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount monthly-expenses-flex-cell--current" style="width: 29%; opacity: 0.5;">
+                                <span style="color: inherit; padding: 0;" contenteditable="true">${{ calculated_data.display.totalCreditCardInterestWithCurrentHabits|intcomma }}</span>
+                                <p class="monthly-expenses-text">
+                                    current non-tax-<br> deductible interest
+                                </p>
+                            </div>
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount monthly-expenses-flex-cell--current" style="width: 21%;">
+                                <span style="color: inherit; padding: 0;" contenteditable="true">${{ calculated_data.display.currentYearlyTaxBenefitInterest|intcomma }}</span>
+                                <p class="monthly-expenses-text">
+                                    Current tax- <br>deductible <br>Interest
+                                </p>
+                            </div>
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount monthly-expenses-flex-cell--current">
+                                <span style="padding-right: 0.3rem;">+</span><span style="color: inherit; padding: 0;" contenteditable="true">${{ calculated_data.display.propertyTaxes|intcomma }}</span>
+                                <p class="monthly-expenses-text" style="padding-left: 1.5rem;">
+                                    Property <br>Taxes
+                                </p>
+                            </div>
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount total--amount monthly-expenses-flex-cell--savings-red">
+                                <span style="padding-right: 0.3rem;">=</span><span style="color: inherit; padding: 0;" contenteditable="true">${{ calculated_data.display.currentYearlyTaxBenefit|intcomma }}</span>
+                                <p class="monthly-expenses-text monthly-expenses-flex-cell--savings-red" style="padding-left: 1.5rem;">
+                                    Current Tax <br> Deduction
+                                </p>
+                            </div>
+                        </div>
+                        <div class="monthly-expenses-flex-row" style="margin-top: 1.6rem;">
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount monthly-expenses-flex-cell--current" style="width: 29%;">
+                                <p class="monthly-expenses-sm-text" style="font-size: 0.75rem;">
+                                    non-tax-deductible <br>interest significantly <br>decreases due to <br>debts being paid off
+                                </p>
+                            </div>
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount monthly-expenses-flex-cell--current" style="width: 21%;">
+                                <span style="color: inherit; padding: 0;" contenteditable="true">${{ calculated_data.display.potentialTaxBenefitInterest|intcomma }}</span>
+                                <p class="monthly-expenses-text">
+                                    tax-deductible <br>Interest
+                                </p>
+                            </div>
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount monthly-expenses-flex-cell--current">
+                                <span style="padding-right: 0.3rem;">+</span><span style="color: inherit; padding: 0;" contenteditable="true">${{ calculated_data.display.propertyTaxes|intcomma }}</span>
+                                <p class="monthly-expenses-text" style="padding-left: 1.5rem;">
+                                    Property <br> Taxes
+                                </p>
+                            </div>
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount total--amount monthly-expenses-flex-cell--savings-blue">
+                                <span style="padding-right: 0.3rem;">=</span><span style="color: inherit; padding: 0;" contenteditable="true">${{ calculated_data.display.potentialTaxBenefitsStartingFirstYear|intcomma }}</span>
+                                <p class="monthly-expenses-text monthly-expenses-flex-cell--savings-blue" style="padding-left: 1.5rem;">
+                                    GoodLoan Tax <br> Deduction
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tip-card">
+                        <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/yellow_star.svg' %}" alt="Tip Star" />
+                        <p class="tip-text">
+                            <span>Pro tip:</span> If you pay mortgage interest, you’ll typically receive a Form 1098 from your mortgage company. It helps you report what you paid, but whether you can deduct it depends on your tax situation.
+                        </p>
+                    </div>
+                    <div class="statistics-card-wrapper">
+                        <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/statistics.svg' %}" alt="Statistics" />
+                        <div class="monthly-statistics-symbol">
+                            <div class="satistics-wrapper">
+                                <p class="satistics-text">Write Off Only</p>
+                                {% with value=calculated_data.calculatedData.currentYearlyTaxBenefit %}
+                                    {% if value >= 1000000 %}
+                                        <p class="satistics-value" contenteditable="true">{{ calculated_data.display.compact.currentYearlyTaxBenefit }}</p>
+                                    {% elif value >= 1000 %}
+                                        <p class="satistics-value" contenteditable="true">{{ calculated_data.display.compact.currentYearlyTaxBenefit }}</p>
+                                    {% else %}
+                                        <p class="satistics-value" contenteditable="true">${{ calculated_data.display.currentYearlyTaxBenefit|intcomma }}</p>
+                                    {% endif %}
+                                {% endwith %}
+                            </div>
+                            <p class="satistics-or-text">or</p>
+                            <div class="satistics-wrapper">
+                                <p class="satistics-text">Use A</p>
+                                {% with value=calculated_data.calculatedData.potentialTaxBenefitsStartingFirstYear %}
+                                    {% if value >= 1000000 %}
+                                        <p class="satistics-value" contenteditable="true">{{ calculated_data.display.compact.potentialTaxBenefitsStartingFirstYear }}</p>
+                                    {% elif value >= 1000 %}
+                                        <p class="satistics-value" contenteditable="true">{{ calculated_data.display.compact.potentialTaxBenefitsStartingFirstYear }}</p>
+                                    {% else %}
+                                        <p class="satistics-value" contenteditable="true">${{ calculated_data.display.potentialTaxBenefitsStartingFirstYear|intcomma }}</p>
+                                    {% endif %}
+                                {% endwith %}
+                            </div>
+                        </div>
+                        {% if calculated_data.display.show.yearlyTaxBenefitDifference %}
+                        <p class="chart-value">↑ <span style="color: inherit;" contenteditable="true">${{ calculated_data.display.yearlyTaxBenefitDifference|intcomma }}</span></p>
+                        {% endif %}
+                    </div>
+                    <div class="statistics-text-wrapper">
+                        <p class="statistics-footer-text red">In Mortgage-Related Deduction</p>
+                        <div style="width: 14%;"></div>
+                        <p class="statistics-footer-text blue">Tax Deduction</p>
+                    </div>
+                    <p class="monthly-footer-text" style="margin-bottom: 0.8rem;">without increasing your total monthly expenses</p>
+                    <div style="display: flex; justify-content: flex-end; margin-top: 0.3rem;">
+                        <p class="page-disclaimer">Illustration only — not tax advice. Tax deductions and benefits vary and may be $0 based on filing status, itemization, current law, limits, and how <br>loan proceeds are used. Figures shown are estimates based on the balances and assumptions in this report. Consult a qualified tax professional.</p>
+                    </div>
+                    <div class="page-number even" style="margin-top: -1rem;">8 / 14</div>
+                </div>
+                {% else %}
+                {% if dscr_cash %}{# A DSCR client: the DSCR plan's cash page (dscr_book.plan_context), the dashboard's figures. #}
+                {% include "partials/dscr_book/cash_available_page.html" with page_label="8 / 14" %}
+                {% else %}
+                <div class="monthly-expenses-page">
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_top.svg' %}" alt="Crop" class="crop-image top-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_top.svg' %}" alt="Crop" class="crop-image top-right" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_bottom.svg' %}" alt="Crop" class="crop-image bottom-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_bottom.svg' %}" alt="Crop" class="crop-image bottom-right" />
+                    {% with total=calculated_data.calculatedData.totalAvailableCashOut %}
+                        {% if total >= 1000000 %}
+                            <p class="monthly-page-title" contenteditable="true"><span data-figure="cash_available">{{ calculated_data.display.compact.totalAvailableCashOut }}</span></p>
+                        {% elif total >= 1000 %}
+                            <p class="monthly-page-title" contenteditable="true"><span data-figure="cash_available">{{ calculated_data.display.compact.totalAvailableCashOut }}</span></p>
+                        {% else %}
+                            <p class="monthly-page-title" contenteditable="true"><span data-figure="cash_available">${{ calculated_data.display.totalAvailableCashOut|intcomma }}</span></p>
+                        {% endif %}
+                    {% endwith %}
+                    <p class="monthly-page-subtitle">Your Cash Available</p>
+                    <p class="monthly-page-subtext" style="margin-bottom: 1rem;">
+                        If your home is worth more today than when you bought it, you may be able to access some of that equity as cash without selling. The amount shown here is an estimate and depends on your appraisal, eligibility, and closing costs. Cash-out loan proceeds are generally not treated as taxable income, but tax outcomes vary. In most cases you can use funds for many purposes, subject to loan guidelines and approval.
+                    </p>
+                    <div class="monthly-expenses-flex-table" style="padding: 1.5rem 1.6rem 1.3rem;">
+                        <div class="monthly-expenses-flex-row">
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount monthly-expenses-flex-cell--current" style="width: 33.33%;">
+                                {% with value=calculated_data.calculatedData.cashOutBasisValue %}
+                                    {% if value >= 1000000 %}
+                                        <span style="color: inherit; padding: 0;" contenteditable="true">{{ calculated_data.display.compact.cashOutBasisValue }}</span>
+                                    {% elif value >= 1000 %}
+                                        <span style="color: inherit; padding: 0;" contenteditable="true">{{ calculated_data.display.compact.cashOutBasisValue }}</span>
+                                    {% else %}
+                                        <span style="color: inherit; padding: 0;" contenteditable="true">${{ calculated_data.display.cashOutBasisValue|intcomma }}</span>
+                                    {% endif %}
+                                {% endwith %}
+                                <p class="monthly-expenses-text">
+                                    {% if calculated_data.calculatedData.cashOutBasisPercent < 100 %}
+                                        {{ calculated_data.display.cashOutBasisPercent }}% OF<br> HOME VALUE
+                                    {% else %}
+                                        ESTIMATED<br> HOME VALUE
+                                    {% endif %}
+                                </p>
+                            </div>
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount monthly-expenses-flex-cell--current" style="width: 33.33%;">
+                                <span>-</span>
+                                {% with value=calculated_data.calculatedData.newLoanAmountGoodLoan %}
+                                    {% if value >= 1000000 %}
+                                        <span style="color: inherit; padding: 0; margin-left: -0.5rem;" contenteditable="true">{{ calculated_data.display.compact.newLoanAmountGoodLoan }}</span>
+                                    {% elif value >= 1000 %}
+                                        <span style="color: inherit; padding: 0; margin-left: -0.5rem;" contenteditable="true">{{ calculated_data.display.compact.newLoanAmountGoodLoan }}</span>
+                                    {% else %}
+                                        <span style="color: inherit; padding: 0; margin-left: -0.5rem;" contenteditable="true">${{ calculated_data.display.newLoanAmountGoodLoan|intcomma }}</span>
+                                    {% endif %}
+                                {% endwith %}
+                                <p class="monthly-expenses-text" style="padding-left: 2rem;">
+                                    your<br>goodloan 
+                                </p>
+                            </div>
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount total--amount monthly-expenses-flex-cell--savings-blue" style="width: 33.33%;">
+                                <span>=</span>
+                                {% with value=calculated_data.calculatedData.additionalCashAvailable %}
+                                    {% if value >= 1000000 %}
+                                        <span style="color: inherit; padding: 0; margin-left: -0.5rem;" contenteditable="true">{{ calculated_data.display.compact.additionalCashAvailable }}</span>
+                                    {% elif value >= 1000 %}
+                                        <span style="color: inherit; padding: 0; margin-left: -0.5rem;" contenteditable="true">{{ calculated_data.display.compact.additionalCashAvailable }}</span>
+                                    {% else %}
+                                        <span style="color: inherit; padding: 0; margin-left: -0.5rem;" contenteditable="true">${{ calculated_data.display.additionalCashAvailable|intcomma }}</span>
+                                    {% endif %}
+                                {% endwith %}
+                                <p class="monthly-expenses-text monthly-expenses-flex-cell--savings-blue" style="padding-left: 2rem;">
+                                    estimated additional<br> cash available
+                                </p>
+                            </div>
+                        </div>
+                        {% include "partials/ssp_cash_equation_row.html" %}
+                    </div>
+                    <div class="tip-card">
+                        <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/yellow_star.svg' %}" alt="Tip Star" />
+                        <p class="tip-text">
+                            <span>Pro tip:</span> Cash-out proceeds are generally not counted as income, but tax treatment can vary. Funds are typically disbursed after closing, and timing depends on the lender and transaction.
+                        </p>
+                    </div>
+                    <div class="statistics-card-wrapper">
+                        <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/statistics.svg' %}" alt="Statistics" />
+                        <div class="monthly-statistics-symbol">
+                            <div class="satistics-wrapper">
+                                <p class="satistics-text">Use</p>
+                                <p class="satistics-value" contenteditable="true">$0</p>
+                            </div>
+                            <p class="satistics-or-text">or</p>
+                            <div class="satistics-wrapper">
+                                <p class="satistics-text">Use</p>
+                                {% with value=calculated_data.calculatedData.totalAvailableCashOut %}
+                                    {% if value >= 1000000 %}
+                                        <p class="satistics-value" contenteditable="true"><span data-figure="cash_available">{{ calculated_data.display.compact.totalAvailableCashOut }}</span></p>
+                                    {% elif value >= 1000 %}
+                                        <p class="satistics-value" contenteditable="true"><span data-figure="cash_available">{{ calculated_data.display.compact.totalAvailableCashOut }}</span></p>
+                                    {% else %}
+                                        <p class="satistics-value" contenteditable="true"><span data-figure="cash_available">${{ calculated_data.display.totalAvailableCashOut|intcomma }}</span></p>
+                                    {% endif %}
+                                {% endwith %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="statistics-text-wrapper">
+                        <p class="statistics-footer-text red">Cash Available</p>
+                        <div style="width: 14%;"></div>
+                        <p class="statistics-footer-text blue">Cash Available</p>
+                    </div>
+                    <p class="monthly-footer-text" style="margin-top: 0.3rem;">and offset any increase with strategic savings</p>
+                    <div class="page-number even" style="margin-top: -1.5rem;">8 / 14</div>
+                </div>
+                {% endif %}
+                {% endif %}
+                {% if show_effective_rate_benefit %}
+                <div class="monthly-expenses-page">
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_top.svg' %}" alt="Crop" class="crop-image top-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_top.svg' %}" alt="Crop" class="crop-image top-right" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_bottom.svg' %}" alt="Crop" class="crop-image bottom-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_bottom.svg' %}" alt="Crop" class="crop-image bottom-right" />
+                    <p class="monthly-page-title" contenteditable="true"><span data-figure="effective_rate">{{ calculated_data.calculatedData.effectiveRateWithGoodLoan }}</span></p>
+                    <p class="monthly-page-subtitle">Your Effective Rate</p>
+                    <p class="monthly-page-subtext" style="margin-bottom: 1.3rem;">
+                        When you add even $1  to your monthly GoodLoan payment, you shorten the amount of time you'll be in debt and eliminate a portion of your interest forever. {% if calculated_data.display.show.totalMonthlySavingsWithTaxes %}Now imagine, you're doing that <span style="color: inherit;" contenteditable="true"><span data-figure="monthly_savings">{{ calculated_data.display.totalMonthlySavingsWithTaxes|intcomma }}</span></span> times a month, towards all your debt, not just your mortgage. {% endif %}The effective rate compares this new, lower amount of interest you'll pay, as a rate over 30 years, so you can make an apples to apples comparison with your current loan.
+                    </p>
+                    <div class="monthly-expenses-flex-table" style="padding: 1.7rem 1.6rem;">
+                        <div class="monthly-expenses-flex-row">
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount monthly-expenses-flex-cell--current" style="width: 23%;">
+                                <span style="color: inherit; padding: 0;" contenteditable="true">
+                                    {% with total_balance=calculated_data.calculatedData.totalCurrentBalance %}
+                                        <span data-figure="current_total_balance">{{ calculated_data.display.compact.totalCurrentBalance }}</span>
+                                    {% endwith %}
+                                </span>
+                                <p class="monthly-expenses-text">
+                                    original <br>principal amount
+                                </p>
+                            </div>
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount monthly-expenses-flex-cell--current" style="width: 27%;">
+                                <span style="font-size: 0.7rem;">OVER</span>30
+                                <p class="monthly-expenses-text" style="padding-left: 3.2rem;">
+                                    Years of <br>repayment
+                                </p>
+                            </div>
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount monthly-expenses-flex-cell--current">
+                                {% with total_interest=calculated_data.calculatedData.totalInterestToBePaid %}
+                                    <span>→</span>
+                                    <span style="padding: 0; margin-left: -0.7rem;" contenteditable="true">
+                                        {{ calculated_data.display.compact.totalInterestToBePaid }}
+                                    </span>
+                                {% endwith %}
+                                <p class="monthly-expenses-text" style="padding-left: 2rem;">
+                                    total interest <br>to be paid
+                                </p>
+                            </div>
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount total--amount monthly-expenses-flex-cell--savings-red">
+                                <span>=</span>
+                                {% with total_balance=calculated_data.calculatedData.totalCurrentBalance total_interest=calculated_data.calculatedData.totalInterestToBePaid %}
+                                    <span class="monthly-expenses-flex-cell--savings-red" style="padding: 0; margin-left: -0.7rem;" contenteditable="true">
+                                        {{ calculated_data.display.compact.totalPaidCurrentPlan }}
+                                    </span>
+                                {% endwith %}
+                                <p class="monthly-expenses-text monthly-expenses-flex-cell--savings-red" style="padding-left: 2rem; white-space: nowrap;">
+                                    Total Amount<br><span style="color: #9AAFC2 !important; padding: 0; font-size: 0.7rem;">This is equal to <span style="color: var(--color-primary-red) !important;"><span data-figure="blended_rate">{{ calculated_data.display.currentBlendedRate }}</span>%</span></span>
+                                </p>
+                            </div>
+                        </div>
+                        <div class="monthly-expenses-flex-row" style="margin-top: 0.9rem;">
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount monthly-expenses-flex-cell--current" style="width: 23%;">
+                                <span style="color: inherit; padding: 0;" contenteditable="true">
+                                    {% with new_loan=calculated_data.calculatedData.newLoanAmountGoodLoan %}
+                                        {{ calculated_data.display.compact.newLoanAmountGoodLoan }}
+                                    {% endwith %}
+                                </span>
+                                <p class="monthly-expenses-text">
+                                    original <br>principal amount
+                                </p>
+                            </div>
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount monthly-expenses-flex-cell--current" style="width: 27%;">
+                                <span style="color: inherit; padding: 0 0 0 3.2rem;" contenteditable="true">{{ calculated_data.display.years.termGoodLoanSavingsApplied|default:"—" }}</span>
+                                <p class="monthly-expenses-text" style="padding-left: 3.2rem;">
+                                    Years of <br>repayment
+                                </p>
+                            </div>
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount monthly-expenses-flex-cell--current">
+                                {% with goodloan_interest=calculated_data.calculatedData.interestWithGoodLoanSavingsApplied %}
+                                    <span>→</span>
+                                    <span style="padding: 0; margin-left: -0.7rem;" contenteditable="true">
+                                        {{ calculated_data.display.compact.interestWithGoodLoanSavingsApplied }}
+                                    </span>
+                                {% endwith %}
+                                <p class="monthly-expenses-text" style="padding-left: 2rem;">
+                                    total interest <br>to be paid
+                                </p>
+                            </div>
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount total--amount monthly-expenses-flex-cell--savings-blue">
+                                <span>=</span>
+                                {% with total_new=calculated_data.calculatedData.newLoanAmountGoodLoan total_interest=calculated_data.calculatedData.interestWithGoodLoanSavingsApplied %}
+                                    <span class="monthly-expenses-flex-cell--savings-blue" style="padding: 0; margin-left: -0.7rem;" contenteditable="true">
+                                        {{ calculated_data.display.compact.totalPaidWithGoodLoan }}
+                                    </span>
+                                {% endwith %}
+                                <p class="monthly-expenses-text monthly-expenses-flex-cell--savings-blue" style="padding-left: 2rem; white-space: nowrap;">
+                                    Total Amount<br><span style="color: #9AAFC2 !important; padding: 0; font-size: 0.7rem;">This is equal to <span style="color: var(--color-accent-blue) !important;"><span data-figure="effective_rate">{{ calculated_data.calculatedData.effectiveRateWithGoodLoan }}</span></span></span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tip-card">
+                        <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/yellow_star.svg' %}" alt="Tip Star" />
+                        <p class="tip-text">
+                            <span>Pro tip:</span> You could be paying just <span style="color: inherit;" contenteditable="true"><span data-figure="effective_rate">{{ calculated_data.calculatedData.effectiveRateWithGoodLoan }}</span></span> in interest instead of <span style="color: inherit;" contenteditable="true"><span data-figure="blended_rate">{{ calculated_data.display.currentBlendedRate }}</span>%</span>, without increasing your total monthly out-of-pocket cost, assuming your monthly savings are reinvested toward your loan under the GoodLoan structure.
+                        </p>
+                    </div>
+                    <div class="statistics-card-wrapper">
+                        <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/statistics.svg' %}" alt="Statistics" />
+                        <div class="monthly-statistics-symbol">
+                            <div class="satistics-wrapper">
+                                <p class="satistics-text">Be Paying</p>
+                                <p class="satistics-value" contenteditable="true"><span data-figure="blended_rate">{{ calculated_data.display.currentBlendedRate }}</span>%</p>
+                            </div>
+                            <p class="satistics-or-text">or</p>
+                            <div class="satistics-wrapper">
+                                <p class="satistics-text">Be Paying</p>
+                                <p class="satistics-value" contenteditable="true"><span data-figure="effective_rate">{{ calculated_data.calculatedData.effectiveRateWithGoodLoan }}</span></p>
+                            </div>
+                        </div>
+                        <p class="chart-value">↓ <span style="color: inherit;" contenteditable="true">{{ rate_difference_display }}</span></p>
+                    </div>
+                    <div class="statistics-text-wrapper">
+                        <p class="statistics-footer-text red" style="width: 50%; text-align: left; font-size: 1.15rem;">Blended Rate On All Of Your Debts</p>
+                        <p class="statistics-footer-text blue" style="width: 50%; text-align: right; font-size: 1.15rem;">Effective Rate On All Of Your Debts</p>
+                    </div>
+                    <p class="monthly-footer-text" style="margin-bottom: 0.8rem;">without increasing your total monthly expenses</p>
+                    <div style="display: flex;" slot="margin-top: 0.3rem;">
+                        <p class="page-disclaimer">Effective Rate is not APR. It’s an internal comparison based on the projected total interest paid under the modeled payoff timeline versus a 30-year <br>timeline, using the balances shown and assumed payment behavior. Results vary with final terms, verification, and whether you make payments as <br>modeled (including reinvesting savings).</p>
+                    </div>
+                    <div class="page-number" style="margin-top: -1.5rem;">9 / 14</div>
+                </div>
+                {% else %}
+                {% if dscr_cash %}{# A DSCR client: the DSCR plan's cash page (dscr_book.plan_context), the dashboard's figures. #}
+                {% include "partials/dscr_book/cash_available_page.html" with page_label="9 / 14" %}
+                {% else %}
+                <div class="monthly-expenses-page">
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_top.svg' %}" alt="Crop" class="crop-image top-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_top.svg' %}" alt="Crop" class="crop-image top-right" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_bottom.svg' %}" alt="Crop" class="crop-image bottom-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_bottom.svg' %}" alt="Crop" class="crop-image bottom-right" />
+                    {% with total=calculated_data.calculatedData.totalAvailableCashOut %}
+                        {% if total >= 1000000 %}
+                            <p class="monthly-page-title" contenteditable="true"><span data-figure="cash_available">{{ calculated_data.display.compact.totalAvailableCashOut }}</span></p>
+                        {% elif total >= 1000 %}
+                            <p class="monthly-page-title" contenteditable="true"><span data-figure="cash_available">{{ calculated_data.display.compact.totalAvailableCashOut }}</span></p>
+                        {% else %}
+                            <p class="monthly-page-title" contenteditable="true"><span data-figure="cash_available">${{ calculated_data.display.totalAvailableCashOut|intcomma }}</span></p>
+                        {% endif %}
+                    {% endwith %}
+                    <p class="monthly-page-subtitle">Your Cash Available</p>
+                    <p class="monthly-page-subtext" style="margin-bottom: 1rem;">
+                        If your home is worth more today than when you bought it, you may be able to access some of that equity as cash without selling. The amount shown here is an estimate and depends on your appraisal, eligibility, and closing costs. Cash-out loan proceeds are generally not treated as taxable income, but tax outcomes vary. In most cases you can use funds for many purposes, subject to loan guidelines and approval.
+                    </p>
+                    <div class="monthly-expenses-flex-table" style="padding: 1.5rem 1.6rem 1.3rem;">
+                        <div class="monthly-expenses-flex-row">
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount monthly-expenses-flex-cell--current" style="width: 33.33%;">
+                                {% with value=calculated_data.calculatedData.cashOutBasisValue %}
+                                    {% if value >= 1000000 %}
+                                        <span style="color: inherit; padding: 0;" contenteditable="true">{{ calculated_data.display.compact.cashOutBasisValue }}</span>
+                                    {% elif value >= 1000 %}
+                                        <span style="color: inherit; padding: 0;" contenteditable="true">{{ calculated_data.display.compact.cashOutBasisValue }}</span>
+                                    {% else %}
+                                        <span style="color: inherit; padding: 0;" contenteditable="true">${{ calculated_data.display.cashOutBasisValue|intcomma }}</span>
+                                    {% endif %}
+                                {% endwith %}
+                                <p class="monthly-expenses-text">
+                                    {% if calculated_data.calculatedData.cashOutBasisPercent < 100 %}
+                                        {{ calculated_data.display.cashOutBasisPercent }}% OF<br> HOME VALUE
+                                    {% else %}
+                                        ESTIMATED<br> HOME VALUE
+                                    {% endif %}
+                                </p>
+                            </div>
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount monthly-expenses-flex-cell--current" style="width: 33.33%;">
+                                <span>-</span>
+                                {% with value=calculated_data.calculatedData.newLoanAmountGoodLoan %}
+                                    {% if value >= 1000000 %}
+                                        <span style="color: inherit; padding: 0; margin-left: -0.5rem;" contenteditable="true">{{ calculated_data.display.compact.newLoanAmountGoodLoan }}</span>
+                                    {% elif value >= 1000 %}
+                                        <span style="color: inherit; padding: 0; margin-left: -0.5rem;" contenteditable="true">{{ calculated_data.display.compact.newLoanAmountGoodLoan }}</span>
+                                    {% else %}
+                                        <span style="color: inherit; padding: 0; margin-left: -0.5rem;" contenteditable="true">${{ calculated_data.display.newLoanAmountGoodLoan|intcomma }}</span>
+                                    {% endif %}
+                                {% endwith %}
+                                <p class="monthly-expenses-text" style="padding-left: 2rem;">
+                                    your<br>goodloan 
+                                </p>
+                            </div>
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount total--amount monthly-expenses-flex-cell--savings-blue" style="width: 33.33%;">
+                                <span>=</span>
+                                {% with value=calculated_data.calculatedData.additionalCashAvailable %}
+                                    {% if value >= 1000000 %}
+                                        <span style="color: inherit; padding: 0; margin-left: -0.5rem;" contenteditable="true">{{ calculated_data.display.compact.additionalCashAvailable }}</span>
+                                    {% elif value >= 1000 %}
+                                        <span style="color: inherit; padding: 0; margin-left: -0.5rem;" contenteditable="true">{{ calculated_data.display.compact.additionalCashAvailable }}</span>
+                                    {% else %}
+                                        <span style="color: inherit; padding: 0; margin-left: -0.5rem;" contenteditable="true">${{ calculated_data.display.additionalCashAvailable|intcomma }}</span>
+                                    {% endif %}
+                                {% endwith %}
+                                <p class="monthly-expenses-text monthly-expenses-flex-cell--savings-blue" style="padding-left: 2rem;">
+                                    estimated additional<br> cash available
+                                </p>
+                            </div>
+                        </div>
+                        {% include "partials/ssp_cash_equation_row.html" %}
+                    </div>
+                    <div class="tip-card">
+                        <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/yellow_star.svg' %}" alt="Tip Star" />
+                        <p class="tip-text">
+                            <span>Pro tip:</span> Cash-out proceeds are generally not counted as income, but tax treatment can vary. Funds are typically disbursed after closing, and timing depends on the lender and transaction.
+                        </p>
+                    </div>
+                    <div class="statistics-card-wrapper">
+                        <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/statistics.svg' %}" alt="Statistics" />
+                        <div class="monthly-statistics-symbol">
+                            <div class="satistics-wrapper">
+                                <p class="satistics-text">Use</p>
+                                <p class="satistics-value" contenteditable="true">$0</p>
+                            </div>
+                            <p class="satistics-or-text">or</p>
+                            <div class="satistics-wrapper">
+                                <p class="satistics-text">Use</p>
+                                {% with value=calculated_data.calculatedData.totalAvailableCashOut %}
+                                    {% if value >= 1000000 %}
+                                        <p class="satistics-value" contenteditable="true"><span data-figure="cash_available">{{ calculated_data.display.compact.totalAvailableCashOut }}</span></p>
+                                    {% elif value >= 1000 %}
+                                        <p class="satistics-value" contenteditable="true"><span data-figure="cash_available">{{ calculated_data.display.compact.totalAvailableCashOut }}</span></p>
+                                    {% else %}
+                                        <p class="satistics-value" contenteditable="true"><span data-figure="cash_available">${{ calculated_data.display.totalAvailableCashOut|intcomma }}</span></p>
+                                    {% endif %}
+                                {% endwith %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="statistics-text-wrapper">
+                        <p class="statistics-footer-text red">Cash Available</p>
+                        <div style="width: 14%;"></div>
+                        <p class="statistics-footer-text blue">Cash Available</p>
+                    </div>
+                    <p class="monthly-footer-text">and offset any increase with strategic savings</p>
+                    <p class="page-disclaimer" style="margin-top: 0.3rem;">Effective Rate is not APR. It’s an internal comparison based on the projected total interest paid under the modeled payoff timeline versus a 30-year <br>timeline, using the balances shown and assumed payment behavior. Results vary with final terms, verification, and whether you make payments as <br>modeled (including reinvesting savings).</p>
+                    <div class="page-number" style="margin-top: -1.5rem;">9 / 14</div>
+                </div>
+                {% endif %}
+                {% endif %}

@@ -1,0 +1,141 @@
+{% comment %}
+EXSTNGIMPL-299: one debt panel -- Personal or Business. Included twice by
+dscr_debt_panels.html, which passes `bucket`, `panel_title`, `panel_key` and
+`panel_ownership`.
+
+Written once rather than twice because the two panels differ only in their
+title and in what a newly added row defaults to. Two copies would drift, and
+the column that matters most here -- interest rate -- is the one a copy would
+most easily lose.
+
+A blank interest rate is UNKNOWN, not 0%. The weighted average below is taken
+only over rows that have a rate, and says how many it had to leave out, because
+a blend that silently counted unknowns as zero would read lower the less we
+actually know.
+{% endcomment %}
+{% load humanize %}
+{% load filters %}
+
+<div class="card mb-3 dscr-debt-panel" data-panel="{{ panel_key }}">
+    <div class="card-body no-hover">
+        <div class="d-flex align-items-center justify-content-between mb-2">
+            <h5 class="mb-0">{{ panel_title }}</h5>
+            <button type="button" class="btn btn-sm btn-primary dscr-add-debt"
+                    data-ownership="{{ panel_ownership }}">Add Debt</button>
+        </div>
+
+        {% if panel_key == "business" %}
+        <p class="text-muted small mb-3">
+            Debt held by the entity. A consumer credit pull does not carry it, so
+            it is entered here by hand &mdash; and it is deliberately kept out of
+            the client's consumer totals.
+        </p>
+        {% endif %}
+
+        <div class="table-responsive">
+            <table class="table table-sm mb-0 dscr-debt-table">
+                <thead>
+                    <tr>
+                        <th style="min-width: 150px;">Debt type</th>
+                        <th style="min-width: 120px;">Lender</th>
+                        <th style="min-width: 110px;">Balance type</th>
+                        <th class="text-right" style="min-width: 110px;">Balance</th>
+                        <th class="text-right" style="min-width: 110px;">Monthly</th>
+                        <th class="text-right" style="min-width: 90px;">Rate</th>
+                        <th style="min-width: 100px;">Held by</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in bucket.rows %}
+                    <tr data-entry-id="{{ row.id }}">
+                        <td>
+                            <select class="form-control form-control-sm dscr-debt-field" data-field="category">
+                                {% for value, label in debt_categories %}
+                                    <option value="{{ value }}" {% if row.category == value %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </td>
+                        <td>
+                            <input type="text" class="form-control form-control-sm dscr-debt-field"
+                                   data-field="account_name" value="{{ row.lender|default_if_none:'' }}">
+                        </td>
+                        <td>
+                            <input type="text" class="form-control form-control-sm dscr-debt-field"
+                                   data-field="subcategory" placeholder="&mdash;"
+                                   value="{{ row.subcategory|default_if_none:'' }}">
+                        </td>
+                        <td class="text-right">
+                            <input type="text" class="form-control form-control-sm text-right dscr-debt-field"
+                                   data-field="balance_amount" value="{{ row.balance_amount|default_if_none:'' }}">
+                        </td>
+                        <td class="text-right">
+                            <input type="text" class="form-control form-control-sm text-right dscr-debt-field"
+                                   data-field="payment_amount" value="{{ row.payment_amount|default_if_none:'' }}">
+                        </td>
+                        <td class="text-right">
+                            <input type="text" class="form-control form-control-sm text-right dscr-debt-field"
+                                   data-field="interest_rate" placeholder="Unknown"
+                                   value="{{ row.interest_rate|default_if_none:'' }}">
+                        </td>
+                        <td>
+                            <select class="form-control form-control-sm dscr-debt-field" data-field="ownership">
+                                {% for value, label in ownership_choices %}
+                                    <option value="{{ value }}" {% if row.ownership == value %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </td>
+                        <td class="text-right">
+                            <button type="button" class="btn btn-sm btn-outline-danger dscr-debt-delete"
+                                    title="Remove this debt">&times;</button>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr class="dscr-empty-row">
+                        <td colspan="8" class="text-muted small">
+                            {% if panel_key == "business" %}
+                                No business debt recorded. Business lines of credit,
+                                equipment loans and entity-held obligations do not appear
+                                on a consumer credit pull &mdash; add them here.
+                            {% else %}
+                                No personal debt recorded.
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr class="font-weight-bold">
+                        <td colspan="3">{{ panel_title }} subtotal</td>
+                        <td class="text-right">
+                            {% if bucket.balance is not None %}
+                                {{ bucket.balance|money }}
+                            {% else %}&mdash;{% endif %}
+                        </td>
+                        <td class="text-right">
+                            {% if bucket.payment is not None %}
+                                {{ bucket.payment|money }}
+                            {% else %}&mdash;{% endif %}
+                        </td>
+                        <td class="text-right">
+                            {% if bucket.weighted_rate is not None %}
+                                {{ bucket.weighted_rate|rate3 }}%
+                            {% else %}
+                                <span class="dscr-absent">&mdash;</span>
+                            {% endif %}
+                        </td>
+                        <td colspan="2"></td>
+                    </tr>
+                    {% if bucket.missing_rate_count %}
+                    <tr>
+                        <td colspan="8" class="text-muted small">
+                            Blended rate excludes {{ bucket.missing_rate_count }}
+                            row{{ bucket.missing_rate_count|pluralize }} with no rate recorded.
+                        </td>
+                    </tr>
+                    {% endif %}
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>

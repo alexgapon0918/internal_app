@@ -1,0 +1,53 @@
+{% load humanize %}
+{% comment %}
+The five-column benefits table shared by the VA and FHA/Conventional emails.
+jane's Conventional draft (comment 17177) uses the same five columns today's
+email already builds, so this is lifted verbatim rather than rewritten.
+
+The first column rotates between Effective Rate and Cash Available on the same
+rule as the PDF book (show_effective_rate_benefit) -- that rotation predates
+this ticket and jane's draft, which shows the Effective Rate case.
+
+DSCR has its own table: different columns, different questions.
+
+Inline styles rather than classes, and a <table role="presentation">, because
+this is pasted into an email client -- Outlook drops most of a <style> block.
+{% endcomment %}
+<table class="benefits-table" role="presentation" cellpadding="8" cellspacing="0" border="1" width="100%" style="border-collapse:collapse;max-width:720px;width:100%;">
+    <tr>
+        {% if show_effective_rate_benefit %}
+        <th bgcolor="#e6e6e6" style="background-color:#e6e6e6;border:1px solid #b0b0b0;text-align:center;font-weight:bold;">Effective Rate</th>
+        {% else %}
+        <th bgcolor="#e6e6e6" style="background-color:#e6e6e6;border:1px solid #b0b0b0;text-align:center;font-weight:bold;">Cash Available</th>
+        {% endif %}
+        {% if calculated_data.display.show.totalMonthlySavingsWithTaxes %}
+        <th bgcolor="#e6e6e6" style="background-color:#e6e6e6;border:1px solid #b0b0b0;text-align:center;font-weight:bold;">Monthly Savings with Potential Tax Benefits</th>
+        {% endif %}
+        <th bgcolor="#e6e6e6" style="background-color:#e6e6e6;border:1px solid #b0b0b0;text-align:center;font-weight:bold;">Potential Tax Benefit</th>
+        <th bgcolor="#e6e6e6" style="background-color:#e6e6e6;border:1px solid #b0b0b0;text-align:center;font-weight:bold;">Payoff Timeline</th>
+        {% if calculated_data.display.isIrrrl and calculated_data.display.show.irrrlMortgagePaymentChange %}
+        <th bgcolor="#e6e6e6" style="background-color:#e6e6e6;border:1px solid #b0b0b0;text-align:center;font-weight:bold;">Mortgage Payment Reduction</th>
+        {% endif %}
+        {% if calculated_data.display.show.paymentReduction %}
+        <th bgcolor="#e6e6e6" style="background-color:#e6e6e6;border:1px solid #b0b0b0;text-align:center;font-weight:bold;">{% if calculated_data.display.isIrrrl %}Total Monthly Reduction<br><span style="font-weight:normal;">(includes debts paid with your skipped payments)</span>{% else %}Payment Reduction{% endif %}</th>
+        {% endif %}
+    </tr>
+    <tr>
+        {% if show_effective_rate_benefit %}
+        <td style="border:1px solid #b0b0b0;text-align:center;">{{ calculated_data.calculatedData.effectiveRateWithGoodLoan }}</td>
+        {% else %}
+        <td style="border:1px solid #b0b0b0;text-align:center;">${{ calculated_data.display.totalAvailableCashOut|intcomma }}</td>
+        {% endif %}
+        {% if calculated_data.display.show.totalMonthlySavingsWithTaxes %}
+        <td style="border:1px solid #b0b0b0;text-align:center;"><span data-figure="monthly_savings">${{ calculated_data.display.totalMonthlySavingsWithTaxes|intcomma }}</span></td>
+        {% endif %}
+        <td style="border:1px solid #b0b0b0;text-align:center;">${{ calculated_data.display.potentialTaxBenefitsStartingFirstYear|intcomma }}</td>
+        <td style="border:1px solid #b0b0b0;text-align:center;">{{ payoff_timeline|default:"—" }}</td>
+        {% if calculated_data.display.isIrrrl and calculated_data.display.show.irrrlMortgagePaymentChange %}
+        <td style="border:1px solid #b0b0b0;text-align:center;"><span data-figure="irrrl_mortgage_payment_reduction">${{ calculated_data.display.irrrlMortgagePaymentChange|intcomma }}</span></td>
+        {% endif %}
+        {% if calculated_data.display.show.paymentReduction %}
+        <td style="border:1px solid #b0b0b0;text-align:center;"><span data-figure="payment_reduction">${{ calculated_data.display.paymentReduction|intcomma }}</span></td>
+        {% endif %}
+    </tr>
+</table>

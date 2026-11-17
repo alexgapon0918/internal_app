@@ -1,0 +1,44 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Incoming call - GoodLoan Sales Portal</title>
+        <link rel="stylesheet"
+              href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css">
+        <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+        <link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}">
+    </head>
+    <body>
+        <nav class="navbar navbar-expand-md navbar-light bg-light">
+            <a class="navbar-brand" href="/">GoodLoan Sales Portal</a>
+        </nav>
+
+        <div class="container py-4" style="max-width: 640px;">
+            {% if is_ambiguous %}
+                <h4 class="mb-1">Two people share this number</h4>
+                <p class="text-muted mb-4">{{ phone_display }} &mdash; pick whoever answered.</p>
+                <div class="list-group">
+                    {% for c in candidates %}
+                        <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
+                           href="{% url 'user_detail' c.user_id %}">
+                            <span>
+                                <strong>{{ c.first_name }} {{ c.last_name }}</strong><br>
+                                <small class="text-muted">{{ c.city }}{% if c.city and c.state %}, {% endif %}{{ c.state }}</small>
+                            </span>
+                            <span class="text-muted">#{{ c.user_id }}</span>
+                        </a>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <h4 class="mb-1">No client on file for this number</h4>
+                <p class="text-muted mb-4">
+                    {% if phone_display %}{{ phone_display }}{% else %}No number was supplied by the dialer.{% endif %}
+                </p>
+                <a class="btn btn-primary" href="{% url 'add_new_client' %}">Add as a new client</a>
+                <a class="btn btn-link" href="{% url 'user_list' %}">Search the portal</a>
+            {% endif %}
+        </div>
+    </body>
+</html>

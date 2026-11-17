@@ -1,0 +1,16 @@
+{% comment %}
+EXSTNGIMPL-325 4b: the words a rep-facing card shows in place of a negative
+headline figure.
+
+Zaur's call: "4b is a presentation bug, not a math bug. Where the outcome is
+negative the portal should say something like 'No benefit at current rates'
+instead of printing a negative dollar amount and a negative term."
+
+Distinct from the em dash these cards already use. An em dash means we have
+no figure; this means we have one and it is not a benefit. Collapsing the two
+would hide a real answer behind a missing one.
+
+Text only, no wrapper — every caller already owns a styled element to put it
+in, and pairs this with |benefit_state to decide when to show it. One file so
+the wording is changed once, not in eight places.
+{% endcomment %}No benefit at current rates

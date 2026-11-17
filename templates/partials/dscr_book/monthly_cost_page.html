@@ -1,0 +1,136 @@
+{% load static %}
+{% load humanize %}
+{% load mathfilters %}
+{% load filters %}
+{% comment %}
+DSCR book page 5 (footer 4 / 10) -- "What's Costing You Every Month".
+EXSTNGIMPL-288.
+
+Same locked two-column construction as page 4: the labelled rows on the left
+and the figures on the right both iterate ONE list per section
+(dscr_debts.personal.rows / dscr_debts.business.rows), so a row can never
+appear on one side without its numbers on the other.
+
+ICONS: static/images/dscr/<row.icon>.svg, chosen per row by dscr_book. Each
+carries its own circle, and the business three are a darker red than the
+personal five -- so the slug names the row's role, not the glyph. Adding a row
+means adding an icon with a matching name.
+
+MONEY FORMAT: the debt tables and the balances bar print in full (money
+filter); the three "Fully Unlocked" stats round (compact_money). Rounding a
+$1,888 mortgage payment to "$2K" loses the figure the page is arguing about.
+
+THE SPLIT IS PARTLY UNSOURCED -- read sales_app/dscr_book.py's page-5 comment
+before touching these numbers. Personal rows and Rental Mortgages are real.
+Business Revolving and Business Installment print em dashes because no field
+in this schema distinguishes a business tradeline from a personal one, and the
+section total is therefore a floor: the template says "known" next to it rather
+than presenting a short number as the whole picture. Do not default those rows
+to 0 to make the arithmetic look tidy.
+{% endcomment %}
+                <div class="dscr-cost-page">
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_top.svg' %}" alt="Crop" class="crop-image top-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_top.svg' %}" alt="Crop" class="crop-image top-right" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_bottom.svg' %}" alt="Crop" class="crop-image bottom-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_bottom.svg' %}" alt="Crop" class="crop-image bottom-right" />
+
+                    <p class="dscr-cost-title">What&rsquo;s Costing You Every Month</p>
+
+                    <p class="dscr-snapshot-intro">
+                        That ${{ calculated_data.display.nonMortgageBalance|intcomma }} of high-cost debt sits on top of the mortgages, each balance pulling a little more out of your cashflow every month. Once you can see exactly where the money is going, the opportunity starts looking like simple math.
+                    </p>
+
+                    {% for section in dscr_debts.sections %}
+                    <div class="dscr-snapshot-block">
+                        <div class="dscr-debt-card">
+                            <p class="dscr-debt-card-label">{{ section.title }}</p>
+                            {% for row in section.rows %}
+                            <div class="dscr-debt-row">
+                                <span class="dscr-debt-icon">
+                                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/dscr/' %}{{ row.icon }}.svg" alt="" />
+                                </span>
+                                <span class="dscr-debt-label">{{ row.label }}</span>
+                            </div>
+                            {% endfor %}
+                            <p class="dscr-debt-total-label">Total Balances</p>
+                        </div>
+                        <div class="dscr-figure-card">
+                            <div class="dscr-figure-head three">
+                                <span>Balance</span>
+                                <span>Monthly<br>Payment</span>
+                                <span>Share Of All<br>Payments</span>
+                            </div>
+                            {% for row in section.rows %}
+                            <div class="dscr-figure-row three">
+                                <span class="dscr-figure-value" contenteditable="true">{{ row.balance|money }}</span>
+                                <span class="dscr-figure-cost" contenteditable="true">{{ row.payment|money }}</span>
+                                <span class="dscr-figure-share" contenteditable="true">{{ row.share|as_percent:1 }}</span>
+                            </div>
+                            {% endfor %}
+                            <div class="dscr-figure-row three total">
+                                <span class="dscr-figure-value" contenteditable="true">{{ section.balance|money }}</span>
+                                <span class="dscr-figure-cost" contenteditable="true">{{ section.payment|money }}</span>
+                                <span class="dscr-figure-share" contenteditable="true">{{ section.share|as_percent:0 }}</span>
+                            </div>
+                            {% if not section.complete %}
+                            {% comment %}
+                            Only shows when a row in this section had no source,
+                            so the reader is not told a floor is a total.
+                            {% endcomment %}
+                            <p class="dscr-figure-partial">Known accounts only</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+
+                    <div class="dscr-balances-bar">
+                        <span class="dscr-balances-label">Balances total</span>
+                        <span class="dscr-balances-figure" contenteditable="true">{{ dscr_debts.total_balance|money }}</span>
+                        <span class="dscr-balances-figure" contenteditable="true">{{ dscr_debts.total_payment|money }}</span>
+                        <span class="dscr-balances-share">{{ dscr_debts.total_share|as_percent:0 }}</span>
+                    </div>
+
+                    <p class="dscr-unlocked-title">Your Portfolio, Fully Unlocked</p>
+
+                    <div class="dscr-unlocked-row">
+                        <div class="dscr-unlocked-col">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-left.svg' %}" alt="" class="laurel left" />
+                            <div class="dscr-unlocked-figures">
+                                {% with state=dscr_cashflow.cash_flow_delta|benefit_state %}
+                                <p class="dscr-unlocked-value{% if state != "positive" %} dscr-unlocked-value--muted{% endif %}" contenteditable="true">{% if state == "positive" %}{{ dscr_cashflow.cash_flow_delta_yearly|compact_money }}{% elif state == "none" %}{% include "partials/_no_benefit.html" %}{% else %}&mdash;{% endif %}</p>
+                                {% endwith %}
+                                <p class="dscr-unlocked-label">Yearly Cash Flow<br>Freed</p>
+                            </div>
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-right.svg' %}" alt="" class="laurel right" />
+                        </div>
+                        <div class="dscr-unlocked-col">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-left.svg' %}" alt="" class="laurel left" />
+                            <div class="dscr-unlocked-figures">
+                                {% with state=dscr_cashflow.years_off|benefit_state %}
+                                <p class="dscr-unlocked-value{% if state != "positive" %} dscr-unlocked-value--muted{% endif %}" contenteditable="true">{% if state == "positive" %}{{ dscr_cashflow.years_off|whole }} YRS{% elif state == "none" %}{% include "partials/_no_benefit.html" %}{% else %}&mdash;{% endif %}</p>
+                                {% endwith %}
+                                <p class="dscr-unlocked-label">Cut From Your<br>Payoff Timeline</p>
+                            </div>
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-right.svg' %}" alt="" class="laurel right" />
+                        </div>
+                        <div class="dscr-unlocked-col">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-left.svg' %}" alt="" class="laurel left" />
+                            <div class="dscr-unlocked-figures">
+                                {% with state=dscr_tax.more_deducted|benefit_state %}
+                                <p class="dscr-unlocked-value{% if state != "positive" %} dscr-unlocked-value--muted{% endif %}" contenteditable="true">{% if state == "positive" %}{{ dscr_tax.more_deducted|compact_money }}{% elif state == "none" %}{% include "partials/_no_benefit.html" %}{% else %}&mdash;{% endif %}</p>
+                                {% endwith %}
+                                <p class="dscr-unlocked-label">More Deducted<br>Every Year</p>
+                            </div>
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-right.svg' %}" alt="" class="laurel right" />
+                        </div>
+                    </div>
+
+                    <div class="dscr-freeup-bar">
+                        {% with state=dscr_cashflow.cash_flow_delta|benefit_state %}{% if state == "positive" %}Save <span class="freeup-amount" contenteditable="true">{{ dscr_cashflow.cash_flow_delta|money }}</span> a month and eliminate <span class="freeup-debt" contenteditable="true">{{ calculated_data.display.nonMortgageBalance|money }}</span> of debt{% else %}Eliminate <span class="freeup-debt" contenteditable="true">{{ calculated_data.display.nonMortgageBalance|money }}</span> of debt{% endif %}{% endwith %}
+                    </div>
+
+                    <div class="dscr-page-footer reversed">
+                        <p class="page-disclaimer">Balances, payments, and rates are estimates based on available data; final figures are confirmed with statements and credit report. Debt consolidated<br>into a property-secured loan pledges that property; missed payments can result in foreclosure. Tax benefit is an estimate, not tax advice.</p>
+                        <div class="page-number">4 / 10</div>
+                    </div>
+                </div>

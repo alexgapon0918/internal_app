@@ -1,0 +1,50 @@
+{
+  "Status": "Success",
+  "Code": "200",
+  "PreQualificationID": 1111111111,
+  "PreQualificationURL": "https://dashboard.pre-fi.com/1111111111",
+  "CreditFreeze": "No",
+  "Offers": [
+    {
+      "ID": 1111111111,
+      "Name": "Purchase",
+      "Score": "800",
+      "Details": "",
+      "Status": "Purchase",
+      "Amount": "$450,000",
+      "Contingencies": "",
+      "InterestRate": "7.26",
+      "MonthlyPayment": "8261.00",
+      "MaxLTV": "80.00",
+      "MaxDTI": "45.00",
+      "MaxCashOut": "",
+      "MaxHomeAmount": 1512188,
+      "DTIWithLoan": 41
+    }
+  ],
+  "Properties": [
+    {
+      "Address": "14 Union St\nSan Diego, CA 92101",
+      "EstimatedValue": 444000,
+      "EstimatedEquity": 50000,
+      "HOA": false,
+      "LoanToValueRatio": 0.1126,
+      "OpenLoans": [
+        {
+          "RecordingDate": "2020-05-04",
+          "LoanType": "New Conventional",
+          "TransactionType": "New Construction Residential",
+          "LenderName": "Lender Name LLC",
+          "Amount": 444000,
+          "EstimatedBalance": 402199,
+          "EstimatedPayment": 2018.63,
+          "Rate": 0.036,
+          "Term": 360
+        }
+      ],
+      "OwnerNames": "John Smith / Jane Smith",
+      "PropertyType": "Single Family"
+    }
+  ],
+  "Errors": []
+}

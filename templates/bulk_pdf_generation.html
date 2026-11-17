@@ -1,0 +1,352 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Bulk PDF Generation</title>
+        <link rel="stylesheet"
+              href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css">
+        <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+        <link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}">
+    </head>
+    <body>
+        <nav class="navbar navbar-expand-md navbar-light bg-light">
+            <a class="navbar-brand" href="{% url 'user_list' %}">GoodLoan Sales Portal</a>
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav ml-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'user_list' %}">User List</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'add_new_client' %}">Add New Client</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="{% url 'bulk_pdf_generation' %}">Bulk PDF Generation</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'logout' %}">Logout</a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+
+        <div class="container mt-4">
+            <h2>Bulk PDF Generation</h2>
+            
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <div class="card">
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data" id="bulkPdfForm">
+                        {% csrf_token %}
+                        
+                        <div class="form-group">
+                            <label for="csv_file">CSV File with User IDs</label>
+                            <input type="file" 
+                                   class="form-control-file" 
+                                   id="csv_file" 
+                                   name="csv_file" 
+                                   accept=".csv"
+                                   required>
+                            <small class="form-text text-muted">
+                                Upload a CSV file with 'user_id' column. 
+                                <a href="#" onclick="downloadSampleCsv()">Download sample CSV</a>
+                            </small>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="pdf_type">PDF Type</label>
+                            <select class="form-control" id="pdf_type" name="pdf_type" required>
+                                <option value="book">Book PDF</option>
+                                <option value="one-pager">One-Pager PDF</option>
+                                <option value="rebuttals">Rebuttals PDF</option>
+                                <option value="second_letter">Second Letter PDF</option>
+                                <option value="third_letter">Third Letter PDF</option>
+                                <option value="fourth_letter">Fourth Letter PDF</option>
+                                <option value="fifth_letter">Fifth Letter PDF</option>
+                                <option value="first_envelope">First Envelope PDF</option>
+                                <option value="second_envelope">Second Envelope PDF</option>
+                                <option value="third_envelope">Third Envelope PDF</option>
+                                <option value="fourth_envelope">Fourth Envelope PDF</option>
+                                <option value="fifth_envelope">Fifth Envelope PDF</option>
+                                <option value="book+rebuttals">Book + Rebuttals PDF</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="generation_method">Generation Method</label>
+                            <select class="form-control" id="generation_method" name="generation_method" required>
+                                <option value="s3">S3 Upload (Recommended for large batches)</option>
+                                <option value="zip">ZIP Download (For small batches only)</option>
+                            </select>
+                            <small class="form-text text-muted">
+                                S3 upload is recommended for batches over 100 files. Files are uploaded directly to S3 and you get download links.
+                            </small>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary" id="generateBtn">
+                            Generate PDFs
+                        </button>
+                    </form>
+            </div>
+        </div>
+
+        <script>
+            function getCookie(name) {
+                let cookieValue = null;
+                if (document.cookie && document.cookie !== '') {
+                    const cookies = document.cookie.split(';');
+                    for (let i = 0; i < cookies.length; i++) {
+                        const cookie = cookies[i].trim();
+                        if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                            break;
+                        }
+                    }
+                }
+                return cookieValue;
+            }
+
+            function sanitize(val) {
+                return (val || '').toString().trim().toLowerCase().replace(/\s+/g, '_');
+            }
+
+            document.getElementById('bulkPdfForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                var generateBtn = document.getElementById('generateBtn');
+                generateBtn.disabled = true;
+                generateBtn.innerHTML = 'Generating...';
+                
+                var formData = new FormData(this);
+                var generationMethod = formData.get('generation_method');
+                var url = generationMethod === 's3' ? '{% url "bulk_pdf_generation_s3" %}' : '{% url "bulk_pdf_generation" %}';
+                
+                fetch(url, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        "X-CSRFToken": getCookie('csrftoken')
+                    }
+                })
+                .then(response => {
+                if (response.ok) {
+                    return response.json();
+                } else {
+                    return response.json().then(data => {
+                        throw new Error(data.error || 'PDF generation failed');
+                    });
+                }
+            })
+                .then(data => {
+                    if (generationMethod === 's3') {
+                        if (data.success && data.job_id) {
+                            pollJobStatusWithBackoff(data.job_id, data.batch_id, generateBtn, 's3');
+                        } else if (data.success) {
+                            showSuccessMessage(data);
+                            generateBtn.disabled = false;
+                            generateBtn.innerHTML = 'Generate PDFs';
+                        } else {
+                            throw new Error(data.error || 'Unknown error occurred');
+                        }
+                    } else {
+                        if (data.success && data.job_id) {
+                            pollJobStatusWithBackoff(data.job_id, data.batch_id, generateBtn, 'zip');
+                        } else if (data.success) {
+                            var message = `Successfully processed ${data.successful_count} out of ${data.total_processed} users. `;
+                            message += `Batch ID: ${data.batch_id}`;
+                            
+                            var alertDiv = document.createElement('div');
+                            alertDiv.className = 'alert alert-success alert-dismissible fade show';
+                            alertDiv.innerHTML = `
+                                <strong>Success!</strong> ${message}
+                                <button type="button" class="close" data-dismiss="alert">
+                                    <span>&times;</span>
+                                </button>
+                            `;
+                            
+                            var form = document.getElementById('bulkPdfForm');
+                            form.parentNode.insertBefore(alertDiv, form);
+                            
+                            if (data.zip_data) {
+                                var zipData = data.zip_data;
+                                var zipBlob = new Blob([Uint8Array.from(atob(zipData), c => c.charCodeAt(0))], { type: 'application/zip' });
+                                var url = window.URL.createObjectURL(zipBlob);
+                                var a = document.createElement('a');
+                                a.href = url;
+                                a.download = data.zip_filename;
+                                document.body.appendChild(a);
+                                a.click();
+                                document.body.removeChild(a);
+                                window.URL.revokeObjectURL(url);
+                            }
+                            generateBtn.disabled = false;
+                            generateBtn.innerHTML = 'Generate PDFs';
+                        } else {
+                            throw new Error(data.error || 'Unknown error occurred');
+                        }
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    
+                    var alertDiv = document.createElement('div');
+                    alertDiv.className = 'alert alert-danger alert-dismissible fade show';
+                    alertDiv.innerHTML = `
+                        <strong>Error!</strong> ${error.message}
+                        <button type="button" class="close" data-dismiss="alert">
+                            <span>&times;</span>
+                        </button>
+                    `;
+                    
+                    var form = document.getElementById('bulkPdfForm');
+                    form.parentNode.insertBefore(alertDiv, form);
+                    
+                    document.getElementById('generateBtn').disabled = false;
+                    document.getElementById('generateBtn').innerHTML = 'Generate PDFs';
+                });
+            });
+
+            function downloadSampleCsv() {
+                const csvContent = 'user_id\n16649\n46374\n145182';
+                
+                const blob = new Blob([csvContent], { type: 'text/csv' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'sample_user_ids.csv';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                window.URL.revokeObjectURL(url);
+            }
+
+            function pollJobStatusWithBackoff(jobId, batchId, generateBtn, method) {
+                var pollIntervals = [5000, 10000, 30000, 60000];
+                var currentIntervalIndex = 0;
+                var attempts = 0;
+                var lastProgress = 0;
+                var noProgressCount = 0;
+                var maxNoProgressBeforeSlowdown = 3;
+                
+                function checkStatus() {
+                    attempts++;
+                    
+                    var statusUrl = '{% url "bulk_pdf_generation_status" "00000000-0000-0000-0000-000000000000" %}'.replace('00000000-0000-0000-0000-000000000000', jobId);
+                    fetch(statusUrl, {
+                        method: 'GET',
+                        headers: {
+                            "X-CSRFToken": getCookie('csrftoken')
+                        }
+                    })
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error('Status check failed');
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        if (data.status === 'completed') {
+                            if (method === 'zip' && data.zip_data) {
+                                var zipData = data.zip_data;
+                                var zipBlob = new Blob([Uint8Array.from(atob(zipData), c => c.charCodeAt(0))], { type: 'application/zip' });
+                                var url = window.URL.createObjectURL(zipBlob);
+                                var a = document.createElement('a');
+                                a.href = url;
+                                a.download = data.zip_filename || (batchId + '.zip');
+                                document.body.appendChild(a);
+                                a.click();
+                                document.body.removeChild(a);
+                                window.URL.revokeObjectURL(url);
+                            }
+                            showSuccessMessage(data);
+                            generateBtn.disabled = false;
+                            generateBtn.innerHTML = 'Generate PDFs';
+                        } else if (data.status === 'failed') {
+                            showErrorMessage(data.error || 'Job failed');
+                            generateBtn.disabled = false;
+                            generateBtn.innerHTML = 'Generate PDFs';
+                        } else if (data.status === 'processing' || data.status === 'queued') {
+                            generateBtn.innerHTML = 'Generating...';
+                            
+                            var currentProgress = data.progress || 0;
+                            if (currentProgress === lastProgress) {
+                                noProgressCount++;
+                                if (noProgressCount >= maxNoProgressBeforeSlowdown && currentIntervalIndex < pollIntervals.length - 1) {
+                                    currentIntervalIndex++;
+                                    noProgressCount = 0;
+                                }
+                            } else {
+                                noProgressCount = 0;
+                                if (currentIntervalIndex > 0 && (currentProgress - lastProgress) > 50) {
+                                    currentIntervalIndex = Math.max(0, currentIntervalIndex - 1);
+                                }
+                            }
+                            lastProgress = currentProgress;
+                            
+                            var nextPollInterval = pollIntervals[currentIntervalIndex];
+                            setTimeout(checkStatus, nextPollInterval);
+                        } else if (data.status === 'not_found') {
+                            showErrorMessage('Job not found. It may have expired. Please start a new job.');
+                            generateBtn.disabled = false;
+                            generateBtn.innerHTML = 'Generate PDFs';
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error polling job status:', error);
+                        var errorInterval = pollIntervals[Math.min(currentIntervalIndex + 1, pollIntervals.length - 1)];
+                        setTimeout(checkStatus, errorInterval);
+                    });
+                }
+                
+                setTimeout(checkStatus, pollIntervals[0]);
+            }
+
+            function showSuccessMessage(data) {
+                var message = `Successfully processed ${data.successful_count || 0} out of ${data.total_processed || 0} users. `;
+                if (data.total_pdf_files) {
+                    message += `(${data.total_pdf_files} PDF files) `;
+                }
+                message += `Batch ID: ${data.batch_id}`;
+                
+                var alertDiv = document.createElement('div');
+                alertDiv.className = 'alert alert-success alert-dismissible fade show';
+                alertDiv.innerHTML = `
+                    <strong>Success!</strong> ${message}
+                    <button type="button" class="close" data-dismiss="alert">
+                        <span>&times;</span>
+                    </button>
+                `;
+                
+                var form = document.getElementById('bulkPdfForm');
+                form.parentNode.insertBefore(alertDiv, form);
+            }
+
+            function showErrorMessage(message) {
+                var alertDiv = document.createElement('div');
+                alertDiv.className = 'alert alert-danger alert-dismissible fade show';
+                alertDiv.innerHTML = `
+                    <strong>Error!</strong> ${message}
+                    <button type="button" class="close" data-dismiss="alert">
+                        <span>&times;</span>
+                    </button>
+                `;
+                
+                var form = document.getElementById('bulkPdfForm');
+                form.parentNode.insertBefore(alertDiv, form);
+            }
+        </script>
+
+        <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.0/dist/js/bootstrap.bundle.min.js"></script>
+    </body>
+</html>

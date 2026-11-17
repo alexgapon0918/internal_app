@@ -1,0 +1,102 @@
+{% load filters %}{% load humanize %}
+{% comment %}
+Adverse items that attach to no open account, for ONE person.
+
+Shared by household.html (once per member) and soft_pull.html (once for the
+client). Expects `adverse` -- the dict _adverse_context_for returns -- and
+`person_name` for the heading.
+
+On a real FICO 500 file EVERY late-pay row sat on a CLOSED account, so nothing
+attached to any tradeline and a page that only decorated open rows showed that
+borrower -- $6,921 in unpaid collections -- as having nothing at all. This
+block is why the feature works for them.
+
+Include it OUTSIDE any has-data branch: a person can carry adverse items with
+no saved tradeline rows whatsoever (a pull persists no tradelines), and that is
+exactly the borrower this block exists for. Nothing here is derived -- no month
+grid, no on-time count, no months reported, no history start.
+{% endcomment %}
+{% comment %}
+The condition deliberately does NOT mention credit factors. They no longer
+render, so including them here would open a tinted, bordered section with a
+heading and nothing inside it for anyone whose only adverse rows are factors.
+{% endcomment %}
+{% if adverse.unattached_collections or adverse.unattached_late_pays %}
+<section class="household-adverse-section">
+    <h3 class="household-adverse-heading">
+        {{ person_name }} &mdash; Adverse Credit
+    </h3>
+    {% comment %}
+    unattached_collections, NOT collections. A charge-off the bureau still
+    reports OPEN attaches to its own account row and renders there; printing
+    it again here reads as two charge-offs at one lender, which is the same
+    class of false claim as an invented count. Everything that reached no row
+    -- a closed account, a collection agency's own tradeline, an ambiguous
+    lender -- is still in this list, and for a borrower whose adverse accounts
+    are all closed it remains the only record they get.
+    {% endcomment %}
+    {% if adverse.unattached_collections %}
+    <h4 class="household-adverse-subheading">Collections &amp; Charge-Offs</h4>
+    {% for item in adverse.unattached_collections %}
+    <div class="household-adverse-item">
+        <strong>{{ item.lender }}</strong>
+        {% if item.remark %}&middot; {{ item.remark }}{% endif %}
+        {% if item.opened_year %}&middot; opened {{ item.opened_year }}{% endif %}
+        {% if item.account_status %}&middot; {{ item.account_status|lower }}{% endif %}
+        {% comment %}
+        `is not None`, not truthiness. A charge-off the report
+        states as $0 is a stated balance; suppressing it would
+        make a reported figure look unreported.
+        {% endcomment %}
+        {% if item.balance_amount is not None %}&middot; ${{ item.balance_amount|whole|intcomma }}{% endif %}
+    </div>
+    {% endfor %}
+    {% endif %}
+    {% if adverse.unattached_late_pays %}
+    {% comment %}
+    These reached no row: the account is closed, or the lender
+    matched more than one tradeline. Null matched_client_token
+    is the normal state for both, not an error -- so they are
+    shown here rather than stapled onto a row they may not
+    belong to.
+    {% endcomment %}
+    <h4 class="household-adverse-subheading">
+        Late Payments Not Tied To An Account Above
+    </h4>
+    {% for item in adverse.unattached_late_pays %}
+    <div class="household-adverse-item">
+        <strong>{{ item.lender }}</strong>
+        &middot;
+        <span class="household-adverse-flag">{{ item.event_count }}{% if item.events_truncated %}+{% endif %} late payment{{ item.event_count|pluralize }}</span>
+        {% if item.worst_severity_days %}&middot; worst {{ item.worst_severity_days }} days late{% endif %}
+        {% comment %}
+        Same three-state rule as the row panel: only
+        history_shape=="aggregate" is a report-stated "over 2
+        years ago". A dated row with no readable month claims
+        nothing about recency -- see that panel's comment.
+        {% endcomment %}
+        {% if item.history_shape == "aggregate" %}
+            &middot; over 2 years ago
+        {% elif item.latest_event_month %}
+            &middot; latest {{ item.latest_event_month|date:"M Y" }}
+        {% else %}
+            &middot; date not readable
+        {% endif %}
+        {% if item.account_status %}&middot; account {{ item.account_status|lower }}{% endif %}
+        {% comment %}
+        The report's own left column, verbatim -- the audit
+        trail behind every number on the line above it.
+        {% endcomment %}
+        <span class="household-adverse-detail">{{ item.detail }}</span>
+    </div>
+    {% endfor %}
+    {% endif %}
+    {% comment %}
+    Credit factors (the bureau's reason codes) were removed 2026-08-07 at
+    Zaur's call, for households and individual clients alike -- they are not
+    something a rep uses on a call. They are still parsed and still written to
+    soft_pull_adverse_items by _persist_adverse, so restoring them is a
+    template change, not a re-pull. Nothing reads Kind.CREDIT_FACTOR now.
+    {% endcomment %}
+</section>
+{% endif %}

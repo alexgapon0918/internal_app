@@ -1,0 +1,4 @@
+<option value="">Select Type</option>
+{% for value, label in portal_type_choices %}
+<option value="{{ value }}"{% if selected_type == value %} selected{% endif %}>{{ label }}</option>
+{% endfor %}

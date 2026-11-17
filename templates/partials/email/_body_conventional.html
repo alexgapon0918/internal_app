@@ -1,0 +1,45 @@
+{% load humanize %}
+{% load mathfilters %}
+{% comment %}
+The email an FHA, Conventional, HELOC, Purchase or unset-level client gets.
+jane's copy, EXSTNGIMPL-337 comment 17177, plus her "FHA and Conventional
+would be the same" (comment 17181) -- so one body serves both variants, and
+HELOC/Purchase/NULL reach it through the Conventional fallback she set.
+
+Differs from the VA body in exactly two sentences she added: the equity line
+(which also names the program) and the credit-score line. Every figure in her
+draft appeared there as one example client's real numbers and is wired to the
+client's own file here.
+{% endcomment %}
+<p><strong>{{ email_greeting|default:"Good Evening" }} {{ user.first_name|title }},</strong></p>
+<p>
+    Thank you for your call this afternoon. I reviewed your file this morning and {% if calculated_data.display.show.totalMonthlySavingsWithTaxes %}it looks like you are on track to save <strong>over <span data-figure="monthly_savings">${{ calculated_data.display.totalMonthlySavingsWithTaxes|intcomma }}</span> per month. It will also give you</strong>{% else %}it looks like this plan can give you{% endif %} tax benefits, increases in credit score, and two months with no payments until
+    <select id="paymentDateDropdown" name="payment_date">
+        {% for option in payment_date_options %}
+            <option value="{{ option.value }}"{% if forloop.first %} selected{% endif %}>{{ option.display }}</option>
+        {% endfor %}
+    </select>!
+</p>
+<p>
+    The main question is, "What's more important, the monthly savings or becoming debt-free faster?" We can tailor this to whatever your family's needs or goals are, in both the near-term and long-term.
+</p>
+<p>Here is a quick breakdown of the benefits:</p>
+{% include "partials/email/_benefits_table.html" %}
+<p>
+    Over the past three years, home values have increased to unprecedented levels allowing you access to money that you can use to pay down and payoff all of your debts, including your mortgage, faster than on your current terms.{% if calculated_data.calculatedData.totalAvailableEquity %} Your home is carrying about <strong>${{ calculated_data.display.totalAvailableEquity|intcomma }} in equity</strong> right now, which is what gives us the room to do this on a {{ print_copy.product_name }}.{% endif %}
+</p>
+<p>
+    To recap, for our estimates, we have considered that you are paying off approximately <strong><span data-figure="plan_non_mortgage_balance">${{ calculated_data.display.planNonMortgageBalance|intcomma }}</span> in non-mortgage consumer debt</strong> that you are currently <strong>paying about <span data-figure="plan_payoff_payment">${{ calculated_data.display.planPayoffPayment|intcomma }}</span> monthly for</strong>. <u>If you have more debt or higher payments, you will likely save more.</u>
+</p>
+{% comment %}
+Only claim the revolving balances are the biggest drag when the client
+actually carries some. jane's draft was written against a client who does.
+{% endcomment %}
+{% if calculated_data.calculatedData.revolvingDebt %}
+<p>
+    Clearing the revolving balances is also what moves your score. Those accounts are the biggest single drag on your file today.
+</p>
+{% endif %}
+<p>
+    My team and I took the time to prepare a visual overview of our plan, fully detailing not only the benefits but also the math we used to calculate each part of our plan.
+</p>

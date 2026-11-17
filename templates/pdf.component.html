@@ -1,0 +1,667 @@
+{% load static %}
+{% load humanize %}
+{% load mathfilters %}
+{% load filters %}
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>PDF Document</title>
+        <link rel="stylesheet" href="{% static 'css/pdf.component.css' %}">
+        <link rel="icon" type="image/x-icon" href="{% static 'favicon8.ico' %}">
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+        <style>
+            .button-download {
+                background-color: #3A863D;
+                border: none;
+                padding: 10px 15px;
+                color: white;
+                font-size: 14px;
+                border-radius: 5px;
+                text-transform: uppercase;
+                cursor: pointer;
+                text-align: center;
+                display: inline-block;
+                transition: background-color 0.3s ease, box-shadow 0.3s ease;
+            }
+
+            .button-download:hover {
+                background-color: #45a049;
+            }
+              .hidden { display: none !important; }
+
+        </style>
+    </head>
+    <body>
+        <button id="toggle-anonymize" class="button-download" onclick="toggleAnonymize()" title="Hide or reveal the borrower’s address and the QR-code">
+          Anonymize
+        </button>
+        <button class="button-download" onclick="downloadPDF()" title="Save this comparison as a PDF file">Download PDF</button>
+        <button class="button-download" onclick="downloadJPEG()" title="Save this comparison as a PDF file">Download JPEG</button>
+        <section class="pdf-container" id="pdf-content">
+            <!-- Mast Head -->
+            <div class="container">
+                <section class="container__main">
+                    <section class="title-container">
+                        <img tabindex="0"
+                            src="{% static 'images/pdf-logo.svg' %}"
+                            alt=" GoodLoan Logo" />
+                    </section>
+                    <section class="content-container">
+                        <div tabindex="0" id="grid__1" class="content-container__element">
+                            <h2 class="label">Valid Through:</h2>
+                            <p>
+                                <span contenteditable="true" class="editable">{{ valid_through_date }}</span>
+                            </p>
+                        </div>
+                        <div tabindex="0" id="grid__2" class="content-container__element">
+                            <h2 class="label">Offer ID:</h2>
+                            <p>
+                                <span contenteditable="true" class="editable">{{ user.user_id }}</span>
+                            </p>
+                        </div>
+                        <div tabindex="0" id="grid__3" class="content-container__element">
+                            <h2 class="label">Name:</h2>
+                            <p>
+                                <span data-name contenteditable="true" class="editable"> {{ user.first_name|lower|capfirst }} {{ user.last_name|lower|capfirst }} </span>
+                            </p>
+                        </div>
+                        <div tabindex="0" id="grid__4" class="content-container__element">
+                            <h2 class="label anonymize-target">Address:</h2>
+                            <p>
+                                <span contenteditable="true" class="editable anonymize-target">{{ user.address }}, {{ user.city }}, {{ user.state }} {{ user.zip_code|format_zip }} </span>
+                            </p>
+                        </div>
+                    </section>
+                </section>
+            </div>
+            <section class="page-container">
+                <table class="offer-table" border="1">
+                    <thead>
+                        <tr class="offer-table__header">
+                            <th class="offer-table__label offer-table__label--offer">Offer Details</th>
+                            <th class="offer-table__label offer-table__label--font-size">Existing Loan</th>
+                            <th class="offer-table__label offer-table__label--font-size">Proposed Loans</th>
+                            <th class="offer-table__label offer-table__label--font-size">Comparison</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <!-- this is the debts sections of the table -->
+                            <td class="section-title" colspan="4">DEBTS</td>
+                        </tr>
+                        <tr class="content">
+                            {% comment %}
+                            The ticked accounts: the debt this loan pays off, so the
+                            comparison beside it is like for like. nonMortgageBalance
+                            counts the unticked accounts too (current state).
+                            {% endcomment %}
+                            <td class="content__title">Non-Mortgage Balance Paid Off</td>
+                            <td class="content__number">
+                                <span contenteditable="true" class="editable"> ${{ calculated_data.display.planNonMortgageBalance|intcomma }} </span>
+                            </td>
+                            <td rowspan="2" class="content__number">
+                                <span contenteditable="true" class="editable"> ${{ calculated_data.display.newLoanAmountGoodLoan|intcomma }} </span>
+                            </td>
+                            <td rowspan="2"
+                                class="content__sum content__sum--blue content__sum--red"
+                                contenteditable="true">
+                                ${{ calculated_data.display.newLoanOverPlanPayoff|intcomma }}
+                            </td>
+                            <!-- this is the sum -->
+                        </tr>
+                        <tr class="content">
+                            <td class="content__title">Current Mortgage Balance</td>
+                            <td class="content__number" contenteditable="true">
+                                ${{ calculated_data.display.totalMortgageBalance|intcomma }}
+                            </td>
+                            <td class="content__number" style="border: 0;"></td>
+                            <td style="border: 0;"></td>
+                        </tr>
+                        <tr class="content">
+                            <td class="section-title" colspan="4">RATES</td>
+                        </tr>
+                        <tr class="content">
+                            <td class="content__title">
+                                Interest Rate
+                                <br />
+                                <span class="content__title--sub">Estimated APR</span>
+                            </td>
+                            <td class="content__number" contenteditable="true">
+                                {{ calculated_data.display.mortgageCurrentRate }}%
+                                <br />
+                            </td>
+                            <td class="content__number" contenteditable="true">
+                                <span data-figure="new_rate">{{ calculated_data.display.newRateGoodLoan }}</span> %
+                                <br />
+                                <span class="content__number--sub" contenteditable="true"> <span data-figure="apr">{{ calculated_data.display.estimatedAPR }}</span> %</span>
+                            </td>
+                            <td class="content__sum content__sum--red content__sum--blue"
+                                contenteditable="true">
+                                {% with rate_difference=calculated_data.display.rateChangeFromCurrent %}
+                                    {{ rate_difference }}%
+                                {% endwith %}
+                            </td>
+                        </tr>
+                        <tr class="content">
+                            <td class="content__title">
+                                Effective Rate
+                                <br />
+                                <span class="content__title--sub">with Reinvestment of Monthly Savings</span>
+                            </td>
+                            <td class="content__number" contenteditable="true">
+                                <span data-figure="blended_rate">{{ calculated_data.display.currentBlendedRate }}</span>%
+                            </td>
+                            <td class="content__number" contenteditable="true"><span data-figure="effective_rate">{{ calculated_data.calculatedData.effectiveRateWithGoodLoan }}</span></td>
+                            <td class="content__sum content__sum--blue content__sum--red"
+                                contenteditable="true">
+                                {{ calculated_data.calculatedData.rate_difference_display }}
+                            </td>
+                        </tr>
+                        <tr class="content">
+                            <td class="section-title" colspan="4">TERMS</td>
+                        </tr>
+                        <tr class="content">
+                            <td class="content__title">Remaining Term</td>
+                            <td class="content__number" contenteditable="true">
+                                {{ calculated_data.display.years.remainingTermCurrentMortgage }} Years
+                                <br />
+                                <span class="content__number--sub" contenteditable="true">( {{ calculated_data.display.remainingTermCurrentMortgage }} Months)</span>
+                            </td>
+                            <td class="content__number" contenteditable="true">
+                                {{calculated_data.display.years.newTermWithGoodloan}} Years
+                                <br />
+                                <span class="content__number--sub" contenteditable="true">({{ calculated_data.display.newTermWithGoodloan }} Months)</span>
+                            </td>
+                            {% with month_difference=calculated_data.display.newTermChangeMonths %}{% with years=calculated_data.display.newTermChangeYears %}
+                                    <td class="content__sum content__sum--blue"
+                                        contenteditable="true">
+                                        {{ years }} Year{% if years != 1 %}s{% endif %}
+                                        
+                                        <br />
+                                        <span class="content__sum--sub" contenteditable="true">({{ month_difference }} Months)</span>
+                                    </td>
+                                {% endwith %}
+                            {% endwith %}
+                        </tr>
+                        <tr class="content">
+                            <td class="content__title">
+                                Remaining Term
+                                <br />
+                                <span class="content__title--sub">with Reinvestment of Monthly Savings</span>
+                            </td>
+                            <td class="content__number" contenteditable="true">
+                                {{ calculated_data.display.years.remainingTermCurrentMortgage }} Years
+                                <br />
+                                <span class="content__number--sub" contenteditable="true">({{ calculated_data.display.remainingTermCurrentMortgage }} Months)</span>
+                            </td>
+                            <td class="content__number" contenteditable="true">
+                                {{ calculated_data.display.years.termGoodLoanSavingsApplied }} Years
+                                <br />
+                                <span class="content__number--sub" contenteditable="true">({{ calculated_data.display.termGoodLoanSavingsApplied }} Months)</span>
+                            </td>
+                            {% with term_difference=calculated_data.display.termChangeWithGoodLoanYears %}
+                                <td class="content__sum {% if term_difference < 0 %}content__sum--blue{% else %}content__sum--red{% endif %}"
+                                    contenteditable="true">
+                                    {% if term_difference > 0 %}+{% endif %}
+                                    {{ term_difference }} Years
+                                    <br />
+                                    <span class="content__sum--sub" contenteditable="true">
+                                        (
+                                        {% if term_difference > 0 %}+{% endif %}
+                                        {{ term_difference }} Months)
+                                    </span>
+                                </td>
+                            {% endwith %}
+                        </tr>
+                        <tr class="content">
+                            <td class="section-title" colspan="4">PAYMENTS</td>
+                        </tr>
+                        <tr class="content">
+                            <td class="content__title">
+                                Total Monthly Liability
+                                <br />
+                                Payments
+                            </td>
+                            <td class="content__number" contenteditable="true">
+                                <span data-figure="current_total_payment">${{ calculated_data.display.totalMonthlyPayment|intcomma }}</span>
+                            </td>
+                            {% comment %}
+                            Both sides count every debt: today's total includes the
+                            accounts left unticked, and so does the new total
+                            (newTotalMonthlyPayment), because they are still paid
+                            after closing. Their difference is paymentReduction.
+                            {% endcomment %}
+                            <td class="content__number" contenteditable="true">
+                                <span data-figure="new_total_payment">${{ calculated_data.display.newTotalMonthlyPayment|intcomma }}</span>
+                            </td>
+                            <td class="content__sum content__sum--red content__sum--blue"
+                                contenteditable="true">
+                                {% if calculated_data.display.show.newTotalPaymentReduction %}${{ calculated_data.display.newTotalPaymentReduction|intcomma }}{% endif %}
+                            </td>
+                        </tr>
+                        <tr class="content">
+                            <td class="content__title">
+                                Amount Going Towards
+                                <br />
+                                <span class="content__title--blue">Mortgage</span>
+                            </td>
+                            {% comment %}
+                            Today's payment on first + HELOC / second (totalMortgagePayment), the
+                            same mortgage side the Debts block reads. The first mortgage alone
+                            left a HELOC payment under Consumer Debt below.
+                            {% endcomment %}
+                            <td class="content__number" contenteditable="true">
+                                ${{ calculated_data.display.totalMortgagePayment|intcomma }}
+                            </td>
+                            {% comment %}
+                            EXSTNGIMPL-377: the MORTGAGE-only payment. The row below
+                            prints the leftover as Consumer Debt, so this one must
+                            not include it -- newTotalPaymentGoodLoan is now the
+                            total of the two and would count it twice.
+                            {% endcomment %}
+                            <td class="content__number" contenteditable="true">
+                                <span data-figure="new_mortgage_payment">${{ calculated_data.display.newMortgagePaymentGoodLoan|intcomma }}</span>
+                            </td>
+                            <td class="content__sum content__sum--red content__sum--blue"
+                                contenteditable="true">
+                                {% with difference=calculated_data.display.mortgagePaymentChange %}
+                                    {% if difference > 0 %}+{% endif %}
+                                    ${{ difference|intcomma }}
+                                {% endwith %}
+                            </td>
+                        </tr>
+                        {% comment %}
+                        EXSTNGIMPL-364, Salvador: "show it on the Soft Pull sales page
+                        and in the PDF preview. Nothing client-facing." This file is the
+                        preview the rep works from.
+
+                        Gated on a non-zero premium for the same reason the soft-pull
+                        rows are: an FHA Monthly MI line reading $0.00 tells a non-FHA
+                        borrower they are on an FHA product. The figure is the grid's,
+                        which is also the one now inside the payment above, so the row
+                        and the payment cannot disagree.
+                        {% endcomment %}
+                        {% if calculated_data.calculatedData.fhaMonthlyMip %}
+                        <tr class="content">
+                            <td class="content__title">
+                                FHA Monthly MI
+                                {% if calculated_data.calculatedData.fhaMipDuration %}
+                                <br />
+                                <span class="content__title--blue">{{ calculated_data.calculatedData.fhaMipDuration }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="content__number">&mdash;</td>
+                            <td class="content__number">
+                                ${{ calculated_data.display.fhaMonthlyMip|intcomma }}
+                            </td>
+                            <td class="content__sum content__sum--red content__sum--blue"></td>
+                        </tr>
+                        {% endif %}
+                        <tr class="content">
+                            <td class="content__title">
+                                Amount Going Towards
+                                <br />
+                                <span class="content__title--blue">Consumer Debt</span>
+                            </td>
+                            <td class="content__number" contenteditable="true">
+                                ${{ calculated_data.display.consumerDebtPaymentToday|intcomma }}
+                            </td>
+                            <td class="content__number" contenteditable="true">
+                                <span data-figure="ltv_leftover_payment">${{ calculated_data.display.leftoverPayment|intcomma }}</span>
+                            </td>
+                            <td class="content__sum content__sum--red content__sum--blue"
+                                contenteditable="true">
+                                {% with payment_difference=calculated_data.display.consumerDebtPaymentToday %}
+                                    {% if payment_difference < 0 %}
+                                        +
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                    ${{ calculated_data.display.abs.consumerDebtPaymentChange|intcomma }}
+                                {% endwith %}
+                            </td>
+                        </tr>
+                        {% comment %}
+                        The accounts the rep left unticked: not paid off, so the
+                        same payment on both sides. The three rows above it and
+                        this one add up to the Total row.
+                        {% endcomment %}
+                        {% if calculated_data.calculatedData.untickedDebtPayment > 0 %}
+                        <tr class="content">
+                            <td class="content__title">
+                                Debt Not Paid Off
+                                <br />
+                                <span class="content__title--blue">(unticked)</span>
+                            </td>
+                            <td class="content__number" contenteditable="true">
+                                <span data-figure="unticked_payment">${{ calculated_data.display.untickedDebtPayment|intcomma }}</span>
+                            </td>
+                            <td class="content__number" contenteditable="true">
+                                <span data-figure="unticked_payment">${{ calculated_data.display.untickedDebtPayment|intcomma }}</span>
+                            </td>
+                            <td class="content__sum content__sum--red content__sum--blue"
+                                contenteditable="true">
+                                $0.00
+                            </td>
+                        </tr>
+                        {% endif %}
+                        {% comment %}
+                        EXSTNGIMPL-359. This row existed and was commented out,
+                        with the note "Cash included in this offer is not to add
+                        right now because 0 cash for the current loan is not
+                        user friendly". That objection was right and is what the
+                        {% if %} below answers: the row appears only when there
+                        IS cash, so no client is shown a $0 offer line.
+
+                        The figures come from build_cash_available_block, the
+                        same function that fills the Cash Available block on the
+                        soft pull page, so the rep sees on screen what the
+                        client reads here. The ticket asks for the Additional
+                        amount "and its associated /mo figure", which is why the
+                        Comparison column carries the monthly cost of taking it.
+                        {% endcomment %}
+                        {% comment %}
+                           EXSTNGIMPL-359 review: gated on a rep having actually
+                           SAVED a request, not merely on the figure being
+                           non-zero. The block falls back to scenario-2 cash and
+                           then to equity under the LTV ceiling, which is right
+                           for the portal -- it is a prefill the rep edits -- and
+                           wrong in a document the client reads: "in This Offer"
+                           over a figure nobody asked for promises money that is
+                           not in the offer. Measured before this gate, the row
+                           printed for 78 of 80 sampled clients and all 78 had no
+                           saved request, up to $226,086 with a /mo beside it.
+
+                           Was a {# #} comment, which Django's tag_re does not
+                           match across newlines -- so all ten lines of this note
+                           rendered into the client's PDF. The same mistake as
+                           EXSTNGIMPL-356's ?from= note; test_heloc_row_display's
+                           TestTemplateCommentsDoNotLeak exists to catch it, and
+                           only caught this one here because the guard lives on
+                           beanstalk while the comment arrived on main.
+                        {% endcomment %}
+                        {% if cash_available.additional_cash_is_requested and cash_available.additional_cash %}
+                        <tr class="content">
+                            <td class="content__title">Additional Cash in This Offer</td>
+                            <td class="content__number">&mdash;</td>
+                            <td class="content__number">
+                                <span contenteditable="true" class="editable">${{ cash_available.display.additional_cash|intcomma }}</span>
+                            </td>
+                            <td class="content__sum content__sum--red content__sum--blue"
+                                contenteditable="true">
+                                ${{ cash_available.display.additional_payment|intcomma }}/mo
+                            </td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+                <div class="laurel-container">
+                    <div class="laurel-container__figure">
+                        <img src="{% static 'images/laurel-new-left.svg' %}" alt="Left Laurel" />
+                        {% if calculated_data.display.show.paymentReduction %}
+                        <div class="laurel-container__figure--content">
+                            <p>Payment<br> Reduction</p>
+                            <h2>
+                                <span contenteditable="true" class="editable"> ${{ calculated_data.display.paymentReduction|intcomma }} </span>
+                            </h2>
+                        </div>
+                        {% endif %}
+                        <img src="{% static 'images/laurel-new-right.svg' %}" alt="Right Laurel" />
+                    </div>
+                    <div class="laurel-container__figure">
+                        <img src="{% static 'images/laurel-new-left.svg' %}" alt="Left Laurel" />
+                        {% if calculated_data.display.show.termReductionWithSavingsAppliedToRemainingTerm %}
+                        <div class="laurel-container__figure--content">
+                            <p>Time Saved</p>
+                            <h2>
+                                <span contenteditable="true" class="editable">
+                                    {% with term_difference=calculated_data.display.termReductionWithSavingsAppliedToRemainingTerm %}
+                                        {{ term_difference }} years
+                                    {% endwith %}
+                                </span>
+                            </h2>
+                        </div>
+                        {% endif %}
+                        <img src="{% static 'images/laurel-new-right.svg' %}" alt="Right Laurel" />
+                    </div>
+                    <div class="laurel-container__figure">
+                        <img src="{% static 'images/laurel-new-left.svg' %}" alt="Left Laurel" />
+                        <div class="laurel-container__figure--content">
+                            <p>Potential Tax Benefit</p>
+                            <h2>
+                                <span contenteditable="true" class="editable">${{ calculated_data.display.potentialTaxBenefitsStartingFirstYear|intcomma }}</span>
+                            </h2>
+                        </div>
+                        <img src="{% static 'images/laurel-new-right.svg' %}" alt="Right Laurel" />
+                    </div>
+                    <div class="laurel-container__figure">
+                        <img src="{% static 'images/laurel-new-left.svg' %}" alt="Left Laurel" />
+                        <div class="laurel-container__figure--content">
+                            <p>Cash Available</p>
+                            <h2>
+                                <span contenteditable="true" class="editable"><span data-figure="cash_available">${{ calculated_data.display.totalAvailableCashOut|intcomma }}</span></span>
+                            </h2>
+                        </div>
+                        <img src="{% static 'images/laurel-new-right.svg' %}" alt="Right Laurel" />
+                    </div>
+                    <div class="laurel-container__figure">
+                        <img src="{% static 'images/laurel-new-left.svg' %}" alt="Left Laurel" />
+                        <div class="laurel-container__figure--content">
+                            <p>Effective Rate</p>
+                            <h2>
+                                <span contenteditable="true" class="editable"><span data-figure="effective_rate">{{ calculated_data.calculatedData.effectiveRateWithGoodLoan }}</span></span>
+                            </h2>
+                        </div>
+                        <img src="{% static 'images/laurel-new-right.svg' %}" alt="Right Laurel" />
+                    </div>
+                    <div class="scan-container anonymize-target">
+                        <img src="data:image/png;base64,{{ qr_image_base64 }}"
+                             width="60"
+                             height="60"
+                             alt="QR Code" />
+                        {% comment %}
+                        EXSTNGIMPL-316: this used to branch on client_level == 3,
+                        which withheld the login from every FHA client including
+                        the ones who had a working Cognito account. The condition
+                        now matches the portal's: it asks whether the account
+                        exists, not what the client is being sold. Where it does
+                        not, fall back to the plain site link rather than printing
+                        the bare-name guess generate_credentials returns
+                        (EXSTNGIMPL-201) — a login that fails at the door is worse
+                        for the client than no login at all.
+                        {% endcomment %}
+                        {% if has_cognito_account %}
+                            <div class="login-container">
+                                <div class="login-description">
+                                    <p>
+                                        Log in at <strong><a href="https://www.goodloan.ai"
+   target="_blank"
+   rel="noopener noreferrer">www.goodloan.ai</a></strong>:
+                                    </p>
+                                </div>
+                                <div class="login-details">
+                                    <p>
+                                        Username: <strong>{{ username_database }}</strong>
+                                    </p>
+                                    <p>
+                                        {% include "partials/_dashboard_login_hint.html" %}
+                                    </p>
+                                </div>
+                            </div>
+                        {% else %}
+                            <p style="font-weight:bold; margin-top: 1rem;">
+                                Check out our website:
+                                <a href="https://www.goodloan.ai"
+                                   target="_blank"
+                                   rel="noopener noreferrer">www.goodloan.ai</a>
+                            </p>
+                        {% endif %}
+                    </div>
+                </div>
+                <!-- phrase with stars -->
+                <div class="phrase-container">
+                    <img src="{% static 'images/star.svg' %}"
+                         alt="gradient star"
+                         class="phrase-container__star" />
+                    <h2 class="phrase-container__title">Pay off debt quicker with GoodLoan.ai</h2>
+                    <img src="{% static 'images/star.svg' %}"
+                         alt="gradient star"
+                         class="phrase-container__star" />
+                </div>
+                <!-- Home Equity  -->
+                <table class="offer-table offer-table--no-margin">
+                    <colgroup>
+                        <col style="width: 38.5%;">
+                        <col style="width: 19%;">
+                        <col style="width: 23.5%;">
+                        <col style="width: 26.5%;">
+                    </colgroup>
+                    <tbody>
+                        <tr class="content">
+                            <td class="content__title content__title--width">Home Equity Created Monthly</td>
+                            <td class="content__number--bold" contenteditable="true">
+                                ${{ calculated_data.display.monthlyHomeEquityCurrently|intcomma }}
+                            </td>
+                            <td class="content__number--bold" contenteditable="true">
+                                ${{ calculated_data.display.monthlyHomeEquityGoodloanWithSavings|intcomma }}
+                            </td>
+                            <td class="content__sum content__sum--red content__sum--blue"
+                                contenteditable="true">
+                                {% if calculated_data.display.show.monthlyHomeEquityIncrease %}+${{ calculated_data.display.monthlyHomeEquityIncrease|intcomma }}{% endif %}
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                {% comment %}EXSTNGIMPL-354 removed a commented-out CTA block here
+                that carried the old username and credential merge tokens. It had
+                not rendered in a long time, but the ticket asks that no such
+                token survive anywhere in the mail or email path -- including in
+                a comment, where a grep-based audit still finds it and someone
+                can still uncomment it. The live CTA above already prints the
+                username and the phone-number instruction.{% endcomment %}
+            </section>
+            <footer id="pdf-footer">
+                <i class="footer__phrase" contenteditable="true">
+                    The information provided on this page is for educational purposes only
+                    and does not constitute financial, legal, or tax advice. All examples and
+                    scenarios used are hypothetical and for illustrative purposes only. Actual
+                    results may vary depending on individual circumstances. Mortgage
+                    refinancing is subject to credit approval and applicable terms and
+                    conditions. Interest rates and terms are subject to change without notice.
+                </i>
+                <img src="{% static 'images/logo__inverted.svg' %}"
+                     alt="GoodLoan Logo"
+                     class="footer__logo" />
+            </footer>
+        </section>
+        <script>
+            let isAnonymized = false;
+
+              function toggleAnonymize() {
+                document.querySelectorAll('.anonymize-target')
+                        .forEach(el => el.classList.toggle('hidden'));
+                isAnonymized = !isAnonymized;
+
+                // change the button label so the user knows the current state
+                document.getElementById('toggle-anonymize').textContent =
+                  isAnonymized ? 'Show Personal Info' : 'Anonymize';
+              }
+
+            function downloadPDF() {
+                const filename = "{{ pdf_download_filename|escapejs }}";
+
+                const mainContent = document.getElementById('pdf-content');
+                const footer = document.getElementById('pdf-footer');
+
+                if (!mainContent || !footer) {
+                    console.error("PDF content or footer element not found");
+                    return;
+                }
+
+    // Create a new container for both main content and footer
+                const container = document.createElement('div');
+                container.appendChild(mainContent.cloneNode(true));
+
+                const opt = {
+                    margin: [0, 0, 0, 0],
+                    filename: filename,
+                    image: { type: 'jpeg', quality: 1 },
+                    html2canvas: {
+                        scale: 5,
+                        logging: true,
+                        dpi: 300,
+                        letterRendering: true,
+                        useCORS: true
+                    },
+                    jsPDF: {
+                        unit: 'mm',
+                        format: 'a4',
+                        orientation: 'portrait'
+                    },
+                    pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+                };
+
+                html2pdf().set(opt).from(container).save().catch(err => console.error('Error generating PDF:', err));
+            }
+
+            function downloadJPEG() {
+                const mainContent = document.getElementById('pdf-content');
+                const downloadButton = document.querySelector('button[onclick="downloadJPEG()"]');
+                
+
+                // Check if html2canvas is available
+                if (typeof html2canvas === 'undefined') {
+                    // Load html2canvas if not already loaded
+                    const script = document.createElement('script');
+                    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+                    script.onload = function() {
+                        captureAndDownload();
+                    };
+                    script.onerror = function() {
+                        alert('Failed to load html2canvas library');
+                    };
+                    document.head.appendChild(script);
+                } else {
+                    captureAndDownload();
+                }
+
+                function captureAndDownload() {
+                    const nameElement = document.querySelector("[data-name]");
+                    let filename = "Financial Details.jpg";
+                    if (nameElement) {
+                        filename = `${nameElement.textContent.trim()} Sales Loan Comparison.jpg`;
+                    }
+
+                    html2canvas(mainContent, {
+                        scale: 2, // Higher quality
+                        useCORS: true,
+                        allowTaint: true,
+                        backgroundColor: '#ffffff',
+                        width: mainContent.offsetWidth,
+                        height: mainContent.offsetHeight
+                    }).then(canvas => {
+                        // Convert canvas to blob
+                        canvas.toBlob(function(blob) {
+                            const url = window.URL.createObjectURL(blob);
+                            const a = document.createElement('a');
+                            a.style.display = 'none';
+                            a.href = url;
+                            a.download = filename;
+                            document.body.appendChild(a);
+                            a.click();
+                            window.URL.revokeObjectURL(url);
+                            document.body.removeChild(a);
+                        }, 'image/jpeg', 0.9); // 90% quality
+                    }).catch(error => {
+                        alert('Failed to generate JPEG: ' + error);
+                        if (downloadButton) {
+                            downloadButton.style.display = 'block';
+                        }
+                    });
+                }
+            }
+        </script>
+    </body>
+</html>

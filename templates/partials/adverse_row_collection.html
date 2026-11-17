@@ -1,0 +1,31 @@
+{% load filters %}{% load humanize %}
+{% comment %}
+The charge-off line for ONE collection attached to ONE account row. Expects
+`item`.
+
+Content only, and one item at a time -- same contract as
+adverse_row_item.html, and for the same reason: the household page and the
+soft-pull page own different wrappers, and the FACTS must not differ between
+them.
+
+WHY THIS EXISTS AT ALL. Once an attached collection is filtered out of the
+person-level block (so one account is not printed twice), the block is no
+longer a place it can appear -- and the household page's badge says only
+WHICH account it is, while the soft-pull page has no badge column whatsoever.
+Without this partial an attached charge-off would render nowhere on the
+soft-pull page and would lose its remark, balance and age on the household
+page. Filtering the block and not adding this is how a $6,921 charge-off
+becomes invisible.
+
+Vendor-stated facts only, and the same fields the person-level block prints,
+so a rep reading one page and a rep reading the other quote the same numbers.
+{% endcomment %}
+<span class="household-adverse-flag">Collection / charge-off</span>
+{% if item.remark %}&middot; {{ item.remark }}{% endif %}
+{% if item.opened_year %}&middot; opened {{ item.opened_year }}{% endif %}
+{% if item.account_status %}&middot; account {{ item.account_status|lower }}{% endif %}
+{% comment %}
+`is not None`, not truthiness. A charge-off the report states as $0 is a
+stated balance; suppressing it would make a reported figure look unreported.
+{% endcomment %}
+{% if item.balance_amount is not None %}&middot; ${{ item.balance_amount|whole|intcomma }}{% endif %}

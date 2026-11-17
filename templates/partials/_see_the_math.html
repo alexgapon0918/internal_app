@@ -1,0 +1,6 @@
+{% comment %}
+The Dev group's "See the math" toggle (sales_app/show_the_math.py): the figure
+worked out live, one step per line, then checked against the engine. Spans and
+a button only, so it is valid inside the <p> and <td> that hold each figure;
+the click handler is in user_detail.html.
+{% endcomment %}{% if math %}<span class="see-math"><button type="button" class="see-math-toggle see-math-{{ math.check }}" aria-expanded="false">See the math{% if math.check == "mismatch" %} ✗{% endif %}</button><span class="see-math-body" hidden>{% for line in math.lines %}<code class="see-math-line{% if line.note %} see-math-note{% endif %}">{{ line.text }}</code>{% endfor %}<span class="see-math-check see-math-{{ math.check }}">{% if math.check == "match" %}✓ matches the engine ({{ math.result }}){% elif math.check == "input" %}Input, not calculated: {{ math.result }}{% elif math.check == "mismatch" %}✗ the engine shows {{ math.result }}{% else %}✗ could not finish; the engine shows {{ math.result }}{% endif %}</span><span class="see-math-source">{{ math.source }}</span></span></span>{% endif %}

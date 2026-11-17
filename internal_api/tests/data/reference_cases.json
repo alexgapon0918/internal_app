@@ -1,0 +1,54 @@
+{
+  "_about": "Shared money-math reference cases for every GoodLoan engine copy (internal_sales_app, lambdas dashboard, calculations pipeline, webapp, backend). Expected values are computed independently (exact amortization at 50-digit Decimal; Reg Z appendix J actuarial APR), never by the code under test. Source: DUE_DILIGENCE_REPORT.md section 4.5, updated 2026-10-19 with Salvador's rulings (memory calc-product-rulings). Each runner loads this file and fails on any case outside its tolerance.",
+  "_rulings_applied": [
+    "VA funding fee is waived for the APR scenario: the audit's VA APR case (7.465%, fee counted) is replaced by fee-waived cases.",
+    "FHA upfront MIP is a prepaid finance charge; monthly MIP runs for its HUD duration.",
+    "Card interest assumes balances and habits stay the same: the 36-month-average x 360 figure is the intended output, not the 264-month payoff figure.",
+    "IRRRL savings assume the borrower uses the skipped payments to pay off remaining debt: case pending the ISA-07 validation.",
+    "Conforming baseline is dated (806,500 for 2025, 832,750 for 2026)."
+  ],
+  "cases": [
+    {"fn": "pmt", "in": {"loan": 300000, "rate": 0.0675, "months": 360}, "expect": 1945.79, "tol": 0.01},
+    {"fn": "pmt", "in": {"loan": 100000, "rate": 0.05, "months": 360}, "expect": 536.82, "tol": 0.01},
+    {"fn": "pmt", "in": {"loan": 36000, "rate": 0.0, "months": 360}, "expect": 100.00, "tol": 0.01, "note": "D13: positive at 0%"},
+    {"fn": "pmt", "in": {"loan": 300000, "rate": 0.0, "months": 360}, "expect": 833.33, "tol": 0.01, "note": "D13"},
+    {"fn": "pmt", "in": {"loan": 400000, "rate": 0.0625, "months": 360}, "expect": 2462.87, "tol": 0.01},
+
+    {"fn": "extra_payment_payoff", "in": {"loan": 100000, "rate": 0.05, "months": 360, "extra": 200}, "expect": {"months": 201, "interest": 47708.25}, "tol": 0.01, "note": "D1"},
+    {"fn": "extra_payment_payoff", "in": {"loan": 400000, "rate": 0.0675, "months": 360, "extra": 500}, "expect": {"months": 232, "interest": 316459.24}, "tol": 0.01, "note": "D1"},
+    {"fn": "extra_payment_payoff", "in": {"loan": 400000, "rate": 0.0675, "months": 360, "extra": 0}, "expect": {"months": 360, "interest": 533981.26}, "tol": 0.01},
+    {"fn": "extra_payment_payoff", "in": {"loan": 350000, "rate": 0.0599, "months": 360, "extra": 539.37}, "expect": {"months": 219, "interest": 225543.67}, "tol": 0.01},
+    {"fn": "extra_payment_payoff", "in": {"loan": 350000, "rate": 0.0599, "months": 360, "extra": 239.37}, "expect": {"months": 277, "interest": 296587.97}, "tol": 0.01},
+    {"fn": "extra_payment_payoff", "in": {"loan": 250000, "rate": 0.07, "months": 360, "extra": 0}, "expect": {"months": 360, "interest": 348772.25}, "tol": 0.01},
+
+    {"fn": "apr", "in": {"loan": 100000, "rate": 0.06, "months": 360, "prepaid_finance_charge": 4000}, "expect": 0.06385, "tol": 0.00001},
+    {"fn": "apr", "in": {"loan": 400000, "rate": 0.07, "months": 360, "prepaid_finance_charge": 10000}, "expect": 0.07253, "tol": 0.00001},
+    {"fn": "apr", "in": {"loan": 300000, "rate": 0.0725, "months": 360, "prepaid_finance_charge_rate": 0.04}, "expect": 0.0766577, "tol": 0.000001, "note": "app basis: 4% of the base loan"},
+    {"fn": "apr_quote", "in": {"product": "va", "base_loan": 400000, "va_funding_fee": 8600, "rate": 0.0675, "months": 360}, "expect": 0.0715320, "tol": 0.000001, "note": "D3 ruling: fee waived; same as the base loan alone"},
+    {"fn": "apr_quote", "in": {"product": "fha", "base_loan": 300000, "ufmip": 5250, "monthly_mip": 137.50, "mip_duration": "life of loan", "rate": 0.065, "months": 360}, "expect": 0.0776819, "tol": 0.000001, "note": "D3 ruling: MIP counts"},
+    {"fn": "apr_quote", "in": {"product": "fha", "base_loan": 300000, "ufmip": 5250, "monthly_mip": 137.50, "mip_duration": "11 years", "rate": 0.065, "months": 360}, "expect": 0.0750980, "tol": 0.000001, "note": "D3: MIP stops after 132 payments"},
+    {"fn": "apr_quote", "in": {"product": "any", "base_loan": 0, "rate": 0.0725, "months": 360}, "expect": null, "note": "nothing financed: no APR, never 600%"},
+
+    {"fn": "remaining_interest", "in": {"balance": 282551.34, "rate": 0.04, "payment": 1527.73, "months": 288}, "expect": 157434.60, "tol": 0.01},
+    {"fn": "card_interest_30_years", "in": {"balance": 10000, "rate": 0.22, "min_pct": 0.03, "min_payment": 25}, "expect": 54147.28, "tol": 0.01, "note": "D7 ruling: balances and habits stay the same; 36-month average x 360"},
+
+    {"fn": "conforming_limit", "in": {"as_of": "2025-12-31"}, "expect": 806500},
+    {"fn": "conforming_limit", "in": {"as_of": "2026-01-01"}, "expect": 832750},
+    {"fn": "conforming_limit", "in": {"as_of": "2026-10-19", "state": "HI"}, "expect": 1249125},
+    {"fn": "high_balance_adjustment", "in": {"base_loan": 820000, "as_of": "2026-10-19"}, "expect": 0.0, "note": "D11"},
+    {"fn": "high_balance_adjustment", "in": {"base_loan": 850000, "as_of": "2026-10-19"}, "expect": 0.0025, "note": "D11"},
+
+    {"fn": "va_funding_fee", "in": {"base_loan": 312000, "purpose": "cash_out", "use": "subsequent"}, "expect": 10296.00, "tol": 0.005},
+    {"fn": "va_funding_fee", "in": {"base_loan": 312000, "purpose": "cash_out", "use": "first"}, "expect": 6708.00, "tol": 0.005},
+    {"fn": "va_funding_fee", "in": {"base_loan": 256250, "purpose": "irrrl"}, "expect": 1281.25, "tol": 0.005},
+    {"fn": "va_funding_fee", "in": {"base_loan": 1001, "purpose": "irrrl"}, "expect": 5.01, "tol": 0.0, "note": "Decimal ROUND_HALF_UP (approved)"},
+    {"fn": "fha_premiums", "in": {"base_loan": 395200, "ltv": 0.988, "months": 360}, "expect": {"ufmip": 6916.00, "annual_mip_rate": 0.0055, "monthly_mip": 181.13}, "tol": 0.005},
+    {"fn": "fha_cash_out_cap", "in": {"debt": 380000, "home_value": 400000}, "expect": {"max_base_loan": 320000}},
+    {"fn": "underwater_irrrl", "in": {"balance": 300000, "home_value": 290000}, "expect": {"base_loan": 307500, "va_funding_fee": 1537.50}},
+    {"fn": "remaining_term", "in": {"loan_date": "1995-06", "term": 360}, "expect": 0},
+    {"fn": "remaining_term", "in": {"loan_date": "1995-06", "term": 480}, "expect": 104},
+    {"fn": "unknown_inputs", "in": {"level": 6, "debt": 330000, "home_value": null, "fico": null}, "expect": {"new_loan": "Unavailable", "fico": "unknown, not priced as 0"}},
+    {"fn": "pipeline_tax_fallback", "in": {"state": "NJ", "home_value": 500000, "mortgage_balance": 150000}, "expect": {"basis": "home value, or NULL plus a flag; never the mortgage balance"}},
+    {"fn": "years_sooner", "in": {"months_a": 270, "months_b": 137}, "expect": 11}
+  ]
+}

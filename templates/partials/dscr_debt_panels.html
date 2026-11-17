@@ -1,0 +1,71 @@
+{% comment %}
+EXSTNGIMPL-299: "What's Costing You Every Month" -- personal and business debt
+side by side, each itemized, with a combined Balances Total underneath.
+
+The split is the point of the ticket. Business debt is entered by hand and is
+kept OUT of calculate_soft_pull_totals, so it never reaches the consumer
+aggregates that price every other product. Zaur's constraint on the calc work
+was "so nothing changes for levels 1/2/3/4/6/7", and this is where that holds.
+{% endcomment %}
+{% load humanize %}
+{% load filters %}
+
+<div id="dscrDebtPanels">
+    {% include "partials/dscr_debt_panel.html" with bucket=dscr.debts.personal panel_title="Personal Debts" panel_key="personal" panel_ownership="personal" %}
+    {% include "partials/dscr_debt_panel.html" with bucket=dscr.debts.business panel_title="Business Debts" panel_key="business" panel_ownership="business" %}
+
+    <div class="card mb-3">
+        <div class="card-body no-hover">
+            <table class="table table-sm mb-0">
+                <tbody>
+                    <tr class="font-weight-bold">
+                        <td>Balances Total</td>
+                        <td class="text-right">
+                            {% if dscr.debts.total_balance is not None %}
+                                {{ dscr.debts.total_balance|money }}
+                            {% else %}&mdash;{% endif %}
+                        </td>
+                        <td class="text-right">
+                            {% if dscr.debts.total_payment is not None %}
+                                {{ dscr.debts.total_payment|money }}<small>/mo</small>
+                            {% else %}&mdash;{% endif %}
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {% if dscr.debts.excluded %}
+    {% comment %}
+    Rows the rep excluded on the soft-pull page. Shown, not hidden: they are
+    still the client's debt, and a figure that vanished with no trace is how a
+    rep ends up re-adding a debt they deliberately took out.
+    {% endcomment %}
+    <div class="card mb-3">
+        <div class="card-body no-hover">
+            <h6 class="text-muted">Excluded from totals ({{ dscr.debts.excluded|length }})</h6>
+            <table class="table table-sm mb-0">
+                <tbody>
+                    {% for row in dscr.debts.excluded %}
+                    <tr class="text-muted">
+                        <td>{{ row.get_category_display }}</td>
+                        <td>{{ row.lender|default_if_none:"" }}</td>
+                        <td class="text-right">
+                            {% if row.balance_amount is not None %}
+                                {{ row.balance_amount|money }}
+                            {% else %}&mdash;{% endif %}
+                        </td>
+                        <td class="text-right">
+                            {% if row.payment_amount is not None %}
+                                {{ row.payment_amount|money }}/mo
+                            {% else %}&mdash;{% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+</div>

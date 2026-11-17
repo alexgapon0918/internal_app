@@ -1,0 +1,5 @@
+{% comment %}
+An unticked debt is left over and counted in the DTI (2026-10-21). The rep can
+switch it to Omitted: out of the DTI and every total (2026-10-22). Hidden on a
+ticked (paid-off) row by CSS. Expects `entry`.
+{% endcomment %}<button type="button" class="soft-pull-dti-pill{% if entry.omitted %} is-omitted{% endif %}" data-dti-pill title="Not paid off. Click to switch between counted in the DTI and omitted.">{% if entry.omitted %}Omitted{% else %}In DTI{% endif %}</button>

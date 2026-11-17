@@ -1,0 +1,82 @@
+{% comment %}
+EXSTNGIMPL-299: the hero. Headline figures from dscr_projection.
+
+  Cash out available   the max-cash sizing, before any debt is paid. Net of
+                       closing costs (dscr_pricing, 2026-10-21), and it says
+                       how much: Zaur (2026-10-08) wants the caveat visible.
+  Cash flow change     the cash-flow sizing: what the client keeps each month
+                       once the debt is cleared, against today.
+  Buying power         the purchase volume the max-cash surplus supports at
+                       15% down (Salvador's purchase minimum). NOT the
+                       design's equity-based "~$3M of DSCR financing": that is
+                       the financing capacity in the Ten More Doors tab. Zaur
+                       kept this one and asked for the label that says what
+                       it is.
+  Held in your entity  the design's "PRIVATE" card, shown ONLY when a door is
+                       held by an entity (projection.entity_held). Many DSCR
+                       clients hold doors in their own name, and DSCR lenders
+                       pull personal credit, so it is not true for everyone.
+                       No trusted ownership field exists yet, so it is hidden
+                       for now. Generic wording: no entity name is stored for
+                       DSCR clients.
+
+Absent figures say why, as everywhere on this page. A projection that cannot be
+sized renders its reason, never a row of zeros.
+{% endcomment %}
+{% load humanize %}
+{% load filters %}
+
+{% with p=dscr.projection %}
+{% if p %}
+<div class="card mb-3 dscr-hero" id="dscrHeroCard">
+    <div class="card-body no-hover">
+        {% if not p.available %}
+            <div class="dscr-band-label">Your portfolio, unlocked</div>
+            <p class="mb-0 mt-1"><span class="dscr-absent">Not projected.</span> {{ p.unavailable_reason }}</p>
+        {% else %}
+        <div class="row">
+            <div class="{% if p.entity_held %}col-md-3{% else %}col-md-4{% endif %} dscr-band-cell">
+                <div class="dscr-band-label">Cash out available</div>
+                <div class="dscr-band-value">{{ p.max_cash.cash_available|money }}</div>
+                <div class="dscr-band-note">
+                    from {{ p.door_count }} door{{ p.door_count|pluralize }} at {% widthratio p.ltv_cap 1 100 %}% LTV, after {{ p.max_cash.closing_costs|money }} closing costs
+                </div>
+            </div>
+            <div class="{% if p.entity_held %}col-md-3{% else %}col-md-4{% endif %} dscr-band-cell">
+                <div class="dscr-band-label">Monthly cash flow</div>
+                {% if p.cash_flow.cash_flow_change is not None %}
+                    <div class="dscr-band-value {% if p.cash_flow.cash_flow_change < 0 %}dscr-negative{% endif %}">
+                        {{ p.cash_flow.cash_flow_change|signed_money }}<small>/mo</small>
+                    </div>
+                    <div class="dscr-band-note">
+                        {{ p.current.cash_flow|money }} today &rarr; {{ p.cash_flow.cash_flow|money }} with the debt cleared
+                    </div>
+                {% else %}
+                    <div class="dscr-band-value"><span class="dscr-absent">Not computed</span></div>
+                    <div class="dscr-band-note">No rent recorded on the doors.</div>
+                {% endif %}
+            </div>
+            <div class="{% if p.entity_held %}col-md-3{% else %}col-md-4{% endif %} dscr-band-cell">
+                <div class="dscr-band-label">Buying power</div>
+                {% if p.expansion %}
+                    <div class="dscr-band-value">{{ p.expansion.buying_power|money }}</div>
+                    <div class="dscr-band-note">
+                        the purchase volume your cash supports: {{ p.max_cash.cash_at_closing|money }} at closing, at {% widthratio p.expansion.down_payment_rate 1 100 %}% down
+                    </div>
+                {% else %}
+                    <div class="dscr-band-value"><span class="dscr-absent">&mdash;</span></div>
+                {% endif %}
+            </div>
+            {% if p.entity_held %}
+            <div class="col-md-3 dscr-band-cell" id="dscrEntityCell">
+                <div class="dscr-band-label">Held in your entity</div>
+                <div class="dscr-band-value">Private</div>
+                <div class="dscr-band-note">Financing is in the entity's name.</div>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+{% endwith %}

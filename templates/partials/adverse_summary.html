@@ -1,0 +1,77 @@
+{% load filters %}
+{% comment %}
+The adverse-credit counts and the could-not-read warning for ONE person.
+
+Shared by household.html (once per member card) and soft_pull.html (once for
+the client). Expects `adverse` -- the dict _adverse_context_for returns. On
+the household page the member context IS that dict plus the member's own keys,
+so it is passed straight in.
+
+Every honesty rule the feature exists for lives in here. Do not inline a copy
+of this block: two copies is how one page starts telling a rep something the
+other page does not.
+{% endcomment %}
+{% comment %}
+Two counts, deliberately not summed. A late payment on a
+live account and an account charged off years ago are
+different facts for a rep. Each report row is one
+account, so these are straight counts -- repeated
+lenders stay separate.
+{% endcomment %}
+{% if adverse.late_pay_count or adverse.collection_count %}
+<div class="household-adverse-summary">
+    {% if adverse.late_pay_count %}
+        <span class="household-adverse-flag">
+            <span class="household-icon household-icon--alert" aria-hidden="true"></span>
+            {{ adverse.late_pay_count }} Account{{ adverse.late_pay_count|pluralize }} With Adverse Payment History
+        </span>
+    {% endif %}
+    {% if adverse.collection_count %}
+        <span class="household-adverse-flag">
+            <span class="household-icon household-icon--alert" aria-hidden="true"></span>
+            {{ adverse.collection_count }} Collections / Charge-Offs
+        </span>
+    {% endif %}
+    {% if adverse.summary %}
+        {% comment %}
+        default_if_none, NOT default. `default:"0"` fires
+        on None as well as 0, so a count the report never
+        stated would print as a confirmed zero. None here
+        means "not reported"; 0 means "reported as none".
+        Those are different claims and only one of them
+        is ours to make.
+        {% endcomment %}
+        <div class="household-adverse-detail">
+            Late pays: {{ adverse.summary.late_pay_2yr|default_if_none:"&mdash;" }} in last 2 years,
+            {{ adverse.summary.late_pay_2yr_plus|default_if_none:"&mdash;" }} older &middot;
+            Collections: {{ adverse.summary.collections_open|default_if_none:"&mdash;" }} open,
+            {{ adverse.summary.collections_closed|default_if_none:"&mdash;" }} closed
+        </div>
+    {% endif %}
+</div>
+{% endif %}
+{% comment %}
+A section whose parser threw has NO trustworthy data.
+Rendering nothing there reads as "this person is clean"
+-- the same false claim as printing a zero. Say so
+instead. Outside the counts block on purpose: it must
+show even when every count is absent, which is exactly
+the case it exists for.
+{% endcomment %}
+{% if adverse.summary.parse_failed_sections %}
+<div class="household-adverse-unread">
+    {% comment %}
+    Named in English, not in the stored column values.
+    A rep reads this line to a customer mid-call, and
+    "late_pays" is a database value. An unrecognised
+    key falls through to itself -- see
+    report_section_names -- because a section we
+    cannot name is still one we could not read.
+    {% endcomment %}
+    <span class="household-icon household-icon--alert" aria-hidden="true"></span>
+    Could not read part of this credit report
+    ({{ adverse.summary.parse_failed_sections|report_section_names }}).
+    A blank or zero above is not a confirmed zero, and
+    anything shown is from an earlier pull.
+</div>
+{% endif %}

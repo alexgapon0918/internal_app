@@ -1,0 +1,4488 @@
+{
+ "lender": "HomeXpress Mortgage",
+ "channel": "wholesale",
+ "source_file": "HomeXpress_Rate_Sheets_10.14.2026.pdf",
+ "source_pages": "4 (InvestorX Wholesale: Base Price, LLPAs FICO/LTV, LLPAs, Loan To Value Non-Owner Occupied)",
+ "effective": "2026-10-13T07:00:00-07:00",
+ "lock_days": 30,
+ "fico_floor": 620,
+ "price_convention_note": "The sheet quotes price (100.000 = par, higher = more credit); copied as printed. LLPAs are price changes, parentheses = negative, copied with the same sign. LTV columns 50%..80% are read as <=50, 50.01-55, ..., 75.01-80. An NA cell, and an LTV above the Non-Owner Occupied cash-out maximum for the FICO tier and loan size, is a null adjustment (not eligible on this sheet).",
+ "products": {
+  "dscr_30": [
+   [
+    "7.125",
+    "97.813"
+   ],
+   [
+    "7.250",
+    "98.313"
+   ],
+   [
+    "7.375",
+    "98.738"
+   ],
+   [
+    "7.500",
+    "99.163"
+   ],
+   [
+    "7.625",
+    "99.538"
+   ],
+   [
+    "7.750",
+    "99.913"
+   ],
+   [
+    "7.875",
+    "100.163"
+   ],
+   [
+    "7.990",
+    "100.413"
+   ],
+   [
+    "8.125",
+    "100.663"
+   ],
+   [
+    "8.250",
+    "100.913"
+   ],
+   [
+    "8.375",
+    "101.163"
+   ],
+   [
+    "8.500",
+    "101.413"
+   ],
+   [
+    "8.625",
+    "101.538"
+   ],
+   [
+    "8.750",
+    "101.663"
+   ],
+   [
+    "8.875",
+    "101.788"
+   ],
+   [
+    "8.990",
+    "101.913"
+   ],
+   [
+    "9.125",
+    "102.038"
+   ],
+   [
+    "9.250",
+    "102.163"
+   ],
+   [
+    "9.375",
+    "102.288"
+   ],
+   [
+    "9.500",
+    "102.413"
+   ],
+   [
+    "9.625",
+    "102.538"
+   ],
+   [
+    "9.750",
+    "102.663"
+   ],
+   [
+    "9.875",
+    "102.788"
+   ],
+   [
+    "9.990",
+    "102.913"
+   ]
+  ]
+ },
+ "adjustments": [
+  {
+   "name": "FICO 760+, LTV <=50",
+   "value": "2.250",
+   "when": {
+    "ltv": [
+     null,
+     50
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "fico": [
+     760,
+     null
+    ]
+   }
+  },
+  {
+   "name": "FICO 760+, LTV 50.01-55",
+   "value": "2.250",
+   "when": {
+    "ltv": [
+     50.01,
+     55
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "fico": [
+     760,
+     null
+    ]
+   }
+  },
+  {
+   "name": "FICO 760+, LTV 55.01-60",
+   "value": "2.125",
+   "when": {
+    "ltv": [
+     55.01,
+     60
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "fico": [
+     760,
+     null
+    ]
+   }
+  },
+  {
+   "name": "FICO 760+, LTV 60.01-65",
+   "value": "2.000",
+   "when": {
+    "ltv": [
+     60.01,
+     65
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "fico": [
+     760,
+     null
+    ]
+   }
+  },
+  {
+   "name": "FICO 760+, LTV 65.01-70",
+   "value": "1.750",
+   "when": {
+    "ltv": [
+     65.01,
+     70
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "fico": [
+     760,
+     null
+    ]
+   }
+  },
+  {
+   "name": "FICO 760+, LTV 70.01-75",
+   "value": "1.500",
+   "when": {
+    "ltv": [
+     70.01,
+     75
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "fico": [
+     760,
+     null
+    ]
+   }
+  },
+  {
+   "name": "FICO 760+, LTV 75.01-80",
+   "value": "1.000",
+   "when": {
+    "ltv": [
+     75.01,
+     80
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "fico": [
+     760,
+     null
+    ]
+   }
+  },
+  {
+   "name": "FICO 740-759, LTV <=50",
+   "value": "2.125",
+   "when": {
+    "ltv": [
+     null,
+     50
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "fico": [
+     740,
+     759
+    ]
+   }
+  },
+  {
+   "name": "FICO 740-759, LTV 50.01-55",
+   "value": "2.125",
+   "when": {
+    "ltv": [
+     50.01,
+     55
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "fico": [
+     740,
+     759
+    ]
+   }
+  },
+  {
+   "name": "FICO 740-759, LTV 55.01-60",
+   "value": "2.000",
+   "when": {
+    "ltv": [
+     55.01,
+     60
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "fico": [
+     740,
+     759
+    ]
+   }
+  },
+  {
+   "name": "FICO 740-759, LTV 60.01-65",
+   "value": "1.875",
+   "when": {
+    "ltv": [
+     60.01,
+     65
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "fico": [
+     740,
+     759
+    ]
+   }
+  },
+  {
+   "name": "FICO 740-759, LTV 65.01-70",
+   "value": "1.625",
+   "when": {
+    "ltv": [
+     65.01,
+     70
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "fico": [
+     740,
+     759
+    ]
+   }
+  },
+  {
+   "name": "FICO 740-759, LTV 70.01-75",
+   "value": "1.375",
+   "when": {
+    "ltv": [
+     70.01,
+     75
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "fico": [
+     740,
+     759
+    ]
+   }
+  },
+  {
+   "name": "FICO 740-759, LTV 75.01-80",
+   "value": "0.750",
+   "when": {
+    "ltv": [
+     75.01,
+     80
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "fico": [
+     740,
+     759
+    ]
+   }
+  },
+  {
+   "name": "FICO 720-739, LTV <=50",
+   "value": "2.125",
+   "when": {
+    "ltv": [
+     null,
+     50
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "fico": [
+     720,
+     739
+    ]
+   }
+  },
+  {
+   "name": "FICO 720-739, LTV 50.01-55",
+   "value": "2.000",
+   "when": {
+    "ltv": [
+     50.01,
+     55
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "fico": [
+     720,
+     739
+    ]
+   }
+  },
+  {
+   "name": "FICO 720-739, LTV 55.01-60",
+   "value": "1.875",
+   "when": {
+    "ltv": [
+     55.01,
+     60
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "fico": [
+     720,
+     739
+    ]
+   }
+  },
+  {
+   "name": "FICO 720-739, LTV 60.01-65",
+   "value": "1.750",
+   "when": {
+    "ltv": [
+     60.01,
+     65
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "fico": [
+     720,
+     739
+    ]
+   }
+  },
+  {
+   "name": "FICO 720-739, LTV 65.01-70",
+   "value": "1.500",
+   "when": {
+    "ltv": [
+     65.01,
+     70
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "fico": [
+     720,
+     739
+    ]
+   }
+  },
+  {
+   "name": "FICO 720-739, LTV 70.01-75",
+   "value": "1.250",
+   "when": {
+    "ltv": [
+     70.01,
+     75
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "fico": [
+     720,
+     739
+    ]
+   }
+  },
+  {
+   "name": "FICO 720-739, LTV 75.01-80",
+   "value": "0.375",
+   "when": {
+    "ltv": [
+     75.01,
+     80
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "fico": [
+     720,
+     739
+    ]
+   }
+  },
+  {
+   "name": "FICO 700-719, LTV <=50",
+   "value": "2.000",
+   "when": {
+    "ltv": [
+     null,
+     50
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "fico": [
+     700,
+     719
+    ]
+   }
+  },
+  {
+   "name": "FICO 700-719, LTV 50.01-55",
+   "value": "1.875",
+   "when": {
+    "ltv": [
+     50.01,
+     55
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "fico": [
+     700,
+     719
+    ]
+   }
+  },
+  {
+   "name": "FICO 700-719, LTV 55.01-60",
+   "value": "1.750",
+   "when": {
+    "ltv": [
+     55.01,
+     60
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "fico": [
+     700,
+     719
+    ]
+   }
+  },
+  {
+   "name": "FICO 700-719, LTV 60.01-65",
+   "value": "1.625",
+   "when": {
+    "ltv": [
+     60.01,
+     65
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "fico": [
+     700,
+     719
+    ]
+   }
+  },
+  {
+   "name": "FICO 700-719, LTV 65.01-70",
+   "value": "1.375",
+   "when": {
+    "ltv": [
+     65.01,
+     70
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "fico": [
+     700,
+     719
+    ]
+   }
+  },
+  {
+   "name": "FICO 700-719, LTV 70.01-75",
+   "value": "0.750",
+   "when": {
+    "ltv": [
+     70.01,
+     75
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "fico": [
+     700,
+     719
+    ]
+   }
+  },
+  {
+   "name": "FICO 700-719, LTV 75.01-80",
+   "value": "-0.375",
+   "when": {
+    "ltv": [
+     75.01,
+     80
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "fico": [
+     700,
+     719
+    ]
+   }
+  },
+  {
+   "name": "FICO 680-699, LTV <=50",
+   "value": "1.875",
+   "when": {
+    "ltv": [
+     null,
+     50
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "fico": [
+     680,
+     699
+    ]
+   }
+  },
+  {
+   "name": "FICO 680-699, LTV 50.01-55",
+   "value": "1.625",
+   "when": {
+    "ltv": [
+     50.01,
+     55
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "fico": [
+     680,
+     699
+    ]
+   }
+  },
+  {
+   "name": "FICO 680-699, LTV 55.01-60",
+   "value": "1.500",
+   "when": {
+    "ltv": [
+     55.01,
+     60
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "fico": [
+     680,
+     699
+    ]
+   }
+  },
+  {
+   "name": "FICO 680-699, LTV 60.01-65",
+   "value": "1.125",
+   "when": {
+    "ltv": [
+     60.01,
+     65
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "fico": [
+     680,
+     699
+    ]
+   }
+  },
+  {
+   "name": "FICO 680-699, LTV 65.01-70",
+   "value": "0.875",
+   "when": {
+    "ltv": [
+     65.01,
+     70
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "fico": [
+     680,
+     699
+    ]
+   }
+  },
+  {
+   "name": "FICO 680-699, LTV 70.01-75",
+   "value": "-0.375",
+   "when": {
+    "ltv": [
+     70.01,
+     75
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "fico": [
+     680,
+     699
+    ]
+   }
+  },
+  {
+   "name": "FICO 680-699, LTV 75.01-80",
+   "value": null,
+   "when": {
+    "ltv": [
+     75.01,
+     80
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "fico": [
+     680,
+     699
+    ]
+   }
+  },
+  {
+   "name": "FICO 660-679, LTV <=50",
+   "value": "1.625",
+   "when": {
+    "ltv": [
+     null,
+     50
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "fico": [
+     660,
+     679
+    ]
+   }
+  },
+  {
+   "name": "FICO 660-679, LTV 50.01-55",
+   "value": "1.375",
+   "when": {
+    "ltv": [
+     50.01,
+     55
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "fico": [
+     660,
+     679
+    ]
+   }
+  },
+  {
+   "name": "FICO 660-679, LTV 55.01-60",
+   "value": "1.250",
+   "when": {
+    "ltv": [
+     55.01,
+     60
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "fico": [
+     660,
+     679
+    ]
+   }
+  },
+  {
+   "name": "FICO 660-679, LTV 60.01-65",
+   "value": "0.750",
+   "when": {
+    "ltv": [
+     60.01,
+     65
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "fico": [
+     660,
+     679
+    ]
+   }
+  },
+  {
+   "name": "FICO 660-679, LTV 65.01-70",
+   "value": "0.125",
+   "when": {
+    "ltv": [
+     65.01,
+     70
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "fico": [
+     660,
+     679
+    ]
+   }
+  },
+  {
+   "name": "FICO 660-679, LTV 70.01-75",
+   "value": "-1.000",
+   "when": {
+    "ltv": [
+     70.01,
+     75
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "fico": [
+     660,
+     679
+    ]
+   }
+  },
+  {
+   "name": "FICO 660-679, LTV 75.01-80",
+   "value": null,
+   "when": {
+    "ltv": [
+     75.01,
+     80
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "fico": [
+     660,
+     679
+    ]
+   }
+  },
+  {
+   "name": "FICO 640-659, LTV <=50",
+   "value": "-1.500",
+   "when": {
+    "ltv": [
+     null,
+     50
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "fico": [
+     640,
+     659
+    ]
+   }
+  },
+  {
+   "name": "FICO 640-659, LTV 50.01-55",
+   "value": "-1.500",
+   "when": {
+    "ltv": [
+     50.01,
+     55
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "fico": [
+     640,
+     659
+    ]
+   }
+  },
+  {
+   "name": "FICO 640-659, LTV 55.01-60",
+   "value": "-2.125",
+   "when": {
+    "ltv": [
+     55.01,
+     60
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "fico": [
+     640,
+     659
+    ]
+   }
+  },
+  {
+   "name": "FICO 640-659, LTV 60.01-65",
+   "value": "-2.875",
+   "when": {
+    "ltv": [
+     60.01,
+     65
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "fico": [
+     640,
+     659
+    ]
+   }
+  },
+  {
+   "name": "FICO 640-659, LTV 65.01-70",
+   "value": "-3.250",
+   "when": {
+    "ltv": [
+     65.01,
+     70
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "fico": [
+     640,
+     659
+    ]
+   }
+  },
+  {
+   "name": "FICO 640-659, LTV 70.01-75",
+   "value": null,
+   "when": {
+    "ltv": [
+     70.01,
+     75
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "fico": [
+     640,
+     659
+    ]
+   }
+  },
+  {
+   "name": "FICO 640-659, LTV 75.01-80",
+   "value": null,
+   "when": {
+    "ltv": [
+     75.01,
+     80
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "fico": [
+     640,
+     659
+    ]
+   }
+  },
+  {
+   "name": "FICO 620-639, LTV <=50",
+   "value": "-2.875",
+   "when": {
+    "ltv": [
+     null,
+     50
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "fico": [
+     620,
+     639
+    ]
+   }
+  },
+  {
+   "name": "FICO 620-639, LTV 50.01-55",
+   "value": "-3.125",
+   "when": {
+    "ltv": [
+     50.01,
+     55
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "fico": [
+     620,
+     639
+    ]
+   }
+  },
+  {
+   "name": "FICO 620-639, LTV 55.01-60",
+   "value": "-3.625",
+   "when": {
+    "ltv": [
+     55.01,
+     60
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "fico": [
+     620,
+     639
+    ]
+   }
+  },
+  {
+   "name": "FICO 620-639, LTV 60.01-65",
+   "value": "-4.000",
+   "when": {
+    "ltv": [
+     60.01,
+     65
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "fico": [
+     620,
+     639
+    ]
+   }
+  },
+  {
+   "name": "FICO 620-639, LTV 65.01-70",
+   "value": "-4.750",
+   "when": {
+    "ltv": [
+     65.01,
+     70
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "fico": [
+     620,
+     639
+    ]
+   }
+  },
+  {
+   "name": "FICO 620-639, LTV 70.01-75",
+   "value": null,
+   "when": {
+    "ltv": [
+     70.01,
+     75
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "fico": [
+     620,
+     639
+    ]
+   }
+  },
+  {
+   "name": "FICO 620-639, LTV 75.01-80",
+   "value": null,
+   "when": {
+    "ltv": [
+     75.01,
+     80
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "fico": [
+     620,
+     639
+    ]
+   }
+  },
+  {
+   "name": "Purchase, LTV <=50",
+   "value": "0.000",
+   "when": {
+    "ltv": [
+     null,
+     50
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "purchase"
+    ]
+   }
+  },
+  {
+   "name": "Purchase, LTV 50.01-55",
+   "value": "0.000",
+   "when": {
+    "ltv": [
+     50.01,
+     55
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "purchase"
+    ]
+   }
+  },
+  {
+   "name": "Purchase, LTV 55.01-60",
+   "value": "0.000",
+   "when": {
+    "ltv": [
+     55.01,
+     60
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "purchase"
+    ]
+   }
+  },
+  {
+   "name": "Purchase, LTV 60.01-65",
+   "value": "0.000",
+   "when": {
+    "ltv": [
+     60.01,
+     65
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "purchase"
+    ]
+   }
+  },
+  {
+   "name": "Purchase, LTV 65.01-70",
+   "value": "0.000",
+   "when": {
+    "ltv": [
+     65.01,
+     70
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "purchase"
+    ]
+   }
+  },
+  {
+   "name": "Purchase, LTV 70.01-75",
+   "value": "0.000",
+   "when": {
+    "ltv": [
+     70.01,
+     75
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "purchase"
+    ]
+   }
+  },
+  {
+   "name": "Purchase, LTV 75.01-80",
+   "value": "0.000",
+   "when": {
+    "ltv": [
+     75.01,
+     80
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "purchase"
+    ]
+   }
+  },
+  {
+   "name": "Rate/Term Refi, LTV <=50",
+   "value": "0.000",
+   "when": {
+    "ltv": [
+     null,
+     50
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "rate_term"
+    ]
+   }
+  },
+  {
+   "name": "Rate/Term Refi, LTV 50.01-55",
+   "value": "0.000",
+   "when": {
+    "ltv": [
+     50.01,
+     55
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "rate_term"
+    ]
+   }
+  },
+  {
+   "name": "Rate/Term Refi, LTV 55.01-60",
+   "value": "0.000",
+   "when": {
+    "ltv": [
+     55.01,
+     60
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "rate_term"
+    ]
+   }
+  },
+  {
+   "name": "Rate/Term Refi, LTV 60.01-65",
+   "value": "0.000",
+   "when": {
+    "ltv": [
+     60.01,
+     65
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "rate_term"
+    ]
+   }
+  },
+  {
+   "name": "Rate/Term Refi, LTV 65.01-70",
+   "value": "-0.250",
+   "when": {
+    "ltv": [
+     65.01,
+     70
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "rate_term"
+    ]
+   }
+  },
+  {
+   "name": "Rate/Term Refi, LTV 70.01-75",
+   "value": "-0.250",
+   "when": {
+    "ltv": [
+     70.01,
+     75
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "rate_term"
+    ]
+   }
+  },
+  {
+   "name": "Rate/Term Refi, LTV 75.01-80",
+   "value": "-0.250",
+   "when": {
+    "ltv": [
+     75.01,
+     80
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "rate_term"
+    ]
+   }
+  },
+  {
+   "name": "Cash-Out, LTV <=50",
+   "value": "-0.250",
+   "when": {
+    "ltv": [
+     null,
+     50
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "cash_out"
+    ]
+   }
+  },
+  {
+   "name": "Cash-Out, LTV 50.01-55",
+   "value": "-0.250",
+   "when": {
+    "ltv": [
+     50.01,
+     55
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "cash_out"
+    ]
+   }
+  },
+  {
+   "name": "Cash-Out, LTV 55.01-60",
+   "value": "-0.250",
+   "when": {
+    "ltv": [
+     55.01,
+     60
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "cash_out"
+    ]
+   }
+  },
+  {
+   "name": "Cash-Out, LTV 60.01-65",
+   "value": "-0.250",
+   "when": {
+    "ltv": [
+     60.01,
+     65
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "cash_out"
+    ]
+   }
+  },
+  {
+   "name": "Cash-Out, LTV 65.01-70",
+   "value": "-0.500",
+   "when": {
+    "ltv": [
+     65.01,
+     70
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "cash_out"
+    ]
+   }
+  },
+  {
+   "name": "Cash-Out, LTV 70.01-75",
+   "value": "-1.000",
+   "when": {
+    "ltv": [
+     70.01,
+     75
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "cash_out"
+    ]
+   }
+  },
+  {
+   "name": "Cash-Out, LTV 75.01-80",
+   "value": "-1.250",
+   "when": {
+    "ltv": [
+     75.01,
+     80
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "cash_out"
+    ]
+   }
+  },
+  {
+   "name": "Loan amount <$150k, LTV <=50",
+   "value": "-1.000",
+   "when": {
+    "ltv": [
+     null,
+     50
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "loan_amount": [
+     null,
+     "149999.99"
+    ]
+   }
+  },
+  {
+   "name": "Loan amount <$150k, LTV 50.01-55",
+   "value": "-1.000",
+   "when": {
+    "ltv": [
+     50.01,
+     55
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "loan_amount": [
+     null,
+     "149999.99"
+    ]
+   }
+  },
+  {
+   "name": "Loan amount <$150k, LTV 55.01-60",
+   "value": "-1.250",
+   "when": {
+    "ltv": [
+     55.01,
+     60
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "loan_amount": [
+     null,
+     "149999.99"
+    ]
+   }
+  },
+  {
+   "name": "Loan amount <$150k, LTV 60.01-65",
+   "value": "-1.250",
+   "when": {
+    "ltv": [
+     60.01,
+     65
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "loan_amount": [
+     null,
+     "149999.99"
+    ]
+   }
+  },
+  {
+   "name": "Loan amount <$150k, LTV 65.01-70",
+   "value": "-1.250",
+   "when": {
+    "ltv": [
+     65.01,
+     70
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "loan_amount": [
+     null,
+     "149999.99"
+    ]
+   }
+  },
+  {
+   "name": "Loan amount <$150k, LTV 70.01-75",
+   "value": "-1.250",
+   "when": {
+    "ltv": [
+     70.01,
+     75
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "loan_amount": [
+     null,
+     "149999.99"
+    ]
+   }
+  },
+  {
+   "name": "Loan amount <$150k, LTV 75.01-80",
+   "value": "-1.250",
+   "when": {
+    "ltv": [
+     75.01,
+     80
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "loan_amount": [
+     null,
+     "149999.99"
+    ]
+   }
+  },
+  {
+   "name": "Loan amount >= $150k <$200k, LTV <=50",
+   "value": "-0.250",
+   "when": {
+    "ltv": [
+     null,
+     50
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "loan_amount": [
+     150000,
+     "199999.99"
+    ]
+   }
+  },
+  {
+   "name": "Loan amount >= $150k <$200k, LTV 50.01-55",
+   "value": "-0.250",
+   "when": {
+    "ltv": [
+     50.01,
+     55
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "loan_amount": [
+     150000,
+     "199999.99"
+    ]
+   }
+  },
+  {
+   "name": "Loan amount >= $150k <$200k, LTV 55.01-60",
+   "value": "-0.250",
+   "when": {
+    "ltv": [
+     55.01,
+     60
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "loan_amount": [
+     150000,
+     "199999.99"
+    ]
+   }
+  },
+  {
+   "name": "Loan amount >= $150k <$200k, LTV 60.01-65",
+   "value": "-0.250",
+   "when": {
+    "ltv": [
+     60.01,
+     65
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "loan_amount": [
+     150000,
+     "199999.99"
+    ]
+   }
+  },
+  {
+   "name": "Loan amount >= $150k <$200k, LTV 65.01-70",
+   "value": "-0.250",
+   "when": {
+    "ltv": [
+     65.01,
+     70
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "loan_amount": [
+     150000,
+     "199999.99"
+    ]
+   }
+  },
+  {
+   "name": "Loan amount >= $150k <$200k, LTV 70.01-75",
+   "value": "-0.250",
+   "when": {
+    "ltv": [
+     70.01,
+     75
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "loan_amount": [
+     150000,
+     "199999.99"
+    ]
+   }
+  },
+  {
+   "name": "Loan amount >= $150k <$200k, LTV 75.01-80",
+   "value": "-0.250",
+   "when": {
+    "ltv": [
+     75.01,
+     80
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "loan_amount": [
+     150000,
+     "199999.99"
+    ]
+   }
+  },
+  {
+   "name": "Loan amount >= $300k <$700k, LTV <=50",
+   "value": "0.250",
+   "when": {
+    "ltv": [
+     null,
+     50
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "loan_amount": [
+     300000,
+     "699999.99"
+    ]
+   }
+  },
+  {
+   "name": "Loan amount >= $300k <$700k, LTV 50.01-55",
+   "value": "0.250",
+   "when": {
+    "ltv": [
+     50.01,
+     55
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "loan_amount": [
+     300000,
+     "699999.99"
+    ]
+   }
+  },
+  {
+   "name": "Loan amount >= $300k <$700k, LTV 55.01-60",
+   "value": "0.250",
+   "when": {
+    "ltv": [
+     55.01,
+     60
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "loan_amount": [
+     300000,
+     "699999.99"
+    ]
+   }
+  },
+  {
+   "name": "Loan amount >= $300k <$700k, LTV 60.01-65",
+   "value": "0.250",
+   "when": {
+    "ltv": [
+     60.01,
+     65
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "loan_amount": [
+     300000,
+     "699999.99"
+    ]
+   }
+  },
+  {
+   "name": "Loan amount >= $300k <$700k, LTV 65.01-70",
+   "value": "0.250",
+   "when": {
+    "ltv": [
+     65.01,
+     70
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "loan_amount": [
+     300000,
+     "699999.99"
+    ]
+   }
+  },
+  {
+   "name": "Loan amount >= $300k <$700k, LTV 70.01-75",
+   "value": "0.250",
+   "when": {
+    "ltv": [
+     70.01,
+     75
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "loan_amount": [
+     300000,
+     "699999.99"
+    ]
+   }
+  },
+  {
+   "name": "Loan amount >= $300k <$700k, LTV 75.01-80",
+   "value": "0.250",
+   "when": {
+    "ltv": [
+     75.01,
+     80
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "loan_amount": [
+     300000,
+     "699999.99"
+    ]
+   }
+  },
+  {
+   "name": "DSCR 1.25+, LTV <=50",
+   "value": "0.250",
+   "when": {
+    "ltv": [
+     null,
+     50
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "dscr_ratio": [
+     1.25,
+     null
+    ]
+   }
+  },
+  {
+   "name": "DSCR 1.25+, LTV 50.01-55",
+   "value": "0.250",
+   "when": {
+    "ltv": [
+     50.01,
+     55
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "dscr_ratio": [
+     1.25,
+     null
+    ]
+   }
+  },
+  {
+   "name": "DSCR 1.25+, LTV 55.01-60",
+   "value": "0.250",
+   "when": {
+    "ltv": [
+     55.01,
+     60
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "dscr_ratio": [
+     1.25,
+     null
+    ]
+   }
+  },
+  {
+   "name": "DSCR 1.25+, LTV 60.01-65",
+   "value": "0.250",
+   "when": {
+    "ltv": [
+     60.01,
+     65
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "dscr_ratio": [
+     1.25,
+     null
+    ]
+   }
+  },
+  {
+   "name": "DSCR 1.25+, LTV 65.01-70",
+   "value": "0.250",
+   "when": {
+    "ltv": [
+     65.01,
+     70
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "dscr_ratio": [
+     1.25,
+     null
+    ]
+   }
+  },
+  {
+   "name": "DSCR 1.25+, LTV 70.01-75",
+   "value": "0.250",
+   "when": {
+    "ltv": [
+     70.01,
+     75
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "dscr_ratio": [
+     1.25,
+     null
+    ]
+   }
+  },
+  {
+   "name": "DSCR 1.25+, LTV 75.01-80",
+   "value": "0.250",
+   "when": {
+    "ltv": [
+     75.01,
+     80
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "dscr_ratio": [
+     1.25,
+     null
+    ]
+   }
+  },
+  {
+   "name": "DSCR 1.00-1.24, LTV <=50",
+   "value": "0.000",
+   "when": {
+    "ltv": [
+     null,
+     50
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "dscr_ratio": [
+     1.0,
+     1.24
+    ]
+   }
+  },
+  {
+   "name": "DSCR 1.00-1.24, LTV 50.01-55",
+   "value": "0.000",
+   "when": {
+    "ltv": [
+     50.01,
+     55
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "dscr_ratio": [
+     1.0,
+     1.24
+    ]
+   }
+  },
+  {
+   "name": "DSCR 1.00-1.24, LTV 55.01-60",
+   "value": "0.000",
+   "when": {
+    "ltv": [
+     55.01,
+     60
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "dscr_ratio": [
+     1.0,
+     1.24
+    ]
+   }
+  },
+  {
+   "name": "DSCR 1.00-1.24, LTV 60.01-65",
+   "value": "0.000",
+   "when": {
+    "ltv": [
+     60.01,
+     65
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "dscr_ratio": [
+     1.0,
+     1.24
+    ]
+   }
+  },
+  {
+   "name": "DSCR 1.00-1.24, LTV 65.01-70",
+   "value": "0.000",
+   "when": {
+    "ltv": [
+     65.01,
+     70
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "dscr_ratio": [
+     1.0,
+     1.24
+    ]
+   }
+  },
+  {
+   "name": "DSCR 1.00-1.24, LTV 70.01-75",
+   "value": "0.000",
+   "when": {
+    "ltv": [
+     70.01,
+     75
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "dscr_ratio": [
+     1.0,
+     1.24
+    ]
+   }
+  },
+  {
+   "name": "DSCR 1.00-1.24, LTV 75.01-80",
+   "value": "0.000",
+   "when": {
+    "ltv": [
+     75.01,
+     80
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "dscr_ratio": [
+     1.0,
+     1.24
+    ]
+   }
+  },
+  {
+   "name": "DSCR 0.75-0.99, LTV <=50",
+   "value": "-1.000",
+   "when": {
+    "ltv": [
+     null,
+     50
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "dscr_ratio": [
+     0.75,
+     0.99
+    ]
+   }
+  },
+  {
+   "name": "DSCR 0.75-0.99, LTV 50.01-55",
+   "value": "-1.000",
+   "when": {
+    "ltv": [
+     50.01,
+     55
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "dscr_ratio": [
+     0.75,
+     0.99
+    ]
+   }
+  },
+  {
+   "name": "DSCR 0.75-0.99, LTV 55.01-60",
+   "value": "-1.250",
+   "when": {
+    "ltv": [
+     55.01,
+     60
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "dscr_ratio": [
+     0.75,
+     0.99
+    ]
+   }
+  },
+  {
+   "name": "DSCR 0.75-0.99, LTV 60.01-65",
+   "value": "-1.750",
+   "when": {
+    "ltv": [
+     60.01,
+     65
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "dscr_ratio": [
+     0.75,
+     0.99
+    ]
+   }
+  },
+  {
+   "name": "DSCR 0.75-0.99, LTV 65.01-70",
+   "value": "-2.000",
+   "when": {
+    "ltv": [
+     65.01,
+     70
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "dscr_ratio": [
+     0.75,
+     0.99
+    ]
+   }
+  },
+  {
+   "name": "DSCR 0.75-0.99, LTV 70.01-75",
+   "value": "-2.250",
+   "when": {
+    "ltv": [
+     70.01,
+     75
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "dscr_ratio": [
+     0.75,
+     0.99
+    ]
+   }
+  },
+  {
+   "name": "DSCR 0.75-0.99, LTV 75.01-80",
+   "value": null,
+   "when": {
+    "ltv": [
+     75.01,
+     80
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "dscr_ratio": [
+     0.75,
+     0.99
+    ]
+   }
+  },
+  {
+   "name": "No DSCR (<.75), LTV <=50",
+   "value": "-3.000",
+   "when": {
+    "ltv": [
+     null,
+     50
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "dscr_ratio": [
+     null,
+     0.74
+    ]
+   }
+  },
+  {
+   "name": "No DSCR (<.75), LTV 50.01-55",
+   "value": "-3.000",
+   "when": {
+    "ltv": [
+     50.01,
+     55
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "dscr_ratio": [
+     null,
+     0.74
+    ]
+   }
+  },
+  {
+   "name": "No DSCR (<.75), LTV 55.01-60",
+   "value": "-3.250",
+   "when": {
+    "ltv": [
+     55.01,
+     60
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "dscr_ratio": [
+     null,
+     0.74
+    ]
+   }
+  },
+  {
+   "name": "No DSCR (<.75), LTV 60.01-65",
+   "value": "-4.125",
+   "when": {
+    "ltv": [
+     60.01,
+     65
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "dscr_ratio": [
+     null,
+     0.74
+    ]
+   }
+  },
+  {
+   "name": "No DSCR (<.75), LTV 65.01-70",
+   "value": "-4.625",
+   "when": {
+    "ltv": [
+     65.01,
+     70
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "dscr_ratio": [
+     null,
+     0.74
+    ]
+   }
+  },
+  {
+   "name": "No DSCR (<.75), LTV 70.01-75",
+   "value": null,
+   "when": {
+    "ltv": [
+     70.01,
+     75
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "dscr_ratio": [
+     null,
+     0.74
+    ]
+   }
+  },
+  {
+   "name": "No DSCR (<.75), LTV 75.01-80",
+   "value": null,
+   "when": {
+    "ltv": [
+     75.01,
+     80
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "dscr_ratio": [
+     null,
+     0.74
+    ]
+   }
+  },
+  {
+   "name": "2 - 4 Units, LTV <=50",
+   "value": "0.000",
+   "when": {
+    "ltv": [
+     null,
+     50
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "units": [
+     2,
+     4
+    ]
+   }
+  },
+  {
+   "name": "2 - 4 Units, LTV 50.01-55",
+   "value": "0.000",
+   "when": {
+    "ltv": [
+     50.01,
+     55
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "units": [
+     2,
+     4
+    ]
+   }
+  },
+  {
+   "name": "2 - 4 Units, LTV 55.01-60",
+   "value": "-0.250",
+   "when": {
+    "ltv": [
+     55.01,
+     60
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "units": [
+     2,
+     4
+    ]
+   }
+  },
+  {
+   "name": "2 - 4 Units, LTV 60.01-65",
+   "value": "-0.250",
+   "when": {
+    "ltv": [
+     60.01,
+     65
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "units": [
+     2,
+     4
+    ]
+   }
+  },
+  {
+   "name": "2 - 4 Units, LTV 65.01-70",
+   "value": "-0.500",
+   "when": {
+    "ltv": [
+     65.01,
+     70
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "units": [
+     2,
+     4
+    ]
+   }
+  },
+  {
+   "name": "2 - 4 Units, LTV 70.01-75",
+   "value": "-0.500",
+   "when": {
+    "ltv": [
+     70.01,
+     75
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "units": [
+     2,
+     4
+    ]
+   }
+  },
+  {
+   "name": "2 - 4 Units, LTV 75.01-80",
+   "value": "-0.500",
+   "when": {
+    "ltv": [
+     75.01,
+     80
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "units": [
+     2,
+     4
+    ]
+   }
+  },
+  {
+   "name": "5 Year Prepay, LTV <=50",
+   "value": "0.500",
+   "when": {
+    "ltv": [
+     null,
+     50
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "prepay_years": [
+     5,
+     5
+    ]
+   }
+  },
+  {
+   "name": "5 Year Prepay, LTV 50.01-55",
+   "value": "0.500",
+   "when": {
+    "ltv": [
+     50.01,
+     55
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "prepay_years": [
+     5,
+     5
+    ]
+   }
+  },
+  {
+   "name": "5 Year Prepay, LTV 55.01-60",
+   "value": "0.500",
+   "when": {
+    "ltv": [
+     55.01,
+     60
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "prepay_years": [
+     5,
+     5
+    ]
+   }
+  },
+  {
+   "name": "5 Year Prepay, LTV 60.01-65",
+   "value": "0.500",
+   "when": {
+    "ltv": [
+     60.01,
+     65
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "prepay_years": [
+     5,
+     5
+    ]
+   }
+  },
+  {
+   "name": "5 Year Prepay, LTV 65.01-70",
+   "value": "0.500",
+   "when": {
+    "ltv": [
+     65.01,
+     70
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "prepay_years": [
+     5,
+     5
+    ]
+   }
+  },
+  {
+   "name": "5 Year Prepay, LTV 70.01-75",
+   "value": "0.500",
+   "when": {
+    "ltv": [
+     70.01,
+     75
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "prepay_years": [
+     5,
+     5
+    ]
+   }
+  },
+  {
+   "name": "5 Year Prepay, LTV 75.01-80",
+   "value": "0.500",
+   "when": {
+    "ltv": [
+     75.01,
+     80
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "prepay_years": [
+     5,
+     5
+    ]
+   }
+  },
+  {
+   "name": "4 Year Prepay, LTV <=50",
+   "value": "0.250",
+   "when": {
+    "ltv": [
+     null,
+     50
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "prepay_years": [
+     4,
+     4
+    ]
+   }
+  },
+  {
+   "name": "4 Year Prepay, LTV 50.01-55",
+   "value": "0.250",
+   "when": {
+    "ltv": [
+     50.01,
+     55
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "prepay_years": [
+     4,
+     4
+    ]
+   }
+  },
+  {
+   "name": "4 Year Prepay, LTV 55.01-60",
+   "value": "0.250",
+   "when": {
+    "ltv": [
+     55.01,
+     60
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "prepay_years": [
+     4,
+     4
+    ]
+   }
+  },
+  {
+   "name": "4 Year Prepay, LTV 60.01-65",
+   "value": "0.250",
+   "when": {
+    "ltv": [
+     60.01,
+     65
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "prepay_years": [
+     4,
+     4
+    ]
+   }
+  },
+  {
+   "name": "4 Year Prepay, LTV 65.01-70",
+   "value": "0.250",
+   "when": {
+    "ltv": [
+     65.01,
+     70
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "prepay_years": [
+     4,
+     4
+    ]
+   }
+  },
+  {
+   "name": "4 Year Prepay, LTV 70.01-75",
+   "value": "0.250",
+   "when": {
+    "ltv": [
+     70.01,
+     75
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "prepay_years": [
+     4,
+     4
+    ]
+   }
+  },
+  {
+   "name": "4 Year Prepay, LTV 75.01-80",
+   "value": "0.250",
+   "when": {
+    "ltv": [
+     75.01,
+     80
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "prepay_years": [
+     4,
+     4
+    ]
+   }
+  },
+  {
+   "name": "3 Year or 5 Yr Tiered, LTV <=50",
+   "value": "0.000",
+   "when": {
+    "ltv": [
+     null,
+     50
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "prepay_years": [
+     3,
+     3
+    ]
+   }
+  },
+  {
+   "name": "3 Year or 5 Yr Tiered, LTV 50.01-55",
+   "value": "0.000",
+   "when": {
+    "ltv": [
+     50.01,
+     55
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "prepay_years": [
+     3,
+     3
+    ]
+   }
+  },
+  {
+   "name": "3 Year or 5 Yr Tiered, LTV 55.01-60",
+   "value": "0.000",
+   "when": {
+    "ltv": [
+     55.01,
+     60
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "prepay_years": [
+     3,
+     3
+    ]
+   }
+  },
+  {
+   "name": "3 Year or 5 Yr Tiered, LTV 60.01-65",
+   "value": "0.000",
+   "when": {
+    "ltv": [
+     60.01,
+     65
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "prepay_years": [
+     3,
+     3
+    ]
+   }
+  },
+  {
+   "name": "3 Year or 5 Yr Tiered, LTV 65.01-70",
+   "value": "0.000",
+   "when": {
+    "ltv": [
+     65.01,
+     70
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "prepay_years": [
+     3,
+     3
+    ]
+   }
+  },
+  {
+   "name": "3 Year or 5 Yr Tiered, LTV 70.01-75",
+   "value": "0.000",
+   "when": {
+    "ltv": [
+     70.01,
+     75
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "prepay_years": [
+     3,
+     3
+    ]
+   }
+  },
+  {
+   "name": "3 Year or 5 Yr Tiered, LTV 75.01-80",
+   "value": "0.000",
+   "when": {
+    "ltv": [
+     75.01,
+     80
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "prepay_years": [
+     3,
+     3
+    ]
+   }
+  },
+  {
+   "name": "2 Year Prepay, LTV <=50",
+   "value": "-0.500",
+   "when": {
+    "ltv": [
+     null,
+     50
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "prepay_years": [
+     2,
+     2
+    ]
+   }
+  },
+  {
+   "name": "2 Year Prepay, LTV 50.01-55",
+   "value": "-0.500",
+   "when": {
+    "ltv": [
+     50.01,
+     55
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "prepay_years": [
+     2,
+     2
+    ]
+   }
+  },
+  {
+   "name": "2 Year Prepay, LTV 55.01-60",
+   "value": "-0.500",
+   "when": {
+    "ltv": [
+     55.01,
+     60
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "prepay_years": [
+     2,
+     2
+    ]
+   }
+  },
+  {
+   "name": "2 Year Prepay, LTV 60.01-65",
+   "value": "-0.500",
+   "when": {
+    "ltv": [
+     60.01,
+     65
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "prepay_years": [
+     2,
+     2
+    ]
+   }
+  },
+  {
+   "name": "2 Year Prepay, LTV 65.01-70",
+   "value": "-0.500",
+   "when": {
+    "ltv": [
+     65.01,
+     70
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "prepay_years": [
+     2,
+     2
+    ]
+   }
+  },
+  {
+   "name": "2 Year Prepay, LTV 70.01-75",
+   "value": "-0.500",
+   "when": {
+    "ltv": [
+     70.01,
+     75
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "prepay_years": [
+     2,
+     2
+    ]
+   }
+  },
+  {
+   "name": "2 Year Prepay, LTV 75.01-80",
+   "value": "-0.500",
+   "when": {
+    "ltv": [
+     75.01,
+     80
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "prepay_years": [
+     2,
+     2
+    ]
+   }
+  },
+  {
+   "name": "1 Year Prepay, LTV <=50",
+   "value": "-0.750",
+   "when": {
+    "ltv": [
+     null,
+     50
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "prepay_years": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "name": "1 Year Prepay, LTV 50.01-55",
+   "value": "-0.750",
+   "when": {
+    "ltv": [
+     50.01,
+     55
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "prepay_years": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "name": "1 Year Prepay, LTV 55.01-60",
+   "value": "-0.750",
+   "when": {
+    "ltv": [
+     55.01,
+     60
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "prepay_years": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "name": "1 Year Prepay, LTV 60.01-65",
+   "value": "-0.750",
+   "when": {
+    "ltv": [
+     60.01,
+     65
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "prepay_years": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "name": "1 Year Prepay, LTV 65.01-70",
+   "value": "-0.875",
+   "when": {
+    "ltv": [
+     65.01,
+     70
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "prepay_years": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "name": "1 Year Prepay, LTV 70.01-75",
+   "value": "-0.875",
+   "when": {
+    "ltv": [
+     70.01,
+     75
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "prepay_years": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "name": "1 Year Prepay, LTV 75.01-80",
+   "value": "-0.875",
+   "when": {
+    "ltv": [
+     75.01,
+     80
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "prepay_years": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "name": "No Prepay, LTV <=50",
+   "value": "-1.000",
+   "when": {
+    "ltv": [
+     null,
+     50
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "prepay_years": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "No Prepay, LTV 50.01-55",
+   "value": "-1.000",
+   "when": {
+    "ltv": [
+     50.01,
+     55
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "prepay_years": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "No Prepay, LTV 55.01-60",
+   "value": "-1.000",
+   "when": {
+    "ltv": [
+     55.01,
+     60
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "prepay_years": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "No Prepay, LTV 60.01-65",
+   "value": "-1.000",
+   "when": {
+    "ltv": [
+     60.01,
+     65
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "prepay_years": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "No Prepay, LTV 65.01-70",
+   "value": "-1.250",
+   "when": {
+    "ltv": [
+     65.01,
+     70
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "prepay_years": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "No Prepay, LTV 70.01-75",
+   "value": "-1.250",
+   "when": {
+    "ltv": [
+     70.01,
+     75
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "prepay_years": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "No Prepay, LTV 75.01-80",
+   "value": "-1.250",
+   "when": {
+    "ltv": [
+     75.01,
+     80
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "prepay_years": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "Max LTV DSCR cash-out FICO 760, loan to $2,000,000: 75%",
+   "value": null,
+   "when": {
+    "ltv": [
+     75.01,
+     null
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "cash_out"
+    ],
+    "fico": [
+     760,
+     null
+    ],
+    "loan_amount": [
+     "1500000.01",
+     2000000
+    ],
+    "dscr_ratio": [
+     0.75,
+     null
+    ]
+   }
+  },
+  {
+   "name": "Max LTV DSCR cash-out FICO 760, loan to $2,500,000: 70%",
+   "value": null,
+   "when": {
+    "ltv": [
+     70.01,
+     null
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "cash_out"
+    ],
+    "fico": [
+     760,
+     null
+    ],
+    "loan_amount": [
+     "2000000.01",
+     2500000
+    ],
+    "dscr_ratio": [
+     0.75,
+     null
+    ]
+   }
+  },
+  {
+   "name": "Max loan DSCR cash-out FICO 760: over $2,500,000",
+   "value": null,
+   "when": {
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "cash_out"
+    ],
+    "fico": [
+     760,
+     null
+    ],
+    "loan_amount": [
+     "2500000.01",
+     null
+    ],
+    "dscr_ratio": [
+     0.75,
+     null
+    ]
+   }
+  },
+  {
+   "name": "Max LTV No DSCR cash-out FICO 760, loan to $1,500,000: 70%",
+   "value": null,
+   "when": {
+    "ltv": [
+     70.01,
+     null
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "cash_out"
+    ],
+    "fico": [
+     760,
+     null
+    ],
+    "loan_amount": [
+     null,
+     1500000
+    ],
+    "dscr_ratio": [
+     null,
+     0.74
+    ]
+   }
+  },
+  {
+   "name": "Max LTV No DSCR cash-out FICO 760, loan to $2,000,000: 60%",
+   "value": null,
+   "when": {
+    "ltv": [
+     60.01,
+     null
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "cash_out"
+    ],
+    "fico": [
+     760,
+     null
+    ],
+    "loan_amount": [
+     "1500000.01",
+     2000000
+    ],
+    "dscr_ratio": [
+     null,
+     0.74
+    ]
+   }
+  },
+  {
+   "name": "Max loan No DSCR cash-out FICO 760: over $2,000,000",
+   "value": null,
+   "when": {
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "cash_out"
+    ],
+    "fico": [
+     760,
+     null
+    ],
+    "loan_amount": [
+     "2000000.01",
+     null
+    ],
+    "dscr_ratio": [
+     null,
+     0.74
+    ]
+   }
+  },
+  {
+   "name": "Max LTV DSCR cash-out FICO 740, loan to $2,000,000: 75%",
+   "value": null,
+   "when": {
+    "ltv": [
+     75.01,
+     null
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "cash_out"
+    ],
+    "fico": [
+     740,
+     759
+    ],
+    "loan_amount": [
+     "1500000.01",
+     2000000
+    ],
+    "dscr_ratio": [
+     0.75,
+     null
+    ]
+   }
+  },
+  {
+   "name": "Max LTV DSCR cash-out FICO 740, loan to $2,500,000: 70%",
+   "value": null,
+   "when": {
+    "ltv": [
+     70.01,
+     null
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "cash_out"
+    ],
+    "fico": [
+     740,
+     759
+    ],
+    "loan_amount": [
+     "2000000.01",
+     2500000
+    ],
+    "dscr_ratio": [
+     0.75,
+     null
+    ]
+   }
+  },
+  {
+   "name": "Max loan DSCR cash-out FICO 740: over $2,500,000",
+   "value": null,
+   "when": {
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "cash_out"
+    ],
+    "fico": [
+     740,
+     759
+    ],
+    "loan_amount": [
+     "2500000.01",
+     null
+    ],
+    "dscr_ratio": [
+     0.75,
+     null
+    ]
+   }
+  },
+  {
+   "name": "Max LTV No DSCR cash-out FICO 740, loan to $1,500,000: 70%",
+   "value": null,
+   "when": {
+    "ltv": [
+     70.01,
+     null
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "cash_out"
+    ],
+    "fico": [
+     740,
+     759
+    ],
+    "loan_amount": [
+     null,
+     1500000
+    ],
+    "dscr_ratio": [
+     null,
+     0.74
+    ]
+   }
+  },
+  {
+   "name": "Max LTV No DSCR cash-out FICO 740, loan to $2,000,000: 60%",
+   "value": null,
+   "when": {
+    "ltv": [
+     60.01,
+     null
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "cash_out"
+    ],
+    "fico": [
+     740,
+     759
+    ],
+    "loan_amount": [
+     "1500000.01",
+     2000000
+    ],
+    "dscr_ratio": [
+     null,
+     0.74
+    ]
+   }
+  },
+  {
+   "name": "Max loan No DSCR cash-out FICO 740: over $2,000,000",
+   "value": null,
+   "when": {
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "cash_out"
+    ],
+    "fico": [
+     740,
+     759
+    ],
+    "loan_amount": [
+     "2000000.01",
+     null
+    ],
+    "dscr_ratio": [
+     null,
+     0.74
+    ]
+   }
+  },
+  {
+   "name": "Max LTV DSCR cash-out FICO 720, loan to $2,000,000: 75%",
+   "value": null,
+   "when": {
+    "ltv": [
+     75.01,
+     null
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "cash_out"
+    ],
+    "fico": [
+     720,
+     739
+    ],
+    "loan_amount": [
+     "1500000.01",
+     2000000
+    ],
+    "dscr_ratio": [
+     0.75,
+     null
+    ]
+   }
+  },
+  {
+   "name": "Max LTV DSCR cash-out FICO 720, loan to $2,500,000: 70%",
+   "value": null,
+   "when": {
+    "ltv": [
+     70.01,
+     null
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "cash_out"
+    ],
+    "fico": [
+     720,
+     739
+    ],
+    "loan_amount": [
+     "2000000.01",
+     2500000
+    ],
+    "dscr_ratio": [
+     0.75,
+     null
+    ]
+   }
+  },
+  {
+   "name": "Max loan DSCR cash-out FICO 720: over $2,500,000",
+   "value": null,
+   "when": {
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "cash_out"
+    ],
+    "fico": [
+     720,
+     739
+    ],
+    "loan_amount": [
+     "2500000.01",
+     null
+    ],
+    "dscr_ratio": [
+     0.75,
+     null
+    ]
+   }
+  },
+  {
+   "name": "Max LTV No DSCR cash-out FICO 720, loan to $1,500,000: 70%",
+   "value": null,
+   "when": {
+    "ltv": [
+     70.01,
+     null
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "cash_out"
+    ],
+    "fico": [
+     720,
+     739
+    ],
+    "loan_amount": [
+     null,
+     1500000
+    ],
+    "dscr_ratio": [
+     null,
+     0.74
+    ]
+   }
+  },
+  {
+   "name": "Max LTV No DSCR cash-out FICO 720, loan to $2,000,000: 60%",
+   "value": null,
+   "when": {
+    "ltv": [
+     60.01,
+     null
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "cash_out"
+    ],
+    "fico": [
+     720,
+     739
+    ],
+    "loan_amount": [
+     "1500000.01",
+     2000000
+    ],
+    "dscr_ratio": [
+     null,
+     0.74
+    ]
+   }
+  },
+  {
+   "name": "Max loan No DSCR cash-out FICO 720: over $2,000,000",
+   "value": null,
+   "when": {
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "cash_out"
+    ],
+    "fico": [
+     720,
+     739
+    ],
+    "loan_amount": [
+     "2000000.01",
+     null
+    ],
+    "dscr_ratio": [
+     null,
+     0.74
+    ]
+   }
+  },
+  {
+   "name": "Max LTV DSCR cash-out FICO 700, loan to $1,500,000: 75%",
+   "value": null,
+   "when": {
+    "ltv": [
+     75.01,
+     null
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "cash_out"
+    ],
+    "fico": [
+     700,
+     719
+    ],
+    "loan_amount": [
+     null,
+     1500000
+    ],
+    "dscr_ratio": [
+     0.75,
+     null
+    ]
+   }
+  },
+  {
+   "name": "Max LTV DSCR cash-out FICO 700, loan to $2,000,000: 75%",
+   "value": null,
+   "when": {
+    "ltv": [
+     75.01,
+     null
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "cash_out"
+    ],
+    "fico": [
+     700,
+     719
+    ],
+    "loan_amount": [
+     "1500000.01",
+     2000000
+    ],
+    "dscr_ratio": [
+     0.75,
+     null
+    ]
+   }
+  },
+  {
+   "name": "Max LTV DSCR cash-out FICO 700, loan to $2,500,000: 70%",
+   "value": null,
+   "when": {
+    "ltv": [
+     70.01,
+     null
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "cash_out"
+    ],
+    "fico": [
+     700,
+     719
+    ],
+    "loan_amount": [
+     "2000000.01",
+     2500000
+    ],
+    "dscr_ratio": [
+     0.75,
+     null
+    ]
+   }
+  },
+  {
+   "name": "Max loan DSCR cash-out FICO 700: over $2,500,000",
+   "value": null,
+   "when": {
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "cash_out"
+    ],
+    "fico": [
+     700,
+     719
+    ],
+    "loan_amount": [
+     "2500000.01",
+     null
+    ],
+    "dscr_ratio": [
+     0.75,
+     null
+    ]
+   }
+  },
+  {
+   "name": "Max LTV No DSCR cash-out FICO 700, loan to $1,500,000: 65%",
+   "value": null,
+   "when": {
+    "ltv": [
+     65.01,
+     null
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "cash_out"
+    ],
+    "fico": [
+     700,
+     719
+    ],
+    "loan_amount": [
+     null,
+     1500000
+    ],
+    "dscr_ratio": [
+     null,
+     0.74
+    ]
+   }
+  },
+  {
+   "name": "Max LTV No DSCR cash-out FICO 700, loan to $2,000,000: 60%",
+   "value": null,
+   "when": {
+    "ltv": [
+     60.01,
+     null
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "cash_out"
+    ],
+    "fico": [
+     700,
+     719
+    ],
+    "loan_amount": [
+     "1500000.01",
+     2000000
+    ],
+    "dscr_ratio": [
+     null,
+     0.74
+    ]
+   }
+  },
+  {
+   "name": "Max loan No DSCR cash-out FICO 700: over $2,000,000",
+   "value": null,
+   "when": {
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "cash_out"
+    ],
+    "fico": [
+     700,
+     719
+    ],
+    "loan_amount": [
+     "2000000.01",
+     null
+    ],
+    "dscr_ratio": [
+     null,
+     0.74
+    ]
+   }
+  },
+  {
+   "name": "Max LTV DSCR cash-out FICO 680, loan to $1,500,000: 75%",
+   "value": null,
+   "when": {
+    "ltv": [
+     75.01,
+     null
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "cash_out"
+    ],
+    "fico": [
+     680,
+     699
+    ],
+    "loan_amount": [
+     null,
+     1500000
+    ],
+    "dscr_ratio": [
+     0.75,
+     null
+    ]
+   }
+  },
+  {
+   "name": "Max LTV DSCR cash-out FICO 680, loan to $2,000,000: 75%",
+   "value": null,
+   "when": {
+    "ltv": [
+     75.01,
+     null
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "cash_out"
+    ],
+    "fico": [
+     680,
+     699
+    ],
+    "loan_amount": [
+     "1500000.01",
+     2000000
+    ],
+    "dscr_ratio": [
+     0.75,
+     null
+    ]
+   }
+  },
+  {
+   "name": "Max LTV DSCR cash-out FICO 680, loan to $2,500,000: 65%",
+   "value": null,
+   "when": {
+    "ltv": [
+     65.01,
+     null
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "cash_out"
+    ],
+    "fico": [
+     680,
+     699
+    ],
+    "loan_amount": [
+     "2000000.01",
+     2500000
+    ],
+    "dscr_ratio": [
+     0.75,
+     null
+    ]
+   }
+  },
+  {
+   "name": "Max loan DSCR cash-out FICO 680: over $2,500,000",
+   "value": null,
+   "when": {
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "cash_out"
+    ],
+    "fico": [
+     680,
+     699
+    ],
+    "loan_amount": [
+     "2500000.01",
+     null
+    ],
+    "dscr_ratio": [
+     0.75,
+     null
+    ]
+   }
+  },
+  {
+   "name": "Max LTV No DSCR cash-out FICO 680, loan to $1,500,000: 60%",
+   "value": null,
+   "when": {
+    "ltv": [
+     60.01,
+     null
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "cash_out"
+    ],
+    "fico": [
+     680,
+     699
+    ],
+    "loan_amount": [
+     null,
+     1500000
+    ],
+    "dscr_ratio": [
+     null,
+     0.74
+    ]
+   }
+  },
+  {
+   "name": "Max LTV No DSCR cash-out FICO 680, loan to $2,000,000: 55%",
+   "value": null,
+   "when": {
+    "ltv": [
+     55.01,
+     null
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "cash_out"
+    ],
+    "fico": [
+     680,
+     699
+    ],
+    "loan_amount": [
+     "1500000.01",
+     2000000
+    ],
+    "dscr_ratio": [
+     null,
+     0.74
+    ]
+   }
+  },
+  {
+   "name": "Max loan No DSCR cash-out FICO 680: over $2,000,000",
+   "value": null,
+   "when": {
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "cash_out"
+    ],
+    "fico": [
+     680,
+     699
+    ],
+    "loan_amount": [
+     "2000000.01",
+     null
+    ],
+    "dscr_ratio": [
+     null,
+     0.74
+    ]
+   }
+  },
+  {
+   "name": "Max LTV DSCR cash-out FICO 660, loan to $1,500,000: 70%",
+   "value": null,
+   "when": {
+    "ltv": [
+     70.01,
+     null
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "cash_out"
+    ],
+    "fico": [
+     660,
+     679
+    ],
+    "loan_amount": [
+     null,
+     1500000
+    ],
+    "dscr_ratio": [
+     0.75,
+     null
+    ]
+   }
+  },
+  {
+   "name": "Max LTV DSCR cash-out FICO 660, loan to $2,000,000: 65%",
+   "value": null,
+   "when": {
+    "ltv": [
+     65.01,
+     null
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "cash_out"
+    ],
+    "fico": [
+     660,
+     679
+    ],
+    "loan_amount": [
+     "1500000.01",
+     2000000
+    ],
+    "dscr_ratio": [
+     0.75,
+     null
+    ]
+   }
+  },
+  {
+   "name": "Max LTV DSCR cash-out FICO 660, loan to $2,500,000: 65%",
+   "value": null,
+   "when": {
+    "ltv": [
+     65.01,
+     null
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "cash_out"
+    ],
+    "fico": [
+     660,
+     679
+    ],
+    "loan_amount": [
+     "2000000.01",
+     2500000
+    ],
+    "dscr_ratio": [
+     0.75,
+     null
+    ]
+   }
+  },
+  {
+   "name": "Max loan DSCR cash-out FICO 660: over $2,500,000",
+   "value": null,
+   "when": {
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "cash_out"
+    ],
+    "fico": [
+     660,
+     679
+    ],
+    "loan_amount": [
+     "2500000.01",
+     null
+    ],
+    "dscr_ratio": [
+     0.75,
+     null
+    ]
+   }
+  },
+  {
+   "name": "Max LTV No DSCR cash-out FICO 660, loan to $1,500,000: 55%",
+   "value": null,
+   "when": {
+    "ltv": [
+     55.01,
+     null
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "cash_out"
+    ],
+    "fico": [
+     660,
+     679
+    ],
+    "loan_amount": [
+     null,
+     1500000
+    ],
+    "dscr_ratio": [
+     null,
+     0.74
+    ]
+   }
+  },
+  {
+   "name": "Max LTV No DSCR cash-out FICO 660, loan to $2,000,000: 50%",
+   "value": null,
+   "when": {
+    "ltv": [
+     50.01,
+     null
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "cash_out"
+    ],
+    "fico": [
+     660,
+     679
+    ],
+    "loan_amount": [
+     "1500000.01",
+     2000000
+    ],
+    "dscr_ratio": [
+     null,
+     0.74
+    ]
+   }
+  },
+  {
+   "name": "Max loan No DSCR cash-out FICO 660: over $2,000,000",
+   "value": null,
+   "when": {
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "cash_out"
+    ],
+    "fico": [
+     660,
+     679
+    ],
+    "loan_amount": [
+     "2000000.01",
+     null
+    ],
+    "dscr_ratio": [
+     null,
+     0.74
+    ]
+   }
+  },
+  {
+   "name": "Max LTV DSCR cash-out FICO 640, loan to $1,500,000: 70%",
+   "value": null,
+   "when": {
+    "ltv": [
+     70.01,
+     null
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "cash_out"
+    ],
+    "fico": [
+     640,
+     659
+    ],
+    "loan_amount": [
+     null,
+     1500000
+    ],
+    "dscr_ratio": [
+     0.75,
+     null
+    ]
+   }
+  },
+  {
+   "name": "Max LTV DSCR cash-out FICO 640, loan to $2,000,000: 60%",
+   "value": null,
+   "when": {
+    "ltv": [
+     60.01,
+     null
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "cash_out"
+    ],
+    "fico": [
+     640,
+     659
+    ],
+    "loan_amount": [
+     "1500000.01",
+     2000000
+    ],
+    "dscr_ratio": [
+     0.75,
+     null
+    ]
+   }
+  },
+  {
+   "name": "Max LTV DSCR cash-out FICO 640, loan to $2,500,000: NA",
+   "value": null,
+   "when": {
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "cash_out"
+    ],
+    "fico": [
+     640,
+     659
+    ],
+    "loan_amount": [
+     "2000000.01",
+     2500000
+    ],
+    "dscr_ratio": [
+     0.75,
+     null
+    ]
+   }
+  },
+  {
+   "name": "Max loan DSCR cash-out FICO 640: over $2,500,000",
+   "value": null,
+   "when": {
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "cash_out"
+    ],
+    "fico": [
+     640,
+     659
+    ],
+    "loan_amount": [
+     "2500000.01",
+     null
+    ],
+    "dscr_ratio": [
+     0.75,
+     null
+    ]
+   }
+  },
+  {
+   "name": "Max LTV No DSCR cash-out FICO 640, loan to $1,500,000: 55%",
+   "value": null,
+   "when": {
+    "ltv": [
+     55.01,
+     null
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "cash_out"
+    ],
+    "fico": [
+     640,
+     659
+    ],
+    "loan_amount": [
+     null,
+     1500000
+    ],
+    "dscr_ratio": [
+     null,
+     0.74
+    ]
+   }
+  },
+  {
+   "name": "Max LTV No DSCR cash-out FICO 640, loan to $2,000,000: 50%",
+   "value": null,
+   "when": {
+    "ltv": [
+     50.01,
+     null
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "cash_out"
+    ],
+    "fico": [
+     640,
+     659
+    ],
+    "loan_amount": [
+     "1500000.01",
+     2000000
+    ],
+    "dscr_ratio": [
+     null,
+     0.74
+    ]
+   }
+  },
+  {
+   "name": "Max loan No DSCR cash-out FICO 640: over $2,000,000",
+   "value": null,
+   "when": {
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "cash_out"
+    ],
+    "fico": [
+     640,
+     659
+    ],
+    "loan_amount": [
+     "2000000.01",
+     null
+    ],
+    "dscr_ratio": [
+     null,
+     0.74
+    ]
+   }
+  },
+  {
+   "name": "Max LTV DSCR cash-out FICO 620, loan to $1,500,000: 70%",
+   "value": null,
+   "when": {
+    "ltv": [
+     70.01,
+     null
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "cash_out"
+    ],
+    "fico": [
+     620,
+     639
+    ],
+    "loan_amount": [
+     null,
+     1500000
+    ],
+    "dscr_ratio": [
+     0.75,
+     null
+    ]
+   }
+  },
+  {
+   "name": "Max LTV DSCR cash-out FICO 620, loan to $2,000,000: 60%",
+   "value": null,
+   "when": {
+    "ltv": [
+     60.01,
+     null
+    ],
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "cash_out"
+    ],
+    "fico": [
+     620,
+     639
+    ],
+    "loan_amount": [
+     "1500000.01",
+     2000000
+    ],
+    "dscr_ratio": [
+     0.75,
+     null
+    ]
+   }
+  },
+  {
+   "name": "Max LTV DSCR cash-out FICO 620, loan to $2,500,000: NA",
+   "value": null,
+   "when": {
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "cash_out"
+    ],
+    "fico": [
+     620,
+     639
+    ],
+    "loan_amount": [
+     "2000000.01",
+     2500000
+    ],
+    "dscr_ratio": [
+     0.75,
+     null
+    ]
+   }
+  },
+  {
+   "name": "Max loan DSCR cash-out FICO 620: over $2,500,000",
+   "value": null,
+   "when": {
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "cash_out"
+    ],
+    "fico": [
+     620,
+     639
+    ],
+    "loan_amount": [
+     "2500000.01",
+     null
+    ],
+    "dscr_ratio": [
+     0.75,
+     null
+    ]
+   }
+  },
+  {
+   "name": "Max LTV No DSCR cash-out FICO 620, loan to $1,500,000: NA",
+   "value": null,
+   "when": {
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "cash_out"
+    ],
+    "fico": [
+     620,
+     639
+    ],
+    "loan_amount": [
+     null,
+     1500000
+    ],
+    "dscr_ratio": [
+     null,
+     0.74
+    ]
+   }
+  },
+  {
+   "name": "Max LTV No DSCR cash-out FICO 620, loan to $2,000,000: NA",
+   "value": null,
+   "when": {
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "cash_out"
+    ],
+    "fico": [
+     620,
+     639
+    ],
+    "loan_amount": [
+     "1500000.01",
+     2000000
+    ],
+    "dscr_ratio": [
+     null,
+     0.74
+    ]
+   }
+  },
+  {
+   "name": "Max loan No DSCR cash-out FICO 620: over $2,000,000",
+   "value": null,
+   "when": {
+    "products": [
+     "dscr_30"
+    ],
+    "purpose": [
+     "cash_out"
+    ],
+    "fico": [
+     620,
+     639
+    ],
+    "loan_amount": [
+     "2000000.01",
+     null
+    ],
+    "dscr_ratio": [
+     null,
+     0.74
+    ]
+   }
+  }
+ ],
+ "price_limits": {
+  "max_price": "102.750",
+  "min_price": "94.000",
+  "note": "Min/Max Price >=2Yr PPP 94 / 102.75 (1Yr PPP 94/101, No PPP 94/100)"
+ },
+ "not_represented": [
+  "I/O & DSCR Ratio >=1, I/O & DSCR Ratio <1, I/O for Full & Alt Doc: GoodLoan prices a fully amortising 30-year fixed",
+  "Condotel, Short Term Rental, Rural Property, High-Rise Condo: no field records these",
+  "Full/Alt Doc, AssetXpress: other documentation types; DSCR is the base",
+  "Foreign National, NPRA: GoodLoan prices a U.S. borrower",
+  "Housing 1x30: priced with a clean 0x30 housing history",
+  "Waive Impounds: priced with impounds",
+  "60 Day Lock, extensions and lender fees: 30-day lock; fees are not price adjustments",
+  "Purchase and R/T max-LTV matrices: GoodLoan's DSCR loan is a cash-out refinance",
+  "Agency Full Doc / Alt Doc / AssetXpress max-LTV columns: not DSCR",
+  "State restrictions (AK, DC, IL, KS, MD, MI, NJ, NM, OH, PA, RI 'see X-Connect'): DSCR is priced without state adjustments (product rule 2026-10-21)",
+  "Page 5 (DSCR 5-8 units): GoodLoan's DSCR loan is on 1-4 unit doors"
+ ]
+}

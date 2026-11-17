@@ -1,0 +1,24 @@
+{% comment %}
+The Household is the dominant profile (2026-10-21). On a household member's
+client page and soft-pull page: this file is part of a household, its shared
+fields (address, property, mortgage, loan terms, owner, base rate ...) sync to
+both people, and the savings figures are the household's. The person's own
+credit, income and contact details stay theirs.
+
+Expects `household_banner` ({household_id, last_name, has_profile}) from
+views._household_banner, and `household_from` -- the ?from= route token
+("client" or "softpull") so the household page can link back here. A route
+token plus a user_id, never a URL (utils/household.resolve_back_target).
+{% endcomment %}
+{% if household_banner %}
+<div class="alert alert-info d-flex flex-wrap align-items-center py-2 mb-3" role="status" data-household-banner>
+    <span>
+        Part of the
+        <a class="font-weight-bold" href="{% url 'household_view' household_banner.household_id %}?from={{ household_from }}:{{ user.user_id }}">{{ household_banner.last_name|default:"linked" }} household</a>
+        &mdash; shared fields sync to both.
+    </span>
+    <span class="text-muted small ml-2">
+        {% if household_banner.has_profile %}Savings figures are the household's. {% endif %}Credit, income and contact details stay each person's own.
+    </span>
+</div>
+{% endif %}

@@ -1,0 +1,21 @@
+{
+  "statusCode": 200,
+  "data": {
+    "id": 3689327,
+    "propertyType": "SFR",
+    "estimatedValue": 766000,
+    "propertyInfo": {
+      "livingSquareFeet": 2502
+    },
+    "ownerInfo": {
+      "owner1FullName": "Heba Bandar",
+      "owner2FullName": null
+    },
+    "lastSale": {
+      "saleDate": "2026-06-16T00:00:00.000Z",
+      "saleAmount": 772000,
+      "sellerNames": "Tammy N Gallagher, David E Gallagher",
+      "buyerNames": "Heba Bandar"
+    }
+  }
+}

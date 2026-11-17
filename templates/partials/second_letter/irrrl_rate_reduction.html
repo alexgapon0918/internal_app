@@ -1,0 +1,207 @@
+{% load static %}
+{% load humanize %}
+{% load mathfilters %}
+{% load filters %}
+{% comment %}
+EXSTNGIMPL-290. Page 3 for an IRRRL client: the rate reduction, rather than
+the overpayment comparison the other client types get.
+
+Every figure here is one pdf_irrrl.html or page 4 already prints, so the two
+documents cannot disagree about the same client. The one derived value is the
+rate drop, which is the CURRENT rate less the NEW one -- deliberately not
+`rate_difference_display`, which measures the blended rate against the
+EFFECTIVE rate and answers a different question (2.7% against 0.28% for
+205307).
+{% endcomment %}
+<div class="prayed-for-page irrrl-rate-page">
+    <div class="letter-top-wrapper">
+        <div style="width: 18rem;">
+            <p class="cash-user-group-item-title">{{ user.first_name|title }} {{ user.last_name|title }}</p>
+            <p class="cash-user-group-item-value"><span class="cash-user-group-item-title">Address:</span> {{ user.address }}, {{ user.city }}, {{ user.state }} {{ user.zip_code|format_zip }}</p>
+        </div>
+        <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/letter/circle-up.svg' %}" alt="Circle Up Arrow" class="circle-up-arrow" />
+        <div>
+            <p class="cash-user-group-item-value"><span class="cash-user-group-item-title">Client ID:</span> {{ user.user_id }}</p>
+        </div>
+    </div>
+
+    {% comment %}
+    EXSTNGIMPL-290 review. The headline had no gate, so a client whose payment
+    rises still read "Qualified For Your Rate Reduction ... reduce your
+    payment". 205287 is the review's example: $2,459 to $2,662 on the house,
+    both benefit cards already saying "No benefit", and the promise still at
+    the top of the page.
+
+    Gated on irrrlMortgagePaymentChange (ISA-07) -- the like-for-like
+    figure, house payment against house payment with escrow on both sides --
+    not on paymentReduction, which compares the loan without escrow plus the
+    client's consumer debts against the loan with escrow.
+    {% endcomment %}
+    {% if calculated_data.display.show.irrrlMortgagePaymentChange %}
+    <p class="irrrl-rate-title">Congratulations, You&rsquo;re Qualified<br>For Your Rate Reduction!</p>
+    <p class="irrrl-rate-desc">Lower your {{ print_copy.product_name }} rate, reduce your payment, and lock in stability</p>
+    {% else %}
+    <p class="irrrl-rate-title">{{ user.first_name|title }}, Here&rsquo;s Your<br>{{ print_copy.product_name }} Streamline Option.</p>
+    <p class="irrrl-rate-desc">What a streamline refinance would cost, and the cash it returns at closing</p>
+    {% endif %}
+
+    <div class="irrrl-impact-row">
+        <div class="irrrl-impact-card">
+            <p class="irrrl-impact-label">Immediate Cash Impact</p>
+            <div class="irrrl-impact-figure">
+                <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-left.svg' %}" alt="" />
+                <p class="irrrl-impact-value" contenteditable="true">{{ calculated_data.display.cashBenefitDeferredPayment5Escrows|money }}</p>
+                <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-right.svg' %}" alt="" />
+            </div>
+            <p class="irrrl-impact-sub">Escrow refund + deferred payments</p>
+        </div>
+        <div class="irrrl-impact-card irrrl-impact-card--outlined">
+            <p class="irrrl-impact-label">First Year Financial Impact</p>
+            <div class="irrrl-impact-figure">
+                <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-left.svg' %}" alt="" />
+                {% comment %}
+                Gated on the REDUCTION as well as on the total. The total is a
+                year of the reduction plus the cash at closing, and that cash
+                is large enough to keep it positive even when the payment goes
+                up: 205287 is -$28.26/mo, so -$339 + $10,268.66 = $9,929.60.
+                On the total alone this card would read "$9,930 -- payment
+                savings + liquidity" beside a timeline that says "No benefit"
+                about the very payment it claims savings on. Review catch,
+                EXSTNGIMPL-290.
+                {% endcomment %}
+                {% if calculated_data.display.show.firstYearFinancialImpactIrrrl and calculated_data.display.show.irrrlMortgagePaymentChange %}
+                <p class="irrrl-impact-value" contenteditable="true">{{ calculated_data.display.firstYearFinancialImpactIrrrl|money }}</p>
+                {% else %}
+                <p class="irrrl-impact-value irrrl-impact-value--muted">{% include "partials/_no_benefit.html" %}</p>
+                {% endif %}
+                <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-right.svg' %}" alt="" />
+            </div>
+            <p class="irrrl-impact-sub">Payment savings + liquidity</p>
+        </div>
+    </div>
+
+    <div class="irrrl-rate-band">
+        <div class="irrrl-rate-side irrrl-rate-side--current">
+            <p class="irrrl-rate-value">{{ calculated_data.display.irrrlCurrentRate }}%</p>
+            <p class="irrrl-rate-caption">Current Rate</p>
+            <p class="irrrl-rate-payment">{{ calculated_data.display.currentHousingPayment|money }}/mo</p>
+        </div>
+        <div class="irrrl-rate-side irrrl-rate-side--new">
+            <p class="irrrl-rate-value">{{ calculated_data.display.newRateGoodLoan }}%</p>
+            <p class="irrrl-rate-caption">New Rate</p>
+            <p class="irrrl-rate-payment">{{ calculated_data.display.newMortgagePaymentGoodLoan|money }}/mo</p>
+        </div>
+        {% with drop=calculated_data.display.irrrlRateDrop %}
+        {% if drop > 0 %}
+        <div class="irrrl-rate-badge">&darr;{{ drop }}%</div>
+        {% endif %}
+        {% endwith %}
+        <div class="scan-qr-wrapper irrrl-rate-scan">
+            <div class="scan-circle">
+                {% comment %}
+                No "SCAN HERE" here, unlike page 4 and the DSCR page 3: the
+                design drops it and gives the room to the code instead.
+                {% endcomment %}
+                <a href="https://www.goodloan.ai/dashboard"><img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/letter/qr-code.svg' %}" alt="QR" class="qr-image" /></a>
+                {# EXSTNGIMPL-318: no name-derived guess. #}
+                {% if has_cognito_account %}
+                <div class="scan-credentials">
+                    {% comment %}
+                    Label over value, as the design sets it. The design's
+                    second pair is the password, which EXSTNGIMPL-354 removed
+                    from every client-facing surface -- and the hint that
+                    replaced it is a sentence, not a credential, so it stays a
+                    sibling of the pair rather than filling the empty slot.
+                    That was a review finding once already; see
+                    TheHintIsNotASecondCredentialTests.
+                    {% endcomment %}
+                    <p class="scan-credential scan-credential--label">Your username:</p>
+                    <p class="scan-credential">{{ username_database }}</p>
+                    <p class="scan-credential scan-login-hint">{% include "partials/_dashboard_login_hint.html" %}</p>
+                </div>
+                {% else %}
+                <div class="scan-credentials">
+                    {% include "partials/credentials/no_account_cta.html" with title_class="scan-credential-title" text_class="scan-credential" %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="irrrl-timeline">
+        <div class="irrrl-timeline-heads">
+            <p class="irrrl-timeline-closing">Estimated Closing</p>
+            {% with each=calculated_data.display.deferredPaymentPerMonth %}
+            <div class="irrrl-timeline-head">
+                <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-left.svg' %}" alt="" />
+                <div>
+                    <p class="irrrl-timeline-save">Save {{ each|money }}</p>
+                    <p class="irrrl-timeline-sub">Deferred payment</p>
+                </div>
+                <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-right.svg' %}" alt="" />
+            </div>
+            <div class="irrrl-timeline-head">
+                <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-left.svg' %}" alt="" />
+                <div>
+                    <p class="irrrl-timeline-save">Save {{ each|money }}</p>
+                    <p class="irrrl-timeline-sub">Deferred payment</p>
+                </div>
+                <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-right.svg' %}" alt="" />
+            </div>
+            {% endwith %}
+            <div class="irrrl-timeline-head">
+                <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-left.svg' %}" alt="" />
+                <div>
+                    {% if calculated_data.display.show.irrrlMortgagePaymentChange %}
+                    <p class="irrrl-timeline-save">Save <span data-figure="irrrl_mortgage_payment_reduction">{{ calculated_data.display.irrrlMortgagePaymentChange|money }}</span></p>
+                    <p class="irrrl-timeline-sub">Mortgage payment reduction</p>
+                    {% else %}
+                    <p class="irrrl-timeline-save irrrl-timeline-save--muted">{% include "partials/_no_benefit.html" %}</p>
+                    <p class="irrrl-timeline-sub">New payment</p>
+                    {% endif %}
+                    {% if calculated_data.display.show.paymentReduction %}
+                    <p class="irrrl-timeline-save">Save <span data-figure="payment_reduction">{{ calculated_data.display.paymentReduction|money }}</span></p>
+                    <p class="irrrl-timeline-sub">Total monthly reduction (includes debts paid with your skipped payments)</p>
+                    {% endif %}
+                </div>
+                <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-right.svg' %}" alt="" />
+            </div>
+        </div>
+        <div class="irrrl-timeline-track">
+            {% for month in irrrl_timeline_months %}
+            <div class="irrrl-timeline-stop">
+                <span class="irrrl-timeline-dot"></span>
+                <p class="irrrl-timeline-month">{{ month }}</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="estimated-card">
+        <p>Estimated for {{ user.first_name|title }} {{ user.last_name|title }} AS OF {{ today|date:"m/d/Y" }}. If you pay more now, you likely save more</p>
+    </div>
+
+    <div class="irrrl-feature-row">
+        <div class="irrrl-feature">
+            <p class="irrrl-feature-title">No appraisal required</p>
+            <p class="irrrl-feature-text">Skip the appraisal and move through the refinance process faster</p>
+        </div>
+        <div class="irrrl-feature">
+            <p class="irrrl-feature-title">Minimal paperwork</p>
+            <p class="irrrl-feature-text">Minimal documentation compared to traditional refinancing</p>
+        </div>
+        <div class="irrrl-feature">
+            <p class="irrrl-feature-title">Close in as little as 10&ndash;14 days</p>
+            <p class="irrrl-feature-text">A streamlined {{ print_copy.product_name }} process means fewer steps and faster approvals</p>
+        </div>
+    </div>
+
+    <div class="call-dashboard">
+        <p>Call <span class="call-number">(866) 599-0088</span> or visit goodloan.ai/dashboard</p>
+    </div>
+
+    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_top.svg' %}" alt="Crop" class="crop-image top-left" />
+    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_top.svg' %}" alt="Crop" class="crop-image top-right" />
+    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_bottom.svg' %}" alt="Crop" class="crop-image bottom-left" />
+    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_bottom.svg' %}" alt="Crop" class="crop-image bottom-right" />
+</div>

@@ -1,0 +1,19 @@
+{% load filters %}
+{% comment %}
+Says whether a credit report stands behind this row, or a person typed it.
+
+EXSTNGIMPL-341. jane, 2026-09-15: "you can mark manual input and verified
+input -- so the rep can tick or untick them." The tick is the include/exclude
+control already on every row; this is the half that was missing, the marker
+that tells the rep which is which before they decide.
+
+Renders NOTHING for an untracked row. 11,364 rows predate provenance being
+recorded, and they are neither -- see softpull_origin.py. A marker there would
+have to claim one or the other, and "Verified" on a row no report backs is the
+one direction a rep must never be misled in.
+
+Deliberately names no vendor, bureau or feed: EXSTNGIMPL-315 carries George
+Kartozia's instruction that provenance must not reveal where data comes from.
+"Manual" and "Verified" say whether a human keyed it, which is a different
+question and the one jane asked.
+{% endcomment %}{% with origin=entry|softpull_origin %}{% if origin != "unknown" %}<span class="softpull-origin softpull-origin--{{ origin }}" title="{{ entry|softpull_origin_label }} entry">{{ entry|softpull_origin_label }}</span>{% endif %}{% endwith %}

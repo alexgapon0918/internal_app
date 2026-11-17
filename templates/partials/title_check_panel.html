@@ -1,0 +1,351 @@
+{% comment %}
+"Data Validation": title record vs file (sales_app/title_check.py). Rendered
+on every open of the client page while anything is left to resolve; once
+nothing is, it collapses to the chip beside the loan-type pill
+(partials/data_validation_chip.html). Open errors also disable Email / Generate / Marketing in
+user_action_buttons.html. Nothing is saved until a rep presses a button, and
+the server re-runs the checks before accepting any answer -- except a 90%+
+match, which the page writes on open (views._auto_validate) and lists under
+resolved. A 70-90% match is a suggestion: Approve writes the title's value.
+
+Design: GoodLoan product system (goodloan-design, GoodLoan-Design-System.md §21),
+built on the portal prototype's two-source table (portal-prototype/
+build-property-record.py, `.rec`) and its red review treatment. Flat, hairline
+strokes, 16px radius, no shadows. Red means conflict; there is no amber (§21.3).
+Every rule is scoped under .tc so Bootstrap on this page and this panel cannot
+restyle each other.
+{% endcomment %}
+{% if title_check and title_check.open %}
+<section id="titleCheckPanel" class="tc{% if title_check.blocking %} tc--blocking{% endif %}" aria-labelledby="titleCheckHeading" data-resolve-url="{% url 'resolve_title_check' user.user_id %}">
+    <header class="tc-head">
+        <div>
+            <h2 id="titleCheckHeading" class="tc-title">Data Validation</h2>
+            <p class="tc-meta">
+                Credit file vs title &amp; deed vs Pre-Fi{% if title_check.fetched_on %} · record pulled {{ title_check.fetched_on|date:"m/d/Y" }}{% endif %}
+            </p>
+        </div>
+        {% if title_check.blocking %}
+            <span class="tc-band tc-band--review">{{ title_check.error_count }} to resolve</span>
+        {% elif title_check.warning_count %}
+            <span class="tc-band tc-band--review-soft">{{ title_check.warning_count }} conflict{{ title_check.warning_count|pluralize }}</span>
+        {% else %}
+            <span class="tc-band tc-band--quiet">{{ title_check.open|length }} to review</span>
+        {% endif %}
+    </header>
+
+        {% if title_check.blocking %}
+        <p class="tc-lock" role="status">
+            <svg class="tc-lock-ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>
+            Email, Generate and Marketing are locked until each row marked Must resolve is fixed to match the title or has a reason on file.
+        </p>
+        {% endif %}
+        {% if title_check.notice %}
+        <p class="tc-lock" role="status">{{ title_check.notice }}</p>
+        {% endif %}
+
+        {% include "partials/title_check_loan_facts.html" with loan=title_check.loan %}
+
+        <table class="tc-table">
+            <thead>
+                <tr>
+                    <th scope="col">Fact</th>
+                    <th scope="col" class="tc-num">Credit file</th>
+                    <th scope="col" class="tc-num">Title &amp; deed</th>
+                    <th scope="col" class="tc-num">Pre-Fi</th>
+                    <th scope="col">Verdict</th>
+                    <th scope="col"><span class="tc-sr">Actions</span></th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for finding in title_check.open %}
+                <tr class="tc-row tc-row--{{ finding.severity }}" data-check-key="{{ finding.key }}" data-fingerprint="{{ finding.fingerprint }}" data-note-required="{{ finding.note_required|yesno:'1,0' }}">
+                    <td class="tc-fact" data-label="Fact">
+                        {{ finding.label }}
+                        <span class="tc-why">{{ finding.message }}</span>
+                        {% if finding.evidence %}<span class="tc-why tc-evidence">{{ finding.evidence|capfirst }}.</span>{% endif %}
+                    </td>
+                    <td class="tc-num tc-fig{% if finding.file_display == 'blank' or not finding.file_display %} tc-fig--none{% endif %}" data-label="Credit file">{{ finding.file_display|default:"—" }}</td>
+                    <td class="tc-num tc-fig{% if finding.title_display == 'blank' or not finding.title_display %} tc-fig--none{% endif %}" data-label="Title &amp; deed">{{ finding.title_display|default:"—" }}</td>
+                    <td class="tc-num tc-fig{% if not finding.prefi_display %} tc-fig--none{% endif %}" data-label="Pre-Fi">{{ finding.prefi_display|default:"—" }}</td>
+                    <td class="tc-verdict" data-label="Verdict">
+                        {% if finding.severity == "error" %}
+                            <span class="tc-dot tc-dot--conflict"></span>Must resolve
+                        {% elif finding.suggested %}
+                            <span class="tc-dot tc-dot--suggest"></span>Suggested
+                        {% elif finding.severity == "warning" %}
+                            <span class="tc-dot tc-dot--conflict"></span>Conflict
+                        {% elif finding.file_display == "blank" %}
+                            <span class="tc-dot tc-dot--hollow"></span>Title only
+                        {% else %}
+                            <span class="tc-dot tc-dot--hollow"></span>Note
+                        {% endif %}
+                        {% if finding.match_display %}<span class="tc-match">{{ finding.match_display }}</span>{% endif %}
+                    </td>
+                    <td class="tc-actions">
+                        {% if not title_check.can_resolve %}
+                        {% elif "use_title" in finding.actions %}
+                            {% if finding.options|length > 1 %}
+                                <label class="tc-sr" for="tcChoice-{{ finding.key }}">Change the file type to</label>
+                                <select id="tcChoice-{{ finding.key }}" class="tc-select" data-choice-for="{{ finding.key }}">
+                                    {% for value, label in finding.options %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+                                </select>
+                                <button type="button" class="tc-btn tc-btn--primary" data-action="use_title">Change type</button>
+                            {% elif finding.options %}
+                                {% with option=finding.options.0 %}
+                                <button type="button" class="tc-btn tc-btn--primary" data-action="use_title" data-choice="{{ option.0 }}">Change to {{ option.1 }}</button>
+                                {% endwith %}
+                            {% elif finding.suggested %}
+                                <button type="button" class="tc-btn tc-btn--primary" data-action="use_title">Approve</button>
+                            {% else %}
+                                <button type="button" class="tc-btn tc-btn--primary" data-action="use_title">Use title</button>
+                            {% endif %}
+                            {% if "use_prefi" in finding.actions %}
+                            <button type="button" class="tc-btn tc-btn--ghost" data-action="use_prefi">Use Pre-Fi</button>
+                            {% endif %}
+                            {% if "keep_file" in finding.actions %}
+                            <button type="button" class="tc-btn tc-btn--ghost" data-action="keep_file">Keep file</button>
+                            {% endif %}
+                        {% elif not finding.note_required %}
+                            <button type="button" class="tc-btn tc-btn--ghost" data-action="acknowledged">Acknowledge</button>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% if finding.note_required and title_check.can_resolve %}
+                <tr class="tc-note-row" data-for="{{ finding.key }}">
+                    <td colspan="6">
+                        <div class="tc-note">
+                            <label class="tc-sr" for="tcNote-{{ finding.key }}">Reason this is OK</label>
+                            <input id="tcNote-{{ finding.key }}" type="text" class="tc-input" placeholder="{% if 'use_title' in finding.actions %}Or keep the file's value: why is it right? (required){% else %}Why is this OK? (required){% endif %}">
+                            <button type="button" class="tc-btn {% if 'use_title' in finding.actions %}tc-btn--ghost{% else %}tc-btn--primary{% endif %}" data-action="acknowledged" data-row="{{ finding.key }}">{% if 'use_title' in finding.actions %}Keep file{% else %}Resolve{% endif %}</button>
+                        </div>
+                    </td>
+                </tr>
+                {% endif %}
+                <tr class="tc-msg-row" data-for="{{ finding.key }}" hidden><td colspan="6"><span class="tc-error" role="alert"></span></td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+
+    {% if title_check.resolved or title_check.applied %}
+    <details class="tc-resolved">
+        <summary>{{ title_check.resolved_count }} resolved</summary>
+        <ul>
+            {% for label, resolution in title_check.applied %}
+            <li>
+                <span class="tc-dot tc-dot--agree"></span>
+                <strong>{{ label }}</strong>
+                {% if resolution.action == "auto_applied" %}
+                <span>updated automatically to {{ resolution.title_value }}{% if resolution.file_value and resolution.file_value != "blank" %} (was {{ resolution.file_value }}){% endif %}, {{ resolution.note }}, {{ resolution.resolved_at|date:"m/d/Y" }}</span>
+                {% elif resolution.action == "use_prefi" %}
+                <span>used the Pre-Fi value ({{ resolution.title_value }}) by {{ resolution.resolved_by }}, {{ resolution.resolved_at|date:"m/d/Y" }}</span>
+                {% else %}
+                <span>used the title value ({{ resolution.title_value }}) by {{ resolution.resolved_by }}, {{ resolution.resolved_at|date:"m/d/Y" }}</span>
+                {% endif %}
+            </li>
+            {% endfor %}
+            {% for finding, resolution in title_check.resolved %}
+            <li>
+                <span class="tc-dot tc-dot--agree"></span>
+                <strong>{{ finding.label }}</strong>
+                <span>{{ resolution.get_action_display|lower }} by {{ resolution.resolved_by }}, {{ resolution.resolved_at|date:"m/d/Y" }}</span>
+                {% if resolution.note %}<q>{{ resolution.note }}</q>{% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+    </details>
+    {% endif %}
+</section>
+
+<style>
+    .tc {
+        /* GoodLoan product tokens (portal-prototype/styles.css), scoped to the panel. */
+        --tc-blue: #0496ff; --tc-blue-dark: #0463d7; --tc-blue-hover: #0a55b8;
+        --tc-blue-tint: #ebf6ff; --tc-blue-tint-2: #f6fafe; --tc-blue-line: #cfe6ff;
+        --tc-ink: #101216; --tc-ink-2: #1f2937; --tc-muted: #5a6373; --tc-muted-2: #646d7a; --tc-muted-3: #8a93a2;
+        --tc-line: #e3e9f0; --tc-line-2: #eef3f8; --tc-panel-2: #e3ecf4;
+        --tc-red: #ff4a4a; --tc-red-action: #c81e1e; --tc-red-ink: #bd1c1c; --tc-red-bg: #ffecec; --tc-red-line: #f5c9c9;
+        --tc-green: #2bb673; --tc-green-ink: #157a48; --tc-green-bg: #e6f7ef;
+        font-family: "Object Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: var(--tc-ink-2);
+        background: #fff;
+        border: 1px solid var(--tc-line);
+        border-radius: 16px;
+        padding: 20px 24px;
+        margin: 0 0 24px;
+    }
+    .tc--blocking { border: 1.5px solid var(--tc-red); border-radius: 20px; }
+    .tc *, .tc *::before, .tc *::after { box-sizing: border-box; }
+
+    .tc-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+    .tc-title { font-size: 20px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.12; color: var(--tc-ink); margin: 0; }
+    .tc--blocking .tc-title { color: var(--tc-red-ink); }
+    .tc-meta { font-size: 13px; color: var(--tc-muted-2); margin: 6px 0 0; }
+
+    .tc-band { flex: none; display: inline-flex; align-items: center; border-radius: 999px; padding: 5px 12px;
+        font-size: 12px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; line-height: 1; }
+    .tc-band--review { background: var(--tc-red-action); color: #fff; }
+    .tc-band--review-soft { background: #ffd8d8; color: var(--tc-red-ink); }
+    .tc-band--quiet { background: var(--tc-panel-2); color: var(--tc-muted); }
+
+    .tc-lock { display: flex; align-items: center; gap: 8px; margin: 16px 0 0; padding: 12px 16px;
+        border-radius: 12px; background: var(--tc-red-bg); border: 1px solid var(--tc-red-line);
+        color: var(--tc-red-ink); font-size: 14px; font-weight: 500; }
+    .tc-lock-ic { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; }
+
+    .tc-table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+    .tc-table th { font-size: 11px; text-transform: uppercase; letter-spacing: .07em; font-weight: 500;
+        color: var(--tc-muted); text-align: left; padding: 9px 16px; background: var(--tc-blue-tint);
+        border-bottom: 1px solid var(--tc-blue-line); }
+    .tc-table th:first-child { border-radius: 8px 0 0 8px; }
+    .tc-table th:last-child { border-radius: 0 8px 8px 0; }
+    .tc-table td { font-size: 15px; padding: 12px 16px; border-bottom: 1px solid var(--tc-line-2); vertical-align: top; }
+    .tc-table th.tc-num, .tc-table td.tc-num { text-align: right; }
+    .tc-row:hover td, .tc-row:hover + .tc-note-row td { background: var(--tc-blue-tint-2); }
+    .tc-row--error td, .tc-row--error + .tc-note-row td { background: #fff7f7; }
+    .tc-row--error:hover td, .tc-row--error:hover + .tc-note-row td { background: var(--tc-red-bg); }
+    .tc-row:has(+ .tc-note-row) td { border-bottom: none; }
+
+    .tc-fact { font-weight: 500; color: var(--tc-ink); width: 34%; min-width: 220px; }
+    .tc-why { display: block; font-size: 13px; font-weight: 400; color: var(--tc-muted); line-height: 1.35; margin-top: 3px; max-width: 60ch; }
+    /* Object Sans has no tnum, so right alignment does the comparing (as on the prototype's .rec). */
+    /* Figures stay on one line; a long NAME (a trust, two owners) may wrap rather
+       than squeeze the Fact column into a strip. */
+    .tc-fig { font-weight: 700; color: var(--tc-ink); width: 14%; min-width: 104px; }
+    .tc-fig--none { font-weight: 400; color: var(--tc-muted-2); }
+    .tc-evidence { color: var(--tc-ink-2); }
+    /* A new loan's amount and date read as one fact: keep them on one line. */
+    .tc-row[data-check-key="new_loan"] .tc-fig { white-space: nowrap; }
+    .tc-verdict { font-weight: 500; white-space: nowrap; width: 12%; }
+    .tc-row--error .tc-verdict, .tc-row--warning .tc-verdict { color: var(--tc-ink); }
+    .tc-row--info .tc-verdict { color: var(--tc-muted); }
+    .tc-actions { text-align: right; white-space: nowrap; width: 1%; }
+    .tc-actions .tc-btn + .tc-btn { margin-left: 8px; }
+
+    .tc-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 10px; vertical-align: 1px; flex: none; }
+    .tc-dot--conflict { background: var(--tc-red-action); }
+    .tc-dot--agree { background: var(--tc-green-ink); }
+    .tc-dot--hollow { background: #fff; border: 1.5px solid var(--tc-muted-3); }
+    /* A suggestion is a decision waiting, not a conflict: brand blue, no red. */
+    .tc-dot--suggest { background: var(--tc-blue-dark); }
+    .tc-match { display: block; margin: 3px 0 0 18px; font-size: 13px; font-weight: 400; color: var(--tc-muted); }
+
+    .tc-btn { display: inline-flex; align-items: center; justify-content: center; height: 34px; padding: 0 16px;
+        border-radius: 999px; border: 1px solid transparent; font: inherit; font-size: 14px; font-weight: 500;
+        line-height: 1; cursor: pointer; transition: background .14s, border-color .14s; }
+    .tc-btn--primary { background: var(--tc-blue-dark); color: #fff; }
+    .tc-btn--primary:hover { background: var(--tc-blue-hover); }
+    .tc-btn--ghost { background: #fff; color: var(--tc-blue-dark); border-color: var(--tc-blue-line); }
+    .tc-btn--ghost:hover { background: var(--tc-blue-tint); border-color: var(--tc-blue); }
+    .tc-btn:active { transform: translateY(1px); }
+    .tc-btn[disabled] { opacity: .42; cursor: progress; }
+    .tc-btn:focus, .tc-input:focus, .tc-resolved summary:focus { outline: none; }
+    .tc-input:focus { border-color: var(--tc-blue); }
+    .tc-btn:focus-visible, .tc-input:focus-visible, .tc-resolved summary:focus-visible {
+        outline: 2px solid var(--tc-blue); outline-offset: 2px; }
+    .tc-btn--primary:focus-visible { outline-color: var(--tc-ink); outline-offset: 3px; }
+
+    .tc-note-row td { padding-top: 0; }
+    .tc-note { display: flex; gap: 8px; justify-content: flex-end; }
+    .tc-input { flex: 0 1 440px; min-width: 0; height: 34px; padding: 0 12px; border-radius: 10px;
+        border: 1px solid var(--tc-line); background: #fff; font: inherit; font-size: 14px; color: var(--tc-ink); }
+    .tc-input::placeholder { color: var(--tc-muted-2); }
+    .tc-select { height: 34px; padding: 0 30px 0 12px; margin-right: 8px; border-radius: 10px; border: 1px solid var(--tc-line);
+        background: #fff; font: inherit; font-size: 14px; color: var(--tc-ink); vertical-align: middle; }
+    .tc-select:hover { border-color: var(--tc-blue-line); }
+    .tc-select:focus { outline: none; border-color: var(--tc-blue); }
+    .tc-select:focus-visible { outline: 2px solid var(--tc-blue); outline-offset: 2px; }
+    .tc-input:hover { border-color: var(--tc-blue-line); }
+    .tc-input.is-invalid { border-color: var(--tc-red); }
+
+    .tc-msg-row td { padding: 0 16px 12px; border-bottom: 1px solid var(--tc-line-2); text-align: right; }
+    .tc-error { font-size: 13px; font-weight: 500; color: var(--tc-red-ink); }
+
+    .tc-resolved { margin-top: 16px; font-size: 14px; }
+    .tc-resolved summary { cursor: pointer; color: var(--tc-muted); font-weight: 500; width: max-content; border-radius: 6px; }
+    .tc-resolved summary:hover { color: var(--tc-blue-dark); }
+    .tc-resolved ul { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+    .tc-resolved li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; color: var(--tc-muted); }
+    .tc-resolved li .tc-dot { margin-right: 4px; }
+    .tc-resolved strong { color: var(--tc-ink-2); font-weight: 500; }
+    .tc-resolved q { color: var(--tc-ink-2); }
+
+    .tc-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+    /* Narrow screens: each fact becomes its own block, labelled. */
+    @media (max-width: 760px) {
+        .tc { padding: 16px; }
+        .tc-head { flex-direction: column; gap: 10px; }
+        .tc-table thead { display: none; }
+        .tc-table, .tc-table tbody, .tc-table tr, .tc-table td { display: block; width: auto; }
+        .tc-row { border-top: 1px solid var(--tc-line-2); padding: 12px 0 4px; }
+        .tc-row:first-child { border-top: 0; }
+        .tc-table td { border: 0; padding: 4px 0; text-align: left; }
+        .tc-table td.tc-num { text-align: left; }
+        .tc-table td.tc-fig, .tc-table td.tc-verdict { display: flex; align-items: baseline; white-space: normal; }
+        .tc-fig::before, .tc-verdict::before { content: attr(data-label); flex: none; width: 104px;
+            font-size: 11px; font-weight: 500; letter-spacing: .07em; text-transform: uppercase; color: var(--tc-muted); }
+        .tc-verdict .tc-dot { align-self: center; }
+        .tc-actions { text-align: left; padding-top: 10px; }
+        .tc-note-row td, .tc-msg-row td { padding: 4px 0 12px; border: 0; text-align: left; }
+        .tc-note { flex-direction: column; align-items: stretch; }
+        .tc-input { flex: none; width: 100%; }
+        .tc-row:hover td, .tc-row--error td, .tc-row--error + .tc-note-row td { background: transparent; }
+    }
+</style>
+<script>
+    (function () {
+        const panel = document.getElementById('titleCheckPanel');
+        if (!panel) return;
+        const csrf = document.querySelector('[name=csrfmiddlewaretoken]');
+
+        panel.addEventListener('click', function (event) {
+            const button = event.target.closest('button[data-action]');
+            if (!button) return;
+            const key = button.dataset.row || button.closest('tr').dataset.checkKey;
+            const row = panel.querySelector('.tc-row[data-check-key="' + key + '"]');
+            const note = panel.querySelector('#tcNote-' + key);
+            const msgRow = panel.querySelector('.tc-msg-row[data-for="' + key + '"]');
+            const error = msgRow.querySelector('.tc-error');
+            const select = panel.querySelector('select[data-choice-for="' + key + '"]');
+            const choice = button.dataset.choice || (select ? select.value : '');
+            const buttons = panel.querySelectorAll('[data-check-key="' + key + '"] button, [data-row="' + key + '"]');
+
+            function fail(message) {
+                error.textContent = message;
+                msgRow.hidden = false;
+                buttons.forEach(function (b) { b.disabled = false; });
+            }
+
+            msgRow.hidden = true;
+            // The note is the reason for keeping the file's value; changing
+            // it to the title's needs none.
+            const keeping = button.dataset.action === 'acknowledged';
+            if (keeping && row.dataset.noteRequired === '1' && !(note && note.value.trim())) {
+                if (note) { note.classList.add('is-invalid'); note.focus(); }
+                fail('Add a reason before resolving.');
+                return;
+            }
+            if (note) note.classList.remove('is-invalid');
+
+            buttons.forEach(function (b) { b.disabled = true; });
+            fetch(panel.dataset.resolveUrl, {
+                method: 'POST',
+                headers: { 'X-CSRFToken': csrf ? csrf.value : '' },
+                body: new URLSearchParams({
+                    check_key: key,
+                    fingerprint: row.dataset.fingerprint,
+                    action: button.dataset.action,
+                    choice: choice,
+                    note: note ? note.value.trim() : '',
+                }),
+            })
+                .then(function (response) { return response.json(); })
+                .then(function (result) {
+                    if (result.success) { window.location.reload(); return; }
+                    fail(result.message || 'Could not save. Try again.');
+                })
+                .catch(function () { fail('Could not save. Check your connection and try again.'); });
+        });
+    })();
+</script>
+{% endif %}

@@ -1,0 +1,2096 @@
+@page {
+  size: 9.2677in 12.6929in;
+  margin: 0;
+}
+
+.rebuttals-letter-container {
+  display: flex;
+  min-height: 12.6929in;
+  min-width: 9.2677in;
+  width: 9.2677in;
+  box-sizing: border-box;
+  flex-direction: column;
+  margin: 0 auto;
+  background-color: white;
+}
+
+.mortgage-page {
+  padding: 0 0.85in;
+  padding-top: 0.95in;
+  page-break-after: always;
+  position: relative;
+  height: 12.6929in;
+}
+
+.mortgage-page .mortgage-title {
+  font-size: 3.6rem;
+  font-family: var(--font-family-bold);
+  color: var(--color-primary-red);
+  text-align: center;
+  text-transform: capitalize;
+  margin-bottom: 0.5rem;
+}
+
+.mortgage-page .still-benefit {
+  font-size: 1.6rem;
+  font-family: var(--font-family-bold);
+  color: var(--color-black);
+  text-align: center;
+  text-transform: capitalize;
+  margin-bottom: 0.5rem;
+}
+
+.mortgage-page .laurel-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.mortgage-page .laurel-wrapper .cash-subtitle {
+  font-size: 6.2rem;
+  font-family: var(--font-family-heavy);
+  color: var(--color-accent-blue);
+  position: relative;
+  top: 0.5rem;
+}
+
+.mortgage-page .laurel-wrapper img {
+  height: 5.5rem;
+}
+
+.mortgage-page .mortgage-fantastic {
+  font-size: 1.2rem;
+  font-family: var(--font-family-medium);
+  color: var(--color-black);
+  text-align: center;
+  margin-bottom: 0.3rem;
+}
+
+.mortgage-page .mortgage-fantastic-text {
+  font-size: 1rem;
+  line-height: 1.1;
+  font-family: var(--font-family-regular);
+  color: var(--color-black);
+  text-align: center;
+  margin-bottom: 1rem;
+}
+
+.mortgage-page .mortgage-fantastic-text span {
+  font-family: var(--font-family-bold);
+  color: var(--color-primary-red);
+}
+
+.mortgage-page .really-doing {
+  font-size: 2.4rem;
+  font-family: var(--font-family-bold);
+  color: var(--color-black);
+  text-align: center;
+  text-transform: capitalize;
+  margin-bottom: 0.6rem;
+}
+
+.mortgage-page .doing-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 1.5rem;
+  border: 2px solid var(--color-primary-red);
+  border-radius: 1rem;
+  margin-bottom: 0.6rem;
+}
+
+.mortgage-page .doing-card .doing-card-item {
+  flex: 1;
+}
+
+.mortgage-page .doing-card .doing-card-item img {
+  width: 86%;
+  margin-left: 0.45rem;
+}
+
+.mortgage-page .doing-card .doing-card-item .item-title {
+  font-size: 1.35rem;
+  line-height: 1.1;
+  font-family: var(--font-family-medium);
+  color: var(--color-black);
+  text-transform: capitalize;
+  position: relative;
+}
+
+.mortgage-page .doing-card .doing-card-item .item-title span {
+  color: black;
+}
+
+.mortgage-page .doing-card .doing-card-item .item-title .item-title-bold {
+  font-family: var(--font-family-bold);
+}
+
+.mortgage-page .doing-card .doing-card-item .item-value {
+  font-size: 3rem;
+  font-family: var(--font-family-bold);
+  color: var(--color-primary-red);
+  padding: 0.3rem 0 0.1rem;
+}
+
+.mortgage-page .doing-card .doing-card-item .item-desc {
+  font-size: 0.8rem;
+  font-family: var(--font-family-medium);
+  color: #9AAFC2;
+  text-transform: uppercase;
+  margin-top: 0.4rem;
+}
+
+.mortgage-page .doing-card .doing-card-item .item-title .item-special {
+  position: absolute;
+  top: -1rem;
+  left: -0.95rem;
+  font-family: var(--font-family-bold);
+  font-size: 1.1rem;
+  color: white;
+  background-color: var(--color-secondary-blue);
+  padding: 0.6rem 0.8rem 0.3rem;
+  border-radius: 1.5rem;
+  text-transform: uppercase;
+  transform: rotate(-8deg);
+}
+
+.mortgage-page .doing-card .doing-card-item .item-old-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.mortgage-page .doing-card .doing-card-item .item-old-wrapper .item-old {
+  font-size: 1.2rem;
+  font-family: var(--font-family-bold);
+  color: var(--color-primary-red);
+  text-transform: uppercase;
+}
+
+.equity-group {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.equity-group .equity-card {
+  flex: 1;
+  border-radius: 0.75rem;
+  background-color: #FFE9E9;
+  padding: 0.9rem 0 0.6rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.equity-group .equity-card .equity-text {
+  font-size: 0.9rem;
+  line-height: 1.1;
+  font-family: var(--font-family-medium);
+  color: var(--color-black);
+  text-transform: capitalize;
+  text-align: center;
+}
+
+.equity-group .equity-card .equity-text.footer-text {
+  text-transform: uppercase;
+}
+
+.equity-group .equity-card .equity-title {
+  font-size: 2.4rem;
+  font-family: var(--font-family-bold);
+  color: var(--color-primary-red);
+  text-transform: uppercase;
+}
+
+.better-option {
+  background-color: var(--color-primary-red);
+  color: white;
+  font-size: 1.15rem;
+  font-family: var(--font-family-heavy);
+  text-align: center;
+  padding: 0.8rem 0 0.6rem;
+  border-radius: 2rem;
+  text-transform: capitalize;
+  margin-top: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.footer-group {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  position: relative;
+}
+
+.footer-group .footer-image {
+  position: absolute;
+  top: -2.8rem;
+  left: -2.5rem;
+  width: 12.7rem;
+}
+
+.footer-group .glass-image {
+  position: absolute;
+  top: -2.8rem;
+  right: -2.5rem;
+  width: 12.7rem;
+}
+
+.footer-group .footer-title {
+  font-size: 1.6rem;
+  font-family: var(--font-family-bold);
+  color: var(--color-black);
+  text-transform: capitalize;
+  text-align: center;
+  margin-bottom: 0.5rem;
+}
+
+.footer-group .footer-content-group {
+  width: 57%;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.footer-content-group .pay-text-wrapper {
+  background-color: #0496FF;
+  color: white;
+  font-size: 1rem;
+  font-family: var(--font-family-medium);
+  text-align: center;
+  padding: 0.8rem 0 0.6rem;
+  border-radius: 0.5rem;
+  text-transform: uppercase;
+  position: relative;
+}
+
+.footer-content-group .pay-text-wrapper .left-smooth-corner {
+  position: absolute;
+  left: 3px;
+  top: 50%;
+  height: 90%;
+  transform: translate(-50%, -50%);
+}
+
+.footer-content-group .pay-text-wrapper .right-smooth-corner {
+  position: absolute;
+  right: 3px;
+  top: 50%;
+  height: 90%;
+  transform: translate(50%, -50%);
+}
+
+.footer-group .footer-desc {
+  font-size: 1.1rem;
+  font-family: var(--font-family-medium);
+  color: var(--color-black);
+  text-align: center;
+}
+
+.how-borrowing-page {
+  padding: 0 0.85in;
+  padding-top: 0.95in;
+  page-break-after: always;
+  position: relative;
+  height: 12.6929in;
+}
+
+.how-borrowing-page .borrowing-title {
+  font-size: 2.4rem;
+  font-family: var(--font-family-bold);
+  color: var(--color-black);
+  text-align: center;
+  text-transform: capitalize;
+  margin-bottom: 1.5rem;
+  line-height: 1.2;
+}
+
+.how-borrowing-page .chart-row {
+  display: flex;
+  padding-left: 1.5rem;
+  position: absolute;
+}
+
+.how-borrowing-page .circle-chart {
+  position: relative;
+  margin-bottom: 1rem;
+}
+
+.how-borrowing-page .blue-red-circle {
+  width: 100%;
+}
+
+.how-borrowing-page .chart-text {
+  font-size: 0.95rem;
+  font-family: var(--font-family-regular);
+  color: var(--color-black);
+  line-height: 1.2;
+  padding-left: 2rem;
+}
+
+.circle-chart .chart-item .item-value {
+  font-size: 1.4rem;
+  font-family: var(--font-family-bold);
+  color: var(--color-black);
+  margin-bottom: 0.2rem;
+}
+
+.circle-chart .chart-item .item-desc {
+  font-size: 0.8rem;
+  font-family: var(--font-family-regular);
+  color: #9AAFC2;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.how-borrowing-page .accounts-paid {
+  background-color: #E0F1FF;
+  padding: 1.3rem 2rem;
+  border-radius: 1.25rem;
+  margin-bottom: 1.3rem;
+}
+
+.how-borrowing-page .accounts-paid-title {
+  font-size: 1.7rem;
+  font-family: var(--font-family-bold);
+  color: var(--color-black);
+  text-align: center;
+  line-height: 1.2;
+  margin-bottom: 0.75rem;
+  text-transform: capitalize;
+}
+
+.how-borrowing-page .accounts-paid-desc {
+  font-size: 1.2rem;
+  font-family: var(--font-family-regular);
+  color: var(--color-black);
+  text-align: center;
+  line-height: 1.2;
+}
+
+.how-borrowing-page .borrowing-subtitle {
+  font-size: 2.5rem;
+  font-family: var(--font-family-bold);
+  color: var(--color-black);
+  text-align: center;
+  text-transform: capitalize;
+  margin-bottom: 1rem;
+  line-height: 1.1;
+}
+
+.how-borrowing-page .equity-card {
+  background-color: #EBF6FF;
+}
+
+.how-borrowing-page .equity-card .equity-title {
+  color: var(--color-secondary-blue);
+}
+
+.how-borrowing-page .show-page-group {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.how-borrowing-page .show-page-group .show-page {
+  flex: 1;
+  background-color: var(--color-secondary-blue);
+  color: white;
+  font-size: 0.8rem;
+  font-family: var(--font-family-medium);
+  text-align: center;
+  padding: 0.8rem 0 0.6rem;
+  border-radius: 2rem;
+  text-transform: uppercase;
+}
+
+.how-borrowing-page .footer-group {
+  margin-top: 1.25rem;
+}
+
+.how-borrowing-page .footer-group img {
+  top: 0;
+}
+
+.come-down-page {
+  padding: 0 0.85in;
+  padding-top: 0.95in;
+  page-break-after: always;
+  position: relative;
+  height: 12.6929in;
+}
+
+.come-down-page .come-down-title {
+  font-size: 2rem;
+  font-family: var(--font-family-bold);
+  color: var(--color-black);
+  text-align: center;
+  text-transform: capitalize;
+  margin-bottom: 1.5rem;
+  line-height: 1.2;
+}
+
+.come-down-page .laurel-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.come-down-page .laurel-wrapper img {
+  height: 4.5rem;
+}
+
+.come-down-page .laurel-wrapper .cash-title {
+  font-size: 4rem;
+  font-family: var(--font-family-heavy);
+  color: var(--color-accent-blue);
+  text-transform: uppercase;
+}
+
+.come-down-page .laurel-wrapper .cash-text {
+  font-size: 1.1rem;
+  line-height: 1.1;
+  font-family: var(--font-family-regular);
+  color: var(--color-black);
+  text-align: center;
+  margin-top: -0.35rem;
+}
+
+.come-down-page .come-down-subtitle {
+  font-size: 1.7rem;
+  font-family: var(--font-family-bold);
+  color: var(--color-black);
+  text-transform: capitalize;
+  text-align: center;
+  margin-bottom: 1rem;
+}
+.come-down-page .equity-group {
+  margin-bottom: 1.5rem;
+}
+
+.come-down-page .equity-card .equity-text {
+  font-family: var(--font-family-regular);
+}
+
+.come-down-page .paying-extra-text {
+  font-size: 1.3rem;
+  font-family: var(--font-family-medium);
+  color: var(--color-black);
+  text-align: center;
+  margin-bottom: 1rem;
+  line-height: 1.2;
+}
+
+.come-down-page .become-card {
+  padding: 1.5rem 1rem;
+  border-radius: 0.75rem;
+  border: 1px solid #0496FF;
+}
+
+.come-down-page .become-row {
+  padding: 1.4rem 0 0.8rem;
+  border-bottom: 1px solid #EAF2F9;
+  display: flex;
+}
+
+.come-down-page.blank-page .become-row {
+  padding: 1.1rem 0 0.8rem;
+}
+
+.come-down-page .become-row:first-child {
+  padding-top: 0;
+}
+
+.come-down-page .become-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.come-down-page .become-row .become-item {
+  width: 30%;
+}
+
+.come-down-page .become-row .become-symbol {
+  width: 10%;
+  font-size: 1.6rem;
+  font-family: var(--font-family-bold);
+  color: var(--color-secondary-blue);
+}
+
+.come-down-page.blank-page .become-row .become-symbol {
+  padding-left: 1.2rem;
+}
+
+.come-down-page .become-row .become-text {
+  font-size: 1.6rem;
+  font-family: var(--font-family-bold);
+  color: var(--color-secondary-blue);
+}
+
+.come-down-page .become-row .become-text-desc {
+  font-size: 0.8rem;
+  font-family: var(--font-family-regular);
+  color: var(--color-text);
+  text-transform: uppercase;
+}
+
+.come-down-page .become-row .editable-item {
+  display: flex;
+}
+
+.come-down-page .become-row .editable-text-wrapper {
+  width: 60%;
+}
+
+.come-down-page.blank-page .become-row .editable-text-wrapper {
+  width: 83%;
+}
+
+.come-down-page .become-row .editable-text {
+  font-size: 1.5rem;
+  font-family: var(--font-family-regular);
+  color: #123666;
+  margin-top: -0.4rem;
+}
+
+.come-down-page.blank-page .become-row .editable-text {
+  color: #E2EBF3;
+  font-size: 1.15rem;
+  margin-bottom: 0.1rem;
+  margin-top: 0;
+}
+
+.come-down-page .become-row .editable-text.has-padding {
+  padding-left: 1.25rem;
+}
+
+.come-down-page .become-row .editable-text-wrapper .divider {
+  width: 100%;
+  height: 2px;
+  background-color: var(--color-secondary-blue);
+}
+
+.come-down-page .many-months-card {
+  margin-top: 1rem;
+  padding: 1.5rem 1rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--color-primary-red);
+}
+
+.filled-page .many-months-card .become-row .become-item {
+  width: 22%;
+}
+
+.filled-page .many-months-card .become-row .become-symbol {
+  width: 3%;
+  color: var(--color-primary-red);
+}
+
+.many-months-card .become-row .become-last-item {
+  width: 30%;
+}
+
+.filled-page .many-months-card .become-row .become-last-item {
+  width: 50%;
+}
+
+.many-months-card .become-row .become-text {
+  color: var(--color-primary-red);
+}
+
+.many-months-card .become-row .editable-text-wrapper .divider {
+  background-color: var(--color-primary-red);
+}
+
+.many-months-card .become-row .editable-text-wrapper {
+  width: 90%;
+}
+
+.total-debt-page {
+  padding: 0 0.85in;
+  padding-top: 0.95in;
+  page-break-after: always;
+  position: relative;
+  height: 12.6929in;
+}
+
+.total-debt-page .debt-header {
+  display: flex;
+  justify-content: space-between;
+}
+
+.total-debt-page .debt-header .debt-card {
+  font-size: 1.6rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.total-debt-page .debt-header .debt-card img {
+  width: 2rem;
+  height: 2rem;
+  margin-bottom: 0.5rem;
+}
+
+.debt-card .debt-value {
+  font-size: 1.6rem;
+  font-family: var(--font-family-bold);
+  margin-bottom: 0.25rem;
+  text-align: center;
+  color: black;
+}
+
+.debt-card .debt-text {
+  font-size: 0.8rem;
+  font-family: var(--font-family-regular);
+  text-align: center;
+  color: black;
+}
+
+.total-debt-page .dot-red {
+  width: 100%;
+}
+
+.total-debt-page .total-devt-value {
+  font-size: 2.8rem;
+  font-family: var(--font-family-heavy);
+  margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
+  text-align: center;
+}
+
+.total-debt-page .total-devt-text {
+  font-size: 0.8rem;
+  font-family: var(--font-family-bold);
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+.total-debt-page .highlights-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 0.3rem;
+}
+
+.total-debt-page .highlights-row .text-red {
+  color: var(--color-primary-red);
+}
+
+.total-debt-page .highlights-row .text-blue {
+  color: var(--color-secondary-blue);
+}
+
+.total-debt-page .highlights-row .text-accent-blue {
+  color: var(--color-accent-blue);
+}
+
+.total-debt-page .highlights-left, 
+.total-debt-page .highlights-right {
+  width: 37%;
+}
+
+.total-debt-page .highlights-center {
+  width: 24%;
+  position: relative;
+}
+
+.total-debt-page .highlights-center .red-circle-line {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+}
+
+.total-debt-page .highlights-center .blue-circle-line {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+}
+
+.total-debt-page .near-term-card {
+  border-radius: 7px;
+  padding: 0.45rem 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.total-debt-page .near-term-card.current-plan {
+  background-color: #FFE4E4;
+}
+
+.total-debt-page .near-term-card.goodloan-plan {
+  background-color: #E3F3FF;
+}
+
+.total-debt-page .highlight-card .current-plan {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: translateY(-50%);
+  z-index: 1;
+}
+
+.total-debt-page .highlight-right-card .goodloan-plan {
+  position: absolute;
+  top: 0;
+  right: 0;
+  transform: translateY(-50%);
+  width: fit-content;
+  z-index: 1;
+}
+
+.total-debt-page .highlights-row .text-badge {
+  margin-top: 0.25rem;
+  font-size: 0.8rem;
+  font-family: var(--font-family-medium);
+  text-transform: uppercase;
+}
+
+.total-debt-page .highlights-row .text-badge-bold {
+  margin-top: 0.25rem;
+  font-size: 0.8rem;
+  font-family: var(--font-family-bold);
+  text-transform: uppercase;
+}
+
+.total-debt-page .highlights-row .highlight-text {
+  margin-top: 0.25rem;
+  font-size: 0.95rem;
+  font-family: var(--font-family-medium);
+  color: #78797F;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.total-debt-page .highlight-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0;
+  position: relative;
+}
+
+.total-debt-page .highlight-right-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding: 0;
+  position: relative;
+}
+
+.total-debt-page .highlight-card .current-text, 
+.total-debt-page .highlight-right-card .current-text {
+  font-size: 1.05rem;
+  font-family: var(--font-family-medium);
+  color: var(--color-black);
+  line-height: 1.1;
+}
+
+.total-debt-page .highlight-card .current-price, 
+.total-debt-page .highlight-right-card .current-price {
+  font-size: 3.3rem;
+  font-family: var(--font-family-heavy);
+}
+
+.total-debt-page .highlights-row .saving-text {
+  font-size: 1.15rem;
+  font-family: var(--font-family-medium);
+  line-height: 1.2;
+  color: var(--color-black);
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.total-debt-page .highlights-center .final-result-card {
+  width: 88%;
+  background-color: var(--color-accent-blue-light);
+  border-radius: 12px;
+  padding: 0.5rem 0.7rem;
+}
+
+.total-debt-page .highlights-center .final-result-card p {
+  margin-top: 0.35rem;
+  font-size: 1.3rem;
+  font-family: var(--font-family-bold);
+  color: black;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.total-debt-page .highlight-card .dot-red-line {
+  position: absolute;
+  left: 0.75rem;
+  top: 0;
+  height: 85%;
+  z-index: 0;
+}
+
+.total-debt-page .highlight-right-card .dot-blue-line {
+  position: absolute;
+  right: 0.75rem;
+  top: 0;
+  height: 85%;
+  z-index: 0;
+}
+
+.total-debt-page .feature-row {
+  display: flex;
+  margin-top: 1rem;
+}
+
+.total-debt-page .feature-card {
+  width: 49.5%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 1rem 0.75rem;
+  border-radius: 12px;
+  background-color: #FF4343;
+}
+
+.total-debt-page .feature-card:last-child {
+  background-color: #0A89FF;
+  align-items: flex-end;
+}
+
+.total-debt-page .feature-title {
+  margin-top: 0;
+  font-size: 3.3rem;
+  font-family: var(--font-family-heavy);
+  color: white;
+  text-transform: uppercase;
+}
+
+.total-debt-page .feature-info .feature-subtitle {
+  font-size: 1.25rem;
+  font-family: var(--font-family-bold);
+  text-align: right;
+  line-height: 1.2;
+  color: white;
+  text-transform: capitalize;
+}
+
+.total-debt-page .feature-info .feature-desc {
+  font-size: 1rem;
+  font-family: var(--font-family-regular);
+  color: white;
+  margin-top: 0.5rem;
+  text-transform: uppercase;
+}
+
+
+.footer-or {
+  position: absolute;
+  background-color: #123666;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 0.75rem;
+  right: 4.6rem;
+  top: 3.1rem;
+  transform: rotate(-32deg);
+  color: white;
+  text-transform: uppercase;
+  font-family: var(--font-family-bold);
+  z-index: 10;
+}
+
+.cover-page {
+  padding: 0 0.85in;
+  padding-top: 0.95in;
+  page-break-after: always;
+  position: relative;
+  height: 12.6929in;
+}
+
+.cover-page .cover-title {
+  font-size: 6.5rem;
+  width: 90%;
+  line-height: 1;
+  font-family: var(--font-family-bold);
+  color: var(--color-black);
+  text-transform: capitalize;
+  margin-bottom: 2.5rem;
+  position: relative;
+  z-index: 1;
+}
+
+.cover-page .cover-title span {
+  font-size: 2.5rem;
+  position: relative;
+  top: -2.6rem;
+  z-index: 1;
+  color: black;
+}
+
+.cover-page .benefit-me {
+  font-size: 1.9rem;
+  font-family: var(--font-family-bold);
+  color: var(--color-primary-red);
+  text-transform: capitalize;
+  margin-bottom: 3.5rem;
+  position: relative;
+  display: inline-block;
+  z-index: 1;
+}
+
+.cover-page .benefit-me::after {
+  content: '';
+  position: absolute;
+  top: 150%;
+  left: 0;
+  width: 100%;
+  height: 0.3rem;
+  background-color: var(--color-black);
+  z-index: 1;
+}
+
+.cover-page .to-all-rates {
+  font-size: 0.95rem;
+  font-family: var(--font-family-regular);
+  color: var(--color-black);
+  margin-bottom: 12.5rem;
+  position: relative;
+  z-index: 1;
+}
+
+.cover-page .cover-yes {
+  font-size: 18.5rem;
+  font-family: var(--font-family-heavy);
+  color: var(--color-accent-blue);
+  margin-left: -4.5rem;
+  position: relative;
+  z-index: 1;
+}
+
+.cover-page .cover-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-top: -0.5rem;
+  position: relative;
+  z-index: 1;
+}
+
+.cover-page .company-info .info-text {
+  font-size: 0.95rem;
+  font-family: var(--font-family-regular);
+  color: var(--color-black);
+  line-height: 1.2;
+  position: relative;
+  z-index: 1;
+}
+
+.cover-page .user-info p {
+  font-size: 0.95rem;
+  font-family: var(--font-family-regular);
+  margin-bottom: 0.2rem;
+  line-height: 1.3;
+  color: black;
+}
+
+.cover-page .user-info p span {
+  font-family: var(--font-family-bold);
+  color: black;
+}
+
+.cover-page .user-info p:last-child {
+  margin-bottom: 0;
+}
+
+.cover-page .cover-percent {
+  position: absolute;
+  left: 52%;
+  top: 66%;
+  transform: translate(-50%, -50%);
+  font-size: 96rem;
+  font-family: var(--font-family-heavy);
+  color: #F3F3F3;
+  z-index: 0;
+}
+
+.picture-chart-page {
+  padding: 0 0.85in;
+  padding-top: 0.95in;
+  page-break-after: always;
+  position: relative;
+  height: 12.6929in;
+}
+
+.picture-chart-page .outside-loan {
+  background-color: #F3F4F5;
+  padding: 1.25rem 1.25rem;
+  border-radius: 1.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.picture-chart-page .outside-loan-title {
+  font-size: 1.2rem;
+  font-family: var(--font-family-bold);
+  color: var(--color-black);
+  text-align: center;
+  line-height: 1.1;
+  margin-bottom: 0.25rem;
+}
+
+.picture-chart-page .outside-loan-title span {
+  font-family: var(--font-family-bold);
+  color: var(--color-primary-red);
+}
+
+.picture-chart-page .outside-loan-desc {
+  font-size: 1.1rem;
+  font-family: var(--font-family-regular);
+  color: var(--color-black);
+  text-align: center;
+}
+
+.picture-chart-page .balance-payment-wrapper {
+  display: flex;
+  gap: 1.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.picture-chart-page .balance-payment-wrapper .balance-payment-item {
+  flex: 1;
+  background-color: var(--color-primary-red);
+  padding: 0.3rem 0 0.2rem;
+  border-radius: 1rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+}
+
+.balance-payment-item .red-solid-line {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  transform: scale(2.1);
+}
+
+.balance-payment-item .balance-payment-title {
+  font-size: 1rem;
+  font-family: var(--font-family-bold);
+  color: white;
+  text-transform: uppercase;
+  position: relative;
+  z-index: 1;
+}
+
+.picture-chart-page .balance-payment-wrapper .balance-payment-item:first-child {
+  overflow: hidden;
+  background-color: white;
+}
+
+.picture-chart-page .balance-payment-wrapper .balance-payment-item:last-child {
+  padding: 0.6rem 0 0.2rem;
+}
+
+.balance-payment-item:first-child .balance-payment-title {
+  display: inline-block;
+  background: var(--color-primary-red);
+  padding: 0.4rem 0.7rem 0.1rem;
+  border-radius: 1rem;
+}
+
+.balance-payment-wrapper .item-group {
+  display: flex;
+  gap: 0.75rem;
+  flex: 1;
+}
+
+.balance-payment-wrapper .item-group .balance-column {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.balance-payment-wrapper .item-group .balance-column .balance-item {
+  display: flex;
+  gap: 0.8rem;
+  align-items: center;
+}
+
+.balance-payment-wrapper .balance-item .item-title {
+  font-size: 0.8rem;
+  font-family: var(--font-family-medium);
+  color: #708598;
+  text-transform: uppercase;
+  margin-bottom: 0.3rem;
+  white-space: nowrap;
+}
+
+.balance-payment-wrapper .balance-item .item-value {
+  font-size: 1.35rem;
+  font-family: var(--font-family-bold);
+  color: var(--color-black);
+}
+
+.balance-payment-wrapper .balance-item img {
+  width: 2.7rem;
+}
+
+.doing-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem 1.5rem 1rem;
+  border-radius: 1rem;
+  margin-bottom: 0.5rem;
+  background-color: #F3F4F5;
+}
+
+.doing-card .doing-card-item {
+  flex: 1;
+}
+
+.doing-card .doing-card-item img {
+  width: 80%;
+  margin-left: 0.95rem;
+}
+
+.doing-card .doing-card-item .item-title {
+  font-size: 1.35rem;
+  line-height: 1.1;
+  font-family: var(--font-family-medium);
+  color: black;
+  text-transform: capitalize;
+  position: relative;
+}
+
+.doing-card .doing-card-item .item-title span {
+  color: black;
+}
+
+.doing-card .doing-card-item .item-title .item-title-bold {
+  font-family: var(--font-family-bold);
+  color: black;
+}
+
+.doing-card .doing-card-item .item-value {
+  font-size: 3rem;
+  font-family: var(--font-family-bold);
+  color: var(--color-primary-red);
+  padding: 0.5rem 0 0;
+}
+
+.doing-card .doing-card-item .item-desc {
+  font-size: 0.8rem;
+  font-family: var(--font-family-medium);
+  color: #9AAFC2;
+  text-transform: uppercase;
+  margin-top: 0.4rem;
+}
+
+.doing-card .doing-card-item .item-title .item-special {
+  position: absolute;
+  top: -1rem;
+  left: -0.95rem;
+  font-family: var(--font-family-bold);
+  font-size: 1.1rem;
+  color: white;
+  background-color: var(--color-secondary-blue);
+  padding: 0.6rem 0.8rem 0.3rem;
+  border-radius: 1.5rem;
+  text-transform: uppercase;
+  transform: rotate(-8deg);
+}
+
+.doing-card .doing-card-item .item-old-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  position: relative;
+  top: 0.4rem;
+}
+
+.doing-card .doing-card-item .item-old-wrapper .item-old {
+  font-size: 1.2rem;
+  font-family: var(--font-family-bold);
+  color: var(--color-primary-red);
+  text-transform: uppercase;
+  position: relative;
+  top: 0.2rem;
+}
+
+.picture-chart-page .chart-page-title {
+  font-size: 2.4rem;
+  font-family: var(--font-family-bold);
+  color: var(--color-black);
+  text-align: center;
+  text-transform: capitalize;
+  padding-bottom: 1.3rem;
+  position: relative;
+  z-index: 99;
+  background: white;
+}
+
+.picture-chart-page .pie-charts-row {
+  display: flex;
+  margin-bottom: 1rem;
+  position: relative;
+  z-index: 10;
+}
+
+.picture-chart-page .pie-charts-row .chart-item {
+  flex: 1;
+  padding: 0 1.5rem;
+  position: relative;
+}
+
+.picture-chart-page .pie-charts-row .chart-item .chart-wrapper {
+  padding: 2.65rem 0;
+}
+
+.picture-chart-page .pie-charts-row .chart-item:first-child {
+  border-right: 1px solid #E1EDF6;
+}
+
+.picture-chart-page .chart-item .chart-info-wrapper {
+  position: absolute;
+  top: 49.6%;
+  left: 48.3%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background-color: #ffffff;
+  border-radius: 50%;
+  width: 8.5rem;
+  height: 8.5rem;
+  padding: 1rem;
+  z-index: 5;
+}
+
+.picture-chart-page .chart-item .chart-info-wrapper .total-value {
+  font-size: 1.5rem;
+  font-family: var(--font-family-bold);
+  color: var(--color-black);
+  text-align: center;
+  margin-bottom: 0.25rem;
+  padding-top: 0.8rem;
+}
+
+.picture-chart-page .chart-item .chart-info-wrapper .total-text {
+  font-size: 0.8rem;
+  font-family: var(--font-family-bold);
+  color: var(--color-black);
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.picture-chart-page .chart-item .chart-header {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-size: 0.85rem;
+  font-family: var(--font-family-bold);
+  color: var(--color-black);
+  text-transform: uppercase;
+  line-height: 1.1;
+}
+
+.picture-chart-page .chart-item .chart-header span {
+  color: var(--color-primary-red);
+}
+
+.picture-chart-page .chart-item:last-child .chart-header {
+  color: var(--color-accent-blue);
+  left: 1rem;
+}
+
+.picture-chart-page .chart-item .chart-footer {
+  position: absolute;
+  left: 50%;
+  bottom: 2.7rem;
+  transform: translateX(-50%);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.25rem;
+  width: 95%;
+}
+
+.picture-chart-page .chart-item .chart-footer .chart-footer-text {
+  font-size: 0.6rem;
+  font-family: var(--font-family-medium);
+  color: var(--color-primary-red);
+  text-transform: uppercase;
+}
+
+.picture-chart-page .outside-loan-wrapper {
+  padding-top: 0.75rem;
+  position: relative;
+  z-index: 99;
+  margin-top: -3.7rem;
+  background: white;
+}
+
+.big-changes-page {
+  padding: 0 0.85in;
+  padding-top: 0.95in;
+  page-break-after: always;
+  position: relative;
+  height: 12.6929in;
+}
+
+.big-changes-page .big-changes-title {
+  font-size: 2.4rem;
+  font-family: var(--font-family-bold);
+  color: var(--color-accent-blue);
+  text-align: center;
+  text-transform: capitalize;
+  margin-bottom: 1rem;
+  line-height: 1.2;
+}
+
+.big-changes-page .big-changes-desc {
+  font-size: 1.2rem;
+  font-family: var(--font-family-medium);
+  color: var(--color-black);
+  text-align: center;
+  line-height: 1.2;
+  margin-bottom: 0.5rem;
+}
+
+.big-changes-page .laurel-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.big-changes-page .laurel-item {
+  display: flex;
+  gap: 0.1rem;
+  flex: 1;
+}
+
+.big-changes-page .laurel-item .text-wrapper {
+  flex: 1;
+}
+
+.big-changes-page .laurel-item .laurel-title {
+  font-size: 1.5rem;
+  font-family: var(--font-family-bold);
+  color: var(--color-black);
+  text-align: center;
+  line-height: 1.1;
+  margin-bottom: 0.25rem;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+.big-changes-page .laurel-item .laurel-text {
+  font-size: 0.7rem;
+  font-family: var(--font-family-medium);
+  color: var(--color-black);
+  text-align: center;
+  line-height: 1.2;
+  text-transform: capitalize;
+}
+
+.with-saving-button {
+  font-size: 1rem;
+  font-family: var(--font-family-medium);
+  color: var(--color-accent-blue);
+  text-align: center;
+  text-transform: capitalize;
+  padding: 0.6rem 0 0.4rem;
+  border: 1px solid var(--color-accent-blue);
+  margin-top: 0.75rem;
+  border-radius: 1rem;
+}
+
+.big-changes-page .before-after-wrapper {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+.big-changes-page .before-after-card {
+  flex: 1;
+  padding: 0.75rem 1rem;
+  border-radius: 1rem;
+  border: 1px solid var(--color-primary-red);
+  text-align: left;
+}
+
+.big-changes-page .before-after-card p {
+  color: var(--color-primary-red);
+  text-transform: uppercase;
+}
+
+.big-changes-page .before-after-card:last-child p {
+  color: var(--color-accent-blue);
+}
+
+.big-changes-page .before-after-card:last-child {
+  border: 1px solid var(--color-accent-blue);
+  color: var(--color-accent-blue);
+  text-align: right;
+}
+
+.big-changes-page .before-after-card p:last-child {
+  margin-bottom: 0;
+}
+
+.big-changes-page .before-after-card .before-after-title {
+  font-size: 2.8rem;
+  font-family: var(--font-family-heavy);
+  margin-bottom: 0.15rem;
+}
+
+.big-changes-page .before-after-card .before-after-subtitle {
+  font-size: 0.95rem;
+  font-family: var(--font-family-heavy);
+  margin-bottom: 0.5rem;
+}
+
+.big-changes-page .before-after-card .before-after-text {
+  font-size: 0.95rem;
+  font-family: var(--font-family-medium);
+  margin-bottom: 0.5rem;
+}
+
+.big-changes-page .using-goodloan-wrapper {
+  font-size: 1.25rem;
+  font-family: var(--font-family-medium);
+  margin-top: 1.25rem;
+  line-height: 1.2;
+  text-align: center;
+  background-color: #F3F4F5;
+  padding: 0.8rem 1.5rem;
+  border-radius: 1rem;
+  margin-bottom: 1rem;
+  color: black;
+}
+
+.big-changes-page .changes-footer-text {
+  font-size: 2.3rem;
+  font-family: var(--font-family-bold);
+  line-height: 1.1;
+  text-align: center;
+  text-transform: capitalize;
+  color: var(--color-primary-red);
+}
+
+.power-money-page {
+  padding: 0 0.85in;
+  padding-top: 0.95in;
+  page-break-after: always;
+  position: relative;
+  height: 12.6929in;
+}
+
+.power-money-page .power-money-title {
+  font-size: 2.4rem;
+  font-family: var(--font-family-bold);
+  color: var(--color-black);
+  text-align: center;
+  text-transform: capitalize;
+  margin-bottom: 0.9rem;
+}
+
+.power-money-page .power-money-desc {
+  font-size: 1.2rem;
+  font-family: var(--font-family-medium);
+  color: var(--color-black);
+  text-align: center;
+  line-height: 1.2;
+  margin-bottom: 0.9rem;
+}
+
+.power-money-page .really-means {
+  padding: 1rem 1.25rem;
+  border-radius: 1rem;
+  border: 1px solid var(--color-accent-blue);
+  margin-bottom: 1.45rem;
+}
+
+.power-money-page .really-means-title {
+  font-size: 1.65rem;
+  font-family: var(--font-family-bold);
+  color: black;
+  text-align: center;
+  line-height: 1.2;
+  text-transform: capitalize;
+  margin-bottom: 0.9rem;
+}
+
+.power-money-page .really-means-title span {
+  color: var(--color-accent-blue);
+}
+
+.power-money-page .rally-means-group {
+  display: flex;
+  gap: 0.5rem;
+  position: relative;
+}
+
+.power-money-page .rally-means-group .arrow-image {
+  position: absolute;
+  left: 0;
+  top: 3.1rem;
+  width: 100%;
+}
+
+.power-money-page .rally-means-item {
+  flex: 1;
+}
+
+.power-money-page .rally-means-item .rally-means-image {
+  width: 1.3rem;
+  margin-bottom: 0.3rem;
+}
+
+.power-money-page .rally-means-item .rally-means-title {
+  font-size: 1.2rem;
+  font-family: var(--font-family-bold);
+  line-height: 1.2;
+  text-transform: capitalize;
+  margin-bottom: 0.3rem;
+}
+
+.power-money-page .rally-means-item .rally-means-subtitle {
+  font-size: 1rem;
+  font-family: var(--font-family-medium);
+  line-height: 1.2;
+  color: #0463D7;
+  text-transform: uppercase;
+  margin-bottom: 1.3rem;
+}
+
+.power-money-page .rally-means-item .rally-means-text {
+  font-size: 1rem;
+  font-family: var(--font-family-regular);
+  color: var(--color-black);
+  line-height: 1.2;
+}
+
+.power-money-page .power-money-subtitle {
+  font-size: 2.1rem;
+  font-family: var(--font-family-bold);
+  color: var(--color-accent-blue);
+  text-align: center;
+  text-transform: capitalize;
+  margin-bottom: 1rem;
+}
+
+.power-money-page .opportunity-text {
+  font-size: 1rem;
+  font-family: var(--font-family-regular);
+  color: var(--color-black);
+  line-height: 1.2;
+  margin-bottom: 0.75rem;
+}
+
+.power-money-page .opportunity-text span {
+  color: var(--color-accent-blue);
+}
+
+.power-money-page .equity-group {
+  margin-bottom: 0.9rem;
+}
+
+.power-money-page .equity-group .equity-card {
+  background-color: #EBF6FF;
+}
+
+.power-money-page .equity-group .equity-card .equity-title {
+  color: var(--color-secondary-blue);
+}
+
+.last-cover-page {
+  padding: 0.95in 0.85in 0;
+  page-break-after: always;
+  height: 12.6929in;
+  position: relative;
+}
+
+.last-cover-page .info-qr-wrapper {
+  display: flex;
+}
+
+.last-cover-page .info-qr-wrapper .info-wrapper {
+  width: 54.5%;
+}
+
+.last-cover-page .info-qr-wrapper .qr-wrapper {
+  width: 44.5%;
+  border: 1px solid var(--color-accent-blue);
+  border-radius: 12px;
+  padding: 1.25rem;
+}
+
+.last-cover-page .info-qr-wrapper .qr-wrapper img {
+  width: 100%;
+}
+
+.last-cover-page .info-qr-wrapper .qr-wrapper .text-link {
+  font-size: 1.2rem;
+  font-family: var(--font-family-bold);
+  color: var(--color-accent-blue);
+  text-align: center;
+  margin-top: 0.75rem;
+  display: block;
+}
+
+.last-cover-page .info-title {
+  font-size: 2.55rem;
+  font-family: var(--font-family-bold);
+  color: var(--color-accent-blue);
+  line-height: 1.1;
+  text-align: center;
+}
+
+.last-cover-page .info-desc {
+  font-size: 1.15rem;
+  font-family: var(--font-family-bold);
+  text-align: center;
+  line-height: 1.4;
+  color: black;
+}
+
+.last-cover-page .info-desc span {
+  font-family: var(--font-family-regular);
+  color: black;
+}
+
+.last-cover-page .info-subtitle {
+  font-size: 1.55rem;
+  font-family: var(--font-family-bold);
+  line-height: 1.3;
+  text-align: center;
+  margin-bottom: 0.5rem;
+}
+
+.last-cover-page .info-wrapper a {
+  color: var(--color-accent-blue);
+}
+
+.last-cover-page .info-wrapper .or {
+  font-family: var(--font-family-bold);
+  color: white;
+  font-size: 0.9rem;
+  min-width: 2.5rem;
+  min-height: 2.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background-color: var(--color-secondary-blue);
+  text-transform: uppercase;
+  padding-top: 0.3rem;
+}
+
+.last-cover-page .laurel-row {
+  display: flex;
+}
+
+.last-cover-page .laurel-row .laurel-card {
+  display: flex;
+  justify-content: space-between;
+}
+
+.last-cover-page .laurel-row .laurel-card .laurel-price {
+  font-size: 2.55rem;
+  font-family: var(--font-family-bold);
+  line-height: 1.1;
+  text-align: center;
+  color: black;
+}
+
+.last-cover-page .laurel-row .laurel-card .laurel-desc {
+  font-size: 1rem;
+  font-family: var(--font-family-medium);
+  text-align: center;
+  line-height: 1.4;
+  color: black;
+}
+
+.last-cover-page .reinvestment-wrapper {
+  padding: 0.3rem;
+  border-radius: 3rem;
+  border: 1px solid var(--color-accent-blue);
+  font-size: 1rem;
+  font-family: var(--font-family-medium);
+  text-align: center;
+  line-height: 1.4;
+  text-transform: capitalize;
+  color: var(--color-accent-blue);
+  margin-bottom: 3rem;
+}
+
+.last-cover-page .cover-footer-image {
+  position: absolute;
+  left: 0;
+  bottom: -0.1rem;
+  right: 0;
+  width: 100%;
+}
+
+.last-cover-page .footer-logo-wrapper {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+.last-cover-page .footer-logo-wrapper .cover-logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.last-cover-page .footer-logo-wrapper .cover-logo img {
+  width: 10rem;
+}
+
+.last-cover-page .footer-logo-wrapper .logo-title {
+  font-size: 1.95rem;
+  font-family: var(--font-family-bold);
+  color: var(--color-secondary-blue);
+}
+
+.last-cover-page .footer-info-wrapper p {
+  font-size: 1.15rem;
+  font-family: var(--font-family-regular);
+  line-height: 1.3;
+  margin-bottom: 0.9rem;
+  color: black;
+}
+
+.last-cover-page .footer-info-wrapper p:first-child {
+  font-size: 1.55rem;
+  font-family: var(--font-family-bold);
+  line-height: 1.4;
+  color: black;
+}
+
+.home-outright-chart {
+  position: relative;
+  margin-top: -2.2rem;
+  margin-bottom: 3rem;
+}
+
+.chart-rounded-wrapper {
+  position: relative;
+  width: 100%;
+  height: 2.5rem;
+  border-radius: 3rem;
+  overflow: hidden;
+}
+
+.chart-rounded-wrapper span {
+  position: relative;
+  top: 0.2rem;
+}
+
+.home-outright-chart .goodloan-item {
+  background-color: #E0F1FF;
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  font-family: var(--font-family-medium);
+  text-transform: uppercase;
+  color: var(--color-secondary-blue);
+  border-bottom: 2px dashed var(--color-accent-blue);
+}
+
+.home-outright-chart .dotted-wrapper .dotted-item:first-child {
+  height: 1px;
+  border-top: 2px dashed var(--color-secondary-blue);
+}
+
+.home-outright-chart .dotted-wrapper .dotted-item:last-child {
+  height: 1px;
+  border-top: 2px dashed var(--color-primary-red);
+}
+
+.home-outright-chart .current-plan-item {
+  background-color: #FFECEC;
+  position: absolute;
+  right: 0;
+  top: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  font-family: var(--font-family-medium);
+  text-transform: uppercase;
+  color: var(--color-primary-red);
+  border-bottom: 2px dashed var(--color-primary-red);
+}
+
+.home-outright-chart .chart-info-wrapper {
+  display: flex;
+  position: relative;
+  top: 2.2rem;
+  z-index: 10;
+  height: 13.5rem;
+}
+
+.chart-info-wrapper .chart-desc-info {
+  padding-left: 4rem;
+  position: absolute;
+}
+
+.chart-desc-info .info-title {
+  font-size: 1rem;
+  font-family: var(--font-family-medium);
+  color: black;
+  line-height: 1.1;
+  margin-top: 3rem;
+  margin-bottom: 0.8rem;
+}
+
+.chart-desc-info .info-text {
+  font-size: 0.9rem;
+  font-family: var(--font-family-regular);
+  color: black;
+  line-height: 1.1;
+}
+
+.chart-desc-info .info-text span {
+  font-family: var(--font-family-bold);
+  color: black;
+}
+
+.chart-home-wrapper {
+  position: absolute;
+  bottom: 1.6rem;
+}
+
+.chart-home-wrapper img {
+  width: 9.5rem;
+}
+
+.home-outright-chart .year-wrapper {
+  display: flex;
+  justify-content: center;
+  width: 97%;
+  margin: 0.4rem 0 0;
+  position: relative;
+  transform: translateX(-50%);
+  left: 50%;
+}
+
+.year-wrapper .year-item {
+  position: absolute;
+  transform: translateX(-50%);
+}
+
+.year-wrapper .year-text {
+  font-size: 1.1rem;
+  font-family: var(--font-family-medium);
+  color: #DBE2E9;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.year-wrapper .year-item:first-child .year-text {
+  color: var(--color-black);
+}
+
+.year-wrapper .year-item.last-tick-year .year-text {
+  opacity: 0;
+}
+
+.year-wrapper .year-last-item {
+  position: absolute;
+  transform: translateX(-50%);
+}
+
+.year-wrapper .year-pointer-item {
+  position: absolute;
+  transform: translateX(-50%);
+}
+
+.year-wrapper .year-pointer-item .year-text {
+  color: var(--color-accent-blue);
+}
+
+.year-wrapper .year-last-item .year-text {
+  color: var(--color-primary-red);
+}
+
+.chart-pointer {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  top: 3rem;
+  transform: translateX(-50%);
+}
+.chart-pointer img {
+  height: 2.8rem;
+}
+
+.chart-pointer p {
+  font-size: 0.9rem;
+  font-family: var(--font-family-bold);
+  color: var(--color-secondary-blue);
+  text-align: center;
+  line-height: 1.2;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.chart-pointer .pointer-dash-line {
+  position: absolute;
+  width: 2px;
+  border-left: 2px dashed var(--color-secondary-blue);
+  height: 6.3rem;
+  transform: translateX(-50%);
+  left: 50%;
+  top: 2.4rem;
+}
+
+.chart-pointer .pointer-dash-line:after {
+  content: '';
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: var(--color-secondary-blue);
+  transform: translateX(-60%);
+  left: 50%;
+  top: 0;
+}
+
+.chart-pointer .pointer-dash-line:before {
+  content: '';
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: var(--color-secondary-blue);
+  transform: translateX(-60%);
+  left: 50%;
+  bottom: 0;
+}
+
+.home-outright-chart .circle-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.home-outright-chart .circle-wrapper:before {
+  position: absolute;
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: var(--color-accent-blue);
+  left: 10px;
+  top: -1.3px;
+  transform: translate(-50%, -50%);
+}
+
+.home-outright-chart .circle-wrapper::after {
+  position: absolute;
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: var(--color-primary-red);
+  right: 6px;
+  top: -1.3px;
+  transform: translate(-50%, -50%);
+}
+
+.home-outright-chart .pointer-item {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: var(--color-accent-blue);
+  top: -1.3px;
+  transform: translate(-50%, -50%);
+}
+
+.highcharts-label.highcharts-data-label {
+  opacity: 1 !important;
+}
+
+.highcharts-label.highcharts-data-label > span {
+  overflow: visible !important;
+}
+
+/* SVG Pie Chart Styles */
+.svg-pie-chart {
+  width: 100%;
+  height: 300px;
+  max-width: 300px;
+  margin: 0 auto;
+}
+
+.pie-slice {
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.pie-slice:hover {
+  opacity: 0.8;
+}
+
+.pie-icon {
+  width: 35px;
+  height: 35px;
+}
+
+
+.crop-image {
+  width: 0.42in;
+  position: absolute;
+  z-index: 10;
+}
+
+.crop-image.top-left {
+  top: 0.08in;
+  left: 0.08in;
+}
+
+.crop-image.top-right {
+  top: 0.08in;
+  right: 0.08in;
+}
+
+.crop-image.bottom-left {
+  bottom: 0.08in;
+  left: 0.08in;
+}
+
+.crop-image.bottom-right {
+  bottom: 0.08in;
+  right: 0.08in;
+}
+
+.page-disclaimer {
+  font-size: 0.55rem !important;
+  font-family: var(--font-family-regular) !important;
+  color: #717171 !important;
+}

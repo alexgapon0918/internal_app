@@ -1,0 +1,111 @@
+{% load static %}
+{% load humanize %}
+{% load mathfilters %}
+{% load filters %}
+                <div class="get-started-page" id="get-started">
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_top.svg' %}" alt="Crop" class="crop-image top-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_top.svg' %}" alt="Crop" class="crop-image top-right" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_bottom.svg' %}" alt="Crop" class="crop-image bottom-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_bottom.svg' %}" alt="Crop" class="crop-image bottom-right" />
+                    <p class="get-started-title">How do you get started?</p>
+                    <div class="get-started-card-group">
+                        <div class="get-started-card provide-card" style="width: 50%;">
+                            <p class="card-title">You Provide:</p>
+                            <div class="get-started-list-item">
+                                <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/icons/file-text.svg' %}" alt="File text" />
+                                <div>
+                                    <p class="get-started-list-title">Government Issued ID</p>
+                                    <p class="get-started-list-desc">Driver's license or passport</p>
+                                </div>
+                            </div>
+                            <div class="get-started-list-item">
+                                <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/icons/file-text.svg' %}" alt="File text" />
+                                <div>
+                                    <p class="get-started-list-title">Mortgage Statement(s)</p>
+                                    <p class="get-started-list-desc">Most recent statement for 1st and 2nd mortgages (if applicable)</p>
+                                </div>
+                            </div>
+                            <div class="get-started-list-item">
+                                <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/icons/file-text.svg' %}" alt="File text" />
+                                <div>
+                                    <p class="get-started-list-title">Homeowner Insurance Declaration Page</p>
+                                    <p class="get-started-list-desc">Or name of insurance company and agent</p>
+                                </div>
+                            </div>
+                            <div class="get-started-list-item">
+                                <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/icons/file-text.svg' %}" alt="File text" />
+                                <div>
+                                    <p class="get-started-list-title">Verification Of Income</p>
+                                    <p class="get-started-list-desc">Documents will depend on how you make your income</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="get-started-card gather-card" style="width: 50%;">
+                            <p class="card-title">We Gather:</p>
+                            {% include "partials/print_gather_we_docs.html" %}
+                        </div>
+                    </div>
+                    <p class="how-works-title">How it works</p>
+                    <div class="works-card-group">
+                        <div class="works-card-list">
+                            <div class="works-card">
+                                <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/icons/mail.svg' %}" alt="Icon" />
+                                <div>
+                                    <p class="works-title">Gather and submit supporting documentation</p>
+                                    <p class="works-date">Day 1</p>
+                                </div>
+                                <div class="circle-number">1</div>
+                            </div>
+                            <div class="works-card">
+                                <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/icons/refresh.svg' %}" alt="Icon" />
+                                <div>
+                                    <p class="works-title">We process, underwrite your file and order the appraisal</p>
+                                    <p class="works-date">Day 3 to 7</p>
+                                </div>
+                                <div class="circle-number">3</div>
+                            </div>
+                            <div class="works-card">
+                                <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/icons/bag.svg' %}" alt="Icon" />
+                                <div>
+                                    <p class="works-title">Draft Closing Documents, review final figures</p>
+                                    <p class="works-date">Day 14 to 18</p>
+                                </div>
+                                <div class="circle-number">5</div>
+                            </div>
+                        </div>
+                        <div style="width: 10%;"></div>
+                        <div class="works-card-list">
+                            <div class="works-card" style="padding-right: 3rem;">
+                                <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/icons/edit.svg' %}" alt="Icon" />
+                                <div>
+                                    <p class="works-title">Sign Initial Disclosures via E-Signature</p>
+                                    <p class="works-date">Day 2 to 3</p>
+                                </div>
+                                <div class="circle-number">2</div>
+                            </div>
+                            <div class="works-card" style="margin-top: 0.7rem;">
+                                <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/icons/clock.svg' %}" alt="Icon" />
+                                <div>
+                                    <p class="works-title">Appraisal Received, underwriting finalized</p>
+                                    <p class="works-date">Day 7 to 14</p>
+                                </div>
+                                <div class="circle-number">4</div>
+                            </div>
+                            <div class="works-card" style="margin-top: 1.3rem;">
+                                <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/icons/check.svg' %}" alt="Icon" />
+                                <div>
+                                    <p class="works-title">Closing Day!</p>
+                                    <p class="works-date">Day 18 to 21</p>
+                                </div>
+                                <div class="circle-number">6</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="get-started-footer" style="margin-top: 0;">
+                        <p>We can close in as little as <span>three weeks</span> after which<br> you can defer up to two mortgage payments.</p>
+                    </div>
+                    <div style="display: flex; margin-top: 0.75rem;">
+                        <p class="page-disclaimer">Timing varies based on appraisal, title, underwriting, and borrower responsiveness. Funding and first-payment timing depend on occupancy type and <br>applicable rescission rules. Defer up to two payments’ depends on your closing date and first payment due date; interest still accrues and deferred <br>payments are not forgiven.</p>
+                    </div>
+                    <div class="page-number" style="margin-top: -1.45rem;">13 / 14</div>
+                </div>

@@ -1,0 +1,109 @@
+{% load static %}
+{% load humanize %}
+{% load mathfilters %}
+{% load filters %}
+{% comment %}
+DSCR book page 2 -- About GoodLoan + table of contents. EXSTNGIMPL-288.
+
+Differences from partials/short_book/about_goodloan_page.html, all per design:
+  * the DSCR book is 10 pages, not 14, so the TOC spans 1-2 / 3-4 / 5-9 / 11
+    and the footer reads "1 / 10" (the cover is unnumbered, same convention as
+    the short book);
+  * a lead paragraph about modelling rents and equity across a portfolio opens
+    the section, above the two paragraphs shared with the other books;
+  * the prescreen opt-out notice prints here. It is a legal requirement of the
+    prescreened-offer disclosure and the design puts it on this page.
+{% endcomment %}
+                <div class="about-goodloan-page dscr-about-page" id="introduction">
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_top.svg' %}" alt="Crop" class="crop-image top-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_top.svg' %}" alt="Crop" class="crop-image top-right" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_bottom.svg' %}" alt="Crop" class="crop-image bottom-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_bottom.svg' %}" alt="Crop" class="crop-image bottom-right" />
+
+                    <div class="goodloan-header">
+                        <div class="header-logo-wrapper">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/header-logo2.svg' %}" alt="Header Logo" class="header-logo" />
+                            <p class="benefit-title">{{ print_copy.benefit_title }}</p>
+                        </div>
+                        <div class="user-info">
+                            <p><span>{{ user.first_name|title }} {{ user.last_name|title }}</span></p>
+                            <p><span>Client ID:</span> {{ user.user_id }}</p>
+                            <p>{{ user.address }}<br> {{ user.city }}, {{ user.state }} {{ user.zip_code|format_zip }}</p>
+                        </div>
+                    </div>
+
+                    <div class="goodloan-table-of-contents">
+                        <div class="goodloan-table-of-contents-group">
+                            <div class="contents-numbers">
+                                <div class="contents-stars">
+                                    <div class="toc-stars">
+                                        <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/icons/star.svg' %}" alt="Star" class="star" />
+                                        <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/icons/star.svg' %}" alt="Star" class="star" />
+                                        <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/icons/star.svg' %}" alt="Star" class="star" />
+                                        <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/icons/star.svg' %}" alt="Star" class="star" />
+                                        <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/icons/star.svg' %}" alt="Star" class="star" />
+                                    </div>
+                                    <div class="toc-title">Table Of Contents</div>
+                                </div>
+                                <div class="contents-double-gap"></div>
+                                <div class="contents-numbers-text">
+                                    <div class="number-text">1 &ndash; 2</div>
+                                    <div class="number-text light-blue">3 &ndash; 4</div>
+                                    <div class="number-text">5 &ndash; 9</div>
+                                    <div class="number-text light-blue">10</div>
+                                </div>
+                            </div>
+                            <div class="contents-gap"></div>
+                            <div class="contents-titles">
+                                <a href="#introduction" style="text-decoration:none;color:inherit;"><div class="number-text">Introduction</div></a>
+                                <a href="#current-plan" style="text-decoration:none;color:inherit;"><div class="number-text light-blue">Your Current Plan</div></a>
+                                <a href="#benefit-analysis" style="text-decoration:none;color:inherit;"><div class="number-text">Benefit Analysis</div></a>
+                                <a href="#personalized-plan" style="text-decoration:none;color:inherit;"><div class="number-text light-blue">Your Personalized Plan</div></a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p class="about-goodloan-page-title">About GoodLoan</p>
+
+                    <div class="about-goodloan-page-content">
+                        <div class="about-signature-content">
+                            <p class="finances-content-text dscr-lead-text">
+                                GoodLoan is a mortgage lender for investors and homeowners. We model the rents, balances and equity across everything you own before anyone quotes you, so the structure you get is the one your numbers actually support.
+                            </p>
+                            <p class="finances-content-text">
+                                Every month, like millions of Americans, you&rsquo;re making payments: credit cards, auto loans, personal loans. But have you ever stopped to ask: <span class="bold-text">Is this really working for me?</span> High interest costs and inflation are quietly chipping away at the value of your hard-earned money, and it&rsquo;s worth taking a step back to see if there&rsquo;s a better way forward.
+                            </p>
+                            <p class="finances-content-text" style="margin-bottom: 0">
+                                The truth is, <span class="bold-text">your current setup, even with your super low mortgage rate, might be costing you more than you realize.</span> High-cost debts and multiple payment schedules aren&rsquo;t just inconvenient. <span class="underline-text">They can keep you paying longer,</span> all while inflation shrinks what your money can do.
+                            </p>
+                        </div>
+                    </div>
+
+                    <p class="dscr-prescreen-notice">
+                        You can choose to stop receiving &ldquo;prescreened&rdquo; offers of credit from this and other companies by calling toll-free 1-888-567-8688. See PRESCREEN &amp; OPT-OUT NOTICE on page 10 for more information about prescreened offers.
+                    </p>
+
+                    <div class="cash-available-wrapper">
+                        <div class="cash-qr-wrapper">
+                            <a href="https://www.goodloan.ai/dashboard">
+                                <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/one-page/qr-code.svg' %}" alt="QR Code" class="qr-code" />
+                            </a>
+                        </div>
+                        <div style="width: 1%;"></div>
+                        <div class="cash-text-wrapper">
+                            <p class="cash-title">Scan Here Or Call<br>(866) 599-0088</p>
+                            <div class="cash-user-group">
+                                <div class="cash-user-group-item">
+                                    <p class="cash-user-group-item-title">We&rsquo;ll Walk You Through It</p>
+                                </div>
+                            </div>
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/letter/phone.png' %}" alt="Phone" class="circle-flag" />
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/one-page/arrow.svg' %}" alt="Arrow" class="arrow-icon" />
+                        </div>
+                    </div>
+
+                    <div class="dscr-page-footer">
+                        <div class="page-number">1 / 10</div>
+                        <p class="page-disclaimer">{{ print_copy.about_disclaimer }}</p>
+                    </div>
+                </div>

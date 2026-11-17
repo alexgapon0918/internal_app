@@ -1,0 +1,1913 @@
+{
+ "about": "Where each canonical figure (sales_app/surface_parity.FIGURES) is printed without a data-figure hook, from the fixtures in test_surface_parity. 'lines' are where the label copy is written; the value is in that element or the one beside it. Add data-figure=\"<figure>\" to the element holding the number; the checker then reads the hook instead of the label. Empty lines: the label spans elements, find it by 'labels'.",
+ "templates": {
+  "templates/dscr_dashboard.html": {
+   "dscr_payments_now": {
+    "engine_key": "derived",
+    "lines": [],
+    "labels": [
+     "Benefits GoodLoan Monthly payments {v}"
+    ]
+   },
+   "dscr_payments_goodloan": {
+    "engine_key": "derived",
+    "lines": [],
+    "labels": [
+     "Benefits GoodLoan Monthly payments {n} {n} {v}"
+    ]
+   },
+   "dscr_cash_flow_now": {
+    "engine_key": "derived",
+    "lines": [],
+    "labels": [
+     "{v} today \u2192"
+    ]
+   }
+  },
+  "templates/email_template.html": {
+   "monthly_savings": {
+    "engine_key": "totalMonthlySavingsWithTaxes",
+    "lines": [],
+    "labels": [
+     "on track to save over {v}",
+     "Payoff Timeline Payment Reduction {n} {v}"
+    ]
+   },
+   "payment_reduction": {
+    "engine_key": "paymentReduction",
+    "lines": [],
+    "labels": [
+     "Payoff Timeline Payment Reduction {n} {n} {n} [^$]{1,30}?{v}"
+    ]
+   },
+   "plan_payoff_payment": {
+    "engine_key": "planPayoffPayment",
+    "lines": [],
+    "labels": [
+     "currently paying about {v}"
+    ]
+   }
+  },
+  "templates/fifth_letter.html": {
+   "current_total_payment": {
+    "engine_key": "totalMonthlyPayment",
+    "lines": [
+     46
+    ],
+    "labels": [
+     "You.re paying {v}"
+    ]
+   }
+  },
+  "templates/fourth_letter.html": {
+   "monthly_savings": {
+    "engine_key": "totalMonthlySavingsWithTaxes",
+    "lines": [
+     96,
+     239,
+     241,
+     243,
+     289
+    ],
+    "labels": [
+     "(?:dashboard|Tax Deduction) {v} Monthly Savings",
+     "(?:save|pick up) {v}/mo"
+    ]
+   },
+   "effective_rate": {
+    "engine_key": "effectiveRateWithGoodLoan",
+    "lines": [
+     298
+    ],
+    "labels": [
+     "{v} Effective Rate(?! with)"
+    ]
+   },
+   "years_saved": {
+    "engine_key": "termReductionWithSavingsAppliedToRemainingTerm",
+    "lines": [
+     58,
+     239,
+     241,
+     243,
+     307,
+     323
+    ],
+    "labels": [
+     "{v} YRS (?:FASTER|SOONER|Term Reduction)",
+     "debt-free {v} years sooner"
+    ]
+   }
+  },
+  "templates/image_spread.html": {
+   "monthly_savings": {
+    "engine_key": "totalMonthlySavingsWithTaxes",
+    "lines": [
+     146,
+     184
+    ],
+    "labels": [
+     "monthly savings {v} Keep more"
+    ]
+   },
+   "effective_rate": {
+    "engine_key": "effectiveRateWithGoodLoan",
+    "lines": [],
+    "labels": [
+     "blended vs effective rate {v}"
+    ]
+   },
+   "current_total_balance": {
+    "engine_key": "totalCurrentBalance",
+    "lines": [
+     55
+    ],
+    "labels": [
+     "{v} Total Debt Balance"
+    ]
+   }
+  },
+  "templates/one_pagers.html": {
+   "current_total_payment": {
+    "engine_key": "totalMonthlyPayment",
+    "lines": [
+     56,
+     91,
+     204,
+     265,
+     479,
+     874
+    ],
+    "labels": [
+     "{v} TOTAL CURRENT MONTHLY PAYMENTS",
+     "You.re paying {v}"
+    ]
+   },
+   "new_mortgage_payment": {
+    "engine_key": "newMortgagePaymentGoodLoan",
+    "lines": [
+     99,
+     304,
+     559
+    ],
+    "labels": [
+     "{v} GOODLOAN PAYMENT"
+    ]
+   },
+   "leftover_payment_total": {
+    "engine_key": "derived",
+    "lines": [
+     120
+    ],
+    "labels": [
+     "{v} PAYMENTS ON DEBTS THIS LOAN DOESN.T PAY OFF"
+    ]
+   },
+   "monthly_savings": {
+    "engine_key": "totalMonthlySavingsWithTaxes",
+    "lines": [],
+    "labels": [
+     "(?:save|pick up) {v}/mo"
+    ]
+   },
+   "effective_rate": {
+    "engine_key": "effectiveRateWithGoodLoan",
+    "lines": [],
+    "labels": [
+     "Pay {n} OR Pay {v}"
+    ]
+   },
+   "blended_rate": {
+    "engine_key": "currentBlendedRate",
+    "lines": [
+     1064,
+     1069
+    ],
+    "labels": [
+     "blended rate (?:to|is) {v}",
+     "Pay {v} OR Pay"
+    ]
+   },
+   "cash_available": {
+    "engine_key": "totalAvailableCashOut",
+    "lines": [
+     1049
+    ],
+    "labels": [
+     "What would you do with an extra {v}"
+    ]
+   },
+   "loan_amount": {
+    "engine_key": "newLoanAmountGoodLoan",
+    "lines": [
+     1092,
+     1167
+    ],
+    "labels": [
+     "{v} Total Debt - "
+    ]
+   },
+   "years_saved": {
+    "engine_key": "termReductionWithSavingsAppliedToRemainingTerm",
+    "lines": [
+     398
+    ],
+    "labels": [
+     "{v} YRS (?:FASTER|SOONER|Term Reduction)",
+     "{v} yrs faster",
+     "debt-free {v} years \\(years eliminated\\)"
+    ]
+   },
+   "goodloan_term_years": {
+    "engine_key": "derived",
+    "lines": [
+     274,
+     1051,
+     1057,
+     1100,
+     1175,
+     1290
+    ],
+    "labels": [
+     "(?<!new loan to be )debt-free in {v} years",
+     "Total Debt - {v} Years of repayment"
+    ]
+   },
+   "current_total_balance": {
+    "engine_key": "totalCurrentBalance",
+    "lines": [],
+    "labels": [
+     "{v} total debt over"
+    ]
+   }
+  },
+  "templates/partials/dscr_book/cash_available_page.html": {
+   "dscr_cash_available": {
+    "engine_key": "derived",
+    "lines": [
+     6,
+     34,
+     56,
+     103,
+     105,
+     113
+    ],
+    "labels": [
+     "{v} Your Cash Available",
+     "Use {n} or Use A {v} Cash Available"
+    ]
+   }
+  },
+  "templates/partials/dscr_book/cash_flow_page.html": {
+   "dscr_cash_flow_now": {
+    "engine_key": "derived",
+    "lines": [
+     16
+    ],
+    "labels": [
+     "= {v} CASH FLOW TODAY"
+    ]
+   }
+  },
+  "templates/partials/dscr_book/payoff_page.html": {
+   "dscr_cash_flow_now": {
+    "engine_key": "derived",
+    "lines": [
+     14
+    ],
+    "labels": [
+     "= {v} CASH FLOW TODAY"
+    ]
+   }
+  },
+  "templates/partials/dscr_book/portfolio_snapshot_page.html": {
+   "non_mortgage_balance": {
+    "engine_key": "nonMortgageBalance",
+    "lines": [
+     36
+    ],
+    "labels": [
+     "Our data shows about {v}"
+    ]
+   },
+   "dscr_cash_available": {
+    "engine_key": "derived",
+    "lines": [
+     141
+    ],
+    "labels": [
+     "Use {n} or Use A {v} Cash Available"
+    ]
+   }
+  },
+  "templates/partials/dscr_hero.html": {
+   "dscr_cash_available": {
+    "engine_key": "derived",
+    "lines": [
+     4,
+     39
+    ],
+    "labels": [
+     "Cash out available {v}"
+    ]
+   },
+   "dscr_cash_flow_now": {
+    "engine_key": "derived",
+    "lines": [
+     46
+    ],
+    "labels": [
+     "Monthly cash flow {v} [+\u2212-]"
+    ]
+   },
+   "dscr_cash_flow_goodloan": {
+    "engine_key": "derived",
+    "lines": [
+     46,
+     52
+    ],
+    "labels": [
+     "today \u2192 {v} with the debt cleared",
+     "Monthly cash flow {n} [+\u2212-]\\$[\\d,.]+ {v}"
+    ]
+   }
+  },
+  "templates/partials/dscr_projection.html": {
+   "dscr_cash_available": {
+    "engine_key": "derived",
+    "lines": [
+     9,
+     24,
+     68
+    ],
+    "labels": [
+     "Cash available {v} \\d+% of"
+    ]
+   },
+   "dscr_cash_flow_now": {
+    "engine_key": "derived",
+    "lines": [
+     34,
+     41,
+     85,
+     204
+    ],
+    "labels": [
+     "Current monthly cash flow {v}",
+     "Monthly cash flow {v} [+\u2212-]"
+    ]
+   },
+   "dscr_cash_flow_goodloan": {
+    "engine_key": "derived",
+    "lines": [
+     34,
+     41,
+     85,
+     204
+    ],
+    "labels": [
+     "Proposed monthly cash flow {v}",
+     "Monthly cash flow {n} [+\u2212-]\\$[\\d,.]+ {v}"
+    ]
+   }
+  },
+  "templates/partials/dscr_summary_band.html": {
+   "dscr_cash_available": {
+    "engine_key": "derived",
+    "lines": [
+     135
+    ],
+    "labels": [
+     "{v} available from the doors"
+    ]
+   }
+  },
+  "templates/partials/email/_body_conventional.html": {
+   "plan_non_mortgage_balance": {
+    "engine_key": "planNonMortgageBalance",
+    "lines": [
+     32
+    ],
+    "labels": [
+     "paying off approximately {v}"
+    ]
+   }
+  },
+  "templates/partials/email/_body_dscr.html": {
+   "plan_non_mortgage_balance": {
+    "engine_key": "planNonMortgageBalance",
+    "lines": [
+     59
+    ],
+    "labels": [
+     "paying off approximately {v}"
+    ]
+   }
+  },
+  "templates/partials/email/_body_va.html": {
+   "plan_non_mortgage_balance": {
+    "engine_key": "planNonMortgageBalance",
+    "lines": [
+     31
+    ],
+    "labels": [
+     "paying off approximately {v}"
+    ]
+   }
+  },
+  "templates/partials/fifteen_year_option.html": {
+   "new_principal_interest": {
+    "engine_key": "derived",
+    "lines": [
+     87
+    ],
+    "labels": [
+     "Monthly principal and interest {v}"
+    ]
+   },
+   "new_rate": {
+    "engine_key": "newRateGoodLoan",
+    "lines": [
+     82
+    ],
+    "labels": [
+     "Rate {v} {n} APR \\(estimate\\)"
+    ]
+   },
+   "apr": {
+    "engine_key": "estimatedAPR",
+    "lines": [
+     82
+    ],
+    "labels": [
+     "APR \\(estimate\\) {v}"
+    ]
+   },
+   "loan_amount": {
+    "engine_key": "newLoanAmountGoodLoan",
+    "lines": [
+     164
+    ],
+    "labels": [
+     "Same loan amount, {v}"
+    ]
+   }
+  },
+  "templates/partials/short_book/budget_stays_page.html": {
+   "monthly_savings": {
+    "engine_key": "totalMonthlySavingsWithTaxes",
+    "lines": [
+     159,
+     161
+    ],
+    "labels": [
+     "estimated savings of {v}"
+    ]
+   }
+  },
+  "templates/partials/short_book/cash_available_page.html": {
+   "monthly_savings": {
+    "engine_key": "totalMonthlySavingsWithTaxes",
+    "lines": [
+     45
+    ],
+    "labels": [
+     "monthly savings {v} Keep more"
+    ]
+   },
+   "effective_rate": {
+    "engine_key": "effectiveRateWithGoodLoan",
+    "lines": [
+     54
+    ],
+    "labels": [
+     "{v} Effective Rate(?! with)"
+    ]
+   },
+   "cash_available": {
+    "engine_key": "totalAvailableCashOut",
+    "lines": [
+     14
+    ],
+    "labels": [
+     "~(?<!additional )Cash Available {v}"
+    ]
+   },
+   "years_saved": {
+    "engine_key": "termReductionWithSavingsAppliedToRemainingTerm",
+    "lines": [
+     63
+    ],
+    "labels": [
+     "{v} YRS (?:FASTER|SOONER|Term Reduction)"
+    ]
+   }
+  },
+  "templates/partials/short_book/current_rate_page.html": {
+   "monthly_savings": {
+    "engine_key": "totalMonthlySavingsWithTaxes",
+    "lines": [
+     44,
+     48,
+     52,
+     54
+    ],
+    "labels": [
+     "{v} Saved Every Month"
+    ]
+   },
+   "goodloan_term_years": {
+    "engine_key": "derived",
+    "lines": [
+     70
+    ],
+    "labels": [
+     "(?<!new loan to be )debt-free in {v} years"
+    ]
+   }
+  },
+  "templates/partials/short_book/equity_tax_effective_pages.html": {
+   "new_mortgage_payment": {
+    "engine_key": "newMortgagePaymentGoodLoan",
+    "lines": [
+     347
+    ],
+    "labels": [
+     "{v} GOODLOAN PAYMENT"
+    ]
+   },
+   "monthly_savings": {
+    "engine_key": "totalMonthlySavingsWithTaxes",
+    "lines": [
+     490
+    ],
+    "labels": [
+     "monthly savings {v} Keep more"
+    ]
+   },
+   "effective_rate": {
+    "engine_key": "effectiveRateWithGoodLoan",
+    "lines": [
+     345,
+     347,
+     414,
+     482,
+     490,
+     510,
+     514,
+     624
+    ],
+    "labels": [
+     "{v} Your Effective Rate",
+     "{v} Effective Rate(?! with)",
+     "This is equal to {v} Pro tip",
+     "could be paying just {v}"
+    ]
+   },
+   "blended_rate": {
+    "engine_key": "currentBlendedRate",
+    "lines": [
+     490,
+     509
+    ],
+    "labels": [
+     "{v} Blended Rate(?! On All)",
+     "paying just {n} in interest instead of {v}"
+    ]
+   },
+   "cash_available": {
+    "engine_key": "totalAvailableCashOut",
+    "lines": [
+     244,
+     295,
+     330,
+     332,
+     533,
+     584,
+     619,
+     621
+    ],
+    "labels": [
+     "~(?<!additional )Cash Available {v}"
+    ]
+   },
+   "current_total_balance": {
+    "engine_key": "totalCurrentBalance",
+    "lines": [
+     80
+    ],
+    "labels": [
+     "You owe {v}"
+    ]
+   },
+   "dscr_cash_available": {
+    "engine_key": "derived",
+    "lines": [
+     244,
+     533
+    ],
+    "labels": [
+     "{v} Your Cash Available"
+    ]
+   }
+  },
+  "templates/partials/short_book/legal_disclosure_page.html": {
+   "monthly_savings": {
+    "engine_key": "totalMonthlySavingsWithTaxes",
+    "lines": [
+     195
+    ],
+    "labels": [
+     "monthly savings {v} Keep more"
+    ]
+   },
+   "effective_rate": {
+    "engine_key": "effectiveRateWithGoodLoan",
+    "lines": [
+     190,
+     193,
+     195,
+     200,
+     201,
+     202,
+     206,
+     210
+    ],
+    "labels": [
+     "{v} Effective Rate(?! with)"
+    ]
+   },
+   "blended_rate": {
+    "engine_key": "currentBlendedRate",
+    "lines": [
+     190
+    ],
+    "labels": [
+     "{v} Blended Rate(?! On All)"
+    ]
+   },
+   "loan_amount": {
+    "engine_key": "newLoanAmountGoodLoan",
+    "lines": [
+     193
+    ],
+    "labels": [
+     "{v} your goodloan ="
+    ]
+   },
+   "years_saved": {
+    "engine_key": "termReductionWithSavingsAppliedToRemainingTerm",
+    "lines": [
+     195
+    ],
+    "labels": [
+     "{v} YRS (?:FASTER|SOONER|Term Reduction)"
+    ]
+   }
+  },
+  "templates/partials/short_book/monthly_savings_page.html": {
+   "monthly_savings": {
+    "engine_key": "totalMonthlySavingsWithTaxes",
+    "lines": [
+     14,
+     74
+    ],
+    "labels": [
+     "PAY OFF \\+ {n} MONTHLY TAX SAVINGS = {v} TOTAL MONTHLY SAVINGS",
+     "monthly savings {v} Keep more"
+    ]
+   }
+  },
+  "templates/partials/short_book/rising_costs_page.html": {
+   "blended_rate": {
+    "engine_key": "currentBlendedRate",
+    "lines": [
+     221
+    ],
+    "labels": [
+     "{v} Blended Rate(?! On All)"
+    ]
+   },
+   "current_total_balance": {
+    "engine_key": "totalCurrentBalance",
+    "lines": [
+     19
+    ],
+    "labels": [
+     "total balances are about {v}"
+    ]
+   }
+  },
+  "templates/partials/short_book/super_low_page.html": {
+   "current_total_payment": {
+    "engine_key": "totalMonthlyPayment",
+    "lines": [
+     170
+    ],
+    "labels": [
+     "You are paying {v}"
+    ]
+   },
+   "blended_rate": {
+    "engine_key": "currentBlendedRate",
+    "lines": [
+     20
+    ],
+    "labels": [
+     "average interest rate up to about {v}"
+    ]
+   },
+   "current_total_balance": {
+    "engine_key": "totalCurrentBalance",
+    "lines": [
+     142
+    ],
+    "labels": [
+     "You owe {v}"
+    ]
+   }
+  },
+  "templates/partials/short_book/term_reduction_page.html": {
+   "new_mortgage_payment": {
+    "engine_key": "newMortgagePaymentGoodLoan",
+    "lines": [
+     13
+    ],
+    "labels": [
+     "{v} GOODLOAN PAYMENT"
+    ]
+   },
+   "effective_rate": {
+    "engine_key": "effectiveRateWithGoodLoan",
+    "lines": [
+     27,
+     57
+    ],
+    "labels": [
+     "This is equal to {v} Pro tip"
+    ]
+   },
+   "years_saved": {
+    "engine_key": "termReductionWithSavingsAppliedToRemainingTerm",
+    "lines": [
+     11,
+     94
+    ],
+    "labels": [
+     "{v} YRS (?:FASTER|SOONER|Term Reduction)"
+    ]
+   },
+   "goodloan_term_years": {
+    "engine_key": "derived",
+    "lines": [
+     72,
+     77
+    ],
+    "labels": [
+     "(?<!new loan to be )debt-free in {v} years"
+    ]
+   },
+   "current_total_balance": {
+    "engine_key": "totalCurrentBalance",
+    "lines": [
+     13
+    ],
+    "labels": [
+     "You owe {v}"
+    ]
+   }
+  },
+  "templates/partials/short_book/total_debt_page.html": {
+   "monthly_savings": {
+    "engine_key": "totalMonthlySavingsWithTaxes",
+    "lines": [
+     65
+    ],
+    "labels": [
+     "monthly savings {v} Keep more"
+    ]
+   }
+  },
+  "templates/partials/ssp_cash_equation_row.html": {
+   "cash_available": {
+    "engine_key": "totalAvailableCashOut",
+    "lines": [
+     2,
+     12,
+     26
+    ],
+    "labels": [
+     "~(?<!additional )Cash Available {v}"
+    ]
+   }
+  },
+  "templates/partials/ssp_savings_equation_row.html": {
+   "new_mortgage_payment": {
+    "engine_key": "newMortgagePaymentGoodLoan",
+    "lines": [
+     7
+    ],
+    "labels": [
+     "{v} GOODLOAN PAYMENT"
+    ]
+   },
+   "leftover_payment_total": {
+    "engine_key": "derived",
+    "lines": [
+     37
+    ],
+    "labels": [
+     "{v} PAYMENTS ON DEBTS THIS LOAN DOESN.T PAY OFF"
+    ]
+   }
+  },
+  "templates/pdf.component.html": {
+   "current_total_payment": {
+    "engine_key": "totalMonthlyPayment",
+    "lines": [
+     228
+    ],
+    "labels": [
+     "Total Monthly (?:Liability )?Payments {v}"
+    ]
+   },
+   "new_total_payment": {
+    "engine_key": "newTotalMonthlyPayment",
+    "lines": [
+     228
+    ],
+    "labels": [
+     "Total Monthly (?:Liability )?Payments {n} {v}"
+    ]
+   },
+   "new_mortgage_payment": {
+    "engine_key": "newMortgagePaymentGoodLoan",
+    "lines": [],
+    "labels": [
+     "Amount Going Towards Mortgage {n} {v}"
+    ]
+   },
+   "unticked_payment": {
+    "engine_key": "untickedDebtPayment",
+    "lines": [
+     339
+    ],
+    "labels": [
+     "Debt Not Paid Off \\(unticked\\) {v}"
+    ]
+   },
+   "ltv_leftover_payment": {
+    "engine_key": "leftoverPayment",
+    "lines": [],
+    "labels": [
+     "Amount Going Towards Consumer Debt {n} {v}"
+    ]
+   },
+   "new_rate": {
+    "engine_key": "newRateGoodLoan",
+    "lines": [
+     131,
+     553
+    ],
+    "labels": [
+     "Interest Rate Estimated APR {n} {v}",
+     "Interest Rate \\(APR\\) {n} {v}"
+    ]
+   },
+   "apr": {
+    "engine_key": "estimatedAPR",
+    "lines": [
+     133,
+     142
+    ],
+    "labels": [
+     "Interest Rate Estimated APR {n} {n} {v}",
+     "\\(APR {v}\\)"
+    ]
+   },
+   "effective_rate": {
+    "engine_key": "effectiveRateWithGoodLoan",
+    "lines": [
+     364,
+     443
+    ],
+    "labels": [
+     "Effective Rate with Reinvestment of Monthly Savings {n} {v}",
+     "Cash Available {n} Effective Rate {v}"
+    ]
+   },
+   "blended_rate": {
+    "engine_key": "currentBlendedRate",
+    "lines": [],
+    "labels": [
+     "Effective Rate with Reinvestment of Monthly Savings {v}"
+    ]
+   },
+   "cash_available": {
+    "engine_key": "totalAvailableCashOut",
+    "lines": [
+     364,
+     443
+    ],
+    "labels": [
+     "~(?<!additional )Cash Available {v}"
+    ]
+   },
+   "years_saved": {
+    "engine_key": "termReductionWithSavingsAppliedToRemainingTerm",
+    "lines": [
+     419
+    ],
+    "labels": [
+     "Time Saved {v} years"
+    ]
+   },
+   "plan_non_mortgage_payment": {
+    "engine_key": "planNonMortgagePayment",
+    "lines": [],
+    "labels": [
+     "Amount Going Towards Consumer Debt {v}"
+    ]
+   },
+   "monthly_savings": {
+    "engine_key": "totalMonthlySavingsWithTaxes",
+    "lines": [
+     155,
+     197
+    ],
+    "labels": [
+     "{v} Monthly Savings\\*"
+    ]
+   }
+  },
+  "templates/pdf_book.html": {
+   "current_total_payment": {
+    "engine_key": "totalMonthlyPayment",
+    "lines": [
+     1980
+    ],
+    "labels": [
+     "{v} TOTAL CURRENT MONTHLY PAYMENTS",
+     "{v} Your TOTAL Payments",
+     "You are paying {v}"
+    ]
+   },
+   "new_mortgage_payment": {
+    "engine_key": "newMortgagePaymentGoodLoan",
+    "lines": [
+     819,
+     1242,
+     2186
+    ],
+    "labels": [
+     "{v} GOODLOAN PAYMENT",
+     "One payment of {v}"
+    ]
+   },
+   "leftover_payment_total": {
+    "engine_key": "derived",
+    "lines": [
+     2186
+    ],
+    "labels": [
+     "One payment of {n}/mo, plus {v}"
+    ]
+   },
+   "monthly_savings": {
+    "engine_key": "totalMonthlySavingsWithTaxes",
+    "lines": [
+     729,
+     731,
+     747,
+     807,
+     1385,
+     1581,
+     2041,
+     2045,
+     2049,
+     2051,
+     2797,
+     3436
+    ],
+    "labels": [
+     "PAY OFF \\+ {n} MONTHLY TAX SAVINGS = {v} TOTAL MONTHLY SAVINGS",
+     "{v} Saved Every Month",
+     "We save you an estimated {v}",
+     "monthly savings {v} Keep more",
+     "Save {n} or Save {v}",
+     "estimated savings of {v}"
+    ]
+   },
+   "effective_rate": {
+    "engine_key": "effectiveRateWithGoodLoan",
+    "lines": [
+     833,
+     863,
+     1240,
+     1242,
+     1309,
+     1377,
+     1385,
+     1405,
+     1409,
+     2806,
+     3431,
+     3434,
+     3436,
+     3441,
+     3442,
+     3443,
+     3447,
+     3451
+    ],
+    "labels": [
+     "{v} Your Effective Rate",
+     "{v} Effective Rate(?! with)",
+     "This is equal to {v} Pro tip",
+     "could be paying just {v}",
+     "Be Paying {n} or Be Paying {v}",
+     "blended vs effective rate {v}"
+    ]
+   },
+   "blended_rate": {
+    "engine_key": "currentBlendedRate",
+    "lines": [
+     534,
+     1385,
+     1404,
+     1830,
+     3431
+    ],
+    "labels": [
+     "{v} Blended Rate(?! On All)",
+     "average interest rate up to about {v}",
+     "Be Paying {v} or Be Paying",
+     "paying just {n} in interest instead of {v}"
+    ]
+   },
+   "cash_available": {
+    "engine_key": "totalAvailableCashOut",
+    "lines": [
+     123,
+     1139,
+     1190,
+     1225,
+     1227,
+     1428,
+     1479,
+     1514,
+     1516,
+     2766
+    ],
+    "labels": [
+     "~(?<!additional )Cash Available {v}"
+    ]
+   },
+   "additional_cash": {
+    "engine_key": "additionalCashAvailable",
+    "lines": [],
+    "labels": [
+     "your goodloan = {v} estimated additional cash available"
+    ]
+   },
+   "loan_amount": {
+    "engine_key": "newLoanAmountGoodLoan",
+    "lines": [
+     3434
+    ],
+    "labels": [
+     "{v} original principal amount (?!OVER)",
+     "{v} your goodloan ="
+    ]
+   },
+   "years_saved": {
+    "engine_key": "termReductionWithSavingsAppliedToRemainingTerm",
+    "lines": [
+     817,
+     899,
+     2815,
+     3436
+    ],
+    "labels": [
+     "{v} YRS (?:FASTER|SOONER|Term Reduction)"
+    ]
+   },
+   "goodloan_term_years": {
+    "engine_key": "derived",
+    "lines": [
+     878,
+     883,
+     2067,
+     2509,
+     2519
+    ],
+    "labels": [
+     "(?<!new loan to be )debt-free in {v} years",
+     "original principal amount {v} Years of repayment"
+    ]
+   },
+   "non_mortgage_balance": {
+    "engine_key": "nonMortgageBalance",
+    "lines": [
+     227
+    ],
+    "labels": [
+     "{v} TOTAL NON-MORTGAGE DEBT",
+     "non-mortgage debt is about {v}",
+     "including {v} outside of your mortgage",
+     "Our data shows about {v}"
+    ]
+   },
+   "plan_non_mortgage_balance": {
+    "engine_key": "planNonMortgageBalance",
+    "lines": [],
+    "labels": [
+     "\\+ {v} non-mortgage debt in your plan"
+    ]
+   },
+   "current_total_balance": {
+    "engine_key": "totalCurrentBalance",
+    "lines": [
+     332,
+     819,
+     977,
+     1952
+    ],
+    "labels": [
+     "total balances are about {v}",
+     "You owe {v}",
+     "{v} original principal amount OVER"
+    ]
+   },
+   "interest_saved": {
+    "engine_key": "derived",
+    "lines": [
+     1385,
+     2528,
+     2530,
+     2532,
+     2729
+    ],
+    "labels": [
+     "Save {v} in interest \\(modeled\\)"
+    ]
+   },
+   "dscr_cash_available": {
+    "engine_key": "derived",
+    "lines": [
+     1139,
+     1428
+    ],
+    "labels": [
+     "{v} Your Cash Available"
+    ]
+   }
+  },
+  "templates/pdf_dscr_book.html": {
+   "dscr_cash_available": {
+    "engine_key": "derived",
+    "lines": [
+     7
+    ],
+    "labels": [
+     "Use {n} or Use A {v} Cash Available"
+    ]
+   },
+   "dscr_cash_flow_goodloan": {
+    "engine_key": "derived",
+    "lines": [],
+    "labels": [
+     "= {v} NEW CASH FLOW"
+    ]
+   }
+  },
+  "templates/pdf_irrrl.html": {
+   "current_total_payment": {
+    "engine_key": "totalMonthlyPayment",
+    "lines": [
+     497
+    ],
+    "labels": [
+     "Total Monthly (?:Liability )?Payments {v}"
+    ]
+   },
+   "new_total_payment": {
+    "engine_key": "newTotalMonthlyPayment",
+    "lines": [
+     497
+    ],
+    "labels": [
+     "Total Monthly (?:Liability )?Payments {n} {v}"
+    ]
+   },
+   "unticked_payment": {
+    "engine_key": "untickedDebtPayment",
+    "lines": [
+     484
+    ],
+    "labels": [
+     "Debt Not Paid Off \\(unticked\\) {v}"
+    ]
+   },
+   "payment_reduction": {
+    "engine_key": "paymentReduction",
+    "lines": [
+     67,
+     76,
+     252,
+     275
+    ],
+    "labels": [
+     "(?<!Timeline )Payment Reduction {v}",
+     "Monthly payment reduction = {v}",
+     "Estimated {v} Monthly Payment Reduction"
+    ]
+   },
+   "new_mortgage_payment": {
+    "engine_key": "newMortgagePaymentGoodLoan",
+    "lines": [
+     267,
+     449
+    ],
+    "labels": [
+     "Monthly Mortgage Payment \\(with taxes & insurance\\) {n} {v}",
+     "New mortgage payment - {v}"
+    ]
+   },
+   "monthly_savings": {
+    "engine_key": "totalMonthlySavingsWithTaxes",
+    "lines": [
+     210
+    ],
+    "labels": [
+     "{v} Monthly Savings\\*"
+    ]
+   },
+   "new_rate": {
+    "engine_key": "newRateGoodLoan",
+    "lines": [
+     89,
+     92,
+     338
+    ],
+    "labels": [
+     "Interest Rate \\(APR\\) {n} {v}",
+     "{v} New Lower Rate"
+    ]
+   },
+   "apr": {
+    "engine_key": "estimatedAPR",
+    "lines": [
+     83,
+     89,
+     92,
+     340,
+     350
+    ],
+    "labels": [
+     "\\(APR {v}\\)"
+    ]
+   },
+   "loan_amount": {
+    "engine_key": "newLoanAmountGoodLoan",
+    "lines": [
+     316
+    ],
+    "labels": [
+     "Loan Amount {n} {v}"
+    ]
+   },
+   "closing_costs": {
+    "engine_key": "estimatedClosingCost",
+    "lines": [
+     194
+    ],
+    "labels": [
+     "Estimated Closing Cost - {v}"
+    ]
+   },
+   "years_saved": {
+    "engine_key": "termReductionWithSavingsAppliedToRemainingTerm",
+    "lines": [
+     246,
+     565
+    ],
+    "labels": [
+     "{v} Years Saved",
+     "Years Eliminated - {v} Years"
+    ]
+   },
+   "interest_saved": {
+    "engine_key": "derived",
+    "lines": [
+     573
+    ],
+    "labels": [
+     "Total Interest Eliminated - {v}"
+    ]
+   }
+  },
+  "templates/pdf_short_book.html": {
+   "current_total_payment": {
+    "engine_key": "totalMonthlyPayment",
+    "lines": [],
+    "labels": [
+     "{v} TOTAL CURRENT MONTHLY PAYMENTS",
+     "{v} Your TOTAL Payments"
+    ]
+   },
+   "monthly_savings": {
+    "engine_key": "totalMonthlySavingsWithTaxes",
+    "lines": [],
+    "labels": [
+     "Save {n} or Save {v}"
+    ]
+   },
+   "effective_rate": {
+    "engine_key": "effectiveRateWithGoodLoan",
+    "lines": [],
+    "labels": [
+     "Be Paying {n} or Be Paying {v}",
+     "blended vs effective rate {v}"
+    ]
+   },
+   "blended_rate": {
+    "engine_key": "currentBlendedRate",
+    "lines": [],
+    "labels": [
+     "Be Paying {v} or Be Paying"
+    ]
+   },
+   "additional_cash": {
+    "engine_key": "additionalCashAvailable",
+    "lines": [],
+    "labels": [
+     "your goodloan = {v} estimated additional cash available"
+    ]
+   },
+   "loan_amount": {
+    "engine_key": "newLoanAmountGoodLoan",
+    "lines": [],
+    "labels": [
+     "{v} original principal amount (?!OVER)"
+    ]
+   },
+   "goodloan_term_years": {
+    "engine_key": "derived",
+    "lines": [],
+    "labels": [
+     "original principal amount {v} Years of repayment"
+    ]
+   },
+   "non_mortgage_balance": {
+    "engine_key": "nonMortgageBalance",
+    "lines": [],
+    "labels": [
+     "non-mortgage debt is about {v}",
+     "including {v} outside of your mortgage"
+    ]
+   },
+   "plan_non_mortgage_balance": {
+    "engine_key": "planNonMortgageBalance",
+    "lines": [],
+    "labels": [
+     "\\+ {v} non-mortgage debt in your plan"
+    ]
+   },
+   "current_total_balance": {
+    "engine_key": "totalCurrentBalance",
+    "lines": [],
+    "labels": [
+     "{v} original principal amount OVER"
+    ]
+   }
+  },
+  "templates/pdf_spread_big.html": {
+   "monthly_savings": {
+    "engine_key": "totalMonthlySavingsWithTaxes",
+    "lines": [
+     165,
+     203,
+     383
+    ],
+    "labels": [
+     "monthly savings {v} Keep more",
+     "(?:dashboard|Tax Deduction) {v} Monthly Savings"
+    ]
+   },
+   "effective_rate": {
+    "engine_key": "effectiveRateWithGoodLoan",
+    "lines": [
+     195,
+     392
+    ],
+    "labels": [
+     "{v} Effective Rate(?! with)",
+     "blended vs effective rate {v}"
+    ]
+   },
+   "blended_rate": {
+    "engine_key": "currentBlendedRate",
+    "lines": [
+     105
+    ],
+    "labels": [
+     "{v} Blended Rate(?! On All)"
+    ]
+   },
+   "years_saved": {
+    "engine_key": "termReductionWithSavingsAppliedToRemainingTerm",
+    "lines": [
+     401
+    ],
+    "labels": [
+     "{v} YRS (?:FASTER|SOONER|Term Reduction)"
+    ]
+   },
+   "current_total_balance": {
+    "engine_key": "totalCurrentBalance",
+    "lines": [
+     71
+    ],
+    "labels": [
+     "{v} Total Debt Balance"
+    ]
+   }
+  },
+  "templates/pdf_spread_small.html": {
+   "monthly_savings": {
+    "engine_key": "totalMonthlySavingsWithTaxes",
+    "lines": [
+     84,
+     117
+    ],
+    "labels": [
+     "monthly savings {v} Keep more"
+    ]
+   },
+   "effective_rate": {
+    "engine_key": "effectiveRateWithGoodLoan",
+    "lines": [],
+    "labels": [
+     "blended vs effective rate {v}"
+    ]
+   }
+  },
+  "templates/rebuttals.html": {
+   "current_total_payment": {
+    "engine_key": "totalMonthlyPayment",
+    "lines": [
+     271
+    ],
+    "labels": [
+     "{v} Your TOTAL Payments",
+     "You are paying {v}"
+    ]
+   },
+   "new_mortgage_payment": {
+    "engine_key": "newMortgagePaymentGoodLoan",
+    "lines": [
+     509,
+     954,
+     1131
+    ],
+    "labels": [
+     "{v} GOODLOAN PAYMENT",
+     "One payment of {v}"
+    ]
+   },
+   "leftover_payment_total": {
+    "engine_key": "derived",
+    "lines": [
+     509
+    ],
+    "labels": [
+     "One payment of {n}/mo, plus {v}"
+    ]
+   },
+   "monthly_savings": {
+    "engine_key": "totalMonthlySavingsWithTaxes",
+    "lines": [
+     345,
+     349,
+     677,
+     1271,
+     1369
+    ],
+    "labels": [
+     "{v} Saved Every Month",
+     "monthly savings {v} Keep more",
+     "(?:dashboard|Tax Deduction) {v} Monthly Savings",
+     "(?:save|pick up) {v}/mo"
+    ]
+   },
+   "effective_rate": {
+    "engine_key": "effectiveRateWithGoodLoan",
+    "lines": [
+     908,
+     1378
+    ],
+    "labels": [
+     "{v} Effective Rate(?! with)",
+     "blended vs effective rate {v}"
+    ]
+   },
+   "cash_available": {
+    "engine_key": "totalAvailableCashOut",
+    "lines": [],
+    "labels": [
+     "~(?<!additional )Cash Available {v}"
+    ]
+   },
+   "loan_amount": {
+    "engine_key": "newLoanAmountGoodLoan",
+    "lines": [],
+    "labels": [
+     "{v} total debt /"
+    ]
+   },
+   "years_saved": {
+    "engine_key": "termReductionWithSavingsAppliedToRemainingTerm",
+    "lines": [
+     1387
+    ],
+    "labels": [
+     "{v} YRS (?:FASTER|SOONER|Term Reduction)",
+     "pay everything off {v} years earlier"
+    ]
+   },
+   "goodloan_term_years": {
+    "engine_key": "derived",
+    "lines": [
+     371
+    ],
+    "labels": [
+     "(?<!new loan to be )debt-free in {v} years",
+     "= {v} remaining term in years"
+    ]
+   },
+   "non_mortgage_balance": {
+    "engine_key": "nonMortgageBalance",
+    "lines": [],
+    "labels": [
+     "including {v} outside of your mortgage"
+    ]
+   },
+   "current_total_balance": {
+    "engine_key": "totalCurrentBalance",
+    "lines": [
+     175
+    ],
+    "labels": [
+     "You owe {v}"
+    ]
+   }
+  },
+  "templates/second_letter.html": {
+   "monthly_savings": {
+    "engine_key": "totalMonthlySavingsWithTaxes",
+    "lines": [
+     471
+    ],
+    "labels": [
+     "(?:dashboard|Tax Deduction) {v} Monthly Savings"
+    ]
+   },
+   "effective_rate": {
+    "engine_key": "effectiveRateWithGoodLoan",
+    "lines": [
+     480
+    ],
+    "labels": [
+     "{v} Effective Rate(?! with)"
+    ]
+   },
+   "years_saved": {
+    "engine_key": "termReductionWithSavingsAppliedToRemainingTerm",
+    "lines": [
+     263,
+     489
+    ],
+    "labels": [
+     "{v} YRS (?:FASTER|SOONER|Term Reduction)",
+     "{v} yrs faster"
+    ]
+   },
+   "goodloan_term_years": {
+    "engine_key": "derived",
+    "lines": [],
+    "labels": [
+     "YRS FASTER PAY OFF ALL DEBTS IN {v} YRS"
+    ]
+   }
+  },
+  "templates/soft_pull.html": {
+   "current_total_payment": {
+    "engine_key": "totalMonthlyPayment",
+    "lines": [
+     1425,
+     1842,
+     3051,
+     3731
+    ],
+    "labels": [
+     "Total With Mortgage {n} {v}"
+    ]
+   },
+   "payment_reduction": {
+    "engine_key": "paymentReduction",
+    "lines": [],
+    "labels": [
+     "{v} \u00d7 Payment Reduction"
+    ]
+   },
+   "years_saved": {
+    "engine_key": "termReductionWithSavingsAppliedToRemainingTerm",
+    "lines": [],
+    "labels": [
+     "{v} Years \u00d7 Time Savings"
+    ]
+   },
+   "annual_income": {
+    "engine_key": "estimatedAnnualSalary",
+    "lines": [
+     639
+    ],
+    "labels": [
+     "EST Annual Income {v}"
+    ]
+   },
+   "non_mortgage_balance": {
+    "engine_key": "nonMortgageBalance",
+    "lines": [
+     1377,
+     1804,
+     1829,
+     3043
+    ],
+    "labels": [
+     "Total Non-Mortgage {v}"
+    ]
+   },
+   "non_mortgage_payment": {
+    "engine_key": "totalNonMortgagePayment",
+    "lines": [
+     1377,
+     1804,
+     1829,
+     3043
+    ],
+    "labels": [
+     "Total Non-Mortgage {n} {v}"
+    ]
+   },
+   "current_total_balance": {
+    "engine_key": "totalCurrentBalance",
+    "lines": [
+     1425,
+     1842,
+     3051,
+     3731
+    ],
+    "labels": [
+     "Total With Mortgage {v}"
+    ]
+   },
+   "fha_monthly_mip": {
+    "engine_key": "fhaMonthlyMip",
+    "lines": [
+     1492
+    ],
+    "labels": [
+     "FHA MONTHLY MI {v}"
+    ]
+   },
+   "fha_ufmip": {
+    "engine_key": "fhaUfmip",
+    "lines": [
+     1472,
+     1479
+    ],
+    "labels": [
+     "FHA UPFRONT MIP {v}"
+    ]
+   },
+   "va_funding_fee": {
+    "engine_key": "vaFundingFee",
+    "lines": [
+     599,
+     1437,
+     1444,
+     1456,
+     1505
+    ],
+    "labels": [
+     "VA FUNDING FEE {v}"
+    ]
+   }
+  },
+  "templates/third_letter.html": {
+   "monthly_savings": {
+    "engine_key": "totalMonthlySavingsWithTaxes",
+    "lines": [
+     41
+    ],
+    "labels": [
+     "can save {v} a month"
+    ]
+   }
+  },
+  "templates/user_detail.html": {
+   "current_total_payment": {
+    "engine_key": "totalMonthlyPayment",
+    "lines": [
+     746,
+     758,
+     766,
+     1079,
+     1221
+    ],
+    "labels": [
+     "~Monthly payments Now {v}",
+     "Total With Mortgage {n} {v}"
+    ]
+   },
+   "new_total_payment": {
+    "engine_key": "newTotalMonthlyPayment",
+    "lines": [
+     1120,
+     1255
+    ],
+    "labels": [
+     "~Monthly Payments GoodLoan {v}"
+    ]
+   },
+   "unticked_payment": {
+    "engine_key": "untickedDebtPayment",
+    "lines": [
+     1275
+    ],
+    "labels": [
+     "includes {v} unticked debt"
+    ]
+   },
+   "payment_reduction": {
+    "engine_key": "paymentReduction",
+    "lines": [
+     1055,
+     1153,
+     1310
+    ],
+    "labels": [
+     "(?<!Timeline )Payment Reduction {v}"
+    ]
+   },
+   "effective_rate": {
+    "engine_key": "effectiveRateWithGoodLoan",
+    "lines": [
+     1282
+    ],
+    "labels": [
+     "Effective Rate GoodLoan {v}"
+    ]
+   },
+   "blended_rate": {
+    "engine_key": "currentBlendedRate",
+    "lines": [
+     1227
+    ],
+    "labels": [
+     "Blended Rate Now {v}"
+    ]
+   },
+   "years_saved": {
+    "engine_key": "termReductionWithSavingsAppliedToRemainingTerm",
+    "lines": [
+     1302
+    ],
+    "labels": [
+     "Time Savings {v} Years"
+    ]
+   },
+   "goodloan_term_years": {
+    "engine_key": "derived",
+    "lines": [
+     1249
+    ],
+    "labels": [
+     "Remaining Term GoodLoan {v} Years"
+    ]
+   },
+   "dti_before": {
+    "engine_key": "debtToIncome",
+    "lines": [],
+    "labels": [
+     "DTI DTI {v}"
+    ]
+   },
+   "dti_after": {
+    "engine_key": "goodloanDebtToIncome",
+    "lines": [
+     1759
+    ],
+    "labels": [
+     "DTI Goodloan {v}"
+    ]
+   },
+   "non_mortgage_balance": {
+    "engine_key": "nonMortgageBalance",
+    "lines": [
+     674
+    ],
+    "labels": [
+     "Total Non-Mortgage {v}"
+    ]
+   },
+   "non_mortgage_payment": {
+    "engine_key": "totalNonMortgagePayment",
+    "lines": [
+     674
+    ],
+    "labels": [
+     "Total Non-Mortgage {n} {v}"
+    ]
+   },
+   "current_total_balance": {
+    "engine_key": "totalCurrentBalance",
+    "lines": [
+     746,
+     758,
+     766
+    ],
+    "labels": [
+     "Total With Mortgage {v}"
+    ]
+   },
+   "dscr_cash_available": {
+    "engine_key": "derived",
+    "lines": [
+     1127,
+     1147
+    ],
+    "labels": [
+     "Cash Out GoodLoan {v}",
+     "Cash Unlocked {v}"
+    ]
+   },
+   "dscr_payments_now": {
+    "engine_key": "derived",
+    "lines": [
+     1079,
+     1221
+    ],
+    "labels": [
+     "Monthly Payments Now {v}"
+    ]
+   },
+   "dscr_payments_goodloan": {
+    "engine_key": "derived",
+    "lines": [
+     1120,
+     1255
+    ],
+    "labels": [
+     "Monthly Payments GoodLoan {v}"
+    ]
+   },
+   "dscr_cash_flow_now": {
+    "engine_key": "derived",
+    "lines": [
+     1091
+    ],
+    "labels": [
+     "Portfolio Cash Flow Now {v}"
+    ]
+   },
+   "dscr_cash_flow_goodloan": {
+    "engine_key": "derived",
+    "lines": [
+     1133
+    ],
+    "labels": [
+     "Portfolio Cash Flow GoodLoan {v}"
+    ]
+   }
+  },
+  "templates/user_table_row_sort.html": {
+   "monthly_savings": {
+    "engine_key": "totalMonthlySavingsWithTaxes",
+    "lines": [],
+    "labels": [
+     "List savings {v}"
+    ]
+   },
+   "non_mortgage_balance": {
+    "engine_key": "nonMortgageBalance",
+    "lines": [],
+    "labels": [
+     "List non-mortgage {v}"
+    ]
+   }
+  }
+ }
+}

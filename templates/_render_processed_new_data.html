@@ -1,0 +1,1328 @@
+{% load static %}
+{% load humanize %}
+{% load filters %}
+{% comment %}
+  This partial recursively renders our processed data.
+  If the data is a list, it loops over each item.
+  If it is a dict (with 'scalars' and 'nested'), it renders a table for scalars
+  and an accordion for nested items.
+{% endcomment %}
+
+{% if data %}
+    {% if property_sold.sold %}
+        {% include "partials/_property_sold_notice.html" %}
+        <h4>Property Details</h4>
+    {% else %}
+        <h4>Current Mortgage</h4>
+    {% endif %}
+    <div class="card mb-3">
+        <div class="card-body">
+            <div class="row">
+    {% if not property_sold.sold %}{# EXSTNGIMPL-325 A2: the client is a seller, not an owner #}
+                <div class="col-md-4 py-2">
+                    <p class="mb-1 font-weight-bold">Open Mortgage Balance</p>
+                    <p class="mb-0">${{data.data.openMortgageBalance|intcomma}}</p>
+                </div>
+                <div class="col-md-4 py-2">
+                    <p class="mb-1 font-weight-bold">Document Date</p>
+                    <p class="mb-0">{{data.data.currentMortgages.0.documentDate|format_date_mmddyyyy}}</p>
+                </div>
+                <div class="col-md-4 py-2">
+                    <p class="mb-1 font-weight-bold">Recording Date</p>
+                    <p class="mb-0">{{data.data.currentMortgages.0.recordingDate|format_date_mmddyyyy}}</p>
+                </div>
+                <div class="col-md-4 py-2">
+                    <p class="mb-1 font-weight-bold">Grantee Name</p>
+                    <p class="mb-0">{{data.data.currentMortgages.0.granteeName}}</p>
+                </div>
+                <div class="col-md-4 py-2">
+                    <p class="mb-1 font-weight-bold">Lender Name</p>
+                    <p class="mb-0">{{data.data.currentMortgages.0.lenderName}}</p>
+                </div>
+                <div class="col-md-4 py-2"> 
+                    <p class="mb-1 font-weight-bold">Lender Type</p>
+                    <p class="mb-0">{{data.data.currentMortgages.0.lenderType}}</p>
+                </div>
+                <div class="col-md-4 py-2">
+                    <p class="mb-1 font-weight-bold">Loan Type</p>
+                    <p class="mb-0">{{data.data.currentMortgages.0.loanType}}</p>
+                </div>
+                <div class="col-md-4 py-2">
+                    <p class="mb-1 font-weight-bold">Position</p>
+                    <p class="mb-0">{{data.data.currentMortgages.0.position}}</p>
+                </div>
+                <div class="col-md-4 py-2">
+                    <p class="mb-1 font-weight-bold">Term</p>
+                    <p class="mb-0">{{data.data.currentMortgages.0.term}} months</p>
+                </div>
+    {% endif %}
+                <div class="col-md-4 py-2">
+                    <p class="mb-1 font-weight-bold">Flood Zone</p>
+                    <p class="mb-0">
+                        {% if data.data.floodZone %}Yes{% else %}No{% endif %}
+                    </p>
+                </div>
+                <div class="col-md-4 py-2">
+                    <p class="mb-1 font-weight-bold">Flood Zone Description</p>
+                    <p class="mb-0">{{data.data.floodZoneDescription}}</p>
+                </div>
+                <div class="col-md-4"></div>
+                <div class="col-md-4 py-2">
+                    <p class="mb-1 font-weight-bold">Estimated Value</p>
+                    <p class="mb-0">${{data.data.estimatedValue|intcomma}}</p>
+                </div>
+                <div class="col-md-4 py-2">
+                    <p class="mb-1 font-weight-bold">Property Type</p>
+                    <p class="mb-0">{{data.data.propertyType}}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="accordion" id="accordion-group">
+    {% if not property_sold.sold %}{# EXSTNGIMPL-325 A2: the client is a seller, not an owner #}
+        <div class="card mb-3" style="border-radius: 12px;">
+            <div class="accordion-item">
+                <div 
+                    class="card-header px-3 py-3 d-flex justify-content-between align-items-center" 
+                    id="heading-additional-mortgage" 
+                    data-toggle="collapse" 
+                    data-target="#collapse-additional-mortgage"
+                    aria-expanded="false" 
+                    aria-controls="collapse-additional-mortgage" 
+                    style="background-color: #D8E9F7; cursor: pointer;"
+                >
+                    <h4 class="mb-0">Additional Mortgage Details</h4>
+                    <p class="toogle-icon mb-0">›</p>
+                </div>
+                <div id="collapse-additional-mortgage"
+                    class="accordion-collapse collapse">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">ID</p>
+                                <p class="mb-0">{{data.data.id|intcomma}}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Mortgage ID</p>
+                                <p class="mb-0">{{data.data.currentMortgages.0.mortgageId|intcomma}}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Seq No</p>
+                                <p class="mb-0">{{data.data.currentMortgages.0.seqNo|intcomma}}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Lender Code</p>
+                                <p class="mb-0">{{data.data.currentMortgages.0.lenderCode}}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Loan Type Code</p>
+                                <p class="mb-0">{{data.data.currentMortgages.0.loanTypeCode}}</p>
+                            </div>
+                            <div class="col-md-4 py-2"></div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Loan Type Code First</p>
+                                <p class="mb-0">{{data.data.loanTypeCodeFirst}}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Loan Type Code Second</p>
+                                <p class="mb-0">{{data.data.loanTypeCodeSecond | default:"-"}}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Loan Type Code Third</p>
+                                <p class="mb-0">{{data.data.loanTypeCodeThird | default:"-"}}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Maturity Date</p>
+                                <p class="mb-0">{{data.data.currentMortgages.0.maturityDate|format_date_mmddyyyy}}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Maturity Date First</p>
+                                <p class="mb-0">{{data.data.maturityDateFirst|format_date_mmddyyyy | default:"-"}}</p>
+                            </div>
+                            <div class="col-md-4 py-2"></div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Last Sale Date</p>
+                                <p class="mb-0">{{data.data.lastSaleDate|format_date_mmddyyyy | default:"-"}}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Last Update Date</p>
+                                <p class="mb-0">{{data.data.lastUpdateDate|format_date_mmddyyyy | default:"-"}}</p>
+                            </div>
+                            <div class="col-md-4 py-2"></div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Estimated Mortgage Balance</p>
+                                <p class="mb-0">${{data.data.estimatedMortgageBalance|intcomma | default:"-"}}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Estimated Mortgage Payment</p>
+                                <p class="mb-0">${{data.data.estimatedMortgagePayment|intcomma | default:"-"}}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Adjustable Rate</p>
+                                <p class="mb-0">{% if data.data.adjustableRate %}Yes{% else %}No{% endif %}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Interest Rate</p>
+                                <p class="mb-0">{{data.data.currentMortgages.0.interestRate | default:"-"}}%</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Interest Rate Type</p>
+                                <p class="mb-0">{{data.data.currentMortgages.0.interestRateType | default:"-"}}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Assumable</p>
+                                <p class="mb-0">{% if data.data.assumable %}Yes{% else %}No{% endif %}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Equity</p>
+                                <p class="mb-0">${{data.data.equity|intcomma | default:"-"}}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Equity Percent</p>
+                                <p class="mb-0">{{data.data.equityPercent | default:"-"}}%</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">High Equity</p>
+                                <p class="mb-0">{% if data.data.highEquity %}Yes{% else %}No{% endif %}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Cash Sale</p>
+                                <p class="mb-0">{% if data.data.cashSale %}Yes{% else %}No{% endif %}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Last Sale Price</p>
+                                <p class="mb-0">${{data.data.lastSalePrice|intcomma | default:"-"}}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Cash Buyer</p>
+                                <p class="mb-0">{% if data.data.cashBuyer %}Yes{% else %}No{% endif %}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Owner Occupied</p>
+                                <p class="mb-0">{% if data.data.ownerOccupied %}Yes{% else %}No{% endif %}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Absentee Owner</p>
+                                <p class="mb-0">{% if data.data.absenteeOwner %}Yes{% else %}No{% endif %}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">In State Absentee Owner</p>
+                                <p class="mb-0">{% if data.data.inStateAbsenteeOwner %}Yes{% else %}No{% endif %}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Vacant</p>
+                                <p class="mb-0">{% if data.data.vacant %}Yes{% else %}No{% endif %}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Investor Buyer</p>
+                                <p class="mb-0">{% if data.data.investorBuyer %}Yes{% else %}No{% endif %}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Inherited</p>
+                                <p class="mb-0">{% if data.data.inherited %}Yes{% else %}No{% endif %}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Private Lender</p>
+                                <p class="mb-0">{% if data.data.privateLender %}Yes{% else %}No{% endif %}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Corporate Owned</p>
+                                <p class="mb-0">{% if data.data.corporateOwned %}Yes{% else %}No{% endif %}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Bank Owned</p>
+                                <p class="mb-0">{{ data.data.bankOwned | default:"-" }}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Deed Type</p>
+                                <p class="mb-0">{{ data.data.currentMortgages.0.deedType | default:"-" }}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Warranty Deed</p>
+                                <p class="mb-0">{% if data.data.warrantyDeed %}Yes{% else %}No{% endif %}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Quit Claim</p>
+                                <p class="mb-0">{% if data.data.quitClaim %}Yes{% else %}No{% endif %}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Trustee Sale</p>
+                                <p class="mb-0">{% if data.data.trusteeSale %}Yes{% else %}No{% endif %}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Sheriffs Deed</p>
+                                <p class="mb-0">{% if data.data.sheriffsDeed %}Yes{% else %}No{% endif %}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Lien</p>
+                                <p class="mb-0">{% if data.data.lien %}Yes{% else %}No{% endif %}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Judgment</p>
+                                <p class="mb-0">{% if data.data.judgment %}Yes{% else %}No{% endif %}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Notice Type</p>
+                                <p class="mb-0">{{ data.data.noticeType | default:"-" }}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Deed In Lieu</p>
+                                <p class="mb-0">{% if data.data.deedInLieu %}Yes{% else %}No{% endif %}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Death</p>
+                                <p class="mb-0">{% if data.data.death %}Yes{% else %}No{% endif %}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Death Transfer</p>
+                                <p class="mb-0">{% if data.data.deathTransfer %}Yes{% else %}No{% endif %}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Spousal Death</p>
+                                <p class="mb-0">{% if data.data.spousalDeath %}Yes{% else %}No{% endif %}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Transaction Type</p>
+                                <p class="mb-0">{{ data.data.currentMortgages.0.transactionType | default:"-" }}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Pre Foreclosure</p>
+                                <p class="mb-0">{% if data.data.preForeclosure %}Yes{% else %}No{% endif %}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Tax Lien</p>
+                                <p class="mb-0">{% if data.data.taxLien %}Yes{% else %}No{% endif %}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">M F H2To4</p>
+                                <p class="mb-0">{% if data.data.MFH2to4 %}Yes{% else %}No{% endif %}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">M F H5Plus</p>
+                                <p class="mb-0">{% if data.data.MFH5plus %}Yes{% else %}No{% endif %}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Free Clear</p>
+                                <p class="mb-0">{% if data.data.freeClear %}Yes{% else %}No{% endif %}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Auction</p>
+                                <p class="mb-0">{% if data.data.auction %}Yes{% else %}No{% endif %}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Reapi Loaded At</p>
+                                <p class="mb-0">{{ data.data.reapi_loaded_at | default:"-" }}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Assumable</p>
+                                <p class="mb-0">{% if data.data.assumable %}Yes{% else %}No{% endif %}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Mobile Home</p>
+                                <p class="mb-0">{% if data.data.mobileHome %}Yes{% else %}No{% endif %}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Flood Zone Type</p>
+                                <p class="mb-0">{{ data.data.floodZoneType | default:"-" }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+        <div class="card mb-3" style="border-radius: 12px;">
+            <div class="accordion-item">
+                <div 
+                    class="card-header px-3 py-3 d-flex justify-content-between align-items-center" 
+                    id="heading-tax-info" 
+                    data-toggle="collapse" 
+                    data-target="#collapse-tax-info"
+                    aria-expanded="false" 
+                    aria-controls="collapse-tax-info" 
+                    style="background-color: #D8E9F7; cursor: pointer;"
+                >
+                    <h4 class="mb-0">Tax Info</h4>
+                    <p class="toogle-icon mb-0">›</p>
+                </div>
+                <div id="collapse-tax-info"
+                    class="accordion-collapse collapse">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Property ID</p>
+                                <p class="mb-0">{{data.data.taxInfo.propertyId|intcomma}}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Tax Amount</p>
+                                <p class="mb-0">${{data.data.taxInfo.taxAmount|intcomma}}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Tax Delinquent Year</p>
+                                <p class="mb-0">{{data.data.taxInfo.taxDelinquentYear|intcomma | default:"-" }}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Assessment Year</p>
+                                <p class="mb-0">{{data.data.taxInfo.assessmentYear|intcomma | default:"-" }}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Year</p>
+                                <p class="mb-0">{{data.data.taxInfo.year|intcomma | default:"-" }}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Market Value</p>
+                                <p class="mb-0">${{data.data.taxInfo.marketValue|intcomma | default:"-" }}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Estimated Value</p>
+                                <p class="mb-0">${{data.data.taxInfo.estimatedValue|intcomma | default:"-" }}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Market Improvement Value</p>
+                                <p class="mb-0">${{data.data.taxInfo.marketImprovementValue|intcomma | default:"-" }}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Market Land Value</p>
+                                <p class="mb-0">${{data.data.taxInfo.marketLandValue|intcomma | default:"-" }}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Assessed Improvement Value</p>
+                                <p class="mb-0">${{data.data.taxInfo.assessedImprovementValue|intcomma | default:"-" }}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Assessed Land Value</p>
+                                <p class="mb-0">${{data.data.taxInfo.assessedLandValue|intcomma | default:"-" }}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Assessed Value</p>
+                                <p class="mb-0">${{data.data.taxInfo.assessedValue|intcomma | default:"-" }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card mb-3" style="border-radius: 12px;">
+            <div class="accordion-item">
+                <div 
+                    class="card-header px-3 py-3 d-flex justify-content-between align-items-center" 
+                    id="heading-tax-info" 
+                    data-toggle="collapse" 
+                    data-target="#collapse-last-sale"
+                    aria-expanded="false" 
+                    aria-controls="collapse-last-sale" 
+                    style="background-color: #D8E9F7; cursor: pointer;"
+                >
+                    <h4 class="mb-0">Last Sale</h4>
+                    <p class="toogle-icon mb-0">›</p>
+                </div>
+                <div id="collapse-last-sale"
+                    class="accordion-collapse collapse">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Sale Date</p>
+                                <p class="mb-0">{{data.data.lastSale.saleDate|format_date_mmddyyyy | default:"-" }}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Recording Date</p>
+                                <p class="mb-0">{{data.data.lastSale.recordingDate|format_date_mmddyyyy | default:"-" }}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Sale Amount</p>
+                                <p class="mb-0">${{data.data.lastSale.saleAmount|intcomma | default:"-" }}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Down Payment</p>
+                                <p class="mb-0">${{data.data.lastSale.downPayment|intcomma | default:"-" }}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Purchase Method</p>
+                                <p class="mb-0">{{data.data.lastSale.purchaseMethod | default:"-" }}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Transaction Type</p>
+                                <p class="mb-0">{{data.data.lastSale.transactionType | default:"-" }}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Arms Length</p>
+                                <p class="mb-0">{% if data.data.lastSale.armsLength %}Yes{% else %}No{% endif %}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">LTV</p>
+                                <p class="mb-0">{{data.data.lastSale.ltv|intcomma | default:"-" }}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Seq No</p>
+                                <p class="mb-0">{{data.data.lastSale.seqNo|intcomma | default:"-" }}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Buyer Names</p>
+                                <p class="mb-0">{{data.data.lastSale.buyerNames | default:"-" }}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Seller Names</p>
+                                <p class="mb-0">{{data.data.lastSale.sellerNames | default:"-" }}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Owner Individuals</p>
+                                <p class="mb-0">{% if data.data.lastSale.ownerIndividual %}Yes{% else %}No{% endif %}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Prior Owner Individual</p>
+                                <p class="mb-0">{% if data.data.lastSale.priorOwnerIndividual %}Yes{% else %}No{% endif %}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Prior Owner Months Owned</p>
+                                <p class="mb-0">{{data.data.lastSale.priorOwnerMonthsOwned|intcomma | default:"-" }}</p>
+                            </div>
+                            <div class="col-md-4 py-2"></div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Document Number</p>
+                                <p class="mb-0">{{data.data.lastSale.documentNumber | default:"-" }}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Document Type</p>
+                                <p class="mb-0">{{data.data.lastSale.documentType | default:"-" }}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Document Type Code</p>
+                                <p class="mb-0">{{data.data.lastSale.documentTypeCode | default:"-" }}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Book</p>
+                                <p class="mb-0">{{data.data.lastSale.book | default:"-" }}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Page</p>
+                                <p class="mb-0">{{data.data.lastSale.page | default:"-" }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card mb-3" style="border-radius: 12px;">
+            <div class="accordion-item">
+                <div 
+                    class="card-header px-3 py-3 d-flex justify-content-between align-items-center" 
+                    id="heading-mortgage-history" 
+                    data-toggle="collapse" 
+                    data-target="#collapse-mortgage-history"
+                    aria-expanded="false" 
+                    aria-controls="collapse-mortgage-history" 
+                    style="background-color: #D8E9F7; cursor: pointer;"
+                >
+                    <h4 class="mb-0">Mortgage History</h4>
+                    <p class="toogle-icon mb-0">›</p>
+                </div>
+                <div id="collapse-mortgage-history"
+                    class="accordion-collapse collapse">
+                    <div class="card-body">
+                        {% for mortgage in data.data.mortgageHistory %}
+                            {% if not forloop.first %}
+                                <h5 class="mb-1 mt-3">{{mortgage.position|upper}}</h5>
+                            {% else %}
+                                <h5 class="mb-1">{{mortgage.position|upper}}</h5>
+                            {% endif %}
+                            <div class="row">
+                                <div class="col-md-4 py-2">
+                                    <p class="mb-1 font-weight-bold">Amount</p>
+                                    <p class="mb-0">${{mortgage.amount|intcomma}}</p>
+                                </div>
+                                <div class="col-md-4 py-2">
+                                    <p class="mb-1 font-weight-bold">Assumable</p>
+                                    <p class="mb-0">{% if mortgage.assumable %}Yes{% else %}No{% endif %}</p>
+                                </div>
+                                <div class="col-md-4 py-2">
+                                    <p class="mb-1 font-weight-bold">Interest Rate</p>
+                                    <p class="mb-0">{{mortgage.interestRate|default:"0"}}</p>
+                                </div>
+                                <div class="col-md-4 py-2">
+                                    <p class="mb-1 font-weight-bold">Interest Type</p>
+                                    <p class="mb-0">{{mortgage.interestRateType|default:"-"}}</p>
+                                </div>
+                                <div class="col-md-4 py-2">
+                                    <p class="mb-1 font-weight-bold">Term</p>
+                                    <p class="mb-0">{{mortgage.term}} {{mortgage.termType|lower}}</p>
+                                </div>
+                                <div class="col-md-4 py-2">
+                                    <p class="mb-1 font-weight-bold">Term Type</p>
+                                    <p class="mb-0">{{mortgage.termType|default:"-"}}</p>
+                                </div>
+                                <div class="col-md-4 py-2">
+                                    <p class="mb-1 font-weight-bold">Maturity Date</p>
+                                    <p class="mb-0">{{mortgage.maturityDate}}</p>
+                                </div>
+                                <div class="col-md-4 py-2">
+                                    <p class="mb-1 font-weight-bold">Position</p>
+                                    <p class="mb-0">{{mortgage.position|default:"-"}}</p>
+                                </div>
+                                <div class="col-md-4 py-2">
+                                    <p class="mb-1 font-weight-bold">Open</p>
+                                    <p class="mb-0">{% if mortgage.open %}Yes{% else %}No{% endif %}</p>
+                                </div>
+                                <div class="col-md-4 py-2">
+                                    <p class="mb-1 font-weight-bold">Lender Name</p>
+                                    <p class="mb-0">{{mortgage.lenderName|default:"-"}}</p>
+                                </div>
+                                <div class="col-md-4 py-2">
+                                    <p class="mb-1 font-weight-bold">Lender Type</p>
+                                    <p class="mb-0">{{mortgage.lenderType|default:"-"}}</p>
+                                </div>
+                                <div class="col-md-4 py-2">
+                                    <p class="mb-1 font-weight-bold">Lender Code</p>
+                                    <p class="mb-0">{{mortgage.lenderCode|default:"-"}}</p>
+                                </div>
+                                <div class="col-md-4 py-2">
+                                    <p class="mb-1 font-weight-bold">Document Number</p>
+                                    <p class="mb-0">{{mortgage.documentNumber|default:"-"}}</p>
+                                </div>
+                                <div class="col-md-4 py-2">
+                                    <p class="mb-1 font-weight-bold">Document Date</p>
+                                    <p class="mb-0">{{mortgage.documentDate|format_date_mmddyyyy}}</p>
+                                </div>
+                                <div class="col-md-4 py-2">
+                                    <p class="mb-1 font-weight-bold">Recording Date</p>
+                                    <p class="mb-0">{{mortgage.recordingDate|format_date_mmddyyyy}}</p>
+                                </div>
+                                <div class="col-md-4 py-2">
+                                    <p class="mb-1 font-weight-bold">Grantee Name</p>
+                                    <p class="mb-0">{{mortgage.granteeName|default:"-"}}</p>
+                                </div>
+                                <div class="col-md-4 py-2">
+                                    <p class="mb-1 font-weight-bold">Loan Type</p>
+                                    <p class="mb-0">{{mortgage.loanType|default:"-"}}</p>
+                                </div>
+                                <div class="col-md-4 py-2">
+                                    <p class="mb-1 font-weight-bold">Loan Type Code</p>
+                                    <p class="mb-0">{{mortgage.loanTypeCode|default:"-"}}</p>
+                                </div>
+                                <div class="col-md-4 py-2">
+                                    <p class="mb-1 font-weight-bold">Mortgage ID</p>
+                                    <p class="mb-0">{{mortgage.mortgageId|default:"-"}}</p>
+                                </div>
+                                <div class="col-md-4 py-2">
+                                    <p class="mb-1 font-weight-bold">Seq No</p>
+                                    <p class="mb-0">{{mortgage.seqNo|default:"-"}}</p>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card mb-3" style="border-radius: 12px;">
+            <div class="accordion-item">
+                <div 
+                    class="card-header px-3 py-3 d-flex justify-content-between align-items-center" 
+                    id="heading-owner-information" 
+                    data-toggle="collapse" 
+                    data-target="#collapse-owner-information"
+                    aria-expanded="false" 
+                    aria-controls="collapse-owner-information" 
+                    style="background-color: #D8E9F7; cursor: pointer;"
+                >
+                    <h4 class="mb-0">Owner Information</h4>
+                    <p class="toogle-icon mb-0">›</p>
+                </div>
+                <div id="collapse-owner-information"
+                    class="accordion-collapse collapse">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Owner 1 Name</p>
+                                <p class="mb-0">{{data.data.ownerInfo.owner1FullName|default:"-"}}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Type</p>
+                                <p class="mb-0">{{data.data.ownerInfo.owner1Type|default:"-"}}</p>
+                            </div>
+                            <div class="col-md-4 py-2"></div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Owner 1 First Name</p>
+                                <p class="mb-0">{{data.data.ownerInfo.owner1FirstName|default:"-"}}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Owner 1 Last Name</p>
+                                <p class="mb-0">{{data.data.ownerInfo.owner1LastName|default:"-"}}</p>
+                            </div>
+                            <div class="col-md-4 py-2"></div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Owner 2 Name</p>
+                                <p class="mb-0">{{data.data.ownerInfo.owner2FullName}}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Type</p>
+                                <p class="mb-0">{{data.data.ownerInfo.owner2Type|default:"-"}}</p>
+                            </div>
+                            <div class="col-md-4 py-2"></div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Owner 2 First Name</p>
+                                <p class="mb-0">{{data.data.ownerInfo.owner2FirstName|default:"-"}}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Owner 2 Last Name</p>
+                                <p class="mb-0">{{data.data.ownerInfo.owner2LastName|default:"-"}}</p>
+                            </div>
+                            <div class="col-md-4 py-2"></div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Equity</p>
+                                <p class="mb-0">${{data.data.ownerInfo.equity|intcomma}}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Owner Occupied</p>
+                                <p class="mb-0">{% if data.data.ownerInfo.ownerOccupied %}Yes{% else %}No{% endif %}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Ownership Length</p>
+                                <p class="mb-0">{{data.data.ownerInfo.ownershipLength|default:"0"}} years</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Absentee Owner</p>
+                                <p class="mb-0">{% if data.data.ownerInfo.absenteeOwner %}Yes{% else %}No{% endif %}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Corporate Owned</p>
+                                <p class="mb-0">{% if data.data.ownerInfo.corporateOwned %}Yes{% else %}No{% endif %}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Company Name</p>
+                                <p class="mb-0">{{data.data.ownerInfo.companyName|default:"-"}}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">In-State Absentee Owner</p>
+                                <p class="mb-0">{% if data.data.ownerInfo.inStateAbsenteeOwner %}Yes{% else %}No{% endif %}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Out-Of-State Absentee Owner</p>
+                                <p class="mb-0">{% if data.data.ownerInfo.outOfStateAbsenteeOwner %}Yes{% else %}No{% endif %}</p>
+                            </div>
+                        </div>
+
+                        <div class="accordion">
+                            <div class="card">
+                                <div class="accordion-item">
+                                    <div 
+                                        class="card-header px-3 py-2 d-flex justify-content-between align-items-center" 
+                                        id="heading-mailing-address" 
+                                        data-toggle="collapse" 
+                                        data-target="#collapse-mailing-address"
+                                        aria-expanded="false" 
+                                        aria-controls="collapse-mailing-address" 
+                                        style="background-color: #F6FAFE; cursor: pointer;"
+                                    >
+                                        <h5 class="mb-0">Mailing Address</h5>
+                                        <p class="toogle-icon mb-0">›</p>
+                                    </div>
+                                    <div id="collapse-mailing-address"
+                                        class="accordion-collapse collapse">
+                                        <div class="card-body">
+                                            <div class="row">
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">Address</p>
+                                                    <p class="mb-0">{{data.data.ownerInfo.mailAddress.address|default:"-"}}</p>
+                                                </div>
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">Label</p>
+                                                    <p class="mb-0">{{data.data.ownerInfo.mailAddress.label|default:"-"}}</p>
+                                                </div>
+                                                <div class="col-md-4 py-2"></div>
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">House Number</p>
+                                                    <p class="mb-0">{{data.data.ownerInfo.mailAddress.house|default:"-"}}</p>
+                                                </div>
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">Street</p>
+                                                    <p class="mb-0">{{data.data.ownerInfo.mailAddress.street|default:"-"}}</p>
+                                                </div>
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">City</p>
+                                                    <p class="mb-0">{{data.data.ownerInfo.mailAddress.city|default:"-"}}</p>
+                                                </div>
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">County</p>
+                                                    <p class="mb-0">{{data.data.ownerInfo.mailAddress.county|default:"-"}}</p>
+                                                </div>
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">State</p>
+                                                    <p class="mb-0">{{data.data.ownerInfo.mailAddress.state|default:"-"}}</p>
+                                                </div>
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">Zip</p>
+                                                    <p class="mb-0">{{data.data.ownerInfo.mailAddress.zip|default:"-"}}</p>
+                                                </div>
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">Zip4</p>
+                                                    <p class="mb-0">{{data.data.ownerInfo.mailAddress.zip4|default:"-"}}</p>
+                                                </div>
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">Unit</p>
+                                                    <p class="mb-0">{{data.data.ownerInfo.mailAddress.unit|default:"-"}}</p>
+                                                </div>
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">Carrier Route</p>
+                                                    <p class="mb-0">{{data.data.ownerInfo.mailAddress.carrierRoute|default:"-"}}</p>
+                                                </div>
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">FIPS</p>
+                                                    <p class="mb-0">{{data.data.ownerInfo.mailAddress.fips|default:"-"}}</p>
+                                                </div>
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">Address Format</p>
+                                                    <p class="mb-0">{{data.data.ownerInfo.mailAddress.addressFormat|default:"-"}}</p>
+                                                </div>
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">Pre Direction</p>
+                                                    <p class="mb-0">{{data.data.ownerInfo.mailAddress.preDirection|default:"-"}}</p>
+                                                </div>
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">Street Type</p>
+                                                    <p class="mb-0">{{data.data.ownerInfo.mailAddress.streetType|default:"-"}}</p>
+                                                </div>
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">Unit Type</p>
+                                                    <p class="mb-0">{{data.data.ownerInfo.mailAddress.unitType|default:"-"}}</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card mb-3" style="border-radius: 12px;">
+            <div class="accordion-item">
+                <div 
+                    class="card-header px-3 py-3 d-flex justify-content-between align-items-center" 
+                    id="heading-property-overview" 
+                    data-toggle="collapse" 
+                    data-target="#collapse-property-overview"
+                    aria-expanded="false" 
+                    aria-controls="collapse-property-overview" 
+                    style="background-color: #D8E9F7; cursor: pointer;"
+                >
+                    <h4 class="mb-0">Property Overview</h4>
+                    <p class="toogle-icon mb-0">›</p>
+                </div>
+                <div id="collapse-property-overview"
+                    class="accordion-collapse collapse">
+                    <div class="card-body">
+                        <h5 class="mb-1 mt-3">Property Overview</h5>
+                        <div class="row">
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Property Use</p>
+                                <p class="mb-0">{{data.data.propertyInfo.propertyUse|default:"-"}}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Property Use Code</p>
+                                <p class="mb-0">{{data.data.propertyInfo.propertyUseCode|default:"-"}}</p>
+                            </div>
+                            <div class="col-md-4 py-2"></div>
+                            <div class="col-md-8 py-2">
+                                <p class="mb-1 font-weight-bold">Property Class</p>
+                                <p class="mb-0">{{data.data.lotInfo.propertyClass|default:"-"}}</p>
+                            </div>
+                            <div class="col-md-4 py-2"></div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Stories</p>
+                                <p class="mb-0">{{data.data.propertyInfo.stories|default:"-"}}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Year Built</p>
+                                <p class="mb-0">{{data.data.propertyInfo.yearBuilt|default:"-"}}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Rooms Count</p>
+                                <p class="mb-0">{{data.data.propertyInfo.roomsCount|default:"0"}}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Bedrooms</p>
+                                <p class="mb-0">{{data.data.propertyInfo.bedrooms|default:"-"}}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Bathrooms</p>
+                                <p class="mb-0">{{data.data.propertyInfo.bathrooms|default:"-"}}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Partial Bathrooms</p>
+                                <p class="mb-0">{{data.data.propertyInfo.partialBathrooms|default:"0"}}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Tax Exemption Homeowner Flag</p>
+                                <p class="mb-0">{% if data.data.propertyInfo.taxExemptionHomeownerFlag %}Yes{% else %}No{% endif %}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">HOA</p>
+                                <p class="mb-0">{% if data.data.propertyInfo.hoa %}Yes{% else %}No{% endif %}</p>
+                            </div>
+                        </div>
+
+                        <div class="accordion">
+                            <div class="card mb-3">
+                                <div class="accordion-item">
+                                    <div 
+                                        class="card-header px-3 py-2 d-flex justify-content-between align-items-center" 
+                                        id="heading-size-layout" 
+                                        data-toggle="collapse" 
+                                        data-target="#collapse-size-layout"
+                                        aria-expanded="false" 
+                                        aria-controls="collapse-size-layout" 
+                                        style="background-color: #F6FAFE; cursor: pointer;"
+                                    >
+                                        <h5 class="mb-0">Size & Layout</h5>
+                                        <p class="toogle-icon mb-0">›</p>
+                                    </div>
+                                    <div id="collapse-size-layout"
+                                        class="accordion-collapse collapse">
+                                        <div class="card-body">
+                                            <div class="row">
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">Building Square Feet</p>
+                                                    <p class="mb-0">{{data.data.propertyInfo.buildingSquareFeet|intcomma|default:"0"}}</p>
+                                                </div>
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">Living Square Feet</p>
+                                                    <p class="mb-0">{{data.data.propertyInfo.livingSquareFeet|intcomma|default:"0"}}</p>
+                                                </div>
+                                                <div class="col-md-4 py-2"></div>
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">Lot Number</p>
+                                                    <p class="mb-0">{{data.data.lotInfo.lotNumber|default:"-"}}</p>
+                                                </div>
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">Lot Acres</p>
+                                                    <p class="mb-0">{{data.data.lotInfo.lotAcres|default:"-"}}</p>
+                                                </div>
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">Lot Square Feet</p>
+                                                    <p class="mb-0">{{data.data.lotInfo.lotSquareFeet|intcomma|default:"0"}}</p>
+                                                </div>
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">Lot Depth (Ft)</p>
+                                                    <p class="mb-0">{{data.data.lotInfo.lotDepthFeet|default:"-"}}</p>
+                                                </div>
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">Lot Width (Ft)</p>
+                                                    <p class="mb-0">{{data.data.lotInfo.lotWidthFeet|default:"-"}}</p>
+                                                </div>
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">Price Per Square Foot</p>
+                                                    <p class="mb-0">{{data.data.propertyInfo.pricePerSquareFoot|default:"0"}}</p>
+                                                </div>
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">Basement Type</p>
+                                                    <p class="mb-0">{{data.data.propertyInfo.basementType|default:"-"}}</p>
+                                                </div>
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">Basement Finished Percent</p>
+                                                    <p class="mb-0">{{data.data.propertyInfo.basementFinishedPercent|default:"-"}}</p>
+                                                </div>
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">Basement Square Feet</p>
+                                                    <p class="mb-0">{{data.data.propertyInfo.basementSquareFeet|default:"0"}}</p>
+                                                </div>
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">Basement Square Feet Finished</p>
+                                                    <p class="mb-0">{{data.data.propertyInfo.basementSquareFeetFinished|default:"0"}}</p>
+                                                </div>
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">Basement Square Feet Unfinished</p>
+                                                    <p class="mb-0">{{data.data.propertyInfo.basementSquareFeetUnfinished|default:"0"}}</p>
+                                                </div>
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">Attic</p>
+                                                    <p class="mb-0">{% if data.data.propertyInfo.attic %}Yes{% else %}No{% endif %}</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card mb-3">
+                                <div class="accordion-item">
+                                    <div 
+                                        class="card-header px-3 py-2 d-flex justify-content-between align-items-center" 
+                                        id="heading-structure-materials" 
+                                        data-toggle="collapse" 
+                                        data-target="#collapse-structure-materials"
+                                        aria-expanded="false" 
+                                        aria-controls="collapse-structure-materials" 
+                                        style="background-color: #F6FAFE; cursor: pointer;"
+                                    >
+                                        <h5 class="mb-0">Structure & Materials</h5>
+                                        <p class="toogle-icon mb-0">›</p>
+                                    </div>
+                                    <div id="collapse-structure-materials"
+                                        class="accordion-collapse collapse">
+                                        <div class="card-body">
+                                            <div class="row">
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">Construction</p>
+                                                    <p class="mb-0">{{data.data.propertyInfo.construction|default:"-"}}</p>
+                                                </div>
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">Building Condition</p>
+                                                    <p class="mb-0">{{data.data.propertyInfo.buildingCondition|default:"-"}}</p>
+                                                </div>
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">Interior Structure</p>
+                                                    <p class="mb-0">{{data.data.propertyInfo.interiorStructure|default:"-"}}</p>
+                                                </div>
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">Roof Construction</p>
+                                                    <p class="mb-0">{{data.data.propertyInfo.roofConstruction|default:"-"}}</p>
+                                                </div>
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">Roof Material</p>
+                                                    <p class="mb-0">{{data.data.propertyInfo.roofMaterial|default:"-"}}</p>
+                                                </div>
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">Feature Balcony</p>
+                                                    <p class="mb-0">{% if data.data.propertyInfo.featureBalcony %}Yes{% else %}No{% endif %}</p>
+                                                </div>
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">Breezeway</p>
+                                                    <p class="mb-0">{% if data.data.propertyInfo.breezeway %}Yes{% else %}No{% endif %}</p>
+                                                </div>
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">Deck</p>
+                                                    <p class="mb-0">{% if data.data.propertyInfo.deck %}Yes{% else %}No{% endif %}</p>
+                                                </div>
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">Deck Area</p>
+                                                    <p class="mb-0">{{data.data.propertyInfo.deckArea|default:"0"}}</p>
+                                                </div>
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">Patio</p>
+                                                    <p class="mb-0">{% if data.data.propertyInfo.patio %}Yes{% else %}No{% endif %}</p>
+                                                </div>
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">Patio Area</p>
+                                                    <p class="mb-0">{{data.data.propertyInfo.patioArea|default:"0"}}</p>
+                                                </div>
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">Patio Type</p>
+                                                    <p class="mb-0">{{data.data.propertyInfo.patioType|default:"-"}}</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card mb-3">
+                                <div class="accordion-item">
+                                    <div 
+                                        class="card-header px-3 py-2 d-flex justify-content-between align-items-center" 
+                                        id="heading-utilities-systems" 
+                                        data-toggle="collapse" 
+                                        data-target="#collapse-utilities-systems"
+                                        aria-expanded="false" 
+                                        aria-controls="collapse-utilities-systems" 
+                                        style="background-color: #F6FAFE; cursor: pointer;"
+                                    >
+                                        <h5 class="mb-0">Utilities & Systems</h5>
+                                        <p class="toogle-icon mb-0">›</p>
+                                    </div>
+                                    <div id="collapse-utilities-systems"
+                                        class="accordion-collapse collapse">
+                                        <div class="card-body">
+                                            <div class="row">
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">Air Conditioning Available</p>
+                                                    <p class="mb-0">{% if data.data.propertyInfo.airConditioningAvailable %}Yes{% else %}No{% endif %}</p>
+                                                </div>
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">Air Conditioning Type</p>
+                                                    <p class="mb-0">{{data.data.propertyInfo.airConditioningType|default:"-"}}</p>
+                                                </div>
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">Heating Type</p>
+                                                    <p class="mb-0">{{data.data.propertyInfo.heatingType|default:"-"}}</p>
+                                                </div>
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">Heating Fuel Type</p>
+                                                    <p class="mb-0">{{data.data.propertyInfo.heatingFuelType|default:"-"}}</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card mb-3">
+                                <div class="accordion-item">
+                                    <div 
+                                        class="card-header px-3 py-2 d-flex justify-content-between align-items-center" 
+                                        id="heading-parking-exterior" 
+                                        data-toggle="collapse" 
+                                        data-target="#collapse-parking-exterior"
+                                        aria-expanded="false" 
+                                        aria-controls="collapse-parking-exterior" 
+                                        style="background-color: #F6FAFE; cursor: pointer;"
+                                    >
+                                        <h5 class="mb-0">Parking & Exterior</h5>
+                                        <p class="toogle-icon mb-0">›</p>
+                                    </div>
+                                    <div id="collapse-parking-exterior"
+                                        class="accordion-collapse collapse">
+                                        <div class="card-body">
+                                            <div class="row">
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">Garage Type</p>
+                                                    <p class="mb-0">{{data.data.propertyInfo.garageType|default:"-"}}</p>
+                                                </div>
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">Garage Square Feet</p>
+                                                    <p class="mb-0">{{data.data.propertyInfo.garageSquareFeet|default:"0"}}</p>
+                                                </div>
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">Parking Spaces</p>
+                                                    <p class="mb-0">{{data.data.propertyInfo.parkingSpaces|default:"0"}}</p>
+                                                </div>
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">Carport</p>
+                                                    <p class="mb-0">{% if data.data.propertyInfo.carport %}Yes{% else %}No{% endif %}</p>
+                                                </div>
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">RV Parking</p>
+                                                    <p class="mb-0">{% if data.data.propertyInfo.rvParking %}Yes{% else %}No{% endif %}</p>
+                                                </div>
+                                                <div class="col-md-4 py-2"></div>
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">Pool</p>
+                                                    <p class="mb-0">{% if data.data.propertyInfo.pool %}Yes{% else %}No{% endif %}</p>
+                                                </div>
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">Pool Area</p>
+                                                    <p class="mb-0">{{data.data.propertyInfo.poolArea|default:"0"}}</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card mb-3">
+                                <div class="accordion-item">
+                                    <div 
+                                        class="card-header px-3 py-2 d-flex justify-content-between align-items-center" 
+                                        id="heading-ownership-tax" 
+                                        data-toggle="collapse" 
+                                        data-target="#collapse-ownership-tax"
+                                        aria-expanded="false" 
+                                        aria-controls="collapse-ownership-tax" 
+                                        style="background-color: #F6FAFE; cursor: pointer;"
+                                    >
+                                        <h5 class="mb-0">Ownership & Tax Details</h5>
+                                        <p class="toogle-icon mb-0">›</p>
+                                    </div>
+                                    <div id="collapse-ownership-tax"
+                                        class="accordion-collapse collapse">
+                                        <div class="card-body">
+                                            <div class="row">
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">Units Count</p>
+                                                    <p class="mb-0">{{data.data.propertyInfo.unitsCount|default:"0"}}</p>
+                                                </div>
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">Buildings Count</p>
+                                                    <p class="mb-0">{{data.data.propertyInfo.buildingsCount|default:"0"}}</p>
+                                                </div>
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">Parcel Account Number</p>
+                                                    <p class="mb-0">{{data.data.propertyInfo.parcelAccountNumber|default:"-"}}</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card mb-3">
+                                <div class="accordion-item">
+                                    <div 
+                                        class="card-header px-3 py-2 d-flex justify-content-between align-items-center" 
+                                        id="heading-location-lot" 
+                                        data-toggle="collapse" 
+                                        data-target="#collapse-location-lot"
+                                        aria-expanded="false" 
+                                        aria-controls="collapse-location-lot" 
+                                        style="background-color: #F6FAFE; cursor: pointer;"
+                                    >
+                                        <h5 class="mb-0">Location & Lot Details</h5>
+                                        <p class="toogle-icon mb-0">›</p>
+                                    </div>
+                                    <div id="collapse-location-lot"
+                                        class="accordion-collapse collapse">
+                                        <div class="card-body">
+                                            <div class="row">
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">APN</p>
+                                                    <p class="mb-0">{{data.data.lotInfo.apn|default:"-"}}</p>
+                                                </div>
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">APN (Unformatted)</p>
+                                                    <p class="mb-0">{{data.data.lotInfo.apnUnformatted|default:"-"}}</p>
+                                                </div>
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">Legal Description</p>
+                                                    <p class="mb-0">{{data.data.lotInfo.legalDescription|default:"-"}}</p>
+                                                </div>
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">Legal Section</p>
+                                                    <p class="mb-0">{{data.data.lotInfo.legalSection|default:"-"}}</p>
+                                                </div>
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">Census Block</p>
+                                                    <p class="mb-0">{{data.data.lotInfo.censusBlock|default:"-"}}</p>
+                                                </div>
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">Census Block Group</p>
+                                                    <p class="mb-0">{{data.data.lotInfo.censusBlockGroup|default:"-"}}</p>
+                                                </div>
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">Census Tract</p>
+                                                    <p class="mb-0">{{data.data.lotInfo.censusTract|default:"-"}}</p>
+                                                </div>
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">Zoning</p>
+                                                    <p class="mb-0">{{data.data.lotInfo.zoning|default:"-"}}</p>
+                                                </div>
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">Land Use</p>
+                                                    <p class="mb-0">{{data.data.lotInfo.landUse|default:"-"}}</p>
+                                                </div>
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">Latitude</p>
+                                                    <p class="mb-0">{{data.data.propertyInfo.latitude|default:"-"}}</p>
+                                                </div>
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">Longitude</p>
+                                                    <p class="mb-0">{{data.data.propertyInfo.longitude|default:"-"}}</p>
+                                                </div>
+                                                <div class="col-md-4 py-2">
+                                                    <p class="mb-1 font-weight-bold">Subdivision</p>
+                                                    <p class="mb-0">{{data.data.lotInfo.subdivision|default:"-"}}</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card mb-3" style="border-radius: 12px;">
+            <div class="accordion-item">
+                <div 
+                    class="card-header px-3 py-3 d-flex justify-content-between align-items-center" 
+                    id="heading-demographics" 
+                    data-toggle="collapse" 
+                    data-target="#collapse-demographics"
+                    aria-expanded="false" 
+                    aria-controls="collapse-demographics" 
+                    style="background-color: #D8E9F7; cursor: pointer;"
+                >
+                    <h4 class="mb-0">Demographics</h4>
+                    <p class="toogle-icon mb-0">›</p>
+                </div>
+                <div id="collapse-demographics"
+                    class="accordion-collapse collapse">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">FMR Year</p>
+                                <p class="mb-0">{{data.data.demographics.fmrYear|intcomma | default:"-" }}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">FMR Efficiency</p>
+                                <p class="mb-0">{{data.data.demographics.fmrEfficiency|intcomma | default:"-" }}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">FMR One Bedroom</p>
+                                <p class="mb-0">{{data.data.demographics.fmrOneBedroom|intcomma | default:"-" }}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">FMR Two Bedroom</p>
+                                <p class="mb-0">{{data.data.demographics.fmrTwoBedroom|intcomma | default:"-" }}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">FMR Three Bedroom</p>
+                                <p class="mb-0">{{data.data.demographics.fmrThreeBedroom|intcomma | default:"-" }}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">FMR Four Bedroom</p>
+                                <p class="mb-0">{{data.data.demographics.fmrFourBedroom|intcomma | default:"-" }}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">HUD Area Code</p>
+                                <p class="mb-0">{{data.data.demographics.hudAreaCode|default:"-"}}</p>
+                            </div>
+                            <div class="col-md-8 py-2">
+                                <p class="mb-1 font-weight-bold">HUD Area Name</p>
+                                <p class="mb-0">{{data.data.demographics.hudAreaName|default:"-"}}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Suggested Rent</p>
+                                <p class="mb-0">{{data.data.demographics.suggestedRent|intcomma | default:"-" }}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Median Income</p>
+                                <p class="mb-0">${{data.data.demographics.medianIncome|intcomma | default:"-" }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card mb-3" style="border-radius: 12px;">
+            <div class="accordion-item">
+                <div 
+                    class="card-header px-3 py-3 d-flex justify-content-between align-items-center" 
+                    id="heading-neighborhood-information" 
+                    data-toggle="collapse" 
+                    data-target="#collapse-neighborhood-information"
+                    aria-expanded="false" 
+                    aria-controls="collapse-neighborhood-information" 
+                    style="background-color: #D8E9F7; cursor: pointer;"
+                >
+                    <h4 class="mb-0">Neighborhood Information</h4>
+                    <p class="toogle-icon mb-0">›</p>
+                </div>
+                <div id="collapse-neighborhood-information"
+                    class="accordion-collapse collapse">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Name</p>
+                                <p class="mb-0">{{data.data.neighborhood.name|default:"-"}}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Type</p>
+                                <p class="mb-0">{{data.data.neighborhood.type|default:"-"}}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">ID</p>
+                                <p class="mb-0">{{data.data.neighborhood.id|default:"-"}}</p>
+                            </div>
+                            <div class="col-md-4 py-2">
+                                <p class="mb-1 font-weight-bold">Center (Coordinates)</p>
+                                <p class="mb-0">{{data.data.neighborhood.center|default:"-"}}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% else %}
+    <p class="p-3">(No data)</p>
+{% endif %}

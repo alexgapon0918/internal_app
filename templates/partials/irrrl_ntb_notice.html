@@ -1,0 +1,43 @@
+{% load filters %}{% comment %}
+ISA-07. VA's IRRRL net tangible benefit test for this client, as the engine
+worked it out (calculatedData.irrrlNtb; services.irrrl_net_tangible_benefit).
+Renders nothing for a non-IRRRL client (irrrlNtb is None).
+
+  irrrl_ntb  calculated_data.calculatedData.irrrlNtb
+  show_pass  also render a one-line "meets the test" note when it passes
+
+A failing IRRRL is not an offer: every document raises IrrrlNotOffered, the
+mailer exports skip the client, and this notice says why, with the figures.
+{% endcomment %}
+{% if irrrl_ntb %}
+{% if irrrl_ntb.passes is False %}
+<div class="alert alert-danger mb-3 irrrl-ntb-notice" id="irrrlNtbNotice" role="alert">
+    <p class="font-weight-bold mb-1">Does not meet VA's IRRRL net tangible benefit test</p>
+    <p class="mb-2">Not an offer. The IRRRL sheet, books, letters and emails are blocked for this client, and it is left out of IRRRL mailers.</p>
+    <ul class="mb-2 pl-3">
+        {% for reason in irrrl_ntb.reasons %}<li>{{ reason }}</li>{% endfor %}
+    </ul>
+    <p class="mb-1 small">
+        Rate drop: {% if irrrl_ntb.rateDrop is not None %}{{ irrrl_ntb.rateDrop|rate3 }} points{% else %}unknown{% endif %}{% see_the_math "irrrlNtb.rateDrop" irrrl_ntb.rateDrop scope=irrrl_ntb %} (VA minimum {{ irrrl_ntb.rateDropRequired|rate3 }}{% see_the_math "irrrlNtb.rateDropRequired" irrrl_ntb.rateDropRequired scope=irrrl_ntb %})
+        &middot; Recoupment: {% if irrrl_ntb.recoupmentMonths is not None %}{{ irrrl_ntb.recoupmentMonths|whole }} months{% else %}never, principal and interest does not go down{% endif %}{% see_the_math "irrrlNtb.recoupmentMonths" irrrl_ntb.recoupmentMonths scope=irrrl_ntb %} (VA maximum {{ irrrl_ntb.recoupmentMaxMonths }}{% see_the_math "irrrlNtb.recoupmentMaxMonths" irrrl_ntb.recoupmentMaxMonths scope=irrrl_ntb %})
+        {% if irrrl_ntb.seasonedOn %}&middot; Seasoned from {{ irrrl_ntb.seasonedOn }}{% endif %}
+    </p>
+    {% if irrrl_ntb.unchecked %}
+    <details class="small">
+        <summary>What the data cannot check</summary>
+        <ul class="mb-0 pl-3">{% for note in irrrl_ntb.unchecked %}<li>{{ note }}</li>{% endfor %}</ul>
+    </details>
+    {% endif %}
+</div>
+{% elif show_pass %}
+<div class="alert alert-light border mb-3 small irrrl-ntb-notice" id="irrrlNtbNotice" role="status">
+    Meets VA's IRRRL net tangible benefit test: rate drop {{ irrrl_ntb.rateDrop|rate3 }} points{% see_the_math "irrrlNtb.rateDrop" irrrl_ntb.rateDrop scope=irrrl_ntb %} (minimum {{ irrrl_ntb.rateDropRequired|rate3 }}{% see_the_math "irrrlNtb.rateDropRequired" irrrl_ntb.rateDropRequired scope=irrrl_ntb %}), recoupment {% if irrrl_ntb.recoupmentMonths is not None %}{{ irrrl_ntb.recoupmentMonths|whole }}{% else %}0{% endif %} months{% see_the_math "irrrlNtb.recoupmentMonths" irrrl_ntb.recoupmentMonths scope=irrrl_ntb %} (maximum {{ irrrl_ntb.recoupmentMaxMonths }}{% see_the_math "irrrlNtb.recoupmentMaxMonths" irrrl_ntb.recoupmentMaxMonths scope=irrrl_ntb %}){% if irrrl_ntb.seasonedOn %}, seasoned from {{ irrrl_ntb.seasonedOn }}{% endif %}.
+    {% if irrrl_ntb.unchecked %}
+    <details>
+        <summary>What the data cannot check</summary>
+        <ul class="mb-0 pl-3">{% for note in irrrl_ntb.unchecked %}<li>{{ note }}</li>{% endfor %}</ul>
+    </details>
+    {% endif %}
+</div>
+{% endif %}
+{% endif %}

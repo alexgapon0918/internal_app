@@ -1,0 +1,20 @@
+{
+  "input": {"address": "1 EXAMPLE ST, SPRINGFIELD ZZ 00001"},
+  "data": {
+    "propertyInfo": {"address": {"label": "1 EXAMPLE ST, SPRINGFIELD ZZ 00001"}},
+    "ownerInfo": {"owner1FullName": "JOHN Q EXAMPLEPERSON"},
+    "lastSale": {"grantee": "JOHN Q EXAMPLEPERSON", "saleDate": "2019-04-15"},
+    "estimatedValue": 412000,
+    "currentMortgages": [
+      {
+        "lenderName": "EXAMPLE MORTGAGE CO",
+        "interestRate": 4.25,
+        "loanType": "FHA",
+        "amount": 254000,
+        "term": 360,
+        "recordingDate": "2020-04-15",
+        "maturityDate": "2050-04-15"
+      }
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+{% comment %}
+EXSTNGIMPL-396. "additional cash + debt = total cash available", shared by the
+book and the short book. The three figures come from cash_equation
+(sales_app/ssp_figures.py), rounded in one unit so they add up as printed. The
+middle cell read nonMortgageBalance, which on the book includes accounts left
+unticked, while the total does not: client 365707 read $35K + $233K = $198K.
+{% endcomment %}
+                        <div class="monthly-expenses-flex-row" style="margin-top: 1.7rem;">
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount monthly-expenses-flex-cell--current" style="width: 33.33%;">
+                                <span style="color: inherit; padding: 0;" contenteditable="true" data-ssp-cash="additional">{% if cash_equation %}{{ cash_equation.additional }}{% else %}&mdash;{% endif %}</span>
+                                <p class="monthly-expenses-text">
+                                    estimated additional<br> cash available
+                                </p>
+                            </div>
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount monthly-expenses-flex-cell--current" style="width: 33.33%;">
+                                <span>+</span>
+                                <span style="color: inherit; padding: 0; margin-left: -0.5rem;" contenteditable="true" data-ssp-cash="debt">{% if cash_equation %}{{ cash_equation.debt }}{% else %}&mdash;{% endif %}</span>
+                                <p class="monthly-expenses-text" style="padding-left: 2rem;">
+                                    non-mortgage debt<br> in your plan
+                                </p>
+                            </div>
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount total--amount monthly-expenses-flex-cell--savings-blue" style="width: 33.33%;">
+                                <span>=</span>
+                                <span style="color: inherit; padding: 0; margin-left: -0.5rem;" contenteditable="true" data-ssp-cash="total">{% if cash_equation %}{{ cash_equation.total }}{% else %}&mdash;{% endif %}</span>
+                                <p class="monthly-expenses-text monthly-expenses-flex-cell--savings-blue" style="padding-left: 2rem;">
+                                    total cash available
+                                </p>
+                            </div>
+                        </div>

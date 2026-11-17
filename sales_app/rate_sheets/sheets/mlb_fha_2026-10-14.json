@@ -1,0 +1,425 @@
+{
+ "lender": "MLB",
+ "channel": "wholesale",
+ "source_file": "MLB Wholesale Rate Sheet - 10-14-26.pdf",
+ "source_pages": "Page 1: 'FHA - USDA - VA 30 YR FIXED' ladder (30-Day column), 'FICO Adjusters:', 'Loan Amount Adjusters (Standard LA)', 'Program Adjustments'. Page 3: 'Approved States' (eligibility only, see not_represented). Page 2 is conventional only; nothing on it applies to FHA.",
+ "effective": "2026-10-14T11:03:00-04:00",
+ "lock_days": 30,
+ "price_convention_note": "The sheet quotes prices with 100.000 = par (ladder prices rise with the rate, e.g. 6.750 = 99.940, 6.875 = 100.317), so ladder values are copied as printed with no conversion. Adjustments are printed in the same price convention: positive improves the price (FICO >=740 0.500, Streamline/IRRL 0.500, FHA Program Incentive 0.250), negative is a hit (High Balance Adjuster -2.000); copied as printed with no sign change. There is no separate FHA, high-balance or streamline ladder: fha_30 is the shared 'FHA - USDA - VA 30 YR FIXED' ladder, and high balance and streamline are priced through the 'High Balance Adjuster' and 'Streamline/IRRL' adjustments. 'FHA Program Incentive' 0.250 is read as a credit for every FHA loan on this ladder, streamline included; the sheet doesn't limit it, and the 203k and DPA programs have their own ladders. Effective time 10/14/2026 11:03 is printed without a zone; -04:00 (Eastern) is assumed from the PDF creation timestamp (2026-10-14 11:04 -04:00) and the lock desk hours quoted in EST. Loan-amount tiers print whole-dollar bounds with $1 gaps (85,000 / 85,001); lower bounds after a gap are written as the prior ceiling + 0.01 and upper bounds as the next floor - 0.01 so no loan amount falls between tiers.",
+ "products": {
+  "fha_30": [
+   [
+    "5.250",
+    "92.379"
+   ],
+   [
+    "5.375",
+    "92.723"
+   ],
+   [
+    "5.500",
+    "93.262"
+   ],
+   [
+    "5.625",
+    "93.737"
+   ],
+   [
+    "5.750",
+    "95.260"
+   ],
+   [
+    "5.875",
+    "95.810"
+   ],
+   [
+    "6.000",
+    "96.398"
+   ],
+   [
+    "6.125",
+    "96.943"
+   ],
+   [
+    "6.250",
+    "98.250"
+   ],
+   [
+    "6.375",
+    "98.767"
+   ],
+   [
+    "6.500",
+    "99.162"
+   ],
+   [
+    "6.625",
+    "99.576"
+   ],
+   [
+    "6.750",
+    "99.940"
+   ],
+   [
+    "6.875",
+    "100.317"
+   ],
+   [
+    "7.000",
+    "100.614"
+   ],
+   [
+    "7.125",
+    "100.918"
+   ],
+   [
+    "7.250",
+    "100.814"
+   ],
+   [
+    "7.375",
+    "101.253"
+   ],
+   [
+    "7.500",
+    "101.496"
+   ],
+   [
+    "7.625",
+    "101.765"
+   ],
+   [
+    "7.750",
+    "101.890"
+   ]
+  ]
+ },
+ "adjustments": [
+  {
+   "name": "FICO >=740",
+   "value": "0.500",
+   "when": {
+    "products": [
+     "fha_30"
+    ],
+    "fico": [
+     740,
+     null
+    ]
+   }
+  },
+  {
+   "name": "FICO 720-739",
+   "value": "0.500",
+   "when": {
+    "products": [
+     "fha_30"
+    ],
+    "fico": [
+     720,
+     739
+    ]
+   }
+  },
+  {
+   "name": "FICO 700-719",
+   "value": "0.500",
+   "when": {
+    "products": [
+     "fha_30"
+    ],
+    "fico": [
+     700,
+     719
+    ]
+   }
+  },
+  {
+   "name": "FICO 680-699",
+   "value": "0.500",
+   "when": {
+    "products": [
+     "fha_30"
+    ],
+    "fico": [
+     680,
+     699
+    ]
+   }
+  },
+  {
+   "name": "FICO 660-679",
+   "value": "0.600",
+   "when": {
+    "products": [
+     "fha_30"
+    ],
+    "fico": [
+     660,
+     679
+    ]
+   }
+  },
+  {
+   "name": "FICO 640-659",
+   "value": "0.475",
+   "when": {
+    "products": [
+     "fha_30"
+    ],
+    "fico": [
+     640,
+     659
+    ]
+   }
+  },
+  {
+   "name": "FICO 620-639",
+   "value": "0.225",
+   "when": {
+    "products": [
+     "fha_30"
+    ],
+    "fico": [
+     620,
+     639
+    ]
+   }
+  },
+  {
+   "name": "FICO 600-619",
+   "value": "-0.625",
+   "when": {
+    "products": [
+     "fha_30"
+    ],
+    "fico": [
+     600,
+     619
+    ]
+   }
+  },
+  {
+   "name": "FICO 580-599",
+   "value": "-0.875",
+   "when": {
+    "products": [
+     "fha_30"
+    ],
+    "fico": [
+     580,
+     599
+    ]
+   }
+  },
+  {
+   "name": "FICO <580",
+   "value": "-3.000",
+   "when": {
+    "products": [
+     "fha_30"
+    ],
+    "fico": [
+     null,
+     579
+    ]
+   }
+  },
+  {
+   "name": "Loan amount <= 85,000",
+   "value": "-0.750",
+   "when": {
+    "products": [
+     "fha_30"
+    ],
+    "loan_amount": [
+     null,
+     85000
+    ]
+   }
+  },
+  {
+   "name": "Loan amount 85,001 - 124,999",
+   "value": "-0.500",
+   "when": {
+    "products": [
+     "fha_30"
+    ],
+    "loan_amount": [
+     85000.01,
+     124999.99
+    ]
+   }
+  },
+  {
+   "name": "Loan amount 125,000 - 149,999",
+   "value": "-0.125",
+   "when": {
+    "products": [
+     "fha_30"
+    ],
+    "loan_amount": [
+     125000,
+     149999.99
+    ]
+   }
+  },
+  {
+   "name": "Loan amount 150,000 - 299,999",
+   "value": "0.000",
+   "when": {
+    "products": [
+     "fha_30"
+    ],
+    "loan_amount": [
+     150000,
+     299999.99
+    ]
+   }
+  },
+  {
+   "name": "Loan amount 300,000 - 500,000",
+   "value": "0.125",
+   "when": {
+    "products": [
+     "fha_30"
+    ],
+    "loan_amount": [
+     300000,
+     500000
+    ]
+   }
+  },
+  {
+   "name": "Loan amount 500,001 - 1,397,400",
+   "value": "0.250",
+   "when": {
+    "products": [
+     "fha_30"
+    ],
+    "loan_amount": [
+     500000.01,
+     1397400
+    ]
+   }
+  },
+  {
+   "name": "Manufactured Homes",
+   "value": "-0.625",
+   "when": {
+    "products": [
+     "fha_30"
+    ],
+    "property_type": [
+     "Manufactured"
+    ]
+   }
+  },
+  {
+   "name": "2-4 Unit",
+   "value": "-0.750",
+   "when": {
+    "products": [
+     "fha_30"
+    ],
+    "units": [
+     2,
+     4
+    ]
+   }
+  },
+  {
+   "name": "Cash Out",
+   "value": "-0.500",
+   "when": {
+    "products": [
+     "fha_30"
+    ],
+    "purpose": [
+     "cash_out"
+    ]
+   }
+  },
+  {
+   "name": "High Balance Adjuster",
+   "value": "-2.000",
+   "when": {
+    "products": [
+     "fha_30"
+    ],
+    "high_balance": true
+   }
+  },
+  {
+   "name": "NY State Adjuster",
+   "value": "-0.500",
+   "when": {
+    "products": [
+     "fha_30"
+    ],
+    "states": [
+     "NY"
+    ]
+   }
+  },
+  {
+   "name": "Streamline/IRRL",
+   "value": "0.500",
+   "when": {
+    "products": [
+     "fha_30"
+    ],
+    "purpose": [
+     "streamline"
+    ]
+   }
+  },
+  {
+   "name": "Texas Cash Out Primary",
+   "value": "-0.370",
+   "when": {
+    "products": [
+     "fha_30"
+    ],
+    "states": [
+     "TX"
+    ],
+    "purpose": [
+     "cash_out"
+    ],
+    "occupancy": [
+     "Owner-occupied"
+    ]
+   }
+  },
+  {
+   "name": "FHA Program Incentive",
+   "value": "0.250",
+   "when": {
+    "products": [
+     "fha_30"
+    ]
+   }
+  }
+ ],
+ "price_limits": {
+  "max_price": null,
+  "min_price": null
+ },
+ "not_represented": [
+  "ELITE FHA/VA 30 YR FIXED (page 1, top right): a separate ladder, rates 6.000-7.125, 30-Day prices 96.623-101.143. Every 15-Day and 30-Day price is exactly 0.225 above the standard FHA-USDA-VA ladder at the same rate. The sheet prints no eligibility for ELITE and doesn't say which adjusters apply, so it is left out.",
+  "FHA 30 YR FIXED 203k ladder (rates 6.625-7.250), MLB Remarkable 2% FHA DPA and 3.5% FHA DPA ladders (rates 7.500-7.750): excluded (203k/DPA). FICO tiers >=740 through 640-659 carry '*Not applicable to DPA', which does not affect standard FHA.",
+  "No FICO: -3.000 (FICO Adjusters). The schema has no 'no score' condition; <580 is the same -3.000.",
+  "Escrow Waiver: -0.250.",
+  "DTI >= 47: -0.250.",
+  "Manual (Excludes SL's): -0.500 (manual underwriting; does not apply to streamlines).",
+  "Green Advantage: -0.750 (program not defined on the sheet).",
+  "Lock management: Relocks - Worst Case -0.250; 7 day extension -0.125; 14 day extension -0.250. 15-Day and 45-Day lock columns are also on the ladder; only 30-Day is transcribed.",
+  "20yr Term: -0.375 (not applicable; 30-year only).",
+  "Lender Fee Buyout (optional, by loan amount): <150,000 -.875; 150,000-199,999 -.75; 200,000-349,999 -.50; 350,000-799,999 -.375; 800,000-1,400,000 -.25. Applies only when the lender fee is bought out.",
+  "No loan-amount adjuster is printed above 1,397,400 (top tier is 500,001 - 1,397,400); larger loans are presumably ineligible.",
+  "Approved States (page 3): 48 states plus District of Columbia. Hawaii and Massachusetts are not listed, so loans there are presumably ineligible. The page holds no state price adjusters; the only state adjusters on the sheet are NY State Adjuster and Texas Cash Out Primary (page 1), included above.",
+  "No second-home, investment or condo adjusters are printed for the FHA-USDA-VA program. The page 2 Loan Features Adjusters and LLPA grids are conventional only.",
+  "Excluded as not FHA: 90+ LTV VA Cashout -1.750 (VA only), USDA Program Incentive 0.125."
+ ]
+}

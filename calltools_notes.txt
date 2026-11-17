@@ -1,0 +1,71 @@
+Agent User Account Setup
+
+Manager accounts cannot make calls; only agent accounts can
+To enable calling, either create a new agent user or edit an existing manager account to add the agent role
+Key settings when creating/editing an agent user:
+Check “Is Agent” box
+Set Caller ID strategy to “Least Recent” (uses the longest-unused number for manual outbound calls)
+Assign role to “Agent Pool”
+
+If assigning both manager and agent roles, user must log out and back in for changes to take effect
+Reusing an existing agent account: change the name, username, and email rather than deleting and recreating
+Purchasing Phone Numbers
+
+Best connect rate when calls per number per day stay under 75
+Estimate numbers needed: total daily calls ÷ 75
+
+CallTools does not recommend local presence (area code matching)
+Carriers flag same-area-code calling as potential spam
+Use “Nearby” feature to find available area codes close to your target region
+
+All purchased numbers come with zero reputation; labeling is at the carrier’s discretion
+Registering DIDs with carriers is recommended; contact support for assistance
+
+Numbers need a destination (agent, voicemail, or queue) to avoid appearing as spoofed
+SMS-enabled numbers are for texting and manual calls only, not campaign calling
+Set one purchased number as the default caller ID to activate campaigns
+Phone number purchases require manager dashboard access; no cost to assign manager role
+Uploading Contacts
+
+Upload via Data > Contacts > Upload Contacts (drag-and-drop or file select)
+Map CSV columns to contact fields; unmapped fields are excluded
+Creating a new contact field:
+Use lowercase with underscores for spaces (e.g., mobile_carrier)
+Select correct data type (text, phone number, or email address)
+Enable “Filterable” to allow filtering and targeting by that field
+
+Duplicate detection options:
+By phone number (default)
+By person/property owner: phone + first name + last name + address must all match
+By address: phone + address + city + state + ZIP must all match
+
+Contacts missing any required field for the chosen duplicate method will not upload
+Post-upload stats to review: new contacts count, row count, DNC flags, duplicates, and errors
+Download the error log to fix and re-upload rejected contacts
+Live Filters
+
+Live filters define which contacts a campaign targets within the CRM
+Default filters provided: all contacts, zero dials, 1-5 dials, 6-10 dials, 11-20 dials, 21+ dials, previous agent connect, and 5 or fewer consecutive no-contact attempts
+To target a specific list: duplicate “All Contacts,” rename it, then select the relevant upload tag under “Target Potential Tags”
+Federal DNC filter: leave checked when calling non-opt-in leads; uncheck only for confirmed opt-in leads
+Exclude dispositions to prevent callbacks to contacts with specific agent outcomes
+Campaign Settings
+
+Campaigns define dialing rules: channels per agent, caller IDs, call recording, and agent scripts
+Predictive mode dials automatically; Preview mode is for click-to-call (create a separate campaign for preview)
+Live filter can be swapped at any time from the campaign settings dropdown
+Key stats to monitor:
+Human: live answer connected to agent or abandoned
+Machine: voicemail or IVR (high machine count is normal and healthy)
+No answer: rang for 60 seconds with no response (low-quality numbers)
+Failed: disconnected or out-of-service numbers (filter these out to keep stats clean)
+
+Abandon rate best practice: keep below 3% by letting the predictive dialer auto-adjust channels per agent
+Mobile numbers suppressed by default; change to “Allow” or “Target” if needed
+Call Dispositions and Next Steps
+
+Rename the goal-outcome disposition to reflect a conversion (sale, appointment set, transfer, etc.)
+Agent dashboard training not covered in this session; available via Help > Resource Videos > Agent Dashboard
+Support options:
+Chat: quick questions
+Support ticket: in-depth issues requiring a callback

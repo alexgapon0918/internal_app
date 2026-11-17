@@ -1,0 +1,800 @@
+{
+ "lender": "HomeXpress Mortgage",
+ "channel": "wholesale",
+ "source_file": "HomeXpress_Rate_Sheets_10.14.2026.pdf",
+ "source_pages": "6 (FHA / VA Wholesale): FHA table (30 Year, 30 Yr High Bal, 30 Yr Streamline; 30 Day columns) and the Loan Level Pricing Adjustments box (shared FHA/VA; VA-only lines skipped)",
+ "effective": "2026-10-14T07:39:00-07:00",
+ "lock_days": 30,
+ "price_convention_note": "The sheet quotes price (100.000 = par, higher = more credit; prices rise with the rate), so ladder values are copied as printed. Loan Level Pricing Adjustments are printed as price changes with parentheses = negative (e.g. 600-619 (1.000) -> -1.000, 720+ 0.750 -> +0.750); copied with that sign. KY prints as 0.0620 and is written 0.062. Effective '10.14.2026 7:39 AM' has no zone; -07:00 assumed from the lock desk hours in PST (Pacific daylight time in October). The FHA 30 Yr High Bal and 30 Yr Streamline columns are separate ladders, so high balance and streamline are priced from their own ladders, not by adjustments. The loan-amount tiers print '$50,000 and Below', '$50,000-$89,000' and '$90,000-$149,999'; 50,000 is put in the first tier and the middle tier is closed up to 89,999.99, as in the HomeXpress VA file.",
+ "products": {
+  "fha_30": [
+   [
+    "6.000",
+    "96.807"
+   ],
+   [
+    "6.125",
+    "97.352"
+   ],
+   [
+    "6.250",
+    "98.659"
+   ],
+   [
+    "6.375",
+    "99.176"
+   ],
+   [
+    "6.500",
+    "99.571"
+   ],
+   [
+    "6.625",
+    "99.985"
+   ],
+   [
+    "6.750",
+    "100.441"
+   ],
+   [
+    "6.875",
+    "100.818"
+   ],
+   [
+    "7.000",
+    "101.115"
+   ],
+   [
+    "7.125",
+    "101.419"
+   ],
+   [
+    "7.250",
+    "101.415"
+   ],
+   [
+    "7.375",
+    "101.854"
+   ],
+   [
+    "7.500",
+    "102.098"
+   ],
+   [
+    "7.625",
+    "102.367"
+   ],
+   [
+    "7.750",
+    "102.492"
+   ]
+  ],
+  "fha_30_high_balance": [
+   [
+    "6.000",
+    "95.532"
+   ],
+   [
+    "6.125",
+    "96.077"
+   ],
+   [
+    "6.250",
+    "97.884"
+   ],
+   [
+    "6.375",
+    "98.401"
+   ],
+   [
+    "6.500",
+    "98.546"
+   ],
+   [
+    "6.625",
+    "98.960"
+   ],
+   [
+    "6.750",
+    "99.166"
+   ],
+   [
+    "6.875",
+    "99.543"
+   ],
+   [
+    "7.000",
+    "99.590"
+   ],
+   [
+    "7.125",
+    "99.894"
+   ],
+   [
+    "7.250",
+    "98.765"
+   ],
+   [
+    "7.375",
+    "99.204"
+   ],
+   [
+    "7.500",
+    "99.198"
+   ],
+   [
+    "7.625",
+    "99.467"
+   ],
+   [
+    "7.750",
+    "99.592"
+   ]
+  ],
+  "fha_streamline_30": [
+   [
+    "6.000",
+    "95.532"
+   ],
+   [
+    "6.125",
+    "97.352"
+   ],
+   [
+    "6.250",
+    "98.659"
+   ],
+   [
+    "6.375",
+    "99.176"
+   ],
+   [
+    "6.500",
+    "99.571"
+   ],
+   [
+    "6.625",
+    "99.985"
+   ],
+   [
+    "6.750",
+    "100.441"
+   ],
+   [
+    "6.875",
+    "100.818"
+   ],
+   [
+    "7.000",
+    "101.115"
+   ],
+   [
+    "7.125",
+    "101.419"
+   ],
+   [
+    "7.250",
+    "101.415"
+   ],
+   [
+    "7.375",
+    "101.854"
+   ],
+   [
+    "7.500",
+    "102.098"
+   ],
+   [
+    "7.625",
+    "102.367"
+   ],
+   [
+    "7.750",
+    "102.492"
+   ]
+  ]
+ },
+ "adjustments": [
+  {
+   "name": "FICO 720+",
+   "value": "0.750",
+   "when": {
+    "fico": [
+     720,
+     null
+    ]
+   }
+  },
+  {
+   "name": "FICO 680-719",
+   "value": "0.625",
+   "when": {
+    "fico": [
+     680,
+     719
+    ]
+   }
+  },
+  {
+   "name": "FICO 660-679",
+   "value": "0.375",
+   "when": {
+    "fico": [
+     660,
+     679
+    ]
+   }
+  },
+  {
+   "name": "FICO 640-659",
+   "value": "0.000",
+   "when": {
+    "fico": [
+     640,
+     659
+    ]
+   }
+  },
+  {
+   "name": "FICO 620-639",
+   "value": "0.000",
+   "when": {
+    "fico": [
+     620,
+     639
+    ]
+   }
+  },
+  {
+   "name": "FICO 600-619",
+   "value": "-1.000",
+   "when": {
+    "fico": [
+     600,
+     619
+    ]
+   }
+  },
+  {
+   "name": "FICO 580-599",
+   "value": "-1.500",
+   "when": {
+    "fico": [
+     580,
+     599
+    ]
+   }
+  },
+  {
+   "name": "$50,000 and Below",
+   "value": "-1.000",
+   "when": {
+    "loan_amount": [
+     null,
+     50000
+    ]
+   }
+  },
+  {
+   "name": "$50,000-$89,000",
+   "value": "-0.500",
+   "when": {
+    "loan_amount": [
+     50000.01,
+     89999.99
+    ]
+   }
+  },
+  {
+   "name": "$90,000-$149,999",
+   "value": "-0.250",
+   "when": {
+    "loan_amount": [
+     90000,
+     149999.99
+    ]
+   }
+  },
+  {
+   "name": "Condo",
+   "value": "-0.250",
+   "when": {
+    "property_type": [
+     "Condo"
+    ]
+   }
+  },
+  {
+   "name": "Second Home",
+   "value": "-1.000",
+   "when": {
+    "occupancy": [
+     "Second home"
+    ]
+   }
+  },
+  {
+   "name": "Non-Owner Occupied",
+   "value": "-1.000",
+   "when": {
+    "occupancy": [
+     "Investment"
+    ]
+   }
+  },
+  {
+   "name": "2-4 Units",
+   "value": "-0.500",
+   "when": {
+    "units": [
+     2,
+     4
+    ]
+   }
+  },
+  {
+   "name": "Manufactured Home",
+   "value": "-1.000",
+   "when": {
+    "property_type": [
+     "Manufactured"
+    ]
+   }
+  },
+  {
+   "name": "State AK",
+   "value": "0.028",
+   "when": {
+    "states": [
+     "AK"
+    ]
+   }
+  },
+  {
+   "name": "State AL",
+   "value": "0.028",
+   "when": {
+    "states": [
+     "AL"
+    ]
+   }
+  },
+  {
+   "name": "State AR",
+   "value": "0.058",
+   "when": {
+    "states": [
+     "AR"
+    ]
+   }
+  },
+  {
+   "name": "State AZ",
+   "value": "-0.078",
+   "when": {
+    "states": [
+     "AZ"
+    ]
+   }
+  },
+  {
+   "name": "State CA",
+   "value": "-0.110",
+   "when": {
+    "states": [
+     "CA"
+    ]
+   }
+  },
+  {
+   "name": "State CO",
+   "value": "-0.004",
+   "when": {
+    "states": [
+     "CO"
+    ]
+   }
+  },
+  {
+   "name": "State CT",
+   "value": "0.000",
+   "when": {
+    "states": [
+     "CT"
+    ]
+   }
+  },
+  {
+   "name": "State DC",
+   "value": "-0.071",
+   "when": {
+    "states": [
+     "DC"
+    ]
+   }
+  },
+  {
+   "name": "State DE",
+   "value": "-0.033",
+   "when": {
+    "states": [
+     "DE"
+    ]
+   }
+  },
+  {
+   "name": "State FL",
+   "value": "0.094",
+   "when": {
+    "states": [
+     "FL"
+    ]
+   }
+  },
+  {
+   "name": "State GA",
+   "value": "0.064",
+   "when": {
+    "states": [
+     "GA"
+    ]
+   }
+  },
+  {
+   "name": "State HI",
+   "value": "-0.113",
+   "when": {
+    "states": [
+     "HI"
+    ]
+   }
+  },
+  {
+   "name": "State IA",
+   "value": "0.039",
+   "when": {
+    "states": [
+     "IA"
+    ]
+   }
+  },
+  {
+   "name": "State ID",
+   "value": "-0.088",
+   "when": {
+    "states": [
+     "ID"
+    ]
+   }
+  },
+  {
+   "name": "State IL",
+   "value": "0.067",
+   "when": {
+    "states": [
+     "IL"
+    ]
+   }
+  },
+  {
+   "name": "State IN",
+   "value": "-0.013",
+   "when": {
+    "states": [
+     "IN"
+    ]
+   }
+  },
+  {
+   "name": "State KS",
+   "value": "0.016",
+   "when": {
+    "states": [
+     "KS"
+    ]
+   }
+  },
+  {
+   "name": "State KY",
+   "value": "0.062",
+   "when": {
+    "states": [
+     "KY"
+    ]
+   }
+  },
+  {
+   "name": "State LA",
+   "value": "0.058",
+   "when": {
+    "states": [
+     "LA"
+    ]
+   }
+  },
+  {
+   "name": "State MD",
+   "value": "-0.189",
+   "when": {
+    "states": [
+     "MD"
+    ]
+   }
+  },
+  {
+   "name": "State ME",
+   "value": "-0.060",
+   "when": {
+    "states": [
+     "ME"
+    ]
+   }
+  },
+  {
+   "name": "State MI",
+   "value": "0.063",
+   "when": {
+    "states": [
+     "MI"
+    ]
+   }
+  },
+  {
+   "name": "State MN",
+   "value": "-0.005",
+   "when": {
+    "states": [
+     "MN"
+    ]
+   }
+  },
+  {
+   "name": "State MO",
+   "value": "0.078",
+   "when": {
+    "states": [
+     "MO"
+    ]
+   }
+  },
+  {
+   "name": "State MS",
+   "value": "0.038",
+   "when": {
+    "states": [
+     "MS"
+    ]
+   }
+  },
+  {
+   "name": "State MT",
+   "value": "-0.018",
+   "when": {
+    "states": [
+     "MT"
+    ]
+   }
+  },
+  {
+   "name": "State NC",
+   "value": "0.018",
+   "when": {
+    "states": [
+     "NC"
+    ]
+   }
+  },
+  {
+   "name": "State ND",
+   "value": "0.015",
+   "when": {
+    "states": [
+     "ND"
+    ]
+   }
+  },
+  {
+   "name": "State NE",
+   "value": "0.000",
+   "when": {
+    "states": [
+     "NE"
+    ]
+   }
+  },
+  {
+   "name": "State NH",
+   "value": "0.015",
+   "when": {
+    "states": [
+     "NH"
+    ]
+   }
+  },
+  {
+   "name": "State NJ",
+   "value": "0.025",
+   "when": {
+    "states": [
+     "NJ"
+    ]
+   }
+  },
+  {
+   "name": "State NM",
+   "value": "-0.036",
+   "when": {
+    "states": [
+     "NM"
+    ]
+   }
+  },
+  {
+   "name": "State NV",
+   "value": "-0.115",
+   "when": {
+    "states": [
+     "NV"
+    ]
+   }
+  },
+  {
+   "name": "State OH",
+   "value": "0.020",
+   "when": {
+    "states": [
+     "OH"
+    ]
+   }
+  },
+  {
+   "name": "State OK",
+   "value": "0.094",
+   "when": {
+    "states": [
+     "OK"
+    ]
+   }
+  },
+  {
+   "name": "State OR",
+   "value": "-0.147",
+   "when": {
+    "states": [
+     "OR"
+    ]
+   }
+  },
+  {
+   "name": "State PA",
+   "value": "0.059",
+   "when": {
+    "states": [
+     "PA"
+    ]
+   }
+  },
+  {
+   "name": "State RI",
+   "value": "-0.024",
+   "when": {
+    "states": [
+     "RI"
+    ]
+   }
+  },
+  {
+   "name": "State SC",
+   "value": "0.016",
+   "when": {
+    "states": [
+     "SC"
+    ]
+   }
+  },
+  {
+   "name": "State TN",
+   "value": "0.015",
+   "when": {
+    "states": [
+     "TN"
+    ]
+   }
+  },
+  {
+   "name": "State TX",
+   "value": "0.170",
+   "when": {
+    "states": [
+     "TX"
+    ]
+   }
+  },
+  {
+   "name": "State UT",
+   "value": "-0.043",
+   "when": {
+    "states": [
+     "UT"
+    ]
+   }
+  },
+  {
+   "name": "State VA",
+   "value": "-0.054",
+   "when": {
+    "states": [
+     "VA"
+    ]
+   }
+  },
+  {
+   "name": "State VT",
+   "value": "-0.020",
+   "when": {
+    "states": [
+     "VT"
+    ]
+   }
+  },
+  {
+   "name": "State WA",
+   "value": "-0.056",
+   "when": {
+    "states": [
+     "WA"
+    ]
+   }
+  },
+  {
+   "name": "State WI",
+   "value": "0.079",
+   "when": {
+    "states": [
+     "WI"
+    ]
+   }
+  },
+  {
+   "name": "State WV",
+   "value": "-0.047",
+   "when": {
+    "states": [
+     "WV"
+    ]
+   }
+  },
+  {
+   "name": "State WY",
+   "value": "-0.045",
+   "when": {
+    "states": [
+     "WY"
+    ]
+   }
+  },
+  {
+   "name": "State PR",
+   "value": "0.000",
+   "when": {
+    "states": [
+     "PR"
+    ]
+   }
+  }
+ ],
+ "price_limits": {
+  "max_price": null,
+  "min_price": null
+ },
+ "not_represented": [
+  "FICO below 580: the LLPA box prints only 'VA <580' (3.500); there is no FHA price for FICO <580. FHA loans under 580 are presumably ineligible or off-sheet, and the file carries no adjustment for them, so the pricer would price a <580 FHA loan with no FICO hit.",
+  "No cash-out adjustment is printed for FHA. '90%+ C/O VA Only' (1.750) is VA only and is not applied.",
+  "30 Yr Streamline high balance: the sheet has no separate column; fha_streamline_30 is the only streamline ladder.",
+  "20 Year (0.250): not applicable; 30-year only. The 15 Year column is also not transcribed.",
+  "Lock & Fees box: 7 Day Extension (0.125), 14 Day Extension (0.250), Max 30 Day Ext Agency; fees $1,095 Agency Underwriting, $595 Streamline Underwriting, $149 Administration, $150 TX Doc Review; 'See Pricer Buyout Lender Fees'. These are fees and lock terms, not price adjustments. The 45 Day lock columns are not transcribed.",
+  "Available states (page 6 footer): AK, AL, AR, AZ, CA, CO, CT, DC, DE, FL, GA, HI, IA, ID, IL, IN, KS, KY, LA, MD, ME, MI, MN, MO, MS, MT, NC, ND, NE, NH, NJ, NM, NV, OH, OK, OR, PA, RI, SC, TN, TX, UT, VA, WA, WI, WV, WY. MA, NY and SD are not listed (presumably ineligible) and have no state adjuster. PR has a 0.000 adjuster but is not in the available list.",
+  "The FHA table's 30 Yr Streamline 6.000% rung prints 95.532, the same as 30 Yr High Bal and not the 96.807 of 30 Year; every other streamline rung equals 30 Year. Transcribed as printed.",
+  "Excluded: VA table and VA-only lines (VA <580, 90%+ C/O VA Only)."
+ ]
+}

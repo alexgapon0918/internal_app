@@ -1,0 +1,6 @@
+{% comment %}A rep's "Pull titles" for the client's other properties: one call per property that has none.{% endcomment %}
+<form method="post" action="{% url 'pull_other_property_titles' user.user_id %}" class="d-inline">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <button type="submit" class="btn btn-sm btn-outline-primary">Pull titles for other properties</button>
+</form>

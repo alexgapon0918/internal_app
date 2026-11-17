@@ -1,0 +1,345 @@
+{% load static %}
+{% load filters %}
+
+{% comment %}The loan-type pill and, beside it on the right, the Data
+Validation badge (partials/data_validation_chip.html). The badge always
+renders where the page has a title_check (client, Soft Pull, DSCR); while
+anything is open the client page also shows the full panel below the
+buttons.{% endcomment %}
+<div class="dv-row">
+<!-- Client Level Alert -->
+{% if client_level == 1 %}
+    <div class="alert alert-info d-flex align-items-center rounded-pill" style="background-color: #EAF1F7;" role="alert">
+        <img src="{% static 'images/cashout.svg' %}" alt="VA Cash-Out" />
+        <strong class="text-cashout ml-2">VA Cash-Out</strong>
+    </div>
+{% elif client_level == 2 %}
+    <div class="alert alert-info d-flex align-items-center rounded-pill" style="background-color: #F6EDE9;" role="alert">
+        <img src="{% static 'images/irrrl.svg' %}" alt="IRRRL" />
+        <strong class="text-irrrl ml-2">IRRRL</strong>
+    </div>
+{% elif client_level == 3 %}
+    <div class="alert alert-info d-flex align-items-center rounded-pill flex-wrap" style="background-color: #EAF8F3;" role="alert">
+        <img src="{% static 'images/fha.svg' %}" alt="FHA" />
+        <strong class="text-fha ml-2">FHA</strong>
+        <strong class="text-conventional ml-2 client-type-secondary-tag">Conventional</strong>
+    </div>
+{% elif client_level == 4 %}
+    <div class="alert alert-info d-flex align-items-center rounded-pill" style="background-color: #EAF8F3;" role="alert">
+        <strong class="text-heloc ml-2">HELOC</strong>
+    </div>
+{% elif client_level == 5 %}
+    <div class="alert alert-info d-flex align-items-center rounded-pill" style="background-color: #EDEAF7;" role="alert">
+        <strong class="text-dscr ml-2">DSCR</strong>
+    </div>
+{% elif client_level == 6 %}
+    <div class="alert alert-info d-flex align-items-center rounded-pill flex-wrap" style="background-color: #EAF1F7;" role="alert">
+        <strong class="text-conventional ml-2">Conventional</strong>
+    </div>
+{% elif client_level == 7 %}
+    <div class="alert alert-info d-flex align-items-center rounded-pill" style="background-color: #FFF4E8;" role="alert">
+        <strong class="text-purchase ml-2">Purchase</strong>
+    </div>
+{% comment %}EXSTNGIMPL-339. No cashout.svg here: that is the VA mark level 1
+wears, and this level exists to keep it off clients with no entitlement.{% endcomment %}
+{% elif client_level == 8 %}
+    <div class="alert alert-info d-flex align-items-center rounded-pill" style="background-color: #EAF1F7;" role="alert">
+        <strong class="text-conventional ml-2">Cash-Out</strong>
+    </div>
+{% endif %}
+{% include "partials/data_validation_chip.html" %}
+</div>
+
+<div class="py-3 user-action-buttons mb-2">
+    <div class="d-flex">
+        {% if request.resolver_match.url_name == 'soft_pull_view' %}
+        <div class="mr-3">
+            <a href="{% url 'user_detail' user.user_id %}"
+               class="btn btn-modern btn-primary w-100 w-sm-auto">Back</a>
+        </div>
+        {% endif %}
+        {% if not request.resolver_match.url_name == 'soft_pull_view' %}
+        <div class="mr-3">
+            <a href="{% url 'user_edit' user.user_id %}"
+               class="btn btn-modern btn-primary w-100 w-sm-auto">Edit</a>
+        </div>
+        <div class="mr-3">
+            <a href="{% url 'property_detail_view' user.user_id %}"
+               target="_blank"
+               class="btn btn-modern btn-primary w-100 w-sm-auto">Property Data</a>
+        </div>
+        {% if user.address %}
+        <div class="mr-3">
+            <a href="{% url 'property_timeline_view' user.user_id %}"
+               target="_blank"
+               class="btn btn-modern btn-primary w-100 w-sm-auto">Property Timeline</a>
+        </div>
+        {% endif %}
+        <div class="mr-3">
+            <a href="{% url 'enriched_data_view' user.user_id %}"
+               target="_blank"
+               class="btn btn-modern btn-primary w-100 w-sm-auto">Personal Records</a>
+        </div>
+        {% endif %}
+        {% comment %}EXSTNGIMPL-299: DSCR clients only. The page is gated on
+        is_dscr_level() server-side too -- this hides the door, the view locks
+        it. Shown on the soft-pull page as well, because that is where a rep
+        edits the same debts and is the likeliest place to want the portfolio
+        view of them.{% endcomment %}
+        {% if client_level == 5 %}
+        <div class="mr-3">
+            <a href="{% url 'dscr_dashboard_view' user.user_id %}"
+               class="btn btn-modern btn-primary w-100 w-sm-auto">DSCR Dashboard</a>
+        </div>
+        {% endif %}
+        <div class="mr-3">
+            <div class="btn-group w-100 w-sm-auto">
+                <button type="button" class="btn btn-modern btn-outline-light dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"{% if title_check.blocking %} disabled title="Resolve the data validation errors above first" aria-describedby="titleCheckPanel"{% endif %}>
+                  Email
+                </button>
+                <div class="dropdown-menu">
+                    <a class="dropdown-item" href="{% url 'generate_email' user.user_id %}" target="_blank">Main Email</a>
+                    {% if client_level != 7 %}
+                    <div class="dropdown-divider"></div>
+                    <a class="dropdown-item" href="{% url 'generate_book_email' user.user_id %}" target="_blank">Book Email</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% if client_level != 7 %}
+        <div class="mr-3">
+            <div class="btn-group w-100 w-sm-auto">
+                <button type="button" class="btn btn-modern btn-outline-light dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"{% if title_check.blocking %} disabled title="Resolve the data validation errors above first" aria-describedby="titleCheckPanel"{% endif %}>
+                  Generate
+                </button>
+                <div class="dropdown-menu">
+                    <a class="dropdown-item" href="{% url 'generate_pdf_spread_big' user.user_id %}" target="_blank">Spread Big</a>
+                    <div class="dropdown-divider"></div>
+                    <a class="dropdown-item" href="{% url 'generate_pdf' user.user_id %}" target="_blank">PDF Preview</a>
+                    <div class="dropdown-divider"></div>
+                    <a class="dropdown-item" href="{% url 'generate_simple_qr_pdf' user.user_id %}" target="_blank">QR Code</a>
+                </div>
+            </div>
+        </div>
+        <div class="mr-3">
+            <div class="btn-group w-100 w-sm-auto">
+                <button type="button" class="btn btn-modern btn-outline-light dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"{% if title_check.blocking %} disabled title="Resolve the data validation errors above first" aria-describedby="titleCheckPanel"{% endif %}>
+                  Marketing
+                </button>
+                <div class="dropdown-menu">
+                    {% comment %}EXSTNGIMPL-288. jane: "let's strip the long book from
+                    DSCR clients, only leave updated DSCR book available". A DSCR client
+                    gets one Book, the DSCR one; everyone else keeps the general pair.
+                    Menu-only, like the VA gate below -- all three pages stay reachable
+                    by URL.{% endcomment %}
+                    {% if client_level|dscr_level %}
+                    <a class="dropdown-item" href="{% url 'generate_pdf_dscr_book' user.user_id %}" target="_blank">Book</a>
+                    <div class="dropdown-divider"></div>
+                    {% else %}
+                    <a class="dropdown-item" href="{% url 'generate_pdf_book' user.user_id %}" target="_blank">Book</a>
+                    <div class="dropdown-divider"></div>
+                    <a class="dropdown-item" href="{% url 'generate_pdf_short_book' user.user_id %}" target="_blank">Short Book</a>
+                    <div class="dropdown-divider"></div>
+                    {% endif %}
+                    <!-- <a class="dropdown-item" href="{% url 'generate_pdf_spread_small' user.user_id %}" target="_blank">Spread Small</a>
+                    <div class="dropdown-divider"></div>
+                    <a class="dropdown-item" href="{% url 'generate_image_spread' user.user_id %}" target="_blank">Spread Image</a>
+                    <div class="dropdown-divider"></div> -->
+                    <a class="dropdown-item" href="{% url 'generate_rebuttals' user.user_id %}" target="_blank">Rebuttal</a>
+                    {% comment %}EXSTNGIMPL-337: all five envelopes and the one-pagers are
+                    offered to VA borrowers only. The LETTERS are not gated -- Book, Short Book,
+                    PullOut, both postcards and the legal page "go according to levels", so a
+                    non-VA client keeps every letter and loses only the envelopes for them.
+                    Menu-only: the pages stay reachable by URL. Each guard swallows the divider
+                    ahead of it, which is what stops a hidden item leaving a stray separator --
+                    the envelopes are interleaved with the letters, so this cannot be one block.
+                    See offers_va_only_materials().{% endcomment %}
+                    {% if client_level|va_only_materials %}
+                    <div class="dropdown-divider"></div>
+                    <a class="dropdown-item" href="{% url 'generate_first_envelope' user.user_id %}" target="_blank">Book Envelope</a>
+                    {% endif %}
+                    <div class="dropdown-divider"></div>
+                    <a class="dropdown-item" href="{% url 'generate_second_letter' user.user_id %}" target="_blank">PullOut</a>
+                    {% if client_level|va_only_materials %}
+                    <div class="dropdown-divider"></div>
+                    <a class="dropdown-item" href="{% url 'generate_second_envelope' user.user_id %}" target="_blank">PullOut Envelope</a>
+                    {% endif %}
+                    <div class="dropdown-divider"></div>
+                    <a class="dropdown-item" href="{% url 'generate_third_letter' user.user_id %}" target="_blank">Postcard #1</a>
+                    {% if client_level|va_only_materials %}
+                    <div class="dropdown-divider"></div>
+                    <a class="dropdown-item" href="{% url 'generate_third_envelope' user.user_id %}" target="_blank">Postcard #1 Envelope</a>
+                    {% endif %}
+                    <div class="dropdown-divider"></div>
+                    <a class="dropdown-item" href="{% url 'generate_fourth_letter' user.user_id %}" target="_blank">Legal Page</a>
+                    {% if client_level|va_only_materials %}
+                    <div class="dropdown-divider"></div>
+                    <a class="dropdown-item" href="{% url 'generate_fourth_envelope' user.user_id %}" target="_blank">Legal Page Envelope</a>
+                    {% endif %}
+                    <div class="dropdown-divider"></div>
+                    <a class="dropdown-item" href="{% url 'generate_fifth_letter' user.user_id %}" target="_blank">Postcard #2</a>
+                    {% if client_level|va_only_materials %}
+                    <div class="dropdown-divider"></div>
+                    <a class="dropdown-item" href="{% url 'generate_fifth_envelope' user.user_id %}" target="_blank">Postcard #2 Envelope</a>
+                    {% endif %}
+                    {% if client_level|va_only_materials %}
+                    <div class="dropdown-divider"></div>
+                    <a class="dropdown-item" href="{% url 'generate_one_pagers' user.user_id %}" target="_blank">One Pagers</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        {% if perms.auth_app.can_delete_client and not hide_delete %}
+        <div class="mr-3">
+            <button type="button" class="btn btn-modern btn-danger" data-toggle="modal" data-target="#deleteClientModal">
+                Delete Client
+            </button>
+        </div>
+        {% endif %}
+    </div>
+    {% if not request.resolver_match.url_name == 'soft_pull_view' %}
+    {% comment %}
+    The base-rate box reprices THIS client only (ClientBaseRateOverride).
+    It used to write base_rates, which repriced every client of the product.
+    The product rate is changed on the Base Rates page.
+    {% endcomment %}
+    <div class="d-flex align-items-center">
+        <!-- Form Section (initially hidden) -->
+        {% if form %}
+        <form method="post" action="{% url 'user_detail' user_id=user.user_id %}" id="rate-form" style="display: none;">
+            <div class="d-flex align-items-center base-rate-wrapper">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ rate_next|default:request.get_full_path }}">
+                {{ form.as_div }}
+            </div>
+            <div>
+                <button class="btn btn-modern btn-primary w-100 w-sm-auto" type="submit">Save</button>
+            </div>
+            <div class="ml-2">
+                <button class="btn btn-modern btn-danger w-100 w-sm-auto" type="button" id="cancel-btn">Cancel</button>
+            </div>
+        </form>
+        {% endif %}
+
+        <!-- Percentage Display Section (initially visible) -->
+        <div id="percentage-display">
+            <p class="text-base-rate">BASE<br> RATE:</p>
+            <div class="mx-3">
+                <p class="base-rate-value">{% if base_rate_percentage is not None %}{{ base_rate_percentage|rate3 }}%{% else %}Not set{% endif %}</p>
+                {% if file_base_rate_set %}
+                <small id="fileBaseRateNote" class="d-block text-muted mt-2">
+                    This file only &middot; {{ client_type_display }} is {% if product_base_rate_percentage is not None %}{{ product_base_rate_percentage|rate3 }}%{% else %}not set{% endif %}
+                </small>
+                {% endif %}
+            </div>
+            {% if form %}
+            <div>
+                <button class="btn btn-modern btn-primary w-100 w-sm-auto" id="update-btn">Update</button>
+            </div>
+            {% endif %}
+            {% if file_base_rate_set %}
+            <form method="post" action="{% url 'user_detail' user_id=user.user_id %}" class="ml-2">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ rate_next|default:request.get_full_path }}">
+                <input type="hidden" name="action" value="clear_file_base_rate">
+                <button class="btn btn-modern btn-outline-primary w-100 w-sm-auto" type="submit" id="clear-file-rate-btn">
+                    Use product rate
+                </button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+    {% if request.resolver_match.url_name == 'soft_pull_view' %}
+    <button id="bulkInsertBtn" class="btn btn-primary btn-modern" data-toggle="modal" data-target="#bulkInsertModal">
+        Bulk Insert
+    </button>
+    {% endif %}
+</div>
+<div class="base-rate-alert-info" id="rate-alert" style="display: none;">
+    <div class="alert alert-info">
+        This changes the base rate for <strong>this client only</strong>.
+        {% if product_base_rate_percentage is not None %}Other {{ client_type_display }} clients stay at
+        {{ product_base_rate_percentage|rate3 }}%.{% else %}{{ client_type_display }} has no product base rate.{% endif %}
+        {% if perms.auth_app.can_manage_base_rates %}
+        To change it for all of them, use <a href="{% url 'base_rates' %}">Base Rates</a>.
+        {% endif %}
+    </div>
+</div>
+
+<div class="modal fade" id="deleteClientModal" tabindex="-1" role="dialog" aria-labelledby="deleteClientModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteClientModalLabel">Confirm Client Deletion</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-danger" role="alert">
+                    <strong>Warning!</strong> This action cannot be undone.
+                </div>
+                <p>Are you sure you want to delete <strong>{{ user.first_name }} {{ user.last_name }}</strong>?</p>
+                <p>This will permanently delete:</p>
+                <ul>
+                    <li>Client record</li>
+                    <li>Financial status data</li>
+                    <li>Financial metrics</li>
+                    <li>Soft pull entries</li>
+                </ul>
+            </div>
+            <div class="modal-footer">
+                {% comment %}EXSTNGIMPL-265. The form now wraps the whole footer
+                rather than sitting inline beside Cancel, because the DNC
+                checkbox has to POST with it -- a checkbox outside the form
+                submits nothing, and the request would be silently lost while
+                the rep watched the client disappear.{% endcomment %}
+                <form method="post" action="{% url 'delete_client' user.user_id %}" style="width: 100%;">
+                    {% csrf_token %}
+                    <div class="form-check text-left mb-2">
+                        <input class="form-check-input" type="checkbox" name="dnc" value="1" id="deleteDncFlag">
+                        <label class="form-check-label" for="deleteDncFlag">
+                            They asked not to be contacted &mdash; add to the permanent Do Not Call list
+                        </label>
+                    </div>
+                    <textarea class="form-control form-control-sm mb-3" name="dnc_notes"
+                              rows="2" placeholder="Do Not Call notes (optional)"></textarea>
+                    <div class="text-right">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-danger">Delete Client</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div> 
+
+<script>
+    // Get DOM elements
+    const updateBtn = document.getElementById('update-btn');
+    const cancelBtn = document.getElementById('cancel-btn');
+    const rateForm = document.getElementById('rate-form');
+    const percentageDisplay = document.getElementById('percentage-display');
+    const rateAlert = document.getElementById('rate-alert');
+
+    // Show form and hide percentage display when Update button is clicked
+    if (updateBtn && rateForm) {
+        updateBtn.addEventListener('click', function() {
+            if (rateForm) rateForm.style.display = 'flex';
+            percentageDisplay.style.display = 'none';
+            rateAlert.style.display = 'flex';
+        });
+    }
+
+
+    // Hide form and show percentage display when Cancel button is clicked
+    if (cancelBtn) {
+        cancelBtn.addEventListener('click', function() {
+            if (rateForm) rateForm.style.display = 'none';
+            percentageDisplay.style.display = 'flex';
+            rateAlert.style.display = 'none';
+        });
+    }
+</script>

@@ -1,0 +1,175 @@
+{% comment %}
+Styles for the adverse-credit blocks, shared by household.html and
+soft_pull.html. Extracted 2026-08-07 when the blocks were ported to the
+single-user page: 194k of 225k users are in no household, so the household
+page was never the right home for either the markup or its styles.
+
+The `household-adverse-*` class names are historical -- the blocks shipped on
+the household page first. They are person-level styles and apply to both
+pages. Renaming them is safe but was left out of the port to keep the shipped
+household page untouched.
+{% endcomment %}
+<style>
+    /* --- adverse credit ------------------------------------------ */
+
+    .household-adverse-summary {
+        border-top: 1px solid #e3e8ee;
+        padding: 0.6rem 1.25rem;
+        font-size: 0.8125rem;
+    }
+    /* EXSTNGIMPL-382 follow-up: the missed-payment badge on a soft pull
+       account row. Sized like the Verified/Manual chip beside it, in the
+       adverse red. flex-shrink: 0 so a long lender name is what gets cut. */
+    .softpull-missed {
+        flex-shrink: 0;
+        margin-left: 0.4rem;
+        padding: 0.05rem 0.4rem;
+        border-radius: 0.6rem;
+        font-size: 0.62rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+        line-height: 1.5;
+        white-space: nowrap;
+        background-color: #FDECEC;
+        color: #C53030;
+    }
+    .household-adverse-flag {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        color: #d92b2b;
+        font-weight: 600;
+        margin-right: 1rem;
+    }
+    .household-adverse-flag .household-icon--alert,
+    .household-adverse-unread .household-icon--alert {
+        display: inline-block;
+        color: #FF4343;
+        width: 16px;
+        height: 16px;
+        flex-shrink: 0;
+        background-color: currentColor;
+        -webkit-mask: url("/static/images/household/alert.svg") center / contain no-repeat;
+        mask: url("/static/images/household/alert.svg") center / contain no-repeat;
+    }
+    .household-adverse-detail {
+        color: #6b7280;
+        font-size: 0.85rem;
+        margin-top: .25rem;
+    }
+    /*
+     * The per-account panel. Tinted, and with no top border, so it
+     * reads as belonging to the account row above it rather than as
+     * another account.
+     */
+    .household-adverse-row td {
+        border-top: 0;
+        padding-top: 0;
+        padding-left: 2.5rem;
+        background-color: #fff8f8;
+        font-size: 0.75rem;
+        color: #6b7280;
+    }
+
+    /*
+     * The same per-account panel on the soft-pull page, which renders
+     * accounts as divs rather than table rows. Indented and tinted so it
+     * reads as belonging to the account above it.
+     */
+    .softpull-adverse-rowpanel {
+        padding: 0.3rem 0.5rem 0.4rem 2.5rem;
+        background-color: #fff8f8;
+        font-size: 0.75rem;
+        color: #6b7280;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.35rem 0.6rem;
+    }
+    .softpull-adverse-rowpanel .household-adverse-flag {
+        margin-right: 0;
+    }
+
+    /* EXSTNGIMPL-382 follow-up: each late payment as its own chip, coloured
+       by how late -- 30 amber, 60 orange, 90 and worse red. */
+    .late-events {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.3rem;
+    }
+    .late-events__when {
+        color: #4a5568;
+        font-weight: 600;
+    }
+    .late-chip {
+        display: inline-block;
+        padding: 0.05rem 0.45rem;
+        border-radius: 0.6rem;
+        font-weight: 600;
+        white-space: nowrap;
+        line-height: 1.5;
+    }
+    .late-chip--30 { background-color: #FEF3C7; color: #92400E; }
+    .late-chip--60 { background-color: #FFE4CC; color: #9A3412; }
+    .late-chip--90 { background-color: #FDE2E2; color: #B91C1C; }
+    .late-chip--more { background-color: #EDF2F7; color: #4A5568; font-weight: 500; }
+    .late-status {
+        color: #4a5568;
+        border-left: 1px solid #e2e8f0;
+        padding-left: 0.6rem;
+    }
+
+    /*
+     * Deliberately louder than the counts. It is the only thing on the
+     * card that says a blank is not a confirmed zero, and it renders
+     * precisely when the counts beside it cannot be trusted.
+     */
+    .household-adverse-unread {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.4rem;
+        border-top: 1px solid #e3e8ee;
+        padding: 0.6rem 1.25rem;
+        font-size: 0.8125rem;
+        background-color: #FDF3E7;
+        color: #DB6835;
+    }
+
+    /*
+     * The person-level adverse block. Tinted like the row panel and
+     * the unread warning, so a rep reads all three as the same kind
+     * of fact, but boxed rather than inline: nothing in it hangs off
+     * an account in the table above.
+     */
+    .household-adverse-section {
+        border: 1px solid #f0cfa6;
+        border-radius: 0.5rem;
+        background-color: #fffaf5;
+        padding: 1rem 1.25rem;
+        margin-bottom: 1.5rem;
+    }
+    .household-adverse-heading {
+        font-size: 0.9375rem;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+        color: #1d1d1f;
+        margin-bottom: 0;
+    }
+    .household-adverse-subheading {
+        font-size: 0.6875rem;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: #8e8e93;
+        margin: 0.9rem 0 0.35rem;
+    }
+    .household-adverse-item {
+        font-size: 0.8125rem;
+        color: #1d1d1f;
+        padding: 0.2rem 0;
+    }
+    /* .household-credit-factors removed 2026-08-07 with the block it styled. */
+</style>

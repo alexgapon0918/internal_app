@@ -1,0 +1,251 @@
+{% load static %}
+{% load humanize %}
+{% load mathfilters %}
+{% load filters %}
+{% comment %}
+DSCR book page 3 -- "Here's Where Your Portfolio Improves". EXSTNGIMPL-288.
+
+Structurally the short book's total_debt_page: same .highlights-row grid, same
+red/blue dot-line connectors, same final cards. It carries .total-debt-page so
+all of that CSS applies, plus .dscr-portfolio-page for the overrides.
+
+WHERE EACH FIGURE COMES FROM -- read before changing a number:
+
+  Total Portfolio Value    SUM(PropertyEntry.estimated_value)     real
+  Cash-out available       75% of value less recorded liens       real
+  Monthly savings          calculatedData.totalMonthlySavingsWithTaxes  real
+  Payoff timeline          dscr_cashflow (the PORTFOLIO loan). Was the engine's
+                           remainingTermCurrentMortgage / termGoodLoanSavingsApplied,
+                           which are the client's PRIMARY mortgage -- see
+                           cashflow_summary. The current side has no source.
+  Annual tax benefit       currentYearlyTaxBenefit / potentialTaxBenefitsStartingFirstYear  real
+  Room to keep buying      SUM(PropertyEntry.estimated_equity)    real
+  Doors held               COUNT(PropertyEntry)                   real
+  Modelled added doors     cash-out / (avg value x 30% per door)  ASSUMPTION
+
+The "current plan" column is $0 on TWO rows by design, not by omission: the
+design's argument is that a DTI-underwritten loan gives an investor none of
+these.
+
+It was three. The monthly cash flow cell seeded a hardcoded $0 because
+per-property rent and PITIA did not exist when this page was written; they do
+now, so it reads dscr_cashflow.cash_flow_today ($1,453 for 283262) and shows
+an em dash when the rents have not been captured. EXSTNGIMPL-288 review.
+
+FULL vs COMPACT: the design writes monthly amounts and the Total Portfolio
+Value in full ($2,857, $2,120,000) and rounds annual and portfolio-scale ones
+($436K, $45K, ~$3M). So intcomma for the first kind and the compact_money
+filter for the second -- not one rule for the page. Rounding a monthly saving
+to "$3K" loses the figure the rep is quoting.
+
+No DSCR ratio appears on this page. It divides rent by financing and rent is
+absent; see sales_app/dscr_book.py.
+{% endcomment %}
+                <div class="total-debt-page dscr-portfolio-page" id="benefit-analysis">
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_top.svg' %}" alt="Crop" class="crop-image top-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_top.svg' %}" alt="Crop" class="crop-image top-right" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_bottom.svg' %}" alt="Crop" class="crop-image bottom-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_bottom.svg' %}" alt="Crop" class="crop-image bottom-right" />
+
+                    <p class="rtotal-debt-title">{{ user.first_name|title }}, Here&rsquo;s What Your Portfolio Could Do</p>
+
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/rebuttals/dot-red-line.svg' %}" alt="Dot Red" class="dot-red" />
+
+                    {% comment %}
+                    Suppressed rather than printed as $0 when the soft pull
+                    returned no Properties[] -- a portfolio book that opens with
+                    "$0 Total Portfolio Value" is worse than one that opens with
+                    the comparison.
+                    {% endcomment %}
+                    {% if dscr_portfolio.total_value %}
+                    <p class="total-devt-value" contenteditable="true">${{ dscr_portfolio.total_value|whole|intcomma }}</p>
+                    <p class="total-devt-text">Total Portfolio Value</p>
+                    {% endif %}
+
+                    <div class="highlights-row">
+                        <div class="highlights-left">
+                            <div class="near-term-card current-plan" style="width: 100%;">
+                                <p class="text-badge-bold text-red">current plan</p>
+                            </div>
+                        </div>
+                        <div style="width: 1%;"></div>
+                        <div class="highlights-center">
+                            <p class="highlight-text">Highlights</p>
+                        </div>
+                        <div style="width: 1%;"></div>
+                        <div class="highlights-right">
+                            <div class="near-term-card goodloan-plan" style="width: 100%; justify-content: flex-end;">
+                                <p class="text-badge-bold text-blue">goodloan dscr plan</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% comment %} 1 -- cash-out available {% endcomment %}
+                    <div class="highlights-row">
+                        <div class="highlights-left">
+                            <div class="highlight-card">
+                                <p class="current-price text-red" contenteditable="true">$0</p>
+                                <p class="current-text" style="text-align: left;">
+                                    Banks want tax returns &amp; DTI room you don&rsquo;t have
+                                </p>
+                            </div>
+                        </div>
+                        <div style="width: 1%;"></div>
+                        <div class="highlights-center">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/red-circle-line.svg' %}" alt="Dot lines" class="red-circle-line" />
+                            <p class="saving-text">cash-out<br>available</p>
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/blue-circle-line.svg' %}" alt="Dot lines" class="blue-circle-line" />
+                        </div>
+                        <div style="width: 1%;"></div>
+                        <div class="highlights-right">
+                            <div class="highlight-right-card">
+                                <p class="current-price text-accent-blue" contenteditable="true">{{ dscr_cash.cash_in_hand|compact_money }}</p>
+                                <p class="current-text" style="text-align: right;">
+                                    Tap up to {{ dscr_cash.ltv_percent }}% of value, qualified on rents, not W-2
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% comment %} 2 -- monthly cash flow {% endcomment %}
+                    <div class="highlights-row">
+                        <div class="highlights-left">
+                            <div class="highlight-card">
+                                <p class="current-price text-red" contenteditable="true">{{ dscr_cashflow.cash_flow_today|money }}</p>
+                                <p class="current-text" style="text-align: left;">
+                                    Thin margins after every property&rsquo;s PITIA
+                                </p>
+                            </div>
+                        </div>
+                        <div style="width: 1%;"></div>
+                        <div class="highlights-center">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/red-circle-line.svg' %}" alt="Dot lines" class="red-circle-line" />
+                            <p class="saving-text">monthly<br>cash flow</p>
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/blue-circle-line.svg' %}" alt="Dot lines" class="blue-circle-line" />
+                        </div>
+                        <div style="width: 1%;"></div>
+                        <div class="highlights-right">
+                            <div class="highlight-right-card">
+                                {% with state=dscr_cashflow.cash_flow_delta|benefit_state %}
+                                <p class="current-price text-accent-blue{% if state != "positive" %} current-price--muted{% endif %}" contenteditable="true">{% if state == "positive" %}{{ dscr_cashflow.cash_flow_new|money }}{% elif state == "none" %}{% include "partials/_no_benefit.html" %}{% else %}&mdash;{% endif %}</p>
+                                {% endwith %}
+                                <p class="current-text" style="text-align: right;">
+                                    {% with state=dscr_cashflow.cash_flow_delta|benefit_state %}{% if state == "positive" %}Eliminate your most expensive debt, save every month{% else %}Eliminate your most expensive debt{% endif %}{% endwith %}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% comment %} 3 -- payoff timeline {% endcomment %}
+                    <div class="highlights-row">
+                        <div class="highlights-left">
+                            <div class="highlight-card">
+                                <p class="current-price text-red" contenteditable="true">{% if dscr_cashflow.term_current_years %}{{ dscr_cashflow.term_current_years|whole|intcomma }} YRS{% else %}&mdash;{% endif %}</p>
+                                <p class="current-text" style="text-align: left;">
+                                    High-rate debt stretches your payoff out
+                                </p>
+                            </div>
+                        </div>
+                        <div style="width: 1%;"></div>
+                        <div class="highlights-center">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/red-circle-line.svg' %}" alt="Dot lines" class="red-circle-line" />
+                            <p class="saving-text">payoff<br>timeline</p>
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/blue-circle-line.svg' %}" alt="Dot lines" class="blue-circle-line" />
+                        </div>
+                        <div style="width: 1%;"></div>
+                        <div class="highlights-right">
+                            <div class="highlight-right-card">
+                                {% with state=dscr_cashflow.years_off|benefit_state %}
+                                <p class="current-price text-accent-blue{% if state != "positive" %} current-price--muted{% endif %}" contenteditable="true">{% if state == "positive" %}{{ dscr_cashflow.term_new_accelerated_years|whole|intcomma }} YRS{% elif state == "none" %}{% include "partials/_no_benefit.html" %}{% else %}&mdash;{% endif %}</p>
+                                {% endwith %}
+                                <p class="current-text" style="text-align: right;">
+                                    {% with state=dscr_cashflow.years_off|benefit_state %}{% if state == "positive" %}About {{ dscr_cashflow.years_off|whole }} years cut from the timeline{% endif %}{% endwith %}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% comment %} 4 -- annual tax benefit {% endcomment %}
+                    <div class="highlights-row">
+                        <div class="highlights-left">
+                            <div class="highlight-card">
+                                <p class="current-price text-red" contenteditable="true">{{ calculated_data.display.currentYearlyTaxBenefit|compact_money }}</p>
+                                <p class="current-text" style="text-align: left;">
+                                    Debts aren&rsquo;t structured for the deduction
+                                </p>
+                            </div>
+                        </div>
+                        <div style="width: 1%;"></div>
+                        <div class="highlights-center">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/red-circle-line.svg' %}" alt="Dot lines" class="red-circle-line" />
+                            <p class="saving-text">annual tax<br>benefit</p>
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/blue-circle-line.svg' %}" alt="Dot lines" class="blue-circle-line" />
+                        </div>
+                        <div style="width: 1%;"></div>
+                        <div class="highlights-right">
+                            <div class="highlight-right-card">
+                                <p class="current-price text-accent-blue" contenteditable="true">{{ calculated_data.display.potentialTaxBenefitsStartingFirstYear|compact_money }}</p>
+                                <p class="current-text" style="text-align: right;">
+                                    Est. deductible interest on investment debt
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% comment %} 5 -- room to keep buying {% endcomment %}
+                    <div class="highlights-row">
+                        <div class="highlights-left">
+                            <div class="highlight-card">
+                                <p class="current-price text-red" contenteditable="true">$0</p>
+                                <p class="current-text" style="text-align: left;">
+                                    Heavy docs, and the file often gets declined if you grow quickly
+                                </p>
+                            </div>
+                        </div>
+                        <div style="width: 1%;"></div>
+                        <div class="highlights-center">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/red-circle-line.svg' %}" alt="Dot lines" class="red-circle-line" />
+                            <p class="saving-text">room to<br>keep buying</p>
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/blue-circle-line.svg' %}" alt="Dot lines" class="blue-circle-line" />
+                        </div>
+                        <div style="width: 1%;"></div>
+                        <div class="highlights-right">
+                            <div class="highlight-right-card">
+                                <p class="current-price text-accent-blue" contenteditable="true">{{ dscr_portfolio.investment_totals.equity|compact_money }}</p>
+                                <p class="current-text" style="text-align: right;">
+                                    Available equity
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="highlights-row dscr-modelled-row">
+                        <div class="highlights-center" style="display: flex; justify-content: center; width: 100%;">
+                            <div class="final-result-card" style="width: 100%;">
+                                <p>&hellip;modeled portfolio after the restructure&hellip;</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="feature-row">
+                        <div class="feature-card">
+                            <p class="feature-title" contenteditable="true">{{ dscr_portfolio.investment_totals.door_count }} door{{ dscr_portfolio.investment_totals.door_count|pluralize }}</p>
+                            <div class="feature-info">
+                                <p class="feature-desc">+capped by income</p>
+                            </div>
+                        </div>
+                        <div style="width: 1%;"></div>
+                        <div class="feature-card">
+                            <p class="feature-title" contenteditable="true">+{{ dscr_expansion.doors_affordable|default_if_none:"—" }} door{{ dscr_expansion.doors_affordable|pluralize }}</p>
+                            <div class="feature-info">
+                                <p class="feature-desc" contenteditable="true">+{{ dscr_cash.cash_in_hand|compact_money }} &amp; cash flowing</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    {# Disclosure and folio on one line, folio ranged right, as the design has it. #}
+                    <div class="dscr-page-footer">
+                        <p class="page-disclaimer">Figures are modeled estimates and may change after appraisal, rent analysis, credit review, and underwriting. Interest-only payments don&rsquo;t reduce<br>principal and increase after the interest-only period. Tax figures are illustrative. Not tax advice. Projections are hypothetical, not guarantees.</p>
+                        <div class="page-number even">2 / 10</div>
+                    </div>
+                </div>

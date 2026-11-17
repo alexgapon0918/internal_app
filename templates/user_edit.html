@@ -1,0 +1,1117 @@
+{% load static %}
+{% load filters %}
+{% load humanize %}
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Edit User</title>
+        <!-- Bootstrap CSS -->
+        <link rel="stylesheet"
+              href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css">
+        <!-- Custom CSS -->
+        <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+        <link rel="stylesheet" href="{% static 'css/numeric-validation.css' %}">
+        <link rel="stylesheet" href="{% static 'css/date-validation.css' %}">
+        <link rel="stylesheet" href="{% static 'css/phone-validation.css' %}">
+        <link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}">
+        <style>
+            .old-version {
+                display: none;
+            }
+            .new-version {
+                display: block;
+            }
+        </style>
+    </head>
+    <body>
+        <!-- Navigation Bar -->
+        <nav class="navbar navbar-expand-md navbar-light bg-light">
+            <a class="navbar-brand" href="/">GoodLoan Sales Portal</a>
+            <!-- Navbar Toggler Button -->
+            <button class="navbar-toggler"
+                    type="button"
+                    data-toggle="collapse"
+                    data-target="#navbarNav"
+                    aria-controls="navbarNav"
+                    aria-expanded="false"
+                    aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <!-- Navbar Links -->
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ml-auto">
+                    <!-- First Nav Item -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'user_detail' user.user_id %}">&laquo; Back to User Details</a>
+                    </li>
+                    <!-- Second Nav Item -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'logout' %}">Logout</a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+        <div class="container-fluid">
+            <div class="d-flex justify-content-between">
+                <a href="{% url 'user_detail' user.user_id %}" class="btn btn-modern btn-primary">Back</a>
+                <button id="versionToggle" class="btn btn-outline-secondary btn-modern">Switch to Old Version</button>
+            </div>
+
+            <div class="old-version">
+                <h1 class="my-4">Edit {{ user.first_name }} {{ user.last_name }}</h1>
+                <form method="post" class="user-form">
+                    {% csrf_token %}
+                    <div class="card mb-4">
+                        <div class="card-header">User Details</div>
+                        <div class="card-body">{{ user_form.as_p }}</div>
+                    </div>
+                    <div class="card mb-4">
+                        <div class="card-header">Financial Metrics</div>
+                        <div class="card-body">{{ financial_metrics_formset.as_p }}</div>
+                    </div>
+                    <div class="card mb-4">
+                        <div class="card-header">Financial Status</div>
+                        <div class="card-body">{{ financial_status_formset.as_p }}</div>
+                    </div>
+                    <button type="submit" class="btn btn-success">Save changes</button>
+                    <a href="{% url 'user_detail' user.user_id %}" class="btn btn-secondary">Cancel</a>
+                </form>
+            </div>
+
+            <div class="row new-version">
+                <div class="col-md-12">
+                    <h1 class="my-4">Edit {{ user.first_name }} {{ user.last_name }}</h1>
+                    <form id="editClientForm" method="post">
+                        {% csrf_token %}
+                        <h4>User Details</h4>
+                    <div class="card mb-3">
+                        <div class="card-body">
+                            <div class="row mb-3">
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">First Name</p>
+                                    <input type="text" class="form-control" name="first_name" value="{{ user.first_name|default:'' }}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Middle Name</p>
+                                    <input type="text" class="form-control" name="middle_name" value="{{ user.middle_name|default:'' }}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Last Name</p>
+                                    <input type="text" class="form-control" name="last_name" value="{{ user.last_name|default:'' }}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Phone</p>
+                                    <input type="text" class="form-control phone-field" name="phone" value="{{ user_form.initial.phone_number|default:user.phone_number|default:'' }}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Email</p>
+                                    <input type="email" class="form-control email-field" name="email" value="{{ user.email|default:'' }}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Co-borrower's Name</p>
+                                    <input type="text" class="form-control" name="spouse_name" value="{{ financial_status.wife_husband_names|default:'' }}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Address</p>
+                                    <input type="text" class="form-control" name="address" value="{{ user.address|default:'' }}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">State</p>
+                                    <select class="form-control" name="state">
+                                        <option value="">Select State</option>
+                                        <option value="AL" {% if user.state == 'AL' %}selected{% endif %}>Alabama</option>
+                                        <option value="AK" {% if user.state == 'AK' %}selected{% endif %}>Alaska</option>
+                                        <option value="AZ" {% if user.state == 'AZ' %}selected{% endif %}>Arizona</option>
+                                        <option value="AR" {% if user.state == 'AR' %}selected{% endif %}>Arkansas</option>
+                                        <option value="CA" {% if user.state == 'CA' %}selected{% endif %}>California</option>
+                                        <option value="CO" {% if user.state == 'CO' %}selected{% endif %}>Colorado</option>
+                                        <option value="CT" {% if user.state == 'CT' %}selected{% endif %}>Connecticut</option>
+                                        <option value="DE" {% if user.state == 'DE' %}selected{% endif %}>Delaware</option>
+                                        <option value="FL" {% if user.state == 'FL' %}selected{% endif %}>Florida</option>
+                                        <option value="GA" {% if user.state == 'GA' %}selected{% endif %}>Georgia</option>
+                                        <option value="HI" {% if user.state == 'HI' %}selected{% endif %}>Hawaii</option>
+                                        <option value="ID" {% if user.state == 'ID' %}selected{% endif %}>Idaho</option>
+                                        <option value="IL" {% if user.state == 'IL' %}selected{% endif %}>Illinois</option>
+                                        <option value="IN" {% if user.state == 'IN' %}selected{% endif %}>Indiana</option>
+                                        <option value="IA" {% if user.state == 'IA' %}selected{% endif %}>Iowa</option>
+                                        <option value="KS" {% if user.state == 'KS' %}selected{% endif %}>Kansas</option>
+                                        <option value="KY" {% if user.state == 'KY' %}selected{% endif %}>Kentucky</option>
+                                        <option value="LA" {% if user.state == 'LA' %}selected{% endif %}>Louisiana</option>
+                                        <option value="ME" {% if user.state == 'ME' %}selected{% endif %}>Maine</option>
+                                        <option value="MD" {% if user.state == 'MD' %}selected{% endif %}>Maryland</option>
+                                        <option value="MA" {% if user.state == 'MA' %}selected{% endif %}>Massachusetts</option>
+                                        <option value="MI" {% if user.state == 'MI' %}selected{% endif %}>Michigan</option>
+                                        <option value="MN" {% if user.state == 'MN' %}selected{% endif %}>Minnesota</option>
+                                        <option value="MS" {% if user.state == 'MS' %}selected{% endif %}>Mississippi</option>
+                                        <option value="MO" {% if user.state == 'MO' %}selected{% endif %}>Missouri</option>
+                                        <option value="MT" {% if user.state == 'MT' %}selected{% endif %}>Montana</option>
+                                        <option value="NE" {% if user.state == 'NE' %}selected{% endif %}>Nebraska</option>
+                                        <option value="NV" {% if user.state == 'NV' %}selected{% endif %}>Nevada</option>
+                                        <option value="NH" {% if user.state == 'NH' %}selected{% endif %}>New Hampshire</option>
+                                        <option value="NJ" {% if user.state == 'NJ' %}selected{% endif %}>New Jersey</option>
+                                        <option value="NM" {% if user.state == 'NM' %}selected{% endif %}>New Mexico</option>
+                                        <option value="NY" {% if user.state == 'NY' %}selected{% endif %}>New York</option>
+                                        <option value="NC" {% if user.state == 'NC' %}selected{% endif %}>North Carolina</option>
+                                        <option value="ND" {% if user.state == 'ND' %}selected{% endif %}>North Dakota</option>
+                                        <option value="OH" {% if user.state == 'OH' %}selected{% endif %}>Ohio</option>
+                                        <option value="OK" {% if user.state == 'OK' %}selected{% endif %}>Oklahoma</option>
+                                        <option value="OR" {% if user.state == 'OR' %}selected{% endif %}>Oregon</option>
+                                        <option value="PA" {% if user.state == 'PA' %}selected{% endif %}>Pennsylvania</option>
+                                        <option value="RI" {% if user.state == 'RI' %}selected{% endif %}>Rhode Island</option>
+                                        <option value="SC" {% if user.state == 'SC' %}selected{% endif %}>South Carolina</option>
+                                        <option value="SD" {% if user.state == 'SD' %}selected{% endif %}>South Dakota</option>
+                                        <option value="TN" {% if user.state == 'TN' %}selected{% endif %}>Tennessee</option>
+                                        <option value="TX" {% if user.state == 'TX' %}selected{% endif %}>Texas</option>
+                                        <option value="UT" {% if user.state == 'UT' %}selected{% endif %}>Utah</option>
+                                        <option value="VT" {% if user.state == 'VT' %}selected{% endif %}>Vermont</option>
+                                        <option value="VA" {% if user.state == 'VA' %}selected{% endif %}>Virginia</option>
+                                        <option value="WA" {% if user.state == 'WA' %}selected{% endif %}>Washington</option>
+                                        <option value="WV" {% if user.state == 'WV' %}selected{% endif %}>West Virginia</option>
+                                        <option value="WI" {% if user.state == 'WI' %}selected{% endif %}>Wisconsin</option>
+                                        <option value="WY" {% if user.state == 'WY' %}selected{% endif %}>Wyoming</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">City</p>
+                                    <input type="text" class="form-control" name="city" value="{{ user.city|default:'' }}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">ZIP</p>
+                                    <input type="text" class="form-control zip-field" name="zip" maxlength="5" value="{{ user.zip_code|format_zip }}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Birth Date</p>
+                                    <input type="text" class="form-control birth-date-field w-100" name="birth_date" placeholder="MM/YYYY" value="{{ user_form.initial.birth_date|default:'' }}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">FICO</p>
+                                    <input type="text" class="form-control fico-field" name="fico" maxlength="3" value="{{ user.fico|default:'' }}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Open Accounts Count</p>
+                                    <input type="text" class="form-control numeric-field" name="open_accounts_count" value="{% if user.financialmetrics_set.first %}{{ user.financialmetrics_set.first.open_accounts_count|default:'' }}{% endif %}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Credit card utilization</p>
+                                    <input type="text" class="form-control numeric-field" name="credit_card_utilization" value="{% if user.financialmetrics_set.first %}{{ user.financialmetrics_set.first.credit_card_utilization|default:'' }}{% endif %}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Debt to income</p>
+                                    <input type="text" class="form-control numeric-field" name="debt_to_income" value="{% if user.financialmetrics_set.first %}{{ user.financialmetrics_set.first.debt_to_income|default:'' }}{% endif %}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Created Date</p>
+                                    <input type="text" class="form-control" name="created_date" readonly value="{% if user.financialmetrics_set.first %}{{ user.financialmetrics_set.first.created_date|date:'m/d/Y'|default:'' }}{% endif %}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Type</p>
+                                    <select class="form-control" name="type">
+                                        {% with fs=financial_status %}
+                                        {% if fs %}
+                                        {% render_portal_client_type_options fs.level|level_to_portal_type %}
+                                        {% else %}
+                                        {% render_portal_client_type_options %}
+                                        {% endif %}
+                                        {% endwith %}
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h4>Financial Status</h4>
+                    <div class="card mb-3">
+                        <div class="card-body">
+                            <h5 class="card-title mb-3">MORTGAGE</h5>
+                            {% if not financial_status %}
+                            {# Always shown, so a rep never wonders where the button went. #}
+                            <div class="mb-3">
+                                <button type="button" id="titleFillButton" class="btn btn-outline-primary btn-modern btn-sm" disabled aria-describedby="titleFillUnavailable">Fill blanks from title</button>
+                                <small id="titleFillUnavailable" class="text-muted d-block mt-1">This client has no financial record to fill yet.</small>
+                            </div>
+                            {% elif not title_fill %}
+                            <div class="mb-3">
+                                <button type="button" id="titleFillButton" class="btn btn-outline-primary btn-modern btn-sm" disabled aria-describedby="titleFillUnavailable">Fill blanks from title</button>
+                                <small id="titleFillUnavailable" class="text-muted d-block mt-1">{{ title_fill_unavailable }}</small>
+                            </div>
+                            {% else %}
+                            {# Copies the client's deed record into the blank fields below. Nothing is saved until the rep presses Save. #}
+                            <div class="mb-3">
+                                <div class="d-flex align-items-center">
+                                    <button type="button" id="titleFillButton" class="btn btn-outline-primary btn-modern btn-sm" onclick="fillFromTitle()">Fill blanks from title</button>
+                                    <small id="fillFromTitleResult" class="text-muted ml-3" role="status"></small>
+                                </div>
+                                <small class="text-muted d-block mt-1">
+                                    Title record pulled {{ title_fill.fetched_on|date:"m/d/Y" }}.
+                                    {% if title_fill.loan %}
+                                        Loan: 1st mortgage{% if title_fill.loan.lender %} with {{ title_fill.loan.lender }}{% endif %}{% if title_fill.loan.signed %}, signed {{ title_fill.loan.signed }}{% endif %}{% if title_fill.loan.loan_type %} ({{ title_fill.loan.loan_type }}){% endif %}.
+                                    {% else %}
+                                        The record does not show a single first mortgage, so only the home value can be filled.
+                                    {% endif %}
+                                </small>
+                            </div>
+                            <input type="hidden" name="title_filled" id="titleFilledFields" value="">
+                            {{ title_fill.values|json_script:"title-prefill-data" }}
+                            {% endif %}
+                            {% if property_shared_with %}
+                            <div class="alert alert-info py-2 small mb-3" role="note">
+                                Linked to {{ property_shared_with.first_name|default:"a co-borrower" }} {{ property_shared_with.last_name }} in a household.
+                                Changes to the home value, purchase, taxes, insurance, lender and mortgage rates or terms are copied to their file when you save.
+                                Balances and payments are not.
+                            </div>
+                            {% endif %}
+                            <div class="row mb-3">
+                                {% if financial_status %}
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Home Market Value</p>
+                                    <input type="text" class="form-control numeric-field" name="home_market_value" value="{{ financial_status.home_market_value|default:'' }}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Created At</p>
+                                    <input type="text" class="form-control" name="created_at" readonly value="{% if financial_status.created_at %}{{ financial_status.created_at|date:'m/d/Y' }}{% endif %}">
+                                </div>
+                                <div class="col-md-4 mb-3"></div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Purchase Price</p>
+                                    <input type="text" class="form-control numeric-field" name="purchase_price" value="{{ financial_status.purchase_price|default:'' }}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Purchase Date</p>
+                                    <input type="text" class="form-control date-field w-100" name="purchase_date" placeholder="MM/DD/YYYY" value="{{ financial_status_formset.forms.0.initial.purchase_date|default:'' }}">
+                                </div>
+                                <div class="col-md-4 mb-3"></div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Original Loan Amount</p>
+                                    <input type="text" class="form-control numeric-field" name="original_loan_amount" value="{{ financial_status.original_loan_amount|default:'' }}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Original Loan Date</p>
+                                    <input type="text" class="form-control date-field w-100" name="original_loan_date" placeholder="MM/DD/YYYY" value="{{ financial_status_formset.forms.0.initial.original_loan_date|default:'' }}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">VA Loan Date</p>
+                                    <input type="text" class="form-control date-field w-100" name="va_loan_date" placeholder="MM/DD/YYYY" value="{{ financial_status_formset.forms.0.initial.va_loan_date|default:'' }}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Property Taxes</p>
+                                    <input type="text" class="form-control numeric-field" name="property_taxes" value="{{ financial_status.property_taxes|default:'' }}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Homeowners Insurance (Annual)</p>
+                                    <input type="text"
+                                           class="form-control numeric-field"
+                                           name="homeowners_insurance_annual"
+                                           value="{{ financial_status.homeowners_insurance_annual|default:'' }}"
+                                           placeholder="e.g., 1500">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Lender</p>
+                                    <input type="text" class="form-control" name="lender" value="{{ financial_status.lender|default:'' }}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Number Of Secondary Mortgages</p>
+                                    <input type="text" class="form-control numeric-field" name="secondary_mortgages_count" value="{{ financial_status.mortgage_secondary_number|default:'' }}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1"
+                                       data-mortgage-label="Mortgage Total Balance"
+                                       data-dscr-mortgage-label="Primary Mortgage Balance">Mortgage Total Balance</p>
+                                    <input type="text" class="form-control numeric-field" name="mortgage_total_balance" value="{{ financial_status.mortgage_overall_balance|default:'' }}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1"
+                                       data-mortgage-label="Mortgage Monthly Payment"
+                                       data-dscr-mortgage-label="Primary Mortgage Payment">Mortgage Monthly Payment</p>
+                                    <input type="text" class="form-control numeric-field" name="mortgage_monthly_payment" value="{{ financial_status.mortgage_monthly_payment|default:'' }}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Mortgage Current Rate</p>
+                                    <input type="text" class="form-control rate-field" name="mortgage_current_rate" placeholder="X.XX%" value="{{ financial_status.mortgage_current_rate|default:'' }}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Mortgage Highest Balance</p>
+                                    <input type="text" class="form-control numeric-field" name="mortgage_highest_balance" value="{{ financial_status.mortgage_highest_balance|default:'' }}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Mortgage Highest Payment</p>
+                                    <input type="text" class="form-control numeric-field" name="mortgage_highest_payment" value="{{ financial_status.mortgage_highest_payment|default:'' }}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Second Mortgage Balance</p>
+                                    <input type="text" class="form-control numeric-field" name="second_mortgage_balance" value="{{ financial_status.second_mortgage_balance|default:'' }}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Second Mortgage Monthly Payment</p>
+                                    <input type="text" class="form-control numeric-field" name="second_mortgage_monthly_payment" value="{{ financial_status.second_mortgage_monthly_payment|default:'' }}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Second Mortgage Current Rate</p>
+                                    <input type="text" class="form-control rate-field" name="second_mortgage_current_rate" placeholder="X.XX%" value="{{ financial_status.second_mortgage_current_rate|default:'' }}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Second Mortgage Term (months)</p>
+                                    <input type="text" class="form-control numeric-field" name="second_mortgage_term_length" value="{{ financial_status.second_mortgage_term_length|default:'' }}" placeholder="e.g., 360">
+                                </div>
+                                <div class="col-md-12 mb-2">
+                                    <small class="text-muted">A second mortgage or home-equity loan typed here replaces the same debt in the credit file's mortgage total or home-equity balance, so it is not counted twice. If the credit file lists it under installment instead, take it out of Total Installment Debt too. A HELOC line goes in the HELOC boxes.</small>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">HELOC Balance</p>
+                                    {% comment %}
+                                    default_if_none, not default: a confirmed $0 HELOC is a real answer and
+                                    must not render blank, or the next save would clear it back to unknown.
+
+                                    A comment tag rather than the hash form, because Django's tag_re is not
+                                    DOTALL: a hash comment that spans two lines is not a comment at all, and
+                                    this one rendered its own text onto the page. See test_heloc_row_display.
+                                    {% endcomment %}
+                                    {% comment %}
+                                    The placeholder is the figure the profile uses with this box blank, so the
+                                    rep can see what they are replacing. heloc_estimate: views.user_edit_view.
+                                    {% endcomment %}
+                                    <input type="text" class="form-control numeric-field" name="heloc_balance" value="{{ financial_status.heloc_balance|default_if_none:'' }}" placeholder="{% if heloc_estimate.balance is not None %}Est. ${{ heloc_estimate.balance|whole|intcomma }}{% else %}No estimate{% endif %}">
+                                    <small class="text-muted">Leave blank to keep the estimate. A figure here replaces it, leaves the mortgage total when the credit file counts it there{% if heloc_estimate.revolving_not_cards %} and comes out of revolving, which carries ${{ heloc_estimate.revolving_not_cards|whole|intcomma }} beyond card balances{% endif %}.</small>
+                                    {% if heloc_estimate.source == "soft_pull" %}<small class="d-block text-warning">HELOC rows on the Soft pull page are used instead of this box.</small>{% endif %}
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">HELOC Monthly Payment</p>
+                                    <input type="text" class="form-control numeric-field" name="heloc_payment" value="{{ financial_status.heloc_payment|default_if_none:'' }}" placeholder="{% if heloc_estimate.payment is not None %}Est. ${{ heloc_estimate.payment|whole|intcomma }}{% else %}No estimate{% endif %}">
+                                    <small class="text-muted">Leave blank to estimate it. A figure here replaces the estimate.</small>
+                                </div>
+                                <div class="col-md-12 mb-2 dscr-only-hint" style="display: none;">
+                                    <small class="text-muted">For DSCR clients, Mortgage Total Balance and Mortgage Monthly Payment are the primary mortgage. Mortgage Highest is the largest single tradeline within that total and is not added on top of it.</small>
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- OTHER DEBTS Section -->
+                            <h5 class="card-title mb-3 mt-4">OTHER DEBTS</h5>
+                            <div class="row mb-3">
+                                {% if financial_status %}
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Total Revolving Debt</p>
+                                    <input type="text" class="form-control numeric-field" name="total_revolving_debt" value="{{ financial_status.resolving_debt|default:'' }}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Total Revolving Monthly Payments</p>
+                                    <input type="text" class="form-control numeric-field" name="total_revolving_monthly_payments" value="{{ financial_status.resolving_debt_monthly_payment|default:'' }}">
+                                </div>
+                                <div class="col-md-4 mb-3"></div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Total Installment Debt</p>
+                                    <input type="text" class="form-control numeric-field" name="total_installment_debt" value="{{ financial_status.installment_debt|default:'' }}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Total Installment Debt Without Student Loans</p>
+                                    <input type="text" class="form-control numeric-field" name="total_installment_debt_without_student_loans" value="{{ financial_status.installment_debt_wo_student_loan|default:'' }}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Total EST Installment Monthly Payments</p>
+                                    <input type="text" class="form-control numeric-field" name="total_est_installment_monthly_payments" value="{{ financial_status.installment_estimated_monthly_payment|default:'' }}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Total Auto Loan Debt</p>
+                                    <input type="text" class="form-control numeric-field" name="total_auto_loan_debt" value="{{ financial_status.auto_loan_total_balance|default:'' }}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Total Auto Loan Max Payment</p>
+                                    <input type="text" class="form-control numeric-field" name="total_auto_loan_max_payment" value="{{ financial_status.auto_loan_max_payment|default:'' }}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Total Auto Loan Max Payment 2</p>
+                                    <input type="text" class="form-control numeric-field" name="total_auto_loan_max_payment_2" value="{{ financial_status.auto_loan_max_payment_2|default:'' }}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Total Student Loan Debt</p>
+                                    <input type="text" class="form-control numeric-field" name="total_student_loan_debt" value="{{ financial_status.student_loan_balance|default:'' }}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Total Student Loan Monthly Payment</p>
+                                    <input type="text" class="form-control numeric-field" name="total_student_loan_monthly_payment" value="{{ financial_status.student_loan_payment|default:'' }}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Roll Student Loans Into New Loan</p>
+                                    <input type="hidden" name="consolidate_student_loans_present" value="1">
+                                    <div class="form-check mt-2">
+                                        <input type="checkbox" class="form-check-input" id="consolidate_student_loans"
+                                               name="consolidate_student_loans"
+                                               {% if financial_status.consolidate_student_loans %}checked{% endif %}>
+                                        <label class="form-check-label" for="consolidate_student_loans">
+                                            Off by default. Ticking adds the student balance to the debt the new loan pays off.
+                                        </label>
+                                    </div>
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- TOTAL Section -->
+                            <h5 class="card-title mb-3 mt-4">TOTAL</h5>
+                            <div class="row mb-3">
+                                {% if financial_status %}
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Total Non-Mortgage Balances</p>
+                                    <input type="text" class="form-control numeric-field" name="total_non_mortgage_balances" value="{{ financial_status.non_mortgage_heloc_balances|default:'' }}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Total Balances With Mortgage</p>
+                                    <input type="text" class="form-control numeric-field" name="total_balances_with_mortgage" value="{{ financial_status.current_balances|default:'' }}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Total Of All Monthly Payments</p>
+                                    <input type="text" class="form-control numeric-field" name="total_of_all_monthly_payments" value="{{ financial_status.monthly_payment|default:'' }}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">Mortgage Current Term Length</p>
+                                    <input type="text" class="form-control numeric-field" name="mortgage_current_term_length" value="{{ financial_status.mortgage_term_length|default:'' }}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <p class="detail-item-title text-capitalize mb-1">New Term With GoodLoan</p>
+                                    <input type="text" class="form-control numeric-field" name="new_term_with_goodloan" value="{{ financial_status.new_term_with_goodloan|default:'' }}">
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-4">
+                        <button type="button" class="btn btn-outline-danger btn-modern" onclick="cancelChanges()">Cancel Changes</button>
+                        <button type="button" class="btn btn-primary btn-modern" onclick="saveEditedClient()">
+                            <img src="{% static 'images/icons/circle-save.svg' %}"
+                                    alt="Save"
+                                    class="btn-icon mr-2">
+                            Save
+                        </button>
+                    </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="modal fade" id="cancelConfirmModal" tabindex="-1" role="dialog" aria-labelledby="cancelConfirmModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content" style="border-radius: 12px !important;">
+                    <div class="modal-body text-center">
+                        <h4 class="modal-title mb-3 font-weight-bold">Save Changes?</h4>
+                        <p class="mb-4">You've made changes that aren't saved yet. Would you like to keep them before leaving?</p>
+                        <div class="d-flex justify-content-center gap-3">
+                            <button type="button" class="btn btn-primary btn-modern rounded-pill mr-2" id="saveChangesConfirm">
+                                <img src="{% static 'images/icons/circle-save.svg' %}"
+                                     alt="Save"
+                                     class="btn-icon mr-2">
+                                Save Changes
+                            </button>
+                            <button type="button" class="btn btn-modern btn-outline-light" id="cancelAndLeave">
+                                Cancel
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"
+                crossorigin="anonymous"></script>
+        <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"
+                crossorigin="anonymous"></script>
+        <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/js/bootstrap.min.js"
+                crossorigin="anonymous"></script>
+        <!-- Validation JavaScript -->
+        <script src="{% static 'js/numeric-validation.js' %}"></script>
+        <script src="{% static 'js/date-validation.js' %}"></script>
+        <script src="{% static 'js/phone-validation.js' %}"></script>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                const toggleButton = document.getElementById('versionToggle');
+                const oldVersion = document.querySelector('.old-version');
+                const newVersion = document.querySelector('.new-version');
+                
+                let isOldVersionVisible = false;
+                
+                toggleButton.addEventListener('click', function() {
+                    if (isOldVersionVisible) {
+                        oldVersion.style.display = 'none';
+                        newVersion.style.display = 'block';
+                        toggleButton.textContent = 'Switch to Old Version';
+                        isOldVersionVisible = false;
+                    } else {
+                        oldVersion.style.display = 'block';
+                        newVersion.style.display = 'none';
+                        toggleButton.textContent = 'Switch to New Version';
+                        isOldVersionVisible = true;
+                    }
+                });
+                
+                // Initialize validation for new version
+                initializeNewVersionValidation();
+                
+                // Add event listeners for modal buttons
+                document.getElementById('saveChangesConfirm').addEventListener('click', saveChangesFromModal);
+                document.getElementById('cancelAndLeave').addEventListener('click', cancelAndLeave);
+            });
+            
+            function initializeNewVersionValidation() {
+                const newVersionContainer = document.querySelector('.new-version');
+                if (!newVersionContainer) return;
+                
+                const emailFields = newVersionContainer.querySelectorAll('.email-field');
+                emailFields.forEach(function(field) {
+                    field.addEventListener('blur', validateEmail);
+                    field.addEventListener('input', clearEmailError);
+                });
+                
+                const dateFields = newVersionContainer.querySelectorAll('.date-field');
+                dateFields.forEach(function(field) {
+                    field.addEventListener('blur', validateDate);
+                    field.addEventListener('input', formatDateInput);
+                });
+                
+                const birthDateFields = newVersionContainer.querySelectorAll('.birth-date-field');
+                birthDateFields.forEach(function(field) {
+                    field.addEventListener('blur', validateBirthDate);
+                    field.addEventListener('input', formatBirthDateInput);
+                });
+                
+                const zipFields = newVersionContainer.querySelectorAll('.zip-field');
+                zipFields.forEach(function(field) {
+                    field.addEventListener('input', formatZipInput);
+                    field.addEventListener('blur', validateZip);
+                });
+                
+                const ficoFields = newVersionContainer.querySelectorAll('.fico-field');
+                ficoFields.forEach(function(field) {
+                    field.addEventListener('input', formatFicoInput);
+                    field.addEventListener('blur', validateFico);
+                });
+                
+                const rateFields = newVersionContainer.querySelectorAll('.rate-field');
+                rateFields.forEach(function(field) {
+                    field.addEventListener('input', formatRateInput);
+                    field.addEventListener('blur', validateRate);
+                });
+            }
+            
+            function validateEmail(event) {
+                const field = event.target;
+                const value = field.value.trim();
+                
+                if (value === '') {
+                    removeFieldError(field);
+                    return;
+                }
+                
+                const existingError = field.parentNode.querySelector('.field-error-message');
+                if (existingError) {
+                    return;
+                }
+                
+                clearEmailError(event);
+                
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailRegex.test(value)) {
+                    showFieldError(field, 'WRONG EMAIL FORMAT');
+                }
+            }
+            
+            function clearEmailError(event) {
+                const field = event.target;
+                removeFieldError(field);
+            }
+            
+            function formatDateInput(event) {
+                const field = event.target;
+                let value = field.value.replace(/\D/g, '');
+                
+                if (value.length >= 2) {
+                    value = value.substring(0, 2) + '/' + value.substring(2);
+                }
+                if (value.length >= 5) {
+                    value = value.substring(0, 5) + '/' + value.substring(5, 9);
+                }
+                
+                field.value = value;
+            }
+            
+            function validateDate(event) {
+                const field = event.target;
+                const value = field.value.trim();
+                
+                if (value === '') {
+                    removeFieldError(field);
+                    return;
+                }
+                
+                const existingError = field.parentNode.querySelector('.field-error-message');
+                if (existingError) {
+                    return;
+                }
+                
+                removeFieldError(field);
+                
+                const dateRegex = /^(0[1-9]|1[0-2])\/(0[1-9]|[12][0-9]|3[01])\/\d{4}$/;
+                if (!dateRegex.test(value)) {
+                    showFieldError(field, 'INVALID DATE FORMAT');
+                    return;
+                }
+                
+                const parts = value.split('/');
+                const month = parseInt(parts[0]);
+                const day = parseInt(parts[1]);
+                const year = parseInt(parts[2]);
+                
+                const date = new Date(year, month - 1, day);
+                if (date.getMonth() !== month - 1 || date.getDate() !== day || date.getFullYear() !== year) {
+                    showFieldError(field, 'INVALID DATE');
+                    return;
+                }
+                
+                if (year < 1900 || year > 2100) {
+                    showFieldError(field, 'Year must be between 1900 and 2100.');
+                    return;
+                }
+            }
+            
+            function formatBirthDateInput(event) {
+                const field = event.target;
+                let value = field.value.replace(/\D/g, '');
+                
+                if (value.length >= 2) {
+                    value = value.substring(0, 2) + '/' + value.substring(2, 6);
+                }
+                
+                field.value = value;
+            }
+            
+            function validateBirthDate(event) {
+                const field = event.target;
+                const value = field.value.trim();
+                
+                if (value === '') {
+                    removeFieldError(field);
+                    return;
+                }
+                
+                const existingError = field.parentNode.querySelector('.field-error-message');
+                if (existingError) {
+                    return;
+                }
+                
+                removeFieldError(field);
+                
+                const birthDateRegex = /^(0[1-9]|1[0-2])\/\d{4}$/;
+                if (!birthDateRegex.test(value)) {
+                    showFieldError(field, 'INVALID BIRTH DATE FORMAT');
+                    return;
+                }
+                
+                const parts = value.split('/');
+                const month = parseInt(parts[0]);
+                const year = parseInt(parts[1]);
+                
+                if (month < 1 || month > 12) {
+                    showFieldError(field, 'INVALID MONTH');
+                    return;
+                }
+                
+                const currentYear = new Date().getFullYear();
+                if (year < 1900 || year > currentYear) {
+                    showFieldError(field, 'INVALID YEAR');
+                    return;
+                }
+            }
+            
+            function formatZipInput(event) {
+                const field = event.target;
+                let value = field.value.replace(/\D/g, '');
+                if (value.length > 5) {
+                    value = value.substring(0, 5);
+                }
+                field.value = value;
+            }
+            
+            function validateZip(event) {
+                const field = event.target;
+                const value = field.value.trim();
+                
+                if (value === '') {
+                    removeFieldError(field);
+                    return;
+                }
+                
+                const existingError = field.parentNode.querySelector('.field-error-message');
+                if (existingError) {
+                    return;
+                }
+                
+                removeFieldError(field);
+                
+                if (value.length !== 5) {
+                    showFieldError(field, 'ZIP CODE MUST BE 5 DIGITS');
+                }
+            }
+            
+            function formatFicoInput(event) {
+                const field = event.target;
+                let value = field.value.replace(/\D/g, '');
+                if (value.length > 3) {
+                    value = value.substring(0, 3);
+                }
+                field.value = value;
+            }
+            
+            function validateFico(event) {
+                const field = event.target;
+                const value = field.value.trim();
+                
+                if (value === '') {
+                    removeFieldError(field);
+                    return;
+                }
+                
+                const existingError = field.parentNode.querySelector('.field-error-message');
+                const existingNumericError = field.parentNode.querySelector('.numeric-error-message');
+                if (existingError || existingNumericError) {
+                    return;
+                }
+                
+                removeFieldError(field);
+                
+                const ficoValue = parseInt(value);
+                if (ficoValue < 300 || ficoValue > 850) {
+                    showFieldError(field, 'WRONG FICO FORMAT');
+                }
+            }
+            
+            function formatRateInput(event) {
+                const field = event.target;
+                let value = field.value.replace(/[^\d.]/g, '');
+                
+                const parts = value.split('.');
+                if (parts.length > 2) {
+                    value = parts[0] + '.' + parts.slice(1).join('');
+                }
+                
+                field.value = value;
+            }
+            
+            function validateRate(event) {
+                const field = event.target;
+                const value = field.value.trim();
+                
+                if (value === '') {
+                    removeFieldError(field);
+                    return;
+                }
+                
+                const existingError = field.parentNode.querySelector('.field-error-message');
+                const existingNumericError = field.parentNode.querySelector('.numeric-error-message');
+                if (existingError || existingNumericError) {
+                    return;
+                }
+                
+                removeFieldError(field);
+                
+                const rateValue = parseFloat(value);
+                if (isNaN(rateValue) || rateValue < 0 || rateValue > 100) {
+                    showFieldError(field, 'RATE MUST BE BETWEEN 0% AND 100%');
+                }
+            }
+            
+            function showFieldError(field, message) {
+                removeFieldError(field);
+                
+                field.style.borderColor = '#dc3545';
+                field.style.boxShadow = '0 0 0 0.2rem rgba(220, 53, 69, 0.25)';
+                
+                const errorDiv = document.createElement('div');
+                errorDiv.className = 'field-error-message';
+                errorDiv.style.cssText = `
+                    color: #dc3545;
+                    font-size: 0.875rem;
+                    margin-top: 0.25rem;
+                    display: block;
+                    font-weight: 500;
+                `;
+                errorDiv.textContent = message;
+                
+                field.parentNode.appendChild(errorDiv);
+            }
+            
+            function removeFieldError(field) {
+                field.style.borderColor = '';
+                field.style.boxShadow = '';
+                
+                const existingError = field.parentNode.querySelector('.field-error-message');
+                if (existingError) {
+                    existingError.remove();
+                }
+            }
+            
+            function saveEditedClient() {
+                console.log('saveEditedClient called');
+                
+                if (!validateEditClientForm()) {
+                    console.log('Form validation failed');
+                    return;
+                }
+                
+                const saveButton = document.querySelector('button[onclick="saveEditedClient()"]');
+                const originalText = saveButton.innerHTML;
+                saveButton.innerHTML = '<span class="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true"></span>Saving...';
+                saveButton.disabled = true;
+                
+                const formData = new FormData(document.getElementById('editClientForm'));
+                
+                fetch('{% url "save_user_edit" user.user_id %}', {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showMessage('success', data.message);
+                        
+                        setTimeout(() => {
+                            window.location.href = data.redirect_url;
+                        }, 1500);
+                    } else {
+                        showMessage('error', data.message);
+                        
+                        saveButton.innerHTML = originalText;
+                        saveButton.disabled = false;
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showMessage('error', 'An error occurred while saving the client.');
+                    
+                    saveButton.innerHTML = originalText;
+                    saveButton.disabled = false;
+                });
+            }
+            
+            function cancelChanges() {
+                $('#cancelConfirmModal').modal('show');
+            }
+            
+            function saveChangesFromModal() {
+                $('#cancelConfirmModal').modal('hide');
+                saveEditedClient();
+            }
+            
+            function cancelAndLeave() {
+                $('#cancelConfirmModal').modal('hide');
+                window.location.href = '{% url "user_detail" user.user_id %}';
+            }
+            
+            function validateEditClientForm() {
+                let isValid = true;
+                
+                const newVersionContainer = document.querySelector('.new-version');
+                if (!newVersionContainer) {
+                    console.error('New version container not found');
+                    return false;
+                }
+                
+                clearAllFieldErrors();
+                
+                const requiredFields = [
+                    { name: 'first_name', label: 'First Name' },
+                    { name: 'last_name', label: 'Last Name' }
+                ];
+                
+                requiredFields.forEach(field => {
+                    const input = newVersionContainer.querySelector(`[name="${field.name}"]`);
+                    if (!input || !input.value.trim()) {
+                        if (input) {
+                            showFieldError(input, `${field.label} is required.`);
+                        }
+                        isValid = false;
+                    }
+                });
+                
+                const emailField = newVersionContainer.querySelector('[name="email"]');
+                if (emailField && emailField.value.trim()) {
+                    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                    if (!emailRegex.test(emailField.value.trim())) {
+                        showFieldError(emailField, 'WRONG EMAIL FORMAT');
+                        isValid = false;
+                    }
+                }
+                
+                const ficoField = newVersionContainer.querySelector('[name="fico"]');
+                if (ficoField && ficoField.value.trim()) {
+                    const ficoValue = parseInt(ficoField.value);
+                    if (isNaN(ficoValue) || ficoValue < 300 || ficoValue > 850) {
+                        showFieldError(ficoField, 'WRONG FICO FORMAT');
+                        isValid = false;
+                    }
+                }
+                
+                const birthDateField = newVersionContainer.querySelector('[name="birth_date"]');
+                if (birthDateField && birthDateField.value.trim()) {
+                    const birthDateRegex = /^(0[1-9]|1[0-2])\/\d{4}$/;
+                    if (!birthDateRegex.test(birthDateField.value.trim())) {
+                        showFieldError(birthDateField, 'INVALID BIRTH DATE FORMAT');
+                        isValid = false;
+                    }
+                }
+                
+                const dateFields = newVersionContainer.querySelectorAll('.date-field');
+                dateFields.forEach(field => {
+                    if (field.value.trim()) {
+                        const dateRegex = /^(0[1-9]|1[0-2])\/(0[1-9]|[12][0-9]|3[01])\/\d{4}$/;
+                        if (!dateRegex.test(field.value.trim())) {
+                            showFieldError(field, 'INVALID DATE FORMAT');
+                            isValid = false;
+                        } else {
+                            const parts = field.value.split('/');
+                            const month = parseInt(parts[0]);
+                            const day = parseInt(parts[1]);
+                            const year = parseInt(parts[2]);
+                            
+                            const date = new Date(year, month - 1, day);
+                            if (date.getMonth() !== month - 1 || date.getDate() !== day || date.getFullYear() !== year) {
+                                showFieldError(field, 'INVALID DATE');
+                                isValid = false;
+                            } else if (year < 1900 || year > 2100) {
+                                showFieldError(field, 'Year must be between 1900 and 2100.');
+                                isValid = false;
+                            }
+                        }
+                    }
+                });
+                
+                const rateFields = newVersionContainer.querySelectorAll('.rate-field');
+                rateFields.forEach(field => {
+                    if (field.value.trim()) {
+                        const rateValue = parseFloat(field.value);
+                        if (isNaN(rateValue) || rateValue < 0 || rateValue > 100) {
+                            showFieldError(field, 'RATE MUST BE BETWEEN 0% AND 100%');
+                            isValid = false;
+                        }
+                    }
+                });
+                
+                return isValid;
+            }
+            
+            function clearAllFieldErrors() {
+                const newVersionContainer = document.querySelector('.new-version');
+                if (!newVersionContainer) return;
+                
+                const errorMessages = newVersionContainer.querySelectorAll('.field-error-message, .numeric-error-message');
+                errorMessages.forEach(error => error.remove());
+                
+                const errorFields = newVersionContainer.querySelectorAll('.form-control');
+                errorFields.forEach(field => {
+                    field.style.borderColor = '';
+                    field.style.boxShadow = '';
+                });
+            }
+            
+            function showMessage(type, message) {
+                const existingMessages = document.querySelectorAll('.alert');
+                existingMessages.forEach(msg => msg.remove());
+                
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `alert alert-${type === 'success' ? 'success' : 'danger'} alert-dismissible fade show`;
+                messageDiv.innerHTML = `
+                    ${message}
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                `;
+                
+                const container = document.querySelector('.container-fluid');
+                container.insertBefore(messageDiv, container.firstChild);
+                
+                setTimeout(() => {
+                    if (messageDiv.parentNode) {
+                        messageDiv.remove();
+                    }
+                }, 5000);
+            }
+
+            // A field counts as blank when it is empty or holds a placeholder the
+            // old None->0 coercion left behind (EXSTNGIMPL-69): "0" is not a real
+            // market value, rate or term, and "None" / "N/A" are not lenders.
+            const TITLE_FILL_PLACEHOLDERS = ['0', '-1', 'None', 'N/A'];
+
+            function isBlankForTitleFill(value) {
+                const text = value.trim();
+                return text === '' || TITLE_FILL_PLACEHOLDERS.includes(text) || Number(text.replace(/,/g, '')) === 0;
+            }
+
+            // The inputs the button filled and the rep has not typed in since.
+            // Posted as title_filled; the server re-checks each against the
+            // record before recording the title as the value's source.
+            const titleFilled = new Set();
+
+            function syncTitleFilled() {
+                document.getElementById('titleFilledFields').value = Array.from(titleFilled).join(',');
+            }
+
+            function fillFromTitle() {
+                const values = JSON.parse(document.getElementById('title-prefill-data').textContent);
+                const form = document.getElementById('editClientForm');
+                const result = document.getElementById('fillFromTitleResult');
+                let filled = 0;
+
+                Object.keys(values).forEach(function(name) {
+                    const input = form.querySelector(`[name="${name}"]`);
+                    if (!input || !isBlankForTitleFill(input.value)) return;
+
+                    input.value = values[name];
+                    removeFieldError(input);
+                    // Run the same formatters and checks typing would, so a
+                    // filled value is held to the same rules as a typed one.
+                    input.dispatchEvent(new Event('input', { bubbles: true }));
+                    input.dispatchEvent(new Event('blur'));
+                    titleFilled.add(name);
+                    filled += 1;
+
+                    if (!input.parentNode.querySelector('.title-fill-note')) {
+                        const note = document.createElement('small');
+                        note.className = 'form-text text-muted title-fill-note';
+                        note.textContent = 'From public record';
+                        input.insertAdjacentElement('afterend', note);
+                        // Once the rep types over it, it is their number, not the deed's.
+                        // Attached after the events above, so the fill itself does not trip it.
+                        input.addEventListener('input', function() {
+                            note.remove();
+                            titleFilled.delete(name);
+                            syncTitleFilled();
+                        }, { once: true });
+                    }
+                });
+                syncTitleFilled();
+
+                result.textContent = filled
+                    ? `Filled ${filled} field${filled === 1 ? '' : 's'} from the title record. Review, then Save.`
+                    : 'Nothing to fill: every field the title record covers already has a value.';
+            }
+        </script>
+        {% include "partials/dscr_mortgage_type_script.html" %}
+    <script>
+    // Data Validation links here with ?focus=<input name> (or an element id,
+    // e.g. titleFillButton): bring that field into view, focus it and ring it
+    // once, so the rep lands on the input the checklist named.
+    (function () {
+        let name = null;
+        try { name = new URLSearchParams(window.location.search).get('focus'); } catch (e) { return; }
+        if (!name || !/^[A-Za-z0-9_]+$/.test(name)) return;
+        const el = document.getElementById(name) || document.querySelector('[name="' + name + '"]');
+        if (!el) return;
+        el.scrollIntoView({ block: 'center' });
+        try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
+        el.style.boxShadow = '0 0 0 3px rgba(4, 150, 255, .45)';
+        el.addEventListener('blur', function () { el.style.boxShadow = ''; }, { once: true });
+    })();
+</script>
+</body>
+</html>

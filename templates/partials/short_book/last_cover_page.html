@@ -1,0 +1,40 @@
+{% load static %}
+{% load humanize %}
+{% load mathfilters %}
+{% load filters %}
+                <div class="last-cover-page">
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_top.svg' %}" alt="Crop" class="crop-image top-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_top.svg' %}" alt="Crop" class="crop-image top-right" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_bottom.svg' %}" alt="Crop" class="crop-image bottom-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_bottom.svg' %}" alt="Crop" class="crop-image bottom-right" />
+                    <div class="cover-logo-wrapper">
+                        <div class="cover-logo-group">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/cover-logo.svg' %}" alt="Logo" />
+                            <div>
+                                <p class="logo-title">GoodLoan.ai</p>
+                                <p class="logo-desc">UNLOCK THE VALUE OF PERSPECTIVE.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="company-info">
+                        <p class="info-text">(866) 599-0088</p>
+                        <p class="info-text">info@goodloan.ai</p>
+                    </div>
+                    <!-- <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/last-cover.svg' %}" alt="Cover" class="last-cover" /> -->
+                    <div class="footer-links">
+                        <div class="link-group">
+                            <div class="link-item">
+                                <a href="https://www.goodloan.ai/dashboard">Value</a>
+                            </div>
+                            <div class="link-item">
+                                <a href="https://www.goodloan.ai/dashboard">Perspective</a>
+                            </div>
+                            <div class="link-item">
+                                <a href="https://www.goodloan.ai/dashboard">Trust</a>
+                            </div>
+                            <div class="link-item">
+                                <a href="https://www.goodloan.ai/dashboard">Transparency</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>

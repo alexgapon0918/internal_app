@@ -1,0 +1,28 @@
+key,label,group,ok,missing,suspect,deed
+debts.heloc,HELOC balance,Debts,0,225472,0,no
+property.purchase_date,Purchase date,Property,0,21335,204137,no
+property.insurance,Homeowners insurance,Property,33,225245,194,no
+debts.auto,Auto loan balance,Debts,61832,163640,0,no
+derived.savings,Cached monthly savings,Derived,138412,77030,10030,no
+identity.spouse,Spouse name,Identity,165163,60302,7,no
+identity.email,Email,Identity,187317,38155,0,no
+property.purchase_price,Purchase price,Property,191434,22930,11108,no
+mortgage.original_date,Original loan date,Mortgage,197483,11131,16858,yes
+mortgage.lender,Lender,Mortgage,197887,27585,0,yes
+mortgage.original_amount,Original loan amount,Mortgage,206422,18984,66,yes
+identity.phone,Phone number,Identity,221199,4273,0,no
+mortgage.rate,Mortgage rate,Mortgage,225121,11,340,yes
+property.taxes,Property taxes,Property,225291,180,1,no
+debts.student,Student loan balance,Debts,225429,43,0,no
+mortgage.term,Mortgage term,Mortgage,225431,10,31,yes
+mortgage.balance,Mortgage balance,Mortgage,225452,11,9,no
+debts.installment,Installment debt,Debts,225455,17,0,no
+mortgage.payment,Mortgage payment,Mortgage,225457,11,4,no
+debts.revolving,Revolving debt,Debts,225459,13,0,no
+property.market_value,Home market value,Property,225461,11,0,no
+identity.state,State,Identity,225467,5,0,no
+identity.address,Street address,Identity,225469,3,0,no
+identity.city,City,Identity,225469,3,0,no
+identity.first_name,First name,Identity,225470,0,2,no
+identity.last_name,Last name,Identity,225472,0,0,no
+identity.zip,ZIP code,Identity,225472,0,0,no

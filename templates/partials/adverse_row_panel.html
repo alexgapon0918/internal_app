@@ -1,0 +1,30 @@
+{% comment %}
+The late-pay panel that hangs off ONE account row on the soft-pull page.
+Expects `entry` (a SoftPullEntry, annotated by _attach_adverse_to_entries).
+
+Included after every account row, in every category and in both the included
+and excluded lists -- an excluded debt is still an account the bureau reported
+late payments on, and hiding its delinquency because a rep unticked it for
+pricing would be the same false-clean reading the feature exists to prevent.
+
+The wrapper is a <div>, not a <tr>: this page renders accounts as
+<div class="entry-row">. The facts inside come from
+partials/adverse_row_item.html, shared with the household page.
+{% endcomment %}
+{% for item in entry.adverse_late_pays %}
+<div class="softpull-adverse-rowpanel">
+    {% include "partials/adverse_row_item.html" with item=item %}
+</div>
+{% endfor %}
+{% comment %}
+Collections attached to this row, in the same panel treatment. An attached
+collection is filtered OUT of the person-level block so one account is not
+printed twice, which makes this the only place its remark, balance and age
+can appear -- and on the soft-pull page, which has no badge column, the only
+place the charge-off appears at all.
+{% endcomment %}
+{% for item in entry.adverse_collections %}
+<div class="softpull-adverse-rowpanel">
+    {% include "partials/adverse_row_collection.html" with item=item %}
+</div>
+{% endfor %}

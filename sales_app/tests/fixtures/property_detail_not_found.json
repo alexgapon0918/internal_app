@@ -1,0 +1,19 @@
+{
+  "input": {
+    "comps": false,
+    "house": "100",
+    "street": "SAMPLE",
+    "street_type": "St",
+    "city": "SAMPLETON",
+    "state": "XX",
+    "zip": "90000",
+    "address": "100 SAMPLE ST"
+  },
+  "data": {},
+  "statusCode": 404,
+  "statusMessage": "Not Found",
+  "live": true,
+  "requestExecutionTimeMS": "74ms",
+  "propertyLookupExecutionTimeMS": null,
+  "compsLookupExecutionTimeMS": null
+}

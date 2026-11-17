@@ -1,0 +1,74 @@
+/* Scoped to the two Elementix pages. Loaded after Bootstrap 4.5, which is
+   what the rest of this portal runs on -- there is no base template here, so
+   every page carries its own head and this file is included by exactly two. */
+
+.elx { --elx-ink: #0b1220; --elx-muted: #6b7280; --elx-line: #e5e7eb;
+       --elx-bg: #f4f7fb; --elx-accent: #1d4ed8; --elx-warn: #b45309; }
+.elx { background: var(--elx-bg); color: var(--elx-ink); }
+.elx-page { max-width: 1280px; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+.elx-name { font-size: 2.25rem; font-weight: 800; letter-spacing: -.02em;
+            margin: .25rem 0 .25rem; }
+.elx-sub { color: var(--elx-muted); margin-bottom: 1.5rem; }
+
+.elx-chip { display: inline-block; font-size: .75rem; font-weight: 600;
+            padding: .2rem .55rem; border-radius: 999px; background: #fff;
+            border: 1px solid var(--elx-line); color: var(--elx-muted); }
+.elx-chip-state { color: var(--elx-accent); }
+
+.elx-stats { display: grid; gap: .75rem; margin-bottom: 1.5rem;
+             grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.elx-stat { background: #fff; border: 1px solid var(--elx-line);
+            border-radius: .75rem; padding: 1rem; }
+.elx-stat-value { font-size: 1.5rem; font-weight: 700; line-height: 1.1; }
+.elx-stat-label { font-size: .7rem; letter-spacing: .04em; text-transform: uppercase;
+                  color: var(--elx-muted); margin-top: .35rem; }
+
+.elx-card { background: #fff; border: 1px solid var(--elx-line);
+            border-radius: .75rem; margin-bottom: 1.25rem; overflow: hidden; }
+.elx-card > h2 { font-size: 1.1rem; font-weight: 700; margin: 0;
+                 padding: 1rem 1.25rem .75rem; }
+.elx-card-body { padding: 0 1.25rem 1.25rem; }
+
+/* Wide tables scroll inside the card rather than the page. */
+.elx-scroll { overflow-x: auto; }
+.elx-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.elx-table th { font-size: .7rem; letter-spacing: .04em; text-transform: uppercase;
+                color: var(--elx-muted); text-align: left; font-weight: 600;
+                background: #f8fafc; padding: .6rem .75rem; white-space: nowrap; }
+.elx-table td { padding: .65rem .75rem; border-top: 1px solid var(--elx-line);
+                vertical-align: top; }
+.elx-num { text-align: right; font-variant-numeric: tabular-nums; }
+
+.elx-row-satisfied td { color: var(--elx-muted); }
+.elx-row-onward { background: #fffbeb; }
+
+.elx-prov { font-size: .7rem; font-weight: 600; padding: .15rem .5rem;
+            border-radius: .3rem; white-space: nowrap; }
+.elx-prov-signature { background: #dcfce7; color: #166534; }
+.elx-prov-sos { background: #dbeafe; color: #1e40af; }
+.elx-prov-research { background: #f3f4f6; color: #4b5563; }
+.elx-prov-none { background: #fef3c7; color: var(--elx-warn); }
+
+.elx-est { font-size: .65rem; color: var(--elx-muted); text-transform: uppercase;
+           letter-spacing: .04em; }
+.elx-none { color: var(--elx-muted); }
+
+/* Indicative base rate. Sized like a headline rather than a stat tile
+   because it is the answer to "what do I quote this person?", and kept
+   visually out of .elx-stats because everything in that row is the vendor's
+   and this is ours. The caveat is not small print: it is the difference
+   between a starting point and a promise, so it sits at body size. */
+.elx-rate-value { font-size: 2.5rem; font-weight: 800; line-height: 1;
+                  letter-spacing: -.02em; }
+.elx-rate-scope { font-size: .7rem; letter-spacing: .04em; text-transform: uppercase;
+                  color: var(--elx-muted); margin: .4rem 0 .85rem; }
+.elx-rate-note { font-size: .85rem; color: var(--elx-muted); max-width: 62ch;
+                 margin-bottom: 1rem; }
+
+.elx-locked { background: #f8fafc; border: 1px solid var(--elx-line);
+              border-radius: .75rem; padding: 1.25rem; }
+
+@media (max-width: 640px) {
+  .elx-name { font-size: 1.6rem; }
+}

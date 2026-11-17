@@ -1,0 +1,114 @@
+{% load static %}
+{% load humanize %}
+{% load mathfilters %}
+{% load filters %}
+{% comment %}
+DSCR book page 9 (footer 8 / 10) -- "Annual Tax Deduction". EXSTNGIMPL-288.
+
+Same .monthly-expenses-page base. ENTIRELY REAL DATA -- the only page in this
+half of the book that needs no sample values at all.
+
+Where each figure comes from, per dscr_book.tax_deduction_summary:
+  non-deductible interest   the three interestYearly* fields summed
+  property taxes            financialData.propertyTaxes (yearly)
+  deductible today / new    currentYearlyTaxBenefit and
+                            potentialTaxBenefitsStartingFirstYear -- which
+                            despite their names are DEDUCTION amounts, not tax
+                            saved (see that function's comment)
+  mortgage interest         each deductible total less property taxes
+  more deducted             yearlyTaxBenefitDifference, already floored at 0
+
+Row one has NO operator before the mortgage-interest cell, on purpose: the
+non-deductible figure beside it is context, not a term. The equation being shown
+is mortgage interest + property taxes = deductible, and adding the consumer
+interest into it would assert a deduction the client does not get.
+{% endcomment %}
+                <div class="monthly-expenses-page dscr-tax-page">
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_top.svg' %}" alt="Crop" class="crop-image top-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_top.svg' %}" alt="Crop" class="crop-image top-right" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_bottom.svg' %}" alt="Crop" class="crop-image bottom-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_bottom.svg' %}" alt="Crop" class="crop-image bottom-right" />
+
+                    <p class="monthly-page-title" contenteditable="true">{{ dscr_tax.deductible_new|compact_money }}</p>
+                    <p class="monthly-page-subtitle">Annual Tax Deduction</p>
+
+                    <p class="monthly-page-subtext">
+                        Personal credit card, auto and installment interest is not deductible. About {{ dscr_tax.non_deductible_today|money }} a year leaves your accounts and does nothing on your return. Move those balances inside DSCR financing secured by the portfolio and the same interest becomes deductible investment interest, by itself worth roughly {{ dscr_tax.worth_at_bracket|money }} a year at a {{ dscr_tax.bracket_percent }}% bracket.
+                    </p>
+
+                    <div class="monthly-expenses-flex-table">
+                        <div class="monthly-expenses-flex-row">
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount monthly-expenses-flex-cell--current">
+                                <span style="color: inherit; padding: 0;" contenteditable="true">{{ dscr_tax.non_deductible_today|money }}</span>
+                                <p class="monthly-expenses-text">NON-<br>DEDUCTIBLE<br> INTEREST TODAY</p>
+                            </div>
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount monthly-expenses-flex-cell--current">
+                                <span style="color: inherit; padding: 0;" contenteditable="true">{{ dscr_tax.mortgage_interest_today|money }}</span>
+                                <p class="monthly-expenses-text">DEDUCTIBLE<br> MORTGAGE<br> INTEREST</p>
+                            </div>
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount monthly-expenses-flex-cell--current">
+                                <span>+</span><span style="color: inherit; padding: 0;" contenteditable="true">{{ dscr_tax.property_taxes|money }}</span>
+                                <p class="monthly-expenses-text" style="padding-left: 2rem;">PROPERTY<br> TAXES</p>
+                            </div>
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount total--amount monthly-expenses-flex-cell--savings-red">
+                                <span>=</span><span style="color: inherit; padding: 0;" contenteditable="true">{{ dscr_tax.deductible_today|money }}</span>
+                                <p class="monthly-expenses-text monthly-expenses-flex-cell--savings-red" style="padding-left: 2rem;">DEDUCTIBLE<br> TODAY</p>
+                            </div>
+                        </div>
+                        <div class="monthly-expenses-flex-row">
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount monthly-expenses-flex-cell--current">
+                                <span style="color: inherit; padding: 0;" contenteditable="true">{{ dscr_tax.non_deductible_left|money }}</span>
+                                <p class="monthly-expenses-text">NON-<br>DEDUCTIBLE<br> INTEREST LEFT</p>
+                            </div>
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount monthly-expenses-flex-cell--current">
+                                <span style="color: inherit; padding: 0;" contenteditable="true">{{ dscr_tax.mortgage_interest_new|money }}</span>
+                                <p class="monthly-expenses-text">DEDUCTIBLE<br> MORTGAGE<br> INTEREST</p>
+                            </div>
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount monthly-expenses-flex-cell--current">
+                                <span>+</span><span style="color: inherit; padding: 0;" contenteditable="true">{{ dscr_tax.property_taxes|money }}</span>
+                                <p class="monthly-expenses-text" style="padding-left: 2rem;">PROPERTY<br> TAXES</p>
+                            </div>
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount total--amount monthly-expenses-flex-cell--savings-blue">
+                                <span>=</span><span style="color: inherit; padding: 0;" contenteditable="true">{{ dscr_tax.deductible_new|money }}</span>
+                                <p class="monthly-expenses-text monthly-expenses-flex-cell--savings-blue" style="padding-left: 2rem;">DEDUCTIBLE WITH<br> GOODLOAN<br>{% if dscr_tax.more_deducted %}<span class="dscr-tax-more">{{ dscr_tax.more_deducted|money }} MORE<br>DEDUCTED EVERY<br>YEAR</span>{% endif %}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tip-card">
+                        <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/yellow_star.svg' %}" alt="Tip Star" />
+                        <p class="tip-text">
+                            <span>Pro tip:</span> Part of the bigger deduction comes with the larger tax advantaged loan, and those savings are real money. The strategy moves interest you already pay from non-deductible to deductible.
+                        </p>
+                    </div>
+
+                    <div class="statistics-card-wrapper">
+                        <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/statistics.svg' %}" alt="Statistics" />
+                        <div class="monthly-statistics-symbol">
+                            <div class="satistics-wrapper">
+                                <p class="satistics-text">Write Off Only</p>
+                                <p class="satistics-value"><span style="color: inherit;" contenteditable="true">{{ dscr_tax.deductible_today|compact_money }}</span></p>
+                            </div>
+                            <p class="satistics-or-text">or</p>
+                            <div class="satistics-wrapper">
+                                <p class="satistics-text">Use A</p>
+                                <p class="satistics-value"><span style="color: inherit;" contenteditable="true">{{ dscr_tax.deductible_new|compact_money }}</span></p>
+                            </div>
+                        </div>
+                        {% with state=dscr_tax.more_deducted|benefit_state %}<p class="chart-value{% if state != "positive" %} chart-value--muted{% endif %}">{% if state == "positive" %}&uarr; <span style="color: inherit;" contenteditable="true">{{ dscr_tax.more_deducted|money }}</span>{% elif state == "none" %}{% include "partials/_no_benefit.html" %}{% else %}&mdash;{% endif %}</p>{% endwith %}
+                    </div>
+
+                    <div class="statistics-text-wrapper">
+                        <p class="statistics-footer-text red">In Mortgage-Related Deduction</p>
+                        <div style="width: 14%;"></div>
+                        <p class="statistics-footer-text blue">Tax Deduction</p>
+                    </div>
+
+                    <p class="monthly-footer-text">on interest you are already paying</p>
+
+                    {# Disclosure left, folio right -- this page mirrors 5/7/9. #}
+                    <div class="dscr-page-footer">
+                        <p class="page-disclaimer">Illustration only. Not tax advice. Deductibility of interest and expenses on investment property varies and may be $0 depending on your<br>circumstances and current law. Figures are estimates based on the balances and assumptions in this report. Consult a qualified tax professional.</p>
+                        <div class="page-number">8 / 10</div>
+                    </div>
+                </div>

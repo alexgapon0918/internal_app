@@ -1,0 +1,86 @@
+{% load static %}
+{% load humanize %}
+{% load mathfilters %}
+{% load filters %}
+                <div class="current-rate-page">
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_top.svg' %}" alt="Crop" class="crop-image top-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_top.svg' %}" alt="Crop" class="crop-image top-right" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_bottom.svg' %}" alt="Crop" class="crop-image bottom-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_bottom.svg' %}" alt="Crop" class="crop-image bottom-right" />
+                    <p class="current-rate-title">This is how borrowing at<br> current rates can benefit you</p>
+                    <div class="circle-chart">
+                        <div class="chart-row" style="top: -0.3rem;">
+                            <div class="chart-item">
+                                <p class="item-value">${{ calculated_data.display.totalMonthlyPayment|intcomma }}</p>
+                                <p class="item-desc">total<br>payments</p>
+                            </div>
+                            <p class="chart-text">Our strategy can help you simplify payments, free up monthly cashflow, and build equity faster. Tax benefits, if any, depend on your filing and current law.</p>
+                        </div>
+                        <div class="chart-row" style="top: 4.3rem;">
+                            {% for payment in sorted_payments %}
+                            <div class="chart-item" {% if forloop.first %}style="padding-left: 0;"{% elif forloop.counter == 2 %}style="position: absolute; left: 7.8rem;"{% elif forloop.counter == 3 %}style="position: absolute; left: 14.5rem;"{% elif forloop.counter == 4 %}style="position: absolute; left: 22.1rem;"{% endif %}>
+                                <p class="item-value">${{ payment.value|intcomma }}</p>
+                                <p class="item-desc">{{ payment.description|safe }}</p>
+                            </div>
+                            {% endfor %}
+                            <div class="chart-item" style="position: absolute; left: 32.9rem;">
+                                <p class="item-value">${{ savings_equation.goodloan_payment|intcomma }}</p>
+                                <p class="item-desc">goodloan<br>payment</p>
+                            </div>
+                            {% if calculated_data.display.show.totalMonthlySavingsWithTaxes %}
+                            <div class="chart-item" style="position: absolute; left: 39.8rem;">
+                                <p class="item-value"><span data-figure="monthly_savings">${{ calculated_data.display.totalMonthlySavingsWithTaxes|intcomma }}</span></p>
+                                <p class="item-desc">goodloan<br>savings</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="chart-item" style="position: absolute; left: 4rem; bottom: 1.5rem; z-index: 5;">
+                            <p class="item-desc" style="color: white;">Estimates are conservative and might<br> not be factoring in some debts. Higher<br> payments today = more savings.</p>
+                        </div>
+                        <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/rebuttals/red-blue-lines.svg' %}" alt="Blue Red Circle" class="blue-red-circle" />
+                    </div>
+                    <p class="current-rate-subtitle">{{ print_copy.backed_goodloan_subtitle | safe }}</p>
+                    <div class="accounts-paid">
+                        {% if unpaid_debt.remains %}
+                            {# EXSTNGIMPL-396: not every account is paid off when a balance stays outside the loan. #}
+                            <p class="accounts-paid-title" style="font-size: 1.7rem;">{% if calculated_data.display.show.totalMonthlySavingsWithTaxes %}<span data-figure="monthly_savings">${{ calculated_data.display.totalMonthlySavingsWithTaxes|intcomma }}</span> Saved Every Month. {% endif %}${{ unpaid_debt.balance|intcomma }} stays outside this loan. </p>
+                            <p class="accounts-paid-desc">Your new payment is modeled to be lower than today’s total payments, and the debts in your plan are modeled to be paid off. ${{ unpaid_debt.balance|intcomma }} in other balances is not covered by this loan; its payments continue and are counted in your savings.{% if unpaid_debt.keeps_student_loans %} Student loans you're keeping: ${{ unpaid_debt.kept_student_balance|intcomma }}.{% endif %}</p>
+                        {% elif unpaid_debt.keeps_student_loans %}
+                            {# EXSTNGIMPL-355: student loans kept on purpose are not unpaid debt. #}
+                            <p class="accounts-paid-title" style="font-size: 1.7rem;">{% if calculated_data.display.show.totalMonthlySavingsWithTaxes %}<span data-figure="monthly_savings">${{ calculated_data.display.totalMonthlySavingsWithTaxes|intcomma }}</span> Saved Every Month. {% endif %}Debts in your plan paid off. </p>
+                            <p class="accounts-paid-desc">Your new payment is modeled to be lower than today’s total payments, and the debts in your plan are modeled to be paid off in full. Student loans you're keeping: ${{ unpaid_debt.kept_student_balance|intcomma }}.</p>
+                        {% else %}
+                        {% if calculated_data.calculatedData.openAccountsCount and calculated_data.calculatedData.openAccountsCount > 3 %}
+                            <p class="accounts-paid-title" style="font-size: 1.7rem;">All {{ calculated_data.display.openAccountsCount|intcomma }} accounts paid off. {% if calculated_data.display.show.totalMonthlySavingsWithTaxes %}<span data-figure="monthly_savings">${{ calculated_data.display.totalMonthlySavingsWithTaxes|intcomma }}</span> Saved Every Month. {% endif %}One Lower Payment. </p>
+                        {% else %}
+                            <p class="accounts-paid-title" style="font-size: 1.7rem;">All your accounts paid off. {% if calculated_data.display.show.totalMonthlySavingsWithTaxes %}<span data-figure="monthly_savings">${{ calculated_data.display.totalMonthlySavingsWithTaxes|intcomma }}</span> Saved every month. {% endif %}One Lower Payment. </p>
+                        {% endif %}
+                        <p class="accounts-paid-desc">Your new payment is modeled to be lower than today’s total payments, and the debts shown here are modeled to be paid off in full. No juggling bills, less interest stacking up, and less minimum-payment cycling.</p>
+                        {% endif %}
+                    </div>
+                    <div class="doing-card">
+                        {% if calculated_data.display.show.totalMonthlySavingsWithTaxes %}
+                        <div class="doing-card-item">
+                            <p class="item-title">You’ll be saving</p>
+                            <p class="item-value" style="color: var(--color-secondary-blue);"><span data-figure="monthly_savings">${{ calculated_data.display.totalMonthlySavingsWithTaxes|intcomma }}</span></p>
+                            <p class="item-title">per month in<br> <span class="item-title-bold">{% if savings_equation.kept_payment %}One loan payment{% else %}One payment{% endif %}</span></p>
+                            <p class="item-desc">mortgage + non-mortgage</p>
+                        </div>
+                        {% endif %}
+                        <div class="doing-card-item">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/rebuttals/coin-blue.svg' %}" alt="Coin" />
+                        </div>
+                        <div class="doing-card-item">
+                            <p class="item-title">Allowing you To <span style="white-space: nowrap;">become <span class="item-title-bold">completely</span></span> <br><span class="item-title-bold">debt-free In</span></p>
+                            <div class="item-old-wrapper" style="align-items: flex-end;">
+                                <p class="item-value" style="color: var(--color-secondary-blue);"><span data-figure="goodloan_term_years">{{ calculated_data.display.years.termGoodLoanSavingsApplied|intcomma }}</span></p>
+                                <p class="item-old" style="color: var(--color-secondary-blue); padding-bottom: 0.4rem;">YEARS</p>
+                            </div>
+                            <p class="item-desc">if you don’t borrow more</p>
+                        </div>
+                    </div>
+                    <div style="display: flex; justify-content: flex-end; margin-top: -0.4rem;">
+                        <p class="page-disclaimer" style="margin-top: 1rem;">Modeled example based on available data and assumptions. Final results depend on verification, underwriting, final loan terms, and your payment<br>behavior. Modeled payment included estimated values for taxes and insurance.</p>
+                    </div>
+                    <div class="page-number even" style="margin-top: -1rem;">12 / 14</div>
+                </div>

@@ -1,0 +1,68 @@
+{% load filters %}{% load humanize %}
+{% load mathfilters %}
+{% comment %}
+The email a DSCR client gets. jane's copy, EXSTNGIMPL-337 comment 17177.
+
+Every portfolio sentence is guarded on dscr_portfolio, which is None whenever
+the client has no investment doors on file -- true for every client in the
+book today (1 DSCR client, 0 property rows against them). With no doors there
+is no rent to quote, so those paragraphs render for nobody yet and the client
+still receives a complete, true email built from the figures that do exist.
+
+Two things from jane's draft are deliberately NOT here:
+
+* The expansion paragraph ("seven more doors", "$26,660 left as reserves",
+  and so the "$1,386 to $3,356" cash-flow range). That needs the
+  recapitalisation and expansion model the DSCR book owns on
+  EXSTNGIMPL-288; building a second copy here would give us two models to
+  keep in agreement. Flagged on the ticket.
+* The "at about 14%" blended rate on the consumer debt and the "32% bracket".
+  Neither is stored -- the bracket assumption is already baked into
+  potentialTaxBenefitsStartingFirstYear, so the sentence quotes that figure
+  and does not name a rate we would be inventing.
+{% endcomment %}
+<p><strong>{{ email_greeting|default:"Good Evening" }} {{ user.first_name|title }},</strong></p>
+<p>
+    Thank you for your call this afternoon. I {% if dscr_portfolio %}ran your {{ dscr_portfolio.doors }} door{{ dscr_portfolio.doors|pluralize }} this morning and the portfolio supports{% else %}reviewed your file this morning and it supports{% endif %} a recapitalization that clears every consumer and business balance you're carrying{% if calculated_data.calculatedData.totalAvailableCashOut %} and still returns <strong>${{ calculated_data.display.totalAvailableCashOut|intcomma }}</strong> to you at closing{% endif %}.
+</p>
+<p>
+    The main question is, "What's more important, the cash flow you keep every month or the number of doors you own?" We can size this either way, and the answer usually depends on whether you're still buying.
+</p>
+<p>Here is a quick breakdown of the benefits:</p>
+<table class="benefits-table" role="presentation" cellpadding="8" cellspacing="0" border="1" width="100%" style="border-collapse:collapse;max-width:720px;width:100%;">
+    <tr>
+        <th bgcolor="#e6e6e6" style="background-color:#e6e6e6;border:1px solid #b0b0b0;text-align:center;font-weight:bold;">Rate</th>
+        <th bgcolor="#e6e6e6" style="background-color:#e6e6e6;border:1px solid #b0b0b0;text-align:center;font-weight:bold;">Cash at Closing</th>
+        <th bgcolor="#e6e6e6" style="background-color:#e6e6e6;border:1px solid #b0b0b0;text-align:center;font-weight:bold;">Potential Tax Benefit</th>
+        <th bgcolor="#e6e6e6" style="background-color:#e6e6e6;border:1px solid #b0b0b0;text-align:center;font-weight:bold;">Payoff Timeline</th>
+        {% comment %}Always present, even with no figure behind it.
+        "we missed Monthly Cash Flow in the DSCR email" -- it was
+        guarded on dscr_portfolio and so vanished for every DSCR client, since
+        nothing in the database carries rent yet. A column that disappears
+        reads as an oversight; one showing an em dash says we do not know it,
+        which is the truth and is the same distinction the benefit cards draw
+        (EXSTNGIMPL-325 4b).{% endcomment %}
+        <th bgcolor="#e6e6e6" style="background-color:#e6e6e6;border:1px solid #b0b0b0;text-align:center;font-weight:bold;">Monthly Cash Flow</th>
+    </tr>
+    <tr>
+        <td style="border:1px solid #b0b0b0;text-align:center;">{{ calculated_data.calculatedData.effectiveRateWithGoodLoan|default:"—" }}</td>
+        <td style="border:1px solid #b0b0b0;text-align:center;">${{ calculated_data.display.totalAvailableCashOut|intcomma }}</td>
+        <td style="border:1px solid #b0b0b0;text-align:center;">${{ calculated_data.display.potentialTaxBenefitsStartingFirstYear|intcomma }}</td>
+        <td style="border:1px solid #b0b0b0;text-align:center;">{{ payoff_timeline|default:"—" }}</td>
+        <td style="border:1px solid #b0b0b0;text-align:center;">{% if dscr_portfolio %}${{ dscr_portfolio.retained|whole|intcomma }}{% else %}—{% endif %}</td>
+    </tr>
+</table>
+<p>
+    The piece most investors don't expect: this qualifies on the leases, not on you. No tax returns, no W-2s, no DTI calculation. Each property is underwritten on the rent it actually collects, which is also why the {% if dscr_portfolio %}{{ dscr_portfolio.doors|add:1|ordinal }}{% else %}next{% endif %} door is no harder to close than the first.
+</p>
+<p>
+    To recap, for our estimates, we have considered that you are paying off approximately <strong><span data-figure="plan_non_mortgage_balance">${{ calculated_data.display.planNonMortgageBalance|intcomma }}</span> in consumer and business debt</strong>, which is costing you <strong><span data-figure="plan_payoff_payment">${{ calculated_data.display.planPayoffPayment|intcomma }}</span> a month</strong>.{% if dscr_portfolio %} That is the money currently walking out of your rent before you ever see it. Your {{ dscr_portfolio.doors }} door{{ dscr_portfolio.doors|pluralize }} clear <strong>${{ dscr_portfolio.net_of_mortgages|whole|intcomma }}</strong> on their own; after those payments you keep <strong>${{ dscr_portfolio.retained|whole|intcomma }}</strong>.{% endif %}
+</p>
+{% if yearly_non_deductible_interest %}
+<p>
+    There is a tax side to this as well. Credit card, auto and personal interest does nothing on your return. About <strong>${{ yearly_non_deductible_interest|whole|intcomma }} a year</strong> of it leaves your accounts with no deduction attached. Move those balances inside financing secured by the portfolio and that same interest becomes deductible, worth roughly <strong>${{ calculated_data.display.potentialTaxBenefitsStartingFirstYear|intcomma }} a year</strong>. Your CPA should confirm the number for your situation.
+</p>
+{% endif %}
+<p>
+    My team and I took the time to prepare a visual overview of our plan, fully detailing not only the benefits but also the math we used to calculate each part of our plan.
+</p>

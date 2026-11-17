@@ -1,0 +1,37 @@
+# Direct dependencies of the app. requirements.txt is GENERATED from this file
+# (with hashes) and is the only manifest -- edit here, then recompile:
+#
+#   docker run --rm -v "$PWD":/app -w /app python:3.11-slim sh -c \
+#     "pip install pip-tools==7.6.2 && pip-compile --generate-hashes --strip-extras \
+#      --allow-unsafe -o requirements.txt requirements.in"
+#
+# Python 3.11 everywhere: CI, Elastic Beanstalk (python-3.11) and local.
+# CI runs pip-audit against requirements.txt and fails on a known advisory.
+
+# Django 5.2 LTS (supported to April 2028). 6.x needs Python 3.12.
+Django>=5.2.18,<5.3
+django-mathfilters
+django-otp>=1.7.5
+django-two-factor-auth>=1.18.1
+
+# Server and database
+gunicorn
+psycopg2-binary
+whitenoise[brotli]
+
+# Configuration
+python-decouple
+
+# PDFs: WeasyPrint renders them, pypdf edits page boxes and reads Pre-Fi
+# reports, pdf2image rasterises previews (needs poppler on the host).
+weasyprint>=70.0
+pypdf>=6.19.0
+pdf2image
+pillow>=12.3.0
+qrcode
+
+# HTTP and AWS
+requests>=2.33.0
+boto3
+
+python-dateutil

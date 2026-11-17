@@ -1,0 +1,283 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Quick Register</title>
+        <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css">
+        <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+        <link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}">
+        <style>
+            .qr { max-width: 720px; margin: 24px auto 48px; }
+            .qr-step { font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: #6c757d; margin-bottom: 4px; }
+            .qr-card { border: 1px solid #e3e6ea; border-radius: 10px; padding: 20px 22px; margin-bottom: 16px; background: #fff; }
+            .qr-card h2 { font-size: 1.05rem; font-weight: 600; margin: 0 0 14px; }
+            .qr-help { font-size: 0.85rem; color: #6c757d; margin: -8px 0 14px; }
+            .qr-derived { font-size: 0.9rem; color: #495057; }
+            .qr-attestation { background: #f6f7f9; border-radius: 8px; padding: 12px 14px; font-size: 0.9rem; margin-bottom: 12px; }
+            .qr-flow { font-size: 0.85rem; color: #495057; padding-left: 18px; margin: 0; }
+            .qr-flow li { margin-bottom: 4px; }
+            .invalid-feedback { display: block; }
+            .qr-progress { position: fixed; inset: 0; background: rgba(255, 255, 255, 0.92); display: none; align-items: center; justify-content: center; z-index: 1050; }
+            .qr-progress.is-active { display: flex; }
+            .qr-progress-card { max-width: 420px; width: 90%; border: 1px solid #e3e6ea; border-radius: 10px; padding: 22px 24px; background: #fff; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08); }
+            .qr-progress-card ol { list-style: none; padding: 0; margin: 12px 0 0; }
+            .qr-progress-card li { padding: 4px 0; color: #adb5bd; }
+            .qr-progress-card li.is-current { color: #212529; font-weight: 600; }
+            .qr-progress-card li.is-done { color: #28a745; }
+            .qr-progress-card li.is-done::before { content: "\2713  "; }
+        </style>
+    </head>
+    <body>
+        <nav class="navbar navbar-expand-md navbar-light bg-light">
+            <a class="navbar-brand" href="/">GoodLoan Sales Portal</a>
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav ml-auto">
+                    <li class="nav-item"><a class="nav-link" href="{% url 'user_list' %}">&laquo; Back to User List</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'add_new_client' %}">Full Add Client form</a></li>
+                </ul>
+            </div>
+        </nav>
+
+        <main class="qr px-3">
+            <h1 class="h3 mb-1">Quick Register</h1>
+            <p class="text-muted mb-4">Seven fields. We create the client, pull the title record{% if attested_enabled %}, run the soft pull if you attest the borrower authorized it{% endif %}, fill the profile from both and open it with anything still missing listed at the top. Date of birth, SSN, income and FICO are not asked.</p>
+
+            {% if errors %}
+                <div class="alert alert-danger" role="alert">Fix the highlighted fields. Nothing was created.{% if attested_enabled and form.authorization_method %} Attach the evidence file again if you had chosen one.{% endif %}</div>
+            {% endif %}
+
+            <form method="post" action="{% url 'quick_register' %}" id="quickRegisterForm" enctype="multipart/form-data" novalidate>
+                {% csrf_token %}
+
+                <section class="qr-card" aria-labelledby="qrWho">
+                    <p class="qr-step">Step 1</p>
+                    <h2 id="qrWho">Client</h2>
+                    <div class="form-row">
+                        <div class="form-group col-md-6">
+                            <label for="qr_first_name">First name</label>
+                            <input id="qr_first_name" name="first_name" class="form-control{% if errors.first_name %} is-invalid{% endif %}" value="{{ form.first_name }}" maxlength="50" autocomplete="off" required>
+                            {% if errors.first_name %}<div class="invalid-feedback">{{ errors.first_name }}</div>{% endif %}
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label for="qr_last_name">Last name</label>
+                            <input id="qr_last_name" name="last_name" class="form-control{% if errors.last_name %} is-invalid{% endif %}" value="{{ form.last_name }}" maxlength="50" autocomplete="off" required>
+                            {% if errors.last_name %}<div class="invalid-feedback">{{ errors.last_name }}</div>{% endif %}
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group col-md-6">
+                            <label for="qr_phone">Mobile phone</label>
+                            <input id="qr_phone" name="phone" type="tel" class="form-control{% if errors.phone %} is-invalid{% endif %}" value="{{ form.phone }}" autocomplete="off" required>
+                            {% if errors.phone %}<div class="invalid-feedback">{{ errors.phone }}</div>{% endif %}
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label for="qr_email">Email</label>
+                            <input id="qr_email" name="email" type="email" class="form-control{% if errors.email %} is-invalid{% endif %}" value="{{ form.email }}" maxlength="50" autocomplete="off" required>
+                            {% if errors.email %}<div class="invalid-feedback">{{ errors.email }}</div>{% endif %}
+                        </div>
+                    </div>
+                </section>
+
+                <section class="qr-card" aria-labelledby="qrWhere">
+                    <p class="qr-step">Step 2</p>
+                    <h2 id="qrWhere">Property address</h2>
+                    <p class="qr-help">The home the loan is on. The title search{% if attested_enabled %} and the soft pull{% endif %} use it.</p>
+                    <div class="form-row">
+                        <div class="form-group col-md-9">
+                            <label for="qr_address">Street address</label>
+                            <input id="qr_address" name="address" class="form-control{% if errors.address %} is-invalid{% endif %}" value="{{ form.address }}" maxlength="100" autocomplete="off" required>
+                            {% if errors.address %}<div class="invalid-feedback">{{ errors.address }}</div>{% endif %}
+                        </div>
+                        <div class="form-group col-md-3">
+                            <label for="qr_zip">ZIP</label>
+                            <input id="qr_zip" name="zip" class="form-control{% if errors.zip %} is-invalid{% endif %}" value="{{ form.zip }}" maxlength="5" inputmode="numeric" autocomplete="off" required>
+                            {% if errors.zip %}<div class="invalid-feedback">{{ errors.zip }}</div>{% endif %}
+                        </div>
+                    </div>
+                    <p class="qr-derived mb-1" id="qrDerived" data-lookup-url="{% url 'quick_register_zip_lookup' %}">
+                        <span id="qrDerivedText">{% if form.city and form.state %}{{ form.city }}, {{ form.state }}{% else %}City and state come from the ZIP.{% endif %}</span>
+                        <a href="#" id="qrEditCityState" class="ml-2 small">Change</a>
+                    </p>
+                    <div class="form-row{% if not errors.city and not errors.state %} d-none{% endif %}" id="qrCityState">
+                        <div class="form-group col-md-8">
+                            <label for="qr_city">City</label>
+                            <input id="qr_city" name="city" class="form-control{% if errors.city %} is-invalid{% endif %}" value="{{ form.city }}" maxlength="50" autocomplete="off">
+                            {% if errors.city %}<div class="invalid-feedback">{{ errors.city }}</div>{% endif %}
+                        </div>
+                        <div class="form-group col-md-4">
+                            <label for="qr_state">State</label>
+                            <select id="qr_state" name="state" class="form-control{% if errors.state %} is-invalid{% endif %}">
+                                <option value="">From ZIP</option>
+                                {% for code, name in states %}
+                                    <option value="{{ code }}"{% if form.state == code %} selected{% endif %}>{{ name }}</option>
+                                {% endfor %}
+                            </select>
+                            {% if errors.state %}<div class="invalid-feedback">{{ errors.state }}</div>{% endif %}
+                        </div>
+                    </div>
+                </section>
+
+                {% if attested_enabled %}
+                <section class="qr-card" aria-labelledby="qrConsent">
+                    <p class="qr-step">Step 3 &middot; optional</p>
+                    <h2 id="qrConsent">Soft credit pull authorization</h2>
+                    <p class="qr-help">Only if the borrower has already authorized the soft pull. Leave this blank and the client is still created and the title still pulled; no credit inquiry is made.</p>
+                    {% if not attestation_usable %}
+                        <div class="alert alert-warning mb-3">The attestation wording is not approved in this environment, so no soft pull can run from here. Leave this section blank.</div>
+                    {% endif %}
+                    <div class="form-group">
+                        <label for="qr_authorization_method">How did the borrower authorize it?</label>
+                        <select id="qr_authorization_method" name="authorization_method" class="form-control{% if errors.authorization_method %} is-invalid{% endif %}">
+                            <option value="">Choose&hellip;</option>
+                            {% for value, label in authorization_methods %}
+                                <option value="{{ value }}"{% if form.authorization_method == value %} selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                        {% if errors.authorization_method %}<div class="invalid-feedback">{{ errors.authorization_method }}</div>{% endif %}
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group col-md-6">
+                            <label for="qr_authorized_date">Date the borrower authorized</label>
+                            <input id="qr_authorized_date" name="authorized_date" type="date" class="form-control{% if errors.authorized_at %} is-invalid{% endif %}" value="{{ form.authorized_date }}">
+                        </div>
+                        <div class="form-group col-md-6" id="qrAuthorizedTimeGroup">
+                            <label for="qr_authorized_time">Time of the call <span class="text-muted" id="qrTimeHint">(recorded calls)</span></label>
+                            <input id="qr_authorized_time" name="authorized_time" type="time" class="form-control{% if errors.authorized_at %} is-invalid{% endif %}" value="{{ form.authorized_time }}">
+                        </div>
+                    </div>
+                    {% if errors.authorized_at %}<div class="invalid-feedback mb-3">{{ errors.authorized_at }}</div>{% endif %}
+                    <p class="qr-help mt-n2">Within the last 30 days. Eastern time.</p>
+                    <div class="form-row">
+                        <div class="form-group col-md-6">
+                            <label for="qr_evidence_file">Upload the form or recording</label>
+                            <input id="qr_evidence_file" name="evidence_file" type="file" class="form-control-file{% if errors.evidence %} is-invalid{% endif %}" accept=".pdf,.png,.jpg,.jpeg,.heic,.tif,.tiff,.mp3,.m4a,.wav,.mp4">
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label for="qr_evidence_url">or paste the link</label>
+                            <input id="qr_evidence_url" name="evidence_url" type="url" class="form-control{% if errors.evidence %} is-invalid{% endif %}" value="{{ form.evidence_url }}" placeholder="https://" maxlength="500" autocomplete="off">
+                        </div>
+                    </div>
+                    {% if errors.evidence %}<div class="invalid-feedback mb-3">{{ errors.evidence }}</div>{% endif %}
+                    {% if attestation_text %}
+                        <!-- Rendered verbatim from lead_consent_texts; the record cites this version and hash. -->
+                        <div class="qr-attestation" data-attestation-version="{{ attestation_text.version }}" data-attestation-hash="{{ attestation_text.sha256 }}">
+                            <p class="mb-0">{{ attestation_text.template }}</p>
+                        </div>
+                    {% endif %}
+                    <div class="form-check">
+                        <input class="form-check-input{% if errors.attest %} is-invalid{% endif %}" type="checkbox" id="qr_attest" name="attest" value="1"{% if form.attest == "1" %} checked{% endif %}>
+                        <label class="form-check-label" for="qr_attest">I attest to the statement above.</label>
+                        {% if errors.attest %}<div class="invalid-feedback">{{ errors.attest }}</div>{% endif %}
+                    </div>
+                </section>
+                {% else %}
+                <section class="qr-card" aria-labelledby="qrConsentOff">
+                    <h2 id="qrConsentOff">Soft credit pull</h2>
+                    <p class="qr-help mb-0">Rep-attested soft pulls are turned off in this environment. After the client is created, run it from the Soft Pull page once the borrower agrees.</p>
+                </section>
+                {% endif %}
+
+                <section class="qr-card" aria-labelledby="qrNext">
+                    <h2 id="qrNext">What happens next</h2>
+                    <ol class="qr-flow">
+                        <li>We check for an existing client with this email, phone, or name and address. If one exists, nothing is created.</li>
+                        <li>The client is created and owned by you.</li>
+                        <li>The public title record is pulled (no consent needed).</li>
+                        {% if attested_enabled %}<li>If you attested: the evidence and your attestation are filed, then the soft pull runs and its accounts and FICO are saved.</li>{% endif %}
+                        <li>Blank fields are filled from the title: home value, taxes, purchase, original loan, lender, VA loan date. Never a balance, rate or term.</li>
+                        <li>The loan program defaults to VA cash-out if there is VA evidence, otherwise FHA cash-out.</li>
+                        <li>You land on the profile with each step's result and anything still missing.</li>
+                    </ol>
+                </section>
+
+                <div class="d-flex justify-content-end align-items-center">
+                    <a href="{% url 'user_list' %}" class="btn btn-outline-secondary btn-modern mr-2">Cancel</a>
+                    <button type="submit" class="btn btn-primary btn-modern" id="qrSubmit">Register client</button>
+                </div>
+            </form>
+        </main>
+
+        <div class="qr-progress" id="qrProgress" role="status" aria-live="polite">
+            <div class="qr-progress-card">
+                <strong>Registering the client&hellip;</strong>
+                <div class="small text-muted">This usually takes under 30 seconds. Don't close this tab.</div>
+                <ol id="qrProgressSteps">
+                    <li>Checking for duplicates</li>
+                    <li>Creating the client</li>
+                    <li>Pulling the title record</li>
+                    {% if attested_enabled %}<li data-attested="1">Filing the attestation and running the soft pull</li>{% endif %}
+                    <li>Filling the profile</li>
+                </ol>
+            </div>
+        </div>
+
+        <script>
+            (function () {
+                var form = document.getElementById('quickRegisterForm');
+                var submit = document.getElementById('qrSubmit');
+                var zip = document.getElementById('qr_zip');
+                var city = document.getElementById('qr_city');
+                var state = document.getElementById('qr_state');
+                var derived = document.getElementById('qrDerived');
+                var derivedText = document.getElementById('qrDerivedText');
+                var cityState = document.getElementById('qrCityState');
+                var attest = document.getElementById('qr_attest');
+                var method = document.getElementById('qr_authorization_method');
+                var timeGroup = document.getElementById('qrAuthorizedTimeGroup');
+                // The time is required for a recorded call and optional otherwise.
+                function showTime() {
+                    if (!method || !timeGroup) { return; }
+                    document.getElementById('qrTimeHint').textContent =
+                        method.value === 'recorded_call' ? '(required for a recorded call)' : '(optional)';
+                }
+                if (method) { method.addEventListener('change', showTime); showTime(); }
+
+                document.getElementById('qrEditCityState').addEventListener('click', function (e) {
+                    e.preventDefault();
+                    cityState.classList.remove('d-none');
+                    city.focus();
+                });
+
+                // Our own clients only; never a vendor call while typing. Submit
+                // falls back to RealEstateAPI AutoComplete when this finds nothing.
+                zip.addEventListener('input', function () {
+                    var value = zip.value.replace(/\D/g, '');
+                    if (value.length !== 5) { return; }
+                    fetch(derived.dataset.lookupUrl + '?zip=' + value, { credentials: 'same-origin' })
+                        .then(function (r) { return r.ok ? r.json() : { found: false }; })
+                        .then(function (data) {
+                            if (data.found) {
+                                derivedText.textContent = data.city + ', ' + data.state;
+                            } else {
+                                derivedText.textContent = 'City and state will be looked up from the address when you register.';
+                            }
+                        })
+                        .catch(function () {});
+                });
+
+                // One submit only: a double click must not create two clients or
+                // bill two inquiries. The server's duplicate check is the backstop.
+                form.addEventListener('submit', function () {
+                    submit.disabled = true;
+                    submit.textContent = 'Registering…';
+                    var overlay = document.getElementById('qrProgress');
+                    var steps = Array.prototype.slice.call(document.querySelectorAll('#qrProgressSteps li'));
+                    if (!(attest && attest.checked)) {
+                        steps = steps.filter(function (li) { return !li.dataset.attested; });
+                        document.querySelectorAll('#qrProgressSteps li[data-attested]').forEach(function (li) { li.remove(); });
+                    }
+                    overlay.classList.add('is-active');
+                    // The request is synchronous, so the steps advance on a
+                    // timer as an estimate; the profile shows what really ran.
+                    var i = 0;
+                    function advance() {
+                        if (i > 0) { steps[i - 1].classList.remove('is-current'); steps[i - 1].classList.add('is-done'); }
+                        if (i < steps.length) { steps[i].classList.add('is-current'); i += 1; setTimeout(advance, i < 2 ? 700 : 4000); }
+                    }
+                    advance();
+                });
+            })();
+        </script>
+    </body>
+</html>

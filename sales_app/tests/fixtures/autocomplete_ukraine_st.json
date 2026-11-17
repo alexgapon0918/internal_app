@@ -1,0 +1,17 @@
+{
+  "statusCode": 200,
+  "data": [
+    {
+      "id": "3689327",
+      "searchType": "A",
+      "address": "7218 S Ukraine St, Aurora, CO, 80016",
+      "apn": "2073-25-4-04-029"
+    },
+    {
+      "id": "226913595",
+      "searchType": "A",
+      "address": "7218 S Ukraine St, Aurora, CO, 80016",
+      "apn": "2073-25-4-04-002"
+    }
+  ]
+}

@@ -1,0 +1,178 @@
+{% comment %}
+EXSTNGIMPL-299: the client's real estate, editable in place.
+
+Primary residence first, then the doors. Values, equity and owner names are
+county recording estimates; rent and the escrow figures are rep-entered and
+blank until someone enters them.
+
+"Available" equity is NOT the vendor's estimated_equity -- it is what the 80%
+DSCR LTV cap actually reaches, so a property can hold real equity and still
+offer nothing to draw.
+
+Rows the rep added carry a Manual badge. EXSTNGIMPL-299 requires user-entered
+rows stay distinguishable from pulled ones, and it is also what decides what a
+re-pull may overwrite.
+{% endcomment %}
+{% load humanize %}
+{% load filters %}
+
+<div class="card mb-3" id="dscrPortfolioCard">
+    <div class="card-body no-hover">
+        <div class="d-flex align-items-center justify-content-between mb-2">
+            <h5 class="mb-0">Real Estate Portfolio</h5>
+            <button type="button" class="btn btn-sm btn-primary" id="dscrAddPropertyBtn">
+                Add Property
+            </button>
+        </div>
+        <p class="text-muted small mb-3">
+            Values, equity and owner names come from county records and are estimates.
+            Rent, taxes, insurance and HOA dues are entered by hand &mdash; blank means
+            nobody has recorded one, not zero.
+        </p>
+
+        {% if not dscr.portfolio %}
+            {% comment %}
+            Empty state. For a DSCR client this is a data gap worth naming, not
+            an empty portfolio worth rendering as a row of zeros.
+            {% endcomment %}
+            <div class="alert alert-warning mb-0">
+                No properties on file for this client. They arrive with a Pre-Fi soft
+                pull, or add them here.
+            </div>
+        {% else %}
+        {% include "partials/other_property_title_button.html" %}
+        <div class="table-responsive">
+            <table class="table table-sm mb-0" id="dscrPropertyTable">
+                <thead>
+                    <tr>
+                        <th>Address</th>
+                        <th class="text-right">Value</th>
+                        <th class="text-right">Loan balance</th>
+                        <th class="text-right">Available @80%</th>
+                        <th class="text-right">P&amp;I</th>
+                        <th class="text-right">Taxes</th>
+                        <th class="text-right">Ins.</th>
+                        <th class="text-right">HOA</th>
+                        <th class="text-right">Rent</th>
+                        <th>Rent source</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for prop in dscr.portfolio.all %}
+                    <tr data-property-id="{{ prop.id }}">
+                        <td>
+                            {{ prop.address|linebreaksbr }}
+                            {% if prop.is_primary %}
+                                <span class="badge badge-secondary">Primary</span>
+                            {% endif %}
+                            {% if prop.is_manual %}
+                                <span class="badge badge-info">Manual</span>
+                            {% endif %}
+                            {% include "partials/other_property_title.html" with check=prop.title_crosscheck %}
+                        </td>
+                        <td class="text-right">
+                            <input type="text" class="form-control form-control-sm text-right dscr-prop-field"
+                                   data-field="estimated_value"
+                                   value="{{ prop.estimated_value|default_if_none:'' }}">
+                        </td>
+                        <td class="text-right">
+                            <input type="text" class="form-control form-control-sm text-right dscr-prop-field"
+                                   data-field="open_loan_balance"
+                                   value="{{ prop.open_loan_balance|default_if_none:'' }}">
+                        </td>
+                        <td class="text-right">
+                            {% if prop.available_equity is not None %}
+                                {{ prop.available_equity|money }}
+                            {% else %}
+                                <span class="dscr-absent">&mdash;</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-right">
+                            <input type="text" class="form-control form-control-sm text-right dscr-prop-field"
+                                   data-field="open_loan_payment"
+                                   value="{{ prop.open_loan_payment|default_if_none:'' }}">
+                        </td>
+                        <td class="text-right">
+                            <input type="text" class="form-control form-control-sm text-right dscr-prop-field"
+                                   data-field="monthly_taxes" placeholder="&mdash;"
+                                   value="{{ prop.monthly_taxes|default_if_none:'' }}">
+                        </td>
+                        <td class="text-right">
+                            <input type="text" class="form-control form-control-sm text-right dscr-prop-field"
+                                   data-field="monthly_insurance" placeholder="&mdash;"
+                                   value="{{ prop.monthly_insurance|default_if_none:'' }}">
+                        </td>
+                        <td class="text-right">
+                            <input type="text" class="form-control form-control-sm text-right dscr-prop-field"
+                                   data-field="monthly_hoa" placeholder="&mdash;"
+                                   value="{{ prop.monthly_hoa|default_if_none:'' }}">
+                        </td>
+                        <td class="text-right">
+                            <input type="text" class="form-control form-control-sm text-right dscr-prop-field"
+                                   data-field="monthly_rent" placeholder="Not recorded"
+                                   value="{{ prop.monthly_rent|default_if_none:'' }}">
+                        </td>
+                        <td>
+                            <select class="form-control form-control-sm dscr-prop-field" data-field="rent_source">
+                                <option value="">Source&hellip;</option>
+                                {% for source in rent_sources %}
+                                    <option value="{{ source }}"
+                                        {% if prop.rent_source == source %}selected{% endif %}>
+                                        {{ source|cut:"_"|title }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </td>
+                        <td class="text-right">
+                            <button type="button" class="btn btn-sm btn-outline-danger dscr-prop-delete"
+                                    title="Remove this property">&times;</button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr class="font-weight-bold">
+                        <td>Totals</td>
+                        <td class="text-right">
+                            {% if dscr.portfolio.total_value is not None %}
+                                {{ dscr.portfolio.total_value|money }}
+                            {% else %}&mdash;{% endif %}
+                        </td>
+                        <td class="text-right">
+                            {% if dscr.portfolio.total_loan_balance is not None %}
+                                {{ dscr.portfolio.total_loan_balance|money }}
+                            {% else %}&mdash;{% endif %}
+                        </td>
+                        <td class="text-right">
+                            {% if dscr.portfolio.total_available_equity is not None %}
+                                {{ dscr.portfolio.total_available_equity|money }}
+                            {% else %}&mdash;{% endif %}
+                        </td>
+                        <td colspan="4"></td>
+                        <td class="text-right">
+                            {% if dscr.portfolio.gross_rent is not None %}
+                                {{ dscr.portfolio.gross_rent|money }}
+                            {% else %}&mdash;{% endif %}
+                        </td>
+                        <td colspan="2"></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+
+        {% if dscr.portfolio.extra_primaries %}
+            {% comment %}
+            More than one address matched the client's own. The vendor gives no
+            uniqueness guarantee, and silently showing only the first would hide
+            a door from the portfolio it belongs in.
+            {% endcomment %}
+            <div class="alert alert-warning mt-3 mb-0">
+                {{ dscr.portfolio.extra_primaries|length }} additional propert{{ dscr.portfolio.extra_primaries|length|pluralize:"y is,ies are" }}
+                flagged as the client's primary residence. Only one can be &mdash; check
+                the addresses before quoting portfolio figures.
+            </div>
+        {% endif %}
+        {% endif %}
+    </div>
+</div>

@@ -1,0 +1,18 @@
+{% load humanize %}{% comment %}
+2026-10-22 ruling: an IRRRL "reduction" is two numbers, so two labels, each
+under its own display.show check. "Mortgage payment reduction" is
+irrrlMortgagePaymentChange (house payment against house payment, escrow on
+both sides); "Total monthly reduction" is paymentReduction (that plus the
+debts the skipped payments pay off). One label, one number.
+Context: value_class, label_class; mortgage_fallback prints "No benefit" in
+the mortgage row instead of hiding it (the letter's laurel card).
+{% endcomment %}{% if calculated_data.display.show.irrrlMortgagePaymentChange %}
+<p class="{{ value_class }}" contenteditable="true"><span data-figure="irrrl_mortgage_payment_reduction">${{ calculated_data.display.irrrlMortgagePaymentChange|intcomma }}</span></p>
+<p class="{{ label_class }}">Mortgage payment reduction</p>
+{% elif mortgage_fallback %}
+<p class="{{ value_class }} {{ value_class }}--muted">{% include "partials/_no_benefit.html" %}</p>
+<p class="{{ label_class }}">Mortgage payment reduction</p>
+{% endif %}{% if calculated_data.display.show.paymentReduction %}
+<p class="{{ value_class }}" contenteditable="true"><span data-figure="payment_reduction">${{ calculated_data.display.paymentReduction|intcomma }}</span></p>
+<p class="{{ label_class }}">Total monthly reduction <span class="irrrl-reduction-note">(includes debts paid with your skipped payments)</span></p>
+{% endif %}

@@ -1,0 +1,42 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Error - GoodLoan Sales Portal</title>
+        <link rel="stylesheet"
+              href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css">
+        <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+        <style>
+            .error-container { text-align: center; padding: 50px; }
+            .error-icon { font-size: 5rem; color: #dc3545; }
+            .btn-back { margin-top: 20px; }
+        </style>
+    </head>
+    <body>
+        <div class="container error-container">
+            <div class="row">
+                <div class="col-12">
+                    <h1 class="display-4">Oops! Something Went Wrong</h1>
+                    <p class="lead">{{ message }}</p>
+                    <p class="text-muted">
+                        We're sorry for the inconvenience. Please try again later or contact support if the issue persists.
+                    </p>
+                    {% if user_id %}
+                        <a href="{% url 'user_detail' user_id %}"
+                           class="btn btn-primary btn-back">Back to User Details</a>
+                    {% else %}
+                        <a href="{% url 'user_list' %}" class="btn btn-primary btn-back">Back to User List</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"
+                crossorigin="anonymous"></script>
+        <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"
+                crossorigin="anonymous"></script>
+        <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/js/bootstrap.min.js"
+                crossorigin="anonymous"></script>
+    </body>
+</html>

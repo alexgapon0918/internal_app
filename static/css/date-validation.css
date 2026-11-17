@@ -1,0 +1,71 @@
+/* Date Field Validation and Formatting Styles */
+
+.date-input-field, .birth-date-input-field {
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+    letter-spacing: 0.5px;
+    width: 250px;
+}
+
+.date-input-field.invalid-date, .birth-date-input-field.invalid-birth-date {
+    border-color: #dc3545;
+}
+
+.date-error-message, .birth-date-error-message {
+    color: #dc3545;
+    font-size: 0.875rem;
+    margin-top: 0.25rem;
+    display: block;
+    font-weight: 500;
+}
+
+.temporary-date-message, .temporary-birth-date-message {
+    color: #856404;
+    background-color: #fff3cd;
+    border: 1px solid #ffeaa7;
+    padding: 0.5rem;
+    border-radius: 0.25rem;
+    font-size: 0.875rem;
+    margin-top: 0.25rem;
+    position: absolute;
+    z-index: 1000;
+    animation: fadeIn 0.3s ease-in;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Date field container positioning for absolute positioned messages */
+.form-group {
+    position: relative;
+}
+
+/* Visual indicator for date fields */
+.date-input-field, .birth-date-input-field {
+    padding-right: 2.5rem;
+}
+
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .date-input-field, .birth-date-input-field {
+        font-size: 16px; /* Prevents zoom on iOS */
+    }
+    
+    .date-error-message, .birth-date-error-message,
+    .temporary-date-message, .temporary-birth-date-message {
+        font-size: 0.8rem;
+    }
+}
+
+/* Animation for date field transitions */
+.date-input-field, .birth-date-input-field {
+    transition: all 0.2s ease-in-out;
+}

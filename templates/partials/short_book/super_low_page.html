@@ -1,0 +1,191 @@
+{% load static %}
+{% load humanize %}
+{% load mathfilters %}
+{% load filters %}
+                <div class="super-low-page" id="truth-behind">
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_top.svg' %}" alt="Crop" class="crop-image top-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_top.svg' %}" alt="Crop" class="crop-image top-right" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_bottom.svg' %}" alt="Crop" class="crop-image bottom-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_bottom.svg' %}" alt="Crop" class="crop-image bottom-right" />
+                    <p class="super-low-title">{% if show_low_rate_copy %}“Wait, I have a super low<br> rate on My mortgage”{% else %}“Wait, I already have<br> a mortgage”{% endif %}</p>
+                    <p class="still-benefit">Will this still benefit Me?</p>
+                    <div class="laurel-wrapper">
+                        <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-left.svg' %}" alt="Laurel" />
+                        <div>
+                            <p class="cash-subtitle">YES</p>
+                        </div>
+                        <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-right.svg' %}" alt="Laurel" />
+                    </div>
+                    <p class="mortgage-rate-text">{{ print_copy.super_low_subtitle }}</p>
+                    <p class="zoom-out-text">{% if show_low_rate_copy %}While your mortgage rate is fantastic, it’s{% else %}Your mortgage rate is{% endif %} only one slice of the pie. If you zoom out and look at the whole picture, including your mortgage, credit cards, and loans, your ${{ calculated_data.display.nonMortgageBalance|intcomma }} in non-mortgage debt brings your estimated average interest rate up to about <span><span data-figure="blended_rate">{{ calculated_data.display.currentBlendedRate }}</span>%</span>.</p>
+                    <div class="pie-charts-row">
+                        <div class="chart-item">
+                            <div class="chart-wrapper">
+                                <svg class="svg-pie-chart" viewBox="0 0 300 300">
+                                    <defs>
+                                        <pattern id="diagonal-stripe-pattern" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="scale(1.4 1.4)">
+                                            <path d="M 5 5 L 0 0 M 5.5 0.5 L 4.5 -0.5 M 0.5 5.5 L -0.5 4.5" stroke="#FF4343" stroke-width="1"/>
+                                        </pattern>
+                                    </defs>
+                                    
+                                    {% for item in chart_balance %}
+                                    <path class="pie-slice" 
+                                          d="{{ item.svg_path }}" 
+                                          fill="{% if item.pattern_id %}url(#{{ item.pattern_id }}){% else %}{{ item.color }}{% endif %}" 
+                                          stroke="#fff" 
+                                          stroke-width="4"
+                                          data-name="{{ item.label }}"
+                                          data-percentage="{{ item.pct }}">
+                                    </path>
+                                    {% endfor %}
+                                    <path class="pie-slice" 
+                                          d="{{ balance_mortgage_svg_path }}" 
+                                          fill="#EAF1F7" 
+                                          stroke="#fff" 
+                                          stroke-width="4"
+                                          data-name="Mortgage"
+                                          data-percentage="{{ balance_remaining }}">
+                                    </path>
+                                    
+                                    {% for item in chart_balance %}
+                                    <image class="pie-icon" 
+                                           x="{{ item.icon_x }}" 
+                                           y="{{ item.icon_y }}" 
+                                           href="{% static item.icon_path %}"
+                                           width="35" 
+                                           height="35">
+                                    </image>
+                                    {% endfor %}
+                                    <image class="pie-icon" 
+                                           x="{{ balance_mortgage_icon_x }}" 
+                                           y="{{ balance_mortgage_icon_y }}" 
+                                           href="{% static 'images/icons/white-home-icon.svg' %}"
+                                           width="35" 
+                                           height="35">
+                                    </image>
+                                </svg>
+                            </div>
+                            <div class="chart-info-wrapper">
+                                <p class="total-value"><span data-figure="current_total_balance">${{ calculated_data.display.totalCurrentBalance|intcomma }}</span></p>
+                                <p class="total-text">Your TOTAL<br>BALANCES</p>
+                            </div>
+                            <p class="chart-header">
+                                <span>{{ calculated_data.display.years.remainingTermCurrentMortgage|intcomma }}+ years</span><br>Estimated<br>pay off time<br> with minimum<br> payments
+                            </p>
+                            <div class="chart-footer">
+                                {% for s in chart_balance %}
+                                <p class="chart-footer-text">{{ s.label }} — {{ s.pct_text }}%</p>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div class="chart-item">
+                            <div class="chart-wrapper">
+                                <svg class="svg-pie-chart" viewBox="0 0 300 300">
+                                    <!-- Pie slices for payments -->
+                                    {% for item in chart_payment %}
+                                    <path class="pie-slice" 
+                                          d="{{ item.svg_path }}" 
+                                          fill="{{ item.color }}" 
+                                          stroke="#fff" 
+                                          stroke-width="4"
+                                          data-name="{{ item.label }}"
+                                          data-percentage="{{ item.pct }}">
+                                    </path>
+                                    {% endfor %}
+                                    <!-- Mortgage slice (remaining) -->
+                                    <path class="pie-slice" 
+                                          d="{{ payment_mortgage_svg_path }}" 
+                                          fill="#EAF1F7" 
+                                          stroke="#fff" 
+                                          stroke-width="4"
+                                          data-name="Mortgage"
+                                          data-percentage="{{ payment_remaining }}">
+                                    </path>
+                                    
+                                    <!-- Icons on pie slices -->
+                                    {% for item in chart_payment %}
+                                    <image class="pie-icon" 
+                                           x="{{ item.icon_x }}" 
+                                           y="{{ item.icon_y }}" 
+                                           href="{% static item.icon_path %}"
+                                           width="35" 
+                                           height="35">
+                                    </image>
+                                    {% endfor %}
+                                    <!-- Mortgage icon -->
+                                    <image class="pie-icon" 
+                                           x="{{ payment_mortgage_icon_x }}" 
+                                           y="{{ payment_mortgage_icon_y }}" 
+                                           href="{% static 'images/icons/white-home-icon.svg' %}"
+                                           width="35" 
+                                           height="35">
+                                    </image>
+                                </svg>
+                            </div>
+                            <div class="chart-info-wrapper">
+                                <p class="total-value"><span data-figure="current_total_payment">${{ calculated_data.display.totalMonthlyPayment|intcomma }}</span></p>
+                                <p class="total-text">Your TOTAL<br>Payments</p>
+                            </div>
+                            <p class="chart-header">
+                                Your non-<br>mortgage<br> payment is <span>{{ non_mortgage_payment_pct }}%</span><br> of total<br> payments
+                            </p>
+                            <div class="chart-footer">
+                                {% for s in chart_payment %}
+                                <p class="chart-footer-text">{{ s.label }} — {{ s.pct_text }}%</p>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="outside-loan-wrapper">
+                        <div class="outside-loan">
+                            <p class="outside-loan-title">
+                                You owe <span>{% if calculated_data.calculatedData.totalCurrentBalance >= 1000000 %}
+                                        <span data-figure="current_total_balance">{{ calculated_data.display.compact.totalCurrentBalance }}</span>{% elif calculated_data.calculatedData.totalCurrentBalance >= 1000 %}
+                                        <span data-figure="current_total_balance">{{ calculated_data.display.compact.totalCurrentBalance }}</span>{% else %}
+                                        <span data-figure="current_total_balance">${{ calculated_data.display.totalCurrentBalance|intcomma }}</span>{% endif %}</span>, including
+                                <span>
+                                    {% if calculated_data.calculatedData.nonMortgageBalance >= 1000000 %}
+                                        {{ calculated_data.display.compact.nonMortgageBalance }}
+                                    {% elif calculated_data.calculatedData.nonMortgageBalance >= 1000 %}
+                                        {{ calculated_data.display.compact.nonMortgageBalance }}
+                                    {% else %}
+                                        ${{ calculated_data.display.nonMortgageBalance|intcomma }}
+                                    {% endif %}
+                                </span>outside of your {{ print_copy.debt_outside_loan_phrase }}, and it takes
+                                <span>
+                                    {% if calculated_data.calculatedData.totalMonthlyPayment >= 1000000 %}
+                                        <span data-figure="current_total_payment">{{ calculated_data.display.compact.totalMonthlyPayment }}</span>/mo
+                                    {% elif calculated_data.calculatedData.totalMonthlyPayment >= 1000 %}
+                                        <span data-figure="current_total_payment">{{ calculated_data.display.compact.totalMonthlyPayment }}</span>/mo
+                                    {% else %}
+                                        <span data-figure="current_total_payment">${{ calculated_data.display.totalMonthlyPayment|intcomma }}</span>/mo
+                                    {% endif %}
+                                </span> just to avoid being late on your monthly payments.
+                            </p>
+                            <p class="outside-loan-desc">That’s why your overall rate isn’t as low as you think. In practice, it is much higher.</p>
+                        </div>
+                    </div>
+                    <div class="doing-card">
+                        <div class="doing-card-item">
+                            <p class="item-title">You are paying</p>
+                            <p class="item-value"><span data-figure="current_total_payment">${{ calculated_data.display.totalMonthlyPayment|intcomma }}</span></p>
+                            <p class="item-title">per month in Total <span class="item-title-bold">minimum payments</span></p>
+                            <p class="item-desc">mortgage + non-mortgage</p>
+                        </div>
+                        <div class="doing-card-item">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/rebuttals/coin-red.svg' %}" alt="Coin" />
+                        </div>
+                        <div class="doing-card-item">
+                            <p class="item-title"><span class="item-special">Just</span><span style="padding-left: 3.4rem;">To be On track</span><br>to stay in debt <br><span class="item-title-bold">Until You are Around</span></p>
+                            <div class="item-old-wrapper">
+                                <p class="item-value">{{ calculated_data.display.ageWhenCurrentDebtPaid }}</p>
+                                <p class="item-old">YEARS<br>OLD</p>
+                            </div>
+                            <p class="item-desc">if you don’t borrow more</p>
+                        </div>
+                    </div>
+                    <div style="display: flex; margin-top: 1.1rem;">
+                        <p class="page-disclaimer">Age/timeline estimates assume on-time minimum payments and no new borrowing. Figures are modeled from available data and may change after<br>verification; actual payoff timing and rates vary by account terms, payment behavior, and future borrowing.</p>
+                    </div>
+                    <div class="page-number" style="margin-top: -1.1rem;">11 / 14</div>
+                </div>

@@ -1,0 +1,285 @@
+{% comment %}
+EXSTNGIMPL-382. The editable User Details lines (partials/_soft_pull_detail_row.html),
+shared by the soft pull page and the Household view. Included INSIDE a
+<script> block; it defines functions and wires nothing until the page calls
+wireDetailRows().
+
+The page decides where kept edits live and what a kept edit sets off, by
+defining two functions of its own:
+
+  summaryPanelEditStore(row)               the {field: value} map row's edits go in
+  summaryPanelRowSettled(row, dirty, kept) called after a line is kept or cancelled
+
+The soft pull page has one client and one map, and a kept edit marks the
+page changed and refreshes the benefit preview. The Household view keeps one
+map per person and shows that person's Save bar.
+{% endcomment %}
+            // ---------------------------------------------------------------
+            // EXSTNGIMPL-382. Editable User Details lines.
+            //
+            // A line opens on its pencil. Enter (or the pencil again) keeps
+            // the edit, Escape (or the cross) puts the old value back. Kept
+            // edits wait until the page saves them -- a line never saves on
+            // its own.
+            //
+            // The checks below mirror sales_app/summary_panel.py so a rep
+            // hears about a bad value as they type it; the server checks
+            // again and its word is final.
+            // ---------------------------------------------------------------
+
+            function showSoftPullInlineError(container, selector, message) {
+                const slot = container.querySelector(selector);
+                if (!slot) return;
+                slot.textContent = message;
+                slot.classList.add('is-shown');
+            }
+
+            function clearSoftPullInlineError(container, selector) {
+                const slot = container.querySelector(selector);
+                if (!slot) return;
+                slot.textContent = '';
+                slot.classList.remove('is-shown');
+            }
+
+            // For a number input: letters typed into type=number arrive as an
+            // empty value with validity.badInput set, which would otherwise
+            // read as "cleared".
+            function softPullAmountProblem(input) {
+                if (input.validity && input.validity.badInput) {
+                    return 'Numbers only.';
+                }
+                const raw = String(input.value || '').trim();
+                if (raw === '') return '';
+                const n = Number(raw);
+                if (!isFinite(n)) return 'Numbers only.';
+                if (n < 0) return 'This cannot be negative.';
+                return '';
+            }
+
+            const SOFT_PULL_DETAIL_LIMITS = { first_name: 50, last_name: 50, email: 50, address: 100, city: 50 };
+            const SOFT_PULL_DETAIL_LABELS = {
+                first_name: 'First name', last_name: 'Last name', email: 'Email', address: 'Address', city: 'City',
+            };
+
+            function softPullDetailProblem(field, input) {
+                const value = String(input.value || '').trim();
+                const limit = SOFT_PULL_DETAIL_LIMITS[field];
+                if (limit && value.length > limit) {
+                    return SOFT_PULL_DETAIL_LABELS[field] + ' must be ' + limit + ' characters or fewer.';
+                }
+                switch (field) {
+                    case 'first_name':
+                    case 'last_name':
+                        return value ? '' : SOFT_PULL_DETAIL_LABELS[field] + ' is required.';
+                    case 'email':
+                        return !value || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
+                            ? '' : 'Enter a valid email address, like name@example.com.';
+                    case 'phone_number': {
+                        if (!value) return '';
+                        let digits = value.replace(/\D/g, '');
+                        if (digits.length > 10 && digits.charAt(0) === '1') digits = digits.slice(1);
+                        if (digits.length !== 10) return 'Phone number must be exactly 10 digits.';
+                        if (digits.charAt(0) === '0' || digits.charAt(0) === '1') return 'Area code cannot start with 0 or 1.';
+                        return '';
+                    }
+                    case 'birth_date': {
+                        if (!value) return 'Birth date is required, as MM/YYYY.';
+                        const m = /^(\d{1,2})\/(\d{4})$/.exec(value);
+                        if (!m || +m[1] < 1 || +m[1] > 12) return 'Enter the birth date as MM/YYYY, for example 04/1968.';
+                        const now = new Date();
+                        const year = +m[2], month = +m[1];
+                        if (year < 1900 || year > now.getFullYear()
+                            || (year === now.getFullYear() && month > now.getMonth() + 1)) {
+                            return 'That birth date is not possible.';
+                        }
+                        return '';
+                    }
+                    case 'fico': {
+                        if (input.validity && input.validity.badInput) return 'FICO must be a whole number.';
+                        if (!value) return 'FICO is required (300-850).';
+                        if (!/^\d+$/.test(value)) return 'FICO must be a whole number.';
+                        const n = parseInt(value, 10);
+                        return n < 300 || n > 850 ? 'FICO score must be between 300 and 850.' : '';
+                    }
+                    case 'zip_code': {
+                        if (!value) return '';
+                        return /^\d{5}(-?\d{4})?$/.test(value) ? '' : 'ZIP code must be exactly 5 digits.';
+                    }
+                    default:
+                        return '';
+                }
+            }
+
+            // Same rule as calculate_age_from_birth_date in views.py.
+            function softPullAgeFromMonthYear(text) {
+                const m = /^(\d{1,2})\/(\d{4})$/.exec(String(text || '').trim());
+                if (!m) return null;
+                const now = new Date();
+                let age = now.getFullYear() - +m[2];
+                if (now.getMonth() + 1 < +m[1]) age -= 1;
+                return age;
+            }
+
+            function softPullDetailDisplay(row) {
+                const value = function(field) {
+                    const input = row.querySelector('[data-detail-input="' + field + '"]');
+                    return input ? String(input.value || '').trim() : '';
+                };
+                const key = row.dataset.detailRow;
+                if (key === 'name') {
+                    return (value('first_name') + ' ' + value('last_name')).trim();
+                }
+                if (key === 'birth_date') {
+                    const age = softPullAgeFromMonthYear(value('birth_date'));
+                    return age ? age + ' years' : value('birth_date');
+                }
+                return value(key);
+            }
+
+            // Re-derive this line's pending edits from its inputs: a value back
+            // at what is stored is no longer an edit.
+            function syncDetailRowEdits(row) {
+                const store = summaryPanelEditStore(row);
+                let dirty = false;
+                row.querySelectorAll('[data-detail-input]').forEach(function(input) {
+                    const field = input.dataset.detailInput;
+                    const value = String(input.value || '').trim();
+                    if (value !== (input.dataset.original || '')) {
+                        store[field] = value;
+                        dirty = true;
+                    } else {
+                        delete store[field];
+                    }
+                });
+                const display = row.querySelector('[data-detail-display]');
+                if (display) display.textContent = softPullDetailDisplay(row);
+                row.classList.toggle('soft-pull-detail-dirty', dirty);
+                return dirty;
+            }
+
+            function detailRowMovesFigures(row) {
+                return !!row.querySelector('[data-detail-input="fico"], [data-detail-input="birth_date"]');
+            }
+
+            function openDetailRow(row) {
+                if (row.classList.contains('soft-pull-detail-editing')) return;
+                row.querySelectorAll('[data-detail-input]').forEach(function(input) {
+                    input.dataset.beforeEdit = input.value;
+                });
+                clearSoftPullInlineError(row, '[data-detail-error]');
+                row.classList.add('soft-pull-detail-editing');
+                const first = row.querySelector('[data-detail-input]');
+                if (first) {
+                    first.focus();
+                    if (typeof first.select === 'function') first.select();
+                }
+            }
+
+            function commitDetailRow(row) {
+                const inputs = row.querySelectorAll('[data-detail-input]');
+                for (let i = 0; i < inputs.length; i++) {
+                    const problem = softPullDetailProblem(inputs[i].dataset.detailInput, inputs[i]);
+                    if (problem) {
+                        showSoftPullInlineError(row, '[data-detail-error]', problem);
+                        inputs[i].focus();
+                        return false;
+                    }
+                }
+                clearSoftPullInlineError(row, '[data-detail-error]');
+                row.classList.remove('soft-pull-detail-editing');
+                summaryPanelRowSettled(row, syncDetailRowEdits(row), true);
+                return true;
+            }
+
+            function cancelDetailRow(row) {
+                row.querySelectorAll('[data-detail-input]').forEach(function(input) {
+                    if (input.dataset.beforeEdit !== undefined) input.value = input.dataset.beforeEdit;
+                });
+                clearSoftPullInlineError(row, '[data-detail-error]');
+                row.classList.remove('soft-pull-detail-editing');
+                summaryPanelRowSettled(row, syncDetailRowEdits(row), false);
+            }
+
+            // Keep every open line under root. False when one holds a value
+            // that cannot be saved; it is left open with its message.
+            function commitOpenDetailRows(root) {
+                const rows = root.querySelectorAll('.soft-pull-detail-row.soft-pull-detail-editing');
+                for (let i = 0; i < rows.length; i++) {
+                    if (!commitDetailRow(rows[i])) return false;
+                }
+                return true;
+            }
+
+            // After a save: the stored values become what each line shows and
+            // what later edits are compared against. Without the server's
+            // values (it could not re-read them), what the rep saved is the
+            // best record of what is stored.
+            function applyStoredDetailValues(root, values) {
+                root.querySelectorAll('[data-detail-input]').forEach(function(input) {
+                    const field = input.dataset.detailInput;
+                    if (values && Object.prototype.hasOwnProperty.call(values.inputs, field)) {
+                        input.value = values.inputs[field];
+                    }
+                    input.dataset.original = String(input.value || '').trim();
+                });
+                root.querySelectorAll('.soft-pull-detail-row').forEach(function(row) {
+                    row.classList.remove('soft-pull-detail-dirty');
+                    const display = row.querySelector('[data-detail-display]');
+                    if (display && values && Object.prototype.hasOwnProperty.call(values.displays, row.dataset.detailRow)) {
+                        display.textContent = values.displays[row.dataset.detailRow];
+                    }
+                });
+            }
+
+            // A field the server turned away: open its line on the value that
+            // was refused and say why there. Cancel from there goes back to
+            // what is stored, not to the refused value. False when root has
+            // no such line.
+            function showDetailFieldError(root, field, message) {
+                if (!field) return false;
+                const input = root.querySelector('[data-detail-input="' + field + '"]');
+                if (!input) return false;
+                const row = input.closest('.soft-pull-detail-row');
+                openDetailRow(row);
+                row.querySelectorAll('[data-detail-input]').forEach(function(el) {
+                    el.dataset.beforeEdit = el.dataset.original || '';
+                });
+                showSoftPullInlineError(row, '[data-detail-error]', message || 'This value could not be saved.');
+                input.focus();
+                return true;
+            }
+
+            function wireDetailRows(root) {
+                root.querySelectorAll('.soft-pull-detail-row').forEach(function(row) {
+                    const toggle = row.querySelector('[data-detail-toggle]');
+                    const flip = function() {
+                        if (row.classList.contains('soft-pull-detail-editing')) {
+                            commitDetailRow(row);
+                        } else {
+                            openDetailRow(row);
+                        }
+                    };
+                    if (toggle) {
+                        toggle.addEventListener('click', flip);
+                        toggle.addEventListener('keydown', function(event) {
+                            if (event.key === 'Enter' || event.key === ' ') {
+                                event.preventDefault();
+                                flip();
+                            }
+                        });
+                    }
+                    const cancel = row.querySelector('[data-detail-cancel]');
+                    if (cancel) cancel.addEventListener('click', function() { cancelDetailRow(row); });
+                    row.querySelectorAll('[data-detail-input]').forEach(function(input) {
+                        input.addEventListener('keydown', function(event) {
+                            if (event.key === 'Enter') {
+                                event.preventDefault();
+                                commitDetailRow(row);
+                            } else if (event.key === 'Escape') {
+                                event.preventDefault();
+                                cancelDetailRow(row);
+                            }
+                        });
+                    });
+                });
+            }

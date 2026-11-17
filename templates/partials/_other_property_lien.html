@@ -1,0 +1,8 @@
+{% comment %}
+The property rule's state for one mortgage-type soft-pull row (2026-10-26),
+inside its name column. A ticked lien the rule leaves out as another
+property's is not paid off, and says so, with "Pay off this one too"; a row
+the rep paid off anyway says so, with Undo. Spans, not <p>: the save
+collector reads the account name from the column's first <p>.
+Expects `entry` with annotate_lien_rows() applied.
+{% endcomment %}{% if entry.left_out_other_property %}<span class="badge badge-warning ml-1 other-property-badge" title="This loan is on another property, so the refinance does not pay it off. It stays as leftover debt, payment in the DTI.">Other property: not paid off</span><button type="button" class="btn btn-link btn-sm p-0 ml-1 force-payoff-btn" data-entry-id="{{ entry.id }}" data-force="1">Pay off this one too</button>{% elif entry.force_payoff %}<span class="badge badge-info ml-1" title="Paid off by {{ entry.force_payoff_by|default:'a rep' }}{% if entry.force_payoff_at %} on {{ entry.force_payoff_at|date:'m/d/Y' }}{% endif %}">Paid off: rep override</span><button type="button" class="btn btn-link btn-sm p-0 ml-1 force-payoff-btn" data-entry-id="{{ entry.id }}" data-force="0">Undo</button>{% endif %}{% if entry.lien_placement.title_may_be_stale %}<span class="badge badge-light ml-1" title="No open lien on the home's title matches this loan, or there is no title. Re-pull the title.">Title may be stale, re-pull title</span>{% endif %}

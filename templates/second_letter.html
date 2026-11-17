@@ -1,0 +1,819 @@
+{% load static %}
+{% load humanize %}
+{% load mathfilters %}
+{% load filters %}
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Second Letter Generation</title>
+        <link rel="icon" type="image/x-icon" href="{% static 'favicon8.ico' %}">
+        <link rel="stylesheet" href="{% static 'css/pdf.component.css' %}">
+        <link rel="stylesheet" href="{% static 'css/book-generation/second-letter.book.css' %}">
+    </head>
+    <body>
+        <div style="position:fixed;top:20px;right:20px;z-index:1000;display:flex;gap:10px;align-items:center; flex-direction: column;">
+            <button
+                type="button"
+                class="download-second-letter-btn"
+                style="padding:10px 20px;background:#0496ff;color:#fff;border:none;border-radius:5px;text-decoration:none;"
+                onclick="downloadSecondLetter()"
+            >
+                Download Second Letter PDF
+            </button>
+        </div>
+        
+        <div class="book-container">
+            <section class="letter-container">
+                <div class="cover-page">
+                    <div class="cover-title-wrapper">
+                        <p class="cover-subtitle">Prepared For:</p>
+                        <p class="cover-title">{{ user.first_name|title }} {{ user.last_name|title }}</p>
+                        <p class="cover-info" style="text-align: center;">{{ user.address }},<br> {{ user.city }}, {{ user.state }} {{ user.zip_code|format_zip }}</p>
+                        <p class="cover-info">{{ today|date:"m/d/Y" }}</p>
+                    </div>
+                    <div class="logo-wrapper">
+                        <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/letter/cover-logo.svg' %}" alt="Cover Logo" class="cover-logo" />
+                    </div>
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/letter/letter-cover.svg' %}" alt="Cover" class="cover-image" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_top.svg' %}" alt="Crop" class="crop-image top-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_top.svg' %}" alt="Crop" class="crop-image top-right" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_bottom.svg' %}" alt="Crop" class="crop-image bottom-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_bottom.svg' %}" alt="Crop" class="crop-image bottom-right" />
+                </div>
+
+                <div class="last-cover-page">
+                    <div class="top-wrapper">
+                        <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/letter/intersect.svg' %}" alt="Intersect" class="intersect-image" />
+                    </div>
+                    <div class="cover-logo-wrapper">
+                        <div class="cover-logo-group">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/cover-logo.svg' %}" alt="Logo" />
+                            <div>
+                                <p class="logo-title">GoodLoan.ai</p>
+                                <p class="logo-desc">UNLOCK THE VALUE OF PERSPECTIVE.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="company-info">
+                        <p class="info-text" style="padding-left: 0.2rem;">(866) 599-0088</p>
+                        <p class="info-text">info@goodloan.ai</p>
+                    </div>
+                    <div class="footer-links">
+                        <div class="link-group">
+                            <div class="link-item">
+                                <a href="https://www.goodloan.ai/dashboard">Value</a>
+                            </div>
+                            <div class="link-item">
+                                <a href="https://www.goodloan.ai/dashboard">Perspective</a>
+                            </div>
+                            <div class="link-item">
+                                <a href="https://www.goodloan.ai/dashboard">Trust</a>
+                            </div>
+                            <div class="link-item">
+                                <a href="https://www.goodloan.ai/dashboard">Transparency</a>
+                            </div>
+                        </div>
+                    </div>
+                    {% comment %}
+                    EXSTNGIMPL-290: the IRRRL cover. `is_irrrl` is the LEVEL,
+                    not the copy variant -- an IRRRL and a VA cash-out share
+                    the "va" pack, so show_about_flag and the rest answer the
+                    same for both. Only this page changes; pdf_book.html and
+                    short_book/cover_page.html keep the cash-out cover.
+
+                    `is_dscr_print` is safe to branch on where `show_about_flag`
+                    and friends would not be: _variant_for_level returns "dscr"
+                    exactly when is_dscr_level() is true, so for this one pack
+                    the variant and the level agree. Nothing else shares it.
+                    {% endcomment %}
+                    {% if is_irrrl %}
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/fha_cover.jpg' %}" alt="Cover" class="cover-image" />
+                    {% elif is_dscr_print %}
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/dscr_cover.png' %}" alt="Cover" class="cover-image" />
+                    {% else %}
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/cashout_cover.jpg' %}" alt="Cover" class="cover-image" />
+                    {% endif %}
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_top.svg' %}" alt="Crop" class="crop-image top-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_top.svg' %}" alt="Crop" class="crop-image top-right" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_bottom.svg' %}" alt="Crop" class="crop-image bottom-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_bottom.svg' %}" alt="Crop" class="crop-image bottom-right" />
+                </div>
+
+                {% comment %}
+                EXSTNGIMPL-290. An IRRRL leads with the rate reduction rather
+                than with what the client is overpaying, so page 3 is a
+                different page for them -- kept in its own file because almost
+                nothing on it is shared.
+
+                A DSCR client compares a PORTFOLIO, not a primary residence, so
+                page 3 is a third version again: same layout, different rows,
+                every figure from dscr_book rather than from calculatedData.
+                Its own file for the same reason, and because the context it
+                needs is only built for the dscr variant.
+                {% endcomment %}
+                {% if is_irrrl %}
+                {% include "partials/second_letter/irrrl_rate_reduction.html" %}
+                {% elif is_dscr_print %}
+                {% include "partials/second_letter/dscr_comparison.html" %}
+                {% else %}
+                <div class="prayed-for-page">
+                    {% comment %}
+                    EXSTNGIMPL-290. The recipient block and the Client ID move
+                    here from page 4, which takes the phone and the email --
+                    the two pages swap, so nothing is lost.
+                    {% endcomment %}
+                    <div class="letter-top-wrapper">
+                        <div style="width: 18rem;">
+                            <p class="cash-user-group-item-title">{{ user.first_name|title }} {{ user.last_name|title }}</p>
+                            <p class="cash-user-group-item-value"><span class="cash-user-group-item-title">Address:</span> {{ user.address }}, {{ user.city }}, {{ user.state }} {{ user.zip_code|format_zip }}</p>
+                        </div>
+                        <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/letter/circle-up.svg' %}" alt="Circle Up Arrow" class="circle-up-arrow" />
+                        <div>
+                            <p class="cash-user-group-item-value"><span class="cash-user-group-item-title">Client ID:</span> {{ user.user_id }}</p>
+                        </div>
+                    </div>
+                    {% comment %}
+                    EXSTNGIMPL-401. The headline and subhead follow the
+                    client's PRIMARY pain point -- Pain Point Impact 1 from
+                    385 -- so the letter opens on what actually hurts them.
+                    letter_variants.variant_for() picks the slug; the copy
+                    lives here so it can be read and changed without reading
+                    Python.
+
+                    VA ONLY. IRRRL and DSCR clients never reach this branch;
+                    second_letter.html sends them to their own pages above.
+
+                    The benefit gate survives inside variant 1: "You're
+                    Overpaying By $-217" is the failure it was added for
+                    (EXSTNGIMPL-325 4b). Every other variant's claim is about
+                    debt the client already carries, which is true whether or
+                    not a refinance helps, so none of them needs it.
+
+                    NOT HERE: variant 8, "Term Reduction Opportunity". There
+                    is no such pain point -- term reduction is a plan, not a
+                    pain -- so nothing can select it. Raised on the ticket
+                    2026-10-26.
+                    {% endcomment %}
+                    {% if letter_variant == "high_card_debt" %}
+                    <p class="prayed-for-title">{{ user.first_name|title }}, Your Cards Cost<br>More Than The Statements Say.</p>
+                    <p class="prayed-for-desc">You&rsquo;ve kept up with every card, and that&rsquo;s no small thing. We ran the<br> interest due across all of them for a year. The total is worth paying attention to.</p>
+
+                    {% elif letter_variant == "too_many_accounts" %}
+                    <p class="prayed-for-title">{{ user.first_name|title }}, Managing <span data-figure="account_count">{{ calculated_data.display.openAccountsCount }}</span><br>Due Dates Is A Job In Itself.</p>
+                    <p class="prayed-for-desc">You&rsquo;ve managed all {{ calculated_data.display.openAccountsCount }} for years. This shows what {{ calculated_data.display.openAccountsCount }} accounts<br> really cost to carry, and what one payment on one date could feel like instead.</p>
+
+                    {% elif letter_variant == "high_payment_to_income" %}
+                    <p class="prayed-for-title">{{ user.first_name|title }}, About <span data-figure="pti">{{ calculated_data.display.debtToIncome|whole }}%</span> Of Your<br>Paycheck Is Spoken For Before You See It.</p>
+                    <p class="prayed-for-desc">You&rsquo;ve covered every payment, even with this much going out the door. This shows<br> how much of each paycheck goes to debt, and how much of it could come back to you.</p>
+
+                    {% elif letter_variant == "near_retirement" %}
+                    <p class="prayed-for-title">{{ user.first_name|title }}, You&rsquo;ll Still Be Making<br>Mortgage Payments In Retirement.</p>
+                    <p class="prayed-for-desc">You&rsquo;ve built real equity over the years. This shows when your debt ends on the<br> path you&rsquo;re on, and how much sooner that date could land before your last paycheck.</p>
+
+                    {% elif letter_variant == "high_utilization" %}
+                    <p class="prayed-for-title">{{ user.first_name|title }}, Your Cards<br>Are Running High.</p>
+                    <p class="prayed-for-desc">Balances this high are heavy to carry. Here&rsquo;s what the cards really cost,<br> and a way to bring them down.</p>
+
+                    {% elif letter_variant == "mortgage_imbalance" %}
+                    <p class="prayed-for-title">{{ user.first_name|title }}, You Shouldn&rsquo;t Be Carrying<br>This Much Outside Your Mortgage.</p>
+                    <p class="prayed-for-desc">Your home loan costs the least of anything you owe. Here&rsquo;s how much sits<br> outside it, at far higher rates.</p>
+
+                    {% else %}
+                    {% if calculated_data.display.show.totalMonthlySavingsWithTaxes %}
+                    <p class="prayed-for-title">{{ user.first_name|title }}, You&rsquo;re Overpaying By<br><span data-figure="monthly_savings">{{ calculated_data.display.totalMonthlySavingsWithTaxes|money }}</span> Every Month.</p>
+                    {% else %}
+                    <p class="prayed-for-title">{{ user.first_name|title }}, Here&rsquo;s Where<br>Your Money Goes.</p>
+                    {% endif %}
+                    <p class="prayed-for-desc">You&rsquo;ve made every payment on time, and that takes real discipline. This shows<br> where your {{ calculated_data.display.totalMonthlyPayment|money }}/mo goes, and how much of it could stay in your account.</p>
+                    {% endif %}
+                    <div class="highlights-row">
+                        <div class="highlights-left">
+                            <div class="near-term-card current-plan" style="width: 100%;">
+                                <p class="text-badge-bold text-red">current plan</p>
+                            </div>
+                        </div>
+                        <div style="width: 1%;"></div>
+                        <div class="highlights-center">
+                            <p class="highlight-text">Highlights</p>
+                        </div>
+                        <div style="width: 1%;"></div>
+                        <div class="highlights-right">
+                            <div class="near-term-card goodloan-plan" style="width: 100%; justify-content: flex-end;">
+                                <p class="text-badge-bold text-blue">goodloan plan</p>
+                            </div>
+                        </div>
+                    </div>
+                                        <div class="prayed-for-compare">
+{% comment %}
+EXSTNGIMPL-290. The design drops the centre column of labels and puts one scan
+circle there instead, spanning the rows, with the figures either side of it.
+
+Same .scan-circle as page 4, so the two are identical in size. The difference
+is what goes inside: page 4 prints the credentials outside its circle and gives
+the whole width to its QR, while this one carries them within, so the code
+gives up the room.
+
+The Figma for this page shows "Your password: ..." under the username. It is
+NOT printed. EXSTNGIMPL-354 forbids any client-facing surface from printing a
+password ahead of the OTP cutover (EXSTNGIMPL-273), and second_letter.html is
+one of the twelve surfaces that ticket names; test_no_client_passwords fails
+the build on it. The username and the login hint are what page 4 shows for the
+same reason.
+
+{% comment %} and not {# #}: a multi-line {# #} is not DOTALL and prints
+itself onto the page.
+{% endcomment %}
+                        <div class="scan-qr-wrapper prayed-for-scan">
+                            <div class="scan-circle">
+                                <p class="scan-text">SCAN HERE</p>
+                                <a href="https://www.goodloan.ai/dashboard"><img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/letter/qr-code.svg' %}" alt="QR" class="qr-image" /></a>
+                                {# EXSTNGIMPL-318: no name-derived guess. #}
+                                {% if has_cognito_account %}
+                                <div class="scan-credentials">
+                                    <p class="scan-credential"><span class="k">Your username:</span> {{ username_database }}</p>
+                                    <p class="scan-credential">{% include "partials/_dashboard_login_hint.html" %}</p>
+                                </div>
+                                {% else %}
+                                <div class="scan-credentials">
+                                    {% include "partials/credentials/no_account_cta.html" with title_class="scan-credential-title" text_class="scan-credential" %}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+<div class="highlights-row">
+                        <div class="highlights-left">
+                            <div class="highlight-card">
+                                <p class="current-text" style="text-align: left; margin-top: 0.8rem;">
+                                    save every month
+                                </p>
+                                <p class="current-price text-red" style="margin-top: 0.8rem;">$0</p>
+                            </div>
+                        </div>
+                        <div style="width: 1%;"></div>
+                        <div class="highlights-center"></div>
+                        <div style="width: 1%;"></div>
+                        <div class="highlights-left">
+                            {% if calculated_data.display.show.totalMonthlySavingsWithTaxes %}
+                            <div class="highlight-right-card">
+                                <p class="current-text" style="text-align: right; margin-top: 0.8rem;">
+                                    save every month
+                                </p>
+                                <p class="current-price text-accent-blue" style="margin-top: 0.8rem;" contenteditable="true"><span data-figure="monthly_savings">${{ calculated_data.display.totalMonthlySavingsWithTaxes|intcomma }}</span></p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="divider-line"></div>
+                    {%if calculated_data.calculatedData.potentialTaxBenefitsStartingFirstYear > calculated_data.calculatedData.currentYearlyTaxBenefit or not show_effective_rate_benefit %}
+                    <div class="highlights-row">
+                        <div class="highlights-left">
+                            <div class="highlight-card">
+                                <p class="current-text" style="text-align: left;">
+                                    WRITE OFF YEARLY
+                                </p>
+                                {% if calculated_data.calculatedData.currentYearlyTaxBenefit >= 1000000 %}
+                                    <p class="current-price text-red" style="margin-top: 0.8rem;" contenteditable="true">{{ calculated_data.display.compact.currentYearlyTaxBenefit }}</p>
+                                {% elif calculated_data.calculatedData.currentYearlyTaxBenefit >= 1000 %}
+                                    <p class="current-price text-red" style="margin-top: 0.8rem;" contenteditable="true">{{ calculated_data.display.compact.currentYearlyTaxBenefit }}</p>
+                                {% else %}
+                                    <p class="current-price text-red" style="margin-top: 0.8rem;" contenteditable="true">${{ calculated_data.display.currentYearlyTaxBenefit|intcomma }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div style="width: 1%;"></div>
+                        <div class="highlights-center" style="margin-top: -0.6rem;"></div>
+                        <div style="width: 1%;"></div>
+                        <div class="highlights-left">
+                            <div class="highlight-right-card">
+                                <p class="current-text" style="text-align: right;">
+                                    WRITE OFF YEARLY
+                                </p>
+                                {% if calculated_data.calculatedData.potentialTaxBenefitsStartingFirstYear >= 1000000 %}
+                                    <p class="current-price text-accent-blue" style="margin-top: 0.8rem;" contenteditable="true">{{ calculated_data.display.compact.potentialTaxBenefitsStartingFirstYear }}</p>
+                                {% elif calculated_data.calculatedData.potentialTaxBenefitsStartingFirstYear >= 1000 %}
+                                    <p class="current-price text-accent-blue" style="margin-top: 0.8rem;" contenteditable="true">{{ calculated_data.display.compact.potentialTaxBenefitsStartingFirstYear }}</p>
+                                {% else %}
+                                    <p class="current-price text-accent-blue" style="margin-top: 0.8rem;" contenteditable="true">${{ calculated_data.display.potentialTaxBenefitsStartingFirstYear|intcomma }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="highlights-row">
+                        <div class="highlights-left">
+                            <div class="highlight-card">
+                                <p class="current-text" style="text-align: left;">
+                                    Current loan doesn't allow you<br> to access any additional <br> equity
+                                </p>
+                                <p class="current-price text-red" style="margin-top: 0.8rem;" contenteditable="true">$0</p>
+                            </div>
+                        </div>
+                        <div style="width: 1%;"></div>
+                        <div class="highlights-center" style="margin-top: -0.6rem;"></div>
+                        <div style="width: 1%;"></div>
+                        <div class="highlights-left">
+                            <div class="highlight-right-card">
+                                <p class="current-text" style="text-align: right;">
+                                    May access up to 100% of your home's value (eligibility applies)
+                                </p>
+                                {% if calculated_data.calculatedData.totalAvailableCashOut >= 1000000 %}
+                                    <p class="current-price text-accent-blue" style="margin-top: 0.8rem;" contenteditable="true">{{ calculated_data.display.compact.totalAvailableCashOut }}</p>
+                                {% elif calculated_data.calculatedData.totalAvailableCashOut >= 1000 %}
+                                    <p class="current-price text-accent-blue" style="margin-top: 0.8rem;" contenteditable="true">{{ calculated_data.display.compact.totalAvailableCashOut }}</p>
+                                {% else %}
+                                    <p class="current-price text-accent-blue" style="margin-top: 0.8rem;" contenteditable="true">${{ calculated_data.display.totalAvailableCashOut|intcomma }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    <div class="divider-line"></div>
+                    <div class="highlights-row">
+                        <div class="highlights-left">
+                            <div class="highlight-card" style="padding-top: 0;">
+                                <p class="current-text" style="text-align: left;">
+                                    PAY OFF ALL DEBTS IN
+                                </p>
+                                <p class="current-price text-red" style="margin-top: 0.8rem;" contenteditable="true">{{ calculated_data.display.years.remainingTermCurrentMortgage|intcomma }} YRS</p>
+                            </div>
+                        </div>
+                        <div style="width: 1%;"></div>
+                        <div class="highlights-center" style="margin-top: -0.6rem;"></div>
+                        <div style="width: 1%;"></div>
+                        <div class="highlights-left">
+                            <div class="highlight-right-card" style="padding-top: 0;">
+                                <p class="current-text" style="text-align: right;">
+                                    PAY OFF ALL DEBTS IN
+                                </p>
+                                <p class="current-price text-accent-blue" style="margin-top: 0.8rem;" contenteditable="true"><span data-figure="goodloan_term_years">{{ calculated_data.display.years.termGoodLoanSavingsApplied|intcomma }}</span> YRS</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="divider-line"></div>
+                    <div class="highlights-row">
+                        <div class="highlights-left">
+                            <div class="highlight-card">
+                                <p class="current-text" style="text-align: left;">
+                                    BUILD EQUITY YEARLY
+                                </p>
+                                {% with yearly_equity=calculated_data.display.yearlyHomeEquityCurrently %}
+                                    {% if yearly_equity >= 1000000 %}
+                                        <p class="current-price text-red" style="margin-top: 0.8rem; position: relative; z-index: 2;" contenteditable="true">{{ calculated_data.display.compact.yearlyHomeEquityCurrently }}</p>
+                                    {% elif yearly_equity >= 1000 %}
+                                        <p class="current-price text-red" style="margin-top: 0.8rem; position: relative; z-index: 2;" contenteditable="true">{{ calculated_data.display.compact.yearlyHomeEquityCurrently }}</p>
+                                    {% else %}
+                                        <p class="current-price text-red" style="margin-top: 0.8rem; position: relative; z-index: 2;" contenteditable="true">${{ yearly_equity|intcomma }}</p>
+                                    {% endif %}
+                                {% endwith %}
+                            </div>
+                        </div>
+                        <div style="width: 1%;"></div>
+                        <div class="highlights-center" style="margin-top: -0.6rem;"></div>
+                        <div style="width: 1%;"></div>
+                        <div class="highlights-left">
+                            <div class="highlight-right-card">
+                                <p class="current-text" style="text-align: right;">
+                                    BUILD EQUITY YEARLY
+                                </p>
+                                {% comment %}
+                                EXSTNGIMPL-290 review: this was
+                                monthlyHomeEquityGoodloanNoSavings|add:totalMonthlySavingsWithTaxes.
+                                Django's |add: is int(value) + int(arg), so it
+                                dropped both fractions and page 3 printed
+                                $22.6K where page 4 printed $22.7K for the
+                                same quantity -- 2 of 6 sampled VA clients
+                                disagreed across the fold.
+                                monthlyHomeEquityGoodloanWithSavings is that
+                                sum, computed once in services, and is exactly
+                                what page 4 reads.
+                                {% endcomment %}
+                                {% with yearly_equity=calculated_data.display.yearlyHomeEquityGoodloan %}
+                                    {% if yearly_equity >= 1000000 %}
+                                        <p class="current-price text-accent-blue" style="margin-top: 0.8rem; position: relative; z-index: 2;" contenteditable="true">{{ calculated_data.display.compact.yearlyHomeEquityGoodloan }}</p>
+                                    {% elif yearly_equity >= 1000 %}
+                                        <p class="current-price text-accent-blue" style="margin-top: 0.8rem; position: relative; z-index: 2;" contenteditable="true">{{ calculated_data.display.compact.yearlyHomeEquityGoodloan }}</p>
+                                    {% else %}
+                                        <p class="current-price text-accent-blue" style="margin-top: 0.8rem; position: relative; z-index: 2;" contenteditable="true">${{ yearly_equity|intcomma }}</p>
+                                    {% endif %}
+                                {% endwith %}
+                            </div>
+                        </div>
+                    </div>
+                                        </div>
+<div class="highlights-row">
+                        <div class="highlights-center" style="display: flex; justify-content: center; width: 100%;">
+                            <div class="final-result-card" style="width: 100%;">
+                                <p>...Your future total Debt Balance in <span style="color: #0496FF;" contenteditable="true"><span data-figure="goodloan_term_years">{{ calculated_data.display.years.termGoodLoanSavingsApplied|intcomma }}</span></span> years...</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="feature-row">
+                        <div class="feature-card">
+                            <p class="feature-title" contenteditable="true">${{ calculated_data.display.futureBalanceWithGoodloanTerm|intcomma }}</p>
+                            <div class="feature-info">
+                                <p class="feature-desc">+monthly payments</p>
+                            </div>
+                        </div>
+                        <div style="width: 1%;"></div>
+                        <div class="feature-card">
+                            <p class="feature-title">debt free!</p>
+                            <div class="feature-info">
+                                <p class="feature-desc">+free cash flow</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="estimated-card">
+                        <p>Estimated for {{ user.first_name|title }} {{ user.last_name|title }} AS OF {{ today|date:"m/d/Y" }}. If you pay more now, you likely save more</p>
+                    </div>
+                    <div class="call-dashboard">
+                        <p>Call (866) 599-0088 or visit goodloan.ai/dashboard</p>
+                    </div>
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_top.svg' %}" alt="Crop" class="crop-image top-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_top.svg' %}" alt="Crop" class="crop-image top-right" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_bottom.svg' %}" alt="Crop" class="crop-image bottom-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_bottom.svg' %}" alt="Crop" class="crop-image bottom-right" />
+                </div>
+                {% endif %}
+
+                <div class="your-number-page{% if is_irrrl %} irrrl-page{% elif is_dscr_print %} dscr-page{% endif %}">
+                    <div class="letter-top-wrapper your-number-top-wrapper">
+                        <div>
+                            <p class="cash-user-group-item-title">(866) 599-0088</p>
+                        </div>
+                        <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/letter/circle-up.svg' %}" alt="Circle Up Arrow" class="circle-up-arrow" />
+                        <div>
+                            <p class="cash-user-group-item-title">info@goodloan.ai</p>
+                        </div>
+                    </div>
+                    <div class="your-number-top">
+                        <div class="your-number-top-text">
+                            <p class="your-number-title">{{ user.first_name|title }}, this plan was built for your numbers</p>
+                            <p class="your-number-desc">Check out your actual savings below.<br>It&rsquo;s time to make those numbers work for you.</p>
+                            {# EXSTNGIMPL-318: never print the name-derived guess generate_credentials returns when cognito_username is NULL/empty. #}
+                            {% if has_cognito_account %}
+                            {% comment %}
+                            Two columns, as the design has them. The second is
+                            the login hint, NOT a password, because EXSTNGIMPL-354
+                            forbids printing one on a client-facing surface
+                            ahead of the OTP cutover (EXSTNGIMPL-273), and
+                            second_letter.html is one of the twelve surfaces
+                            that ticket names. test_no_client_passwords fails
+                            the build on it.
+                            {% endcomment %}
+                            <div class="your-number-credentials">
+                                <div class="your-number-credential">
+                                    <p class="cash-user-group-item-title">Your username:</p>
+                                    <p class="cash-user-group-item-value">{{ username_database }}</p>
+                                </div>
+                                <div class="your-number-credential">
+                                    <p class="cash-user-group-item-title">How to log in:</p>
+                                    <p class="cash-login-hint">{% include "partials/_dashboard_login_hint.html" %}</p>
+                                </div>
+                            </div>
+                            {% else %}
+                            <div class="your-number-credentials">
+                                {% include "partials/credentials/no_account_cta.html" with title_class="cash-user-group-item-title" text_class="cash-user-group-item-value" %}
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% if is_irrrl %}
+                        <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/percent-girl.png' %}" alt="" class="your-number-heart" />
+                        {% elif is_dscr_print %}
+                        <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/key-house-girl.png' %}" alt="" class="your-number-heart" />
+                        {% else %}
+                        <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/faq-heart.png' %}" alt="" class="your-number-heart" />
+                        {% endif %}
+                    </div>
+                    {% if is_irrrl %}
+                    {% comment %}
+                    EXSTNGIMPL-290, the IRRRL cut of this section. Three
+                    headline figures instead of five, then the four cards that
+                    walk through what happens at closing.
+
+                    firstYearFinancialImpactIrrrl is a year of the payment
+                    reduction plus the cash returned; see its definition in
+                    services.py. The reduction is gated because it is negative
+                    for real IRRRL clients -- 205287 is -$28.26 -- and a
+                    "PAYMENT REDUCTION" of minus anything is not a reduction.
+                    {% endcomment %}
+                    <div class="benefit-unlocked-card irrrl-benefits">
+                        <p class="benefit-unlocked-title">Your Benefits, Fully Unlocked</p>
+                        <div class="laurel-row">
+                            <div class="laurel-card" style="width: 32%;">
+                                <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-left.svg' %}" alt="Laurel" />
+                                <div>
+                                    {% include "partials/_irrrl_reductions.html" with value_class="laurel-price" label_class="laurel-desc" mortgage_fallback=True %}
+                                </div>
+                                <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-right.svg' %}" alt="Laurel" />
+                            </div>
+                            <div class="laurel-card" style="width: 32%;">
+                                <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-left.svg' %}" alt="Laurel" />
+                                <div>
+                                    <p class="laurel-price" contenteditable="true">{{ calculated_data.display.cashBenefitDeferredPayment5Escrows|money }}</p>
+                                    <p class="laurel-desc">Cash Returned<br>At Closing</p>
+                                </div>
+                                <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-right.svg' %}" alt="Laurel" />
+                            </div>
+                            <div class="laurel-card" style="width: 32%;">
+                                <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-left.svg' %}" alt="Laurel" />
+                                <div>
+                                    {% comment %}
+                                    The reduction gates this too, not just the
+                                    total -- see the note on page 3's card.
+                                    {% endcomment %}
+                                    {% if calculated_data.display.show.firstYearFinancialImpactIrrrl and calculated_data.display.show.irrrlMortgagePaymentChange %}
+                                    <p class="laurel-price" contenteditable="true">{{ calculated_data.display.firstYearFinancialImpactIrrrl|money }}</p>
+                                    {% else %}
+                                    <p class="laurel-price laurel-price--muted">{% include "partials/_no_benefit.html" %}</p>
+                                    {% endif %}
+                                    <p class="laurel-desc">First-Year<br>Financial Impact</p>
+                                </div>
+                                <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-right.svg' %}" alt="Laurel" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="irrrl-step-row">
+                        <div class="irrrl-step">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/icons/circle-percent.svg' %}" alt="" class="irrrl-step-icon" />
+                            <p class="irrrl-step-title">Your new {{ print_copy.product_name }} rate begins</p>
+                            <p class="irrrl-step-text">Your mortgage moves from <span class="k">{{ calculated_data.display.currentBlendedRate }}%</span> to <span class="k">{{ calculated_data.display.newRateGoodLoan }}%</span></p>
+                        </div>
+                        <div class="irrrl-step">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/icons/circle-calendar.svg' %}" alt="" class="irrrl-step-icon" />
+                            <p class="irrrl-step-title">You skip two payments</p>
+                            <p class="irrrl-step-text">Your <span class="k">{{ skipped_payment_months }}</span> payments are deferred</p>
+                        </div>
+                        <div class="irrrl-step">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/icons/circle-cash.svg' %}" alt="" class="irrrl-step-icon" />
+                            <p class="irrrl-step-title">Cash returned to you</p>
+                            <p class="irrrl-step-text">You receive <span class="k">{{ calculated_data.display.cashBenefitDeferredPayment5Escrows|money }}</span> from escrow and deferred payments</p>
+                        </div>
+                        <div class="irrrl-step">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/icons/circle-statement.svg' %}" alt="" class="irrrl-step-icon" />
+                            <p class="irrrl-step-title">Your new payment begins</p>
+                            <p class="irrrl-step-text">Estimated new monthly payment would be: <span class="k">{{ calculated_data.display.newMortgagePaymentGoodLoan|money }}</span></p>
+                        </div>
+                    </div>
+                    {% elif is_dscr_print and dscr_portfolio.has_portfolio %}
+                    {% comment %}
+                    EXSTNGIMPL-290, the DSCR cut. The headline is the whole
+                    portfolio -- every property the client owns, primary
+                    included -- which is why it counts "properties" where
+                    page 3 counts "doors". Doors are the rental units that
+                    produce income, so page 3's four and this page's five are
+                    answers to different questions, not a contradiction.
+
+                    The three cards below are the expansion the equity funds,
+                    and they are the SAME doors page 3 prints: doors_affordable
+                    there and here, with the rent those doors add beside it.
+
+                    has_portfolio gates the whole card. A DSCR client with no
+                    property rows has no portfolio to total, and a card of em
+                    dashes is worse than the standard one.
+                    {% endcomment %}
+                    <div class="benefit-unlocked-card dscr-benefits">
+                        <p class="benefit-unlocked-title">Your Portfolio, Fully Unlocked</p>
+                        <div class="laurel-row dscr-hero-row">
+                            <div class="laurel-card" style="width: 100%;">
+                                <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-left.svg' %}" alt="Laurel" />
+                                <div>
+                                    <p class="laurel-price laurel-price--hero" contenteditable="true">{{ dscr_portfolio.total_equity|money }}</p>
+                                    <p class="laurel-desc">Total Portfolio Equity</p>
+                                </div>
+                                <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-right.svg' %}" alt="Laurel" />
+                            </div>
+                        </div>
+                        <p class="dscr-portfolio-line">Across {{ dscr_portfolio.door_count }} properties &middot; {{ dscr_portfolio.total_value|money }} Value &middot; {{ dscr_portfolio.loan_balance|money }} Debt | Estimate</p>
+                        <div class="dscr-divider"></div>
+                        <div class="laurel-row">
+                            <div class="laurel-card" style="width: 32%;">
+                                <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-left.svg' %}" alt="Laurel" />
+                                <div>
+                                    <p class="laurel-price" contenteditable="true">{{ dscr_expansion.doors_affordable }} New Doors</p>
+                                    <p class="laurel-desc">Added To Portfolio</p>
+                                </div>
+                                <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-right.svg' %}" alt="Laurel" />
+                            </div>
+                            <div class="laurel-card" style="width: 32%;">
+                                <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-left.svg' %}" alt="Laurel" />
+                                <div>
+                                    <p class="laurel-price" contenteditable="true">{{ dscr_expansion.rent_added|money }}/mo</p>
+                                    <p class="laurel-desc">In Rent Collected</p>
+                                </div>
+                                <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-right.svg' %}" alt="Laurel" />
+                            </div>
+                            <div class="laurel-card" style="width: 32%;">
+                                <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-left.svg' %}" alt="Laurel" />
+                                <div>
+                                    <p class="laurel-price" contenteditable="true">{{ dscr_expansion.rent_added_yearly|money }}/yr</p>
+                                    <p class="laurel-desc">Extra Income</p>
+                                </div>
+                                <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-right.svg' %}" alt="Laurel" />
+                            </div>
+                        </div>
+                        <p class="dscr-portfolio-basis">based on your current portfolio</p>
+                    </div>
+                    {% else %}
+                    <div class="benefit-unlocked-card">
+                        <p class="benefit-unlocked-title">Your Benefit, Fully Unlocked</p>
+                        {% comment %}
+The -4rem that used to pull this row up under the scan circle is gone with the
+circle; inside the card it only dragged the laurels over the heading.
+{% endcomment %}
+                        <div class="laurel-row" style="margin-bottom: 0.5rem;">
+                        {% if calculated_data.display.show.totalMonthlySavingsWithTaxes %}
+                        <div class="laurel-card" style="width: 32%;">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-left.svg' %}" alt="Laurel" />
+                            <div>
+                                <p class="laurel-price" contenteditable="true"><span data-figure="monthly_savings">${{ calculated_data.display.totalMonthlySavingsWithTaxes|intcomma }}</span></p>
+                                <p class="laurel-desc">Monthly Savings</p>
+                            </div>
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-right.svg' %}" alt="Laurel" />
+                        </div>
+                        {% endif %}
+                        <div style="width: 3%;"></div>
+                        <div class="laurel-card" style="width: 32%;">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-left.svg' %}" alt="Laurel" />
+                            <div>
+                                <p class="laurel-price" contenteditable="true"><span data-figure="effective_rate">{{ calculated_data.calculatedData.effectiveRateWithGoodLoan }}</span></p>
+                                <p class="laurel-desc">Effective Rate</p>
+                            </div>
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-right.svg' %}" alt="Laurel" />
+                        </div>
+                        <div style="width: 3%;"></div>
+                        {% if calculated_data.display.show.termReductionWithSavingsAppliedToRemainingTerm %}
+                        <div class="laurel-card" style="width: 32%;">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-left.svg' %}" alt="Laurel" />
+                            <div>
+                                <p class="laurel-price" contenteditable="true"><span data-figure="years_saved">{{ calculated_data.display.termReductionWithSavingsAppliedToRemainingTerm|intcomma }}</span> YRS</p>
+                                <p class="laurel-desc">Term Reduction</p>
+                            </div>
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-right.svg' %}" alt="Laurel" />
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="laurel-row" style="margin-top: 0.9rem;">
+                        <div class="laurel-card" style="width: 48%;">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-left.svg' %}" alt="Laurel" />
+                            <div>
+                                {% with yearly_equity=calculated_data.display.yearlyHomeEquityGoodloan %}
+                                    {% if yearly_equity > 1000000 %}
+                                        <p class="laurel-price" contenteditable="true">{{ calculated_data.display.compact.yearlyHomeEquityGoodloan }}</p>
+                                    {% elif yearly_equity > 1000 %}
+                                        <p class="laurel-price" contenteditable="true">{{ calculated_data.display.compact.yearlyHomeEquityGoodloan }}</p>
+                                    {% else %}
+                                        <p class="laurel-price" contenteditable="true">${{ yearly_equity|intcomma }}</p>
+                                    {% endif %}
+                                {% endwith %}
+                                <p class="laurel-desc">Home Equity Created Annually</p>
+                            </div>
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-right.svg' %}" alt="Laurel" />
+                        </div>
+                        <div style="width: 3%;"></div>
+                                                <div style="width: 3%;"></div>
+                        <div class="laurel-card" style="width: 48%;">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-left.svg' %}" alt="Laurel" />
+                            <div>
+                                {% if calculated_data.calculatedData.potentialTaxBenefitsStartingFirstYear >= 1000000 %}
+                                    <p class="laurel-price" contenteditable="true">{{ calculated_data.display.compact.potentialTaxBenefitsStartingFirstYear }}</p>
+                                {% elif calculated_data.calculatedData.potentialTaxBenefitsStartingFirstYear >= 1000 %}
+                                    <p class="laurel-price" contenteditable="true">{{ calculated_data.display.compact.potentialTaxBenefitsStartingFirstYear }}</p>
+                                {% else %}
+                                    <p class="laurel-price" contenteditable="true">${{ calculated_data.display.potentialTaxBenefitsStartingFirstYear|intcomma }}</p>
+                                {% endif %}
+                                <p class="laurel-desc">Federal Tax Deduction</p>
+                            </div>
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-right.svg' %}" alt="Laurel" />
+                        </div>
+                    </div>
+                    <div class="with-saving-button" style="margin-bottom: 0.8rem;">
+                        with reinvestment of savings
+                    </div>
+                    </div>
+                    {% endif %}
+                    <div class="call-dashboard">
+                        <p>Call <span class="call-number">(866) 599-0088</span> or visit goodloan.ai/dashboard</p>
+                    </div>
+                    {% if is_irrrl %}
+                    <div class="impact-btn-group irrrl-impact">
+                        <div class="impact-btn">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/icons/doc-lines.svg' %}" alt="" class="impact-btn-icon" />
+                            <span>Minimal paperwork</span>
+                        </div>
+                        <div class="impact-btn">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/icons/doc-check.svg' %}" alt="" class="impact-btn-icon" />
+                            <span>No appraisal required</span>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="impact-btn-group">
+                        <div class="impact-btn">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/icons/check.svg' %}" alt="No Credit Impact" class="impact-btn-icon" />
+                            <span>No Credit Impact</span>
+                        </div>
+                        <div class="impact-btn">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/icons/check.svg' %}" alt="No Credit Impact" class="impact-btn-icon" />
+                            <span>500+ FICO scores accepted</span>
+                        </div>
+                        <div class="impact-btn">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/icons/check.svg' %}" alt="No Credit Impact" class="impact-btn-icon" />
+                            <span>Loan amount up to $5M+</span>
+                        </div>
+                    </div>
+                    {% endif %}
+                    <div class="saving-footer">
+                        <div class="footer-info">
+                            <div class="company-info">
+                                <p class="company-title">Offers Team Goodloan.ai</p>
+                                <p class="company-number">(866) 599-0088<br>info@goodloan.ai</p>
+                                <p class="company-address">3401 W Cypress St, Tampa, FL 33609<br> NMLS: 1972491</p>
+                                <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/one-page/home.png' %}" alt="Home" class="home" />
+                            </div>
+                            <p class="company-desc">You can choose to stop receiving “prescreened” offers of credit from this and other companies by calling TransUnion toll-free at 1-888-567-8688 and Lexis Nexis Risk Solutions toll-free at 866-490-1920, Chex Systems Inc. at 1-800-428-9623, and FactorTrust at 844-773-3321. See Prescreen & Opt-Out Notice on the other side for more information about prescreened offers.</p>
+                            <p class="company-desc" style="margin-top: 0.25rem;">Example: {% include "partials/print_legal_tila_example.html" with part="payment" %} {% include "partials/print_legal_tila_example.html" with part="points" %} This is not a government offer and not made on behalf of your current lender. Actual rates, APR, loan amounts, and payments vary based on credit, income, assets, and other factors. Refinancing may increase the total finance charges over the life of the loan. Subject to underwriting approval.</p>
+                        </div>
+                        <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/header-logo.svg' %}" alt="Footer Logo" class="footer-logo" />
+                    </div>
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_top.svg' %}" alt="Crop" class="crop-image top-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_top.svg' %}" alt="Crop" class="crop-image top-right" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_bottom.svg' %}" alt="Crop" class="crop-image bottom-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_bottom.svg' %}" alt="Crop" class="crop-image bottom-right" />
+                </div>
+            </section>
+        </div>
+
+        <script>
+            function getCookie(name) {
+                let cookieValue = null;
+                if (document.cookie && document.cookie !== '') {
+                    const cookies = document.cookie.split(';');
+                    for (let i = 0; i < cookies.length; i++) {
+                        const cookie = cookies[i].trim();
+                        if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                            break;
+                        }
+                    }
+                }
+                return cookieValue;
+            }
+
+            function sanitize(val) {
+                return (val || '').toString().trim().toLowerCase().replace(/\s+/g, '_');
+            }
+
+            function downloadSecondLetter() {
+                const html = document.querySelector('.book-container').outerHTML;
+
+                const downloadButton = document.querySelector('button[onclick="downloadSecondLetter()"]');
+                if (downloadButton) {
+                    downloadButton.style.display = 'none';
+                }
+                
+                const firstName = sanitize("{{ user.first_name }}");
+                const lastName = sanitize("{{ user.last_name }}");
+                const address = sanitize("{{ user.address }}");
+                const city = sanitize("{{ user.city }}");
+                const zip = sanitize("{{ user.zip_code|format_zip }}");
+                const filename = `gl_second_letter_${firstName}_${lastName}_${address}_${city}_${zip}.pdf`;
+
+                const url = `{% url 'download_second_letter' user.user_id %}?clickable=${1}`;
+
+                fetch(url, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": getCookie('csrftoken')
+                    },
+                    body: JSON.stringify({ html: html })
+                })
+                .then(response => {
+                    if (!response.ok) throw new Error('Network response was not ok');
+                    return response.blob();
+                })
+                .then(blob => {
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.style.display = 'none';
+                    a.href = url;
+                    a.download = filename;
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    if (downloadButton) {
+                        downloadButton.style.display = 'block';
+                    }
+                })
+                .catch(error => {
+                    alert('Failed to download PDF: ' + error);
+                    if (downloadButton) {
+                        downloadButton.style.display = 'block';
+                    }
+                });
+            }
+        </script>
+    </body>
+</html>
+

@@ -1,0 +1,104 @@
+{% load static %}
+<tr data-href="{% url 'user_detail' user.user_id %}" style="cursor: pointer;" class="clickable-row">
+    <td scope="row">
+        {{ user.first_name }} {{ user.last_name }}
+        {% comment %}
+        EXSTNGIMPL-265: this person asked not to be called. Marked, never
+        hidden -- a client that vanishes from the list is a suppression nobody
+        can audit. Mirrored in user_table_row_sort.html; a badge in only one of
+        the two disappears the moment a rep sorts.
+
+        {% comment %} and not {# #}: Django's tag_re is not DOTALL, so a
+        multi-line {# #} is not a comment at all and prints to the page.
+        {% endcomment %}
+        {% if user.do_not_call %}
+        <span class="badge badge-danger ml-2" title="On the Do Not Call list">DO NOT CALL</span>
+        {% endif %}
+        {% if user.is_favorited %}
+        <img src="{% static 'images/icons/heart.svg' %}" width="16" alt="Favorite" class="ml-2" style="margin-top: -4px;">
+        {% endif %}
+        {% include "partials/campaign_star.html" %}
+        {% comment %}
+        EXSTNGIMPL-322 AC 8. A client created from the investor feed has no
+        contact details and no credit picture, so it must be visibly distinct
+        from one that has been pulled -- otherwise somebody calls a record
+        there is nothing to call.
+        {% endcomment %}
+        {% if user.user_id in promoted_investor_ids %}
+        <span class="badge badge-secondary ml-1"
+              title="Created from the investor feed — public record only, no soft pull run">Investor feed</span>
+        {% endif %}
+    </td>
+    <td>{% if user.address %}{{ user.address }}{% else %}-{% endif %}</td>
+    <td>{% if user.city %}{{ user.city }}{% else %}-{% endif %}</td>
+    <td>{% if user.state %}{{ user.state }}{% else %}-{% endif %}</td>
+    <td>{% if user.email %}{{ user.email }}{% else %}-{% endif %}</td>
+    <td>
+        {% if user.phone_number %}{{ user.phone_number }}
+        {% elif user.user_id in promoted_investor_ids %}Unlock required
+        {% else %}-{% endif %}
+    </td>
+    <td>
+        {% if user.financialstatus_set.first %}
+        {% with level=user.financialstatus_set.first.level %}
+        {% if level == 1 %}
+        <div class="d-flex align-items-center">
+            <img src="{% static 'images/cashout.svg' %}" alt="VA Cash-Out" />
+            <span class="text-cashout text-uppercase ml-2">VA Cash-Out</span>
+        </div>
+        {% elif level == 2 %}
+        <div class="d-flex align-items-center">
+            <img src="{% static 'images/irrrl.svg' %}" alt="IRRRL" />
+            <span class="text-irrrl text-uppercase ml-2">IRRRL</span>
+        </div>
+        {% elif level == 3 %}
+        <div class="d-flex flex-column align-items-start">
+            <div class="d-flex align-items-center">
+                <img src="{% static 'images/fha.svg' %}" alt="FHA" />
+                <span class="text-fha text-uppercase ml-2">FHA</span>
+            </div>
+        </div>
+        {% elif level == 4 %}
+        <div class="d-flex align-items-center">
+            <span class="text-heloc text-uppercase ml-2">HELOC</span>
+        </div>
+        {% elif level == 5 %}
+        <div class="d-flex align-items-center">
+            <span class="text-dscr text-uppercase ml-2">DSCR</span>
+        </div>
+        {% elif level == 6 %}
+        <div class="d-flex flex-column align-items-start">
+            <div class="d-flex align-items-center">
+                <span class="text-conventional text-uppercase ml-2">Conventional</span>
+            </div>
+        </div>
+        {% elif level == 7 %}
+        <div class="d-flex align-items-center">
+            <span class="text-purchase text-uppercase ml-2">Purchase</span>
+        </div>
+        {% comment %}EXSTNGIMPL-339. No icon: cashout.svg is the VA mark that
+        level 1 carries, and this level exists precisely to stop non-VA clients
+        wearing VA branding. Styled with the conventional class, which is the
+        product it prices and reads as.{% endcomment %}
+        {% elif level == 8 %}
+        <div class="d-flex align-items-center">
+            <span class="text-conventional text-uppercase ml-2">Cash-Out</span>
+        </div>
+        {% else %}
+        <span class="text-muted">-</span>
+        {% endif %}
+        {% endwith %}
+        {% else %}
+        <span class="text-muted">-</span>
+        {% endif %}
+    </td>
+    {% comment %}
+    EXSTNGIMPL-321: a filtered field becomes a column, so a reader can see WHY
+    this row qualified instead of taking the count on faith. Values are formatted
+    in Python -- these columns carry both text and numbers, and one template
+    filter chain cannot suit both.
+    {% endcomment %}
+    {% for label, value in user.revealed_values %}
+    <td class="revealed-col">{{ value }}</td>
+    {% endfor %}
+</tr> 

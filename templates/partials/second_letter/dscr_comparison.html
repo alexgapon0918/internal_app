@@ -1,0 +1,257 @@
+{% load static %}
+{% load humanize %}
+{% load mathfilters %}
+{% load filters %}
+{% comment %}
+EXSTNGIMPL-290. Page 3 for a DSCR client: the portfolio as it stands against
+the DSCR restructure, rather than the primary-residence comparison every other
+client type gets.
+
+Every figure comes from the dscr_book summaries prepare_book_context builds --
+the same derivations EXSTNGIMPL-288's book renders -- so the second letter and
+that book cannot quote different numbers for the same client. Nothing here is
+computed in the template.
+
+The layout is the shared .prayed-for-page one: same sheet, same three-pill
+header, same four rows either side of the scan circle, same closing cards. The
+copy and the figures are what change.
+{% endcomment %}
+<div class="prayed-for-page dscr-compare-page">
+    <div class="letter-top-wrapper">
+        <div style="width: 18rem;">
+            <p class="cash-user-group-item-title">{{ user.first_name|title }} {{ user.last_name|title }}</p>
+            <p class="cash-user-group-item-value"><span class="cash-user-group-item-title">Address:</span> {{ user.address }}, {{ user.city }}, {{ user.state }} {{ user.zip_code|format_zip }}</p>
+        </div>
+        <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/letter/circle-up.svg' %}" alt="Circle Up Arrow" class="circle-up-arrow" />
+        <div>
+            <p class="cash-user-group-item-value"><span class="cash-user-group-item-title">Client ID:</span> {{ user.user_id }}</p>
+        </div>
+    </div>
+
+    {% comment %}
+    The headline names what the restructure is worth each month, which is only
+    a thing to claim when it is a gain. For this client type that figure is the
+    PORTFOLIO cash-flow delta, not the primary mortgage's saving -- it has to
+    be the same arithmetic as the "monthly cash flow" row below it, or the page
+    contradicts itself four lines down. It goes negative on real clients, so it
+    takes the |benefit_state gate (EXSTNGIMPL-325 4b) like every other headline.
+    {% endcomment %}
+    {% with delta_state=dscr_cashflow.cash_flow_delta|benefit_state %}
+    {% if delta_state == "positive" %}
+    <p class="prayed-for-title">{{ user.first_name|title }}, You&rsquo;re Overpaying By<br>{{ dscr_cashflow.cash_flow_delta|money }} Every Month.</p>
+    {% else %}
+    <p class="prayed-for-title">{{ user.first_name|title }}, Here&rsquo;s Where<br>Your Rents Go.</p>
+    {% endif %}
+    <p class="prayed-for-desc">You&rsquo;ve built a real portfolio. Here&rsquo;s where your rents go now,<br> and what stays in your account with a DSCR restructure.</p>
+
+    <div class="highlights-row">
+        <div class="highlights-left">
+            <div class="near-term-card current-plan" style="width: 100%;">
+                <p class="text-badge-bold text-red">your current plan</p>
+            </div>
+        </div>
+        <div style="width: 1%;"></div>
+        <div class="highlights-center">
+            <p class="highlight-text">Compare</p>
+        </div>
+        <div style="width: 1%;"></div>
+        <div class="highlights-right">
+            <div class="near-term-card goodloan-plan" style="width: 100%; justify-content: flex-end;">
+                <p class="text-badge-bold text-blue">goodloan dscr plan</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="prayed-for-compare">
+        {% comment %}
+        The scan circle spans the four rows, as on the shared page. Same
+        .scan-circle as page 4 so the two are the same size.
+
+        The Figma shows "Your password: ..." under the username. It is NOT
+        printed: EXSTNGIMPL-354 forbids any client-facing surface from printing
+        a password ahead of the OTP cutover (EXSTNGIMPL-273), and
+        test_no_client_passwords fails the build on it.
+        {% endcomment %}
+        <div class="scan-qr-wrapper prayed-for-scan">
+            <div class="scan-circle">
+                <p class="scan-text">SCAN HERE</p>
+                <a href="https://www.goodloan.ai/dashboard"><img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/letter/qr-code.svg' %}" alt="QR" class="qr-image" /></a>
+                {# EXSTNGIMPL-318: no name-derived guess. #}
+                {% if has_cognito_account %}
+                <div class="scan-credentials">
+                    <p class="scan-credential"><span class="k">Your username:</span> {{ username_database }}</p>
+                    <p class="scan-credential">{% include "partials/_dashboard_login_hint.html" %}</p>
+                </div>
+                {% else %}
+                <div class="scan-credentials">
+                    {% include "partials/credentials/no_account_cta.html" with title_class="scan-credential-title" text_class="scan-credential" %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="highlights-row">
+            <div class="highlights-left">
+                <div class="highlight-card">
+                    <p class="current-text" style="text-align: left; margin-top: 0.8rem;">monthly cash flow</p>
+                    <p class="current-price text-red" style="margin-top: 0.8rem;" contenteditable="true">{{ dscr_cashflow.cash_flow_today|money }}</p>
+                </div>
+            </div>
+            <div style="width: 1%;"></div>
+            <div class="highlights-center"></div>
+            <div style="width: 1%;"></div>
+            <div class="highlights-left">
+                <div class="highlight-right-card">
+                    <p class="current-text" style="text-align: right; margin-top: 0.8rem;">monthly cash flow</p>
+                    {% comment %}
+                    Gated like every other benefit figure. The restructure
+                    borrows more, so the portfolio's cash flow can land BELOW
+                    today's -- 283262 goes $1,453 to $1,123 -- and this column
+                    sits under "what stays in your account with a DSCR
+                    restructure". Printing the smaller number in benefit blue
+                    says the opposite of what happened. Review catch.
+                    {% endcomment %}
+                    {% if delta_state == "positive" %}
+                    <p class="current-price text-accent-blue" style="margin-top: 0.8rem;" contenteditable="true">{{ dscr_cashflow.cash_flow_new|money }}</p>
+                    {% else %}
+                    <p class="current-price current-price--unknown" style="margin-top: 0.8rem;">{% include "partials/_no_benefit.html" %}</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="divider-line"></div>
+
+        <div class="highlights-row">
+            <div class="highlights-left">
+                <div class="highlight-card">
+                    <p class="current-text" style="text-align: left;">write off yearly</p>
+                    <p class="current-price text-red" style="margin-top: 0.8rem;" contenteditable="true">{{ dscr_tax.deductible_today|compact_money }}</p>
+                </div>
+            </div>
+            <div style="width: 1%;"></div>
+            <div class="highlights-center" style="margin-top: -0.6rem;"></div>
+            <div style="width: 1%;"></div>
+            <div class="highlights-left">
+                <div class="highlight-right-card">
+                    <p class="current-text" style="text-align: right;">write off yearly</p>
+                    <p class="current-price text-accent-blue" style="margin-top: 0.8rem;" contenteditable="true">{{ dscr_tax.deductible_new|compact_money }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="divider-line"></div>
+
+        <div class="highlights-row">
+            <div class="highlights-left">
+                <div class="highlight-card">
+                    <p class="current-text" style="text-align: left;">cash-out available</p>
+                    <p class="current-price text-red" style="margin-top: 0.8rem;" contenteditable="true">{{ dscr_cash.cash_today|compact_money }}</p>
+                </div>
+            </div>
+            <div style="width: 1%;"></div>
+            <div class="highlights-center" style="margin-top: -0.6rem;"></div>
+            <div style="width: 1%;"></div>
+            <div class="highlights-left">
+                <div class="highlight-right-card">
+                    <p class="current-text" style="text-align: right;">cash-out available</p>
+                    <p class="current-price text-accent-blue" style="margin-top: 0.8rem;" contenteditable="true">{{ dscr_cash.cash_in_hand|compact_money }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="divider-line"></div>
+
+        {% comment %}
+        The current side of this row is an em dash on every client today, and
+        that is a data gap rather than a layout one. A payoff term needs a rate,
+        and the portfolio's rate is not recorded anywhere: PropertyEntry has no
+        rate column (open_loan_balance and open_loan_payment, nothing else) and
+        SoftPullEntry.interest_rate is NULL on all 12,451 rows. cashflow_summary
+        returns term_current_years=None for exactly that reason.
+
+        The primary mortgage's remaining term is NOT substituted here. It is a
+        different loan from the one the row beside it pays off, and printing it
+        under "pay off all debts in" next to a portfolio figure would be the
+        page quietly comparing two unrelated things. Em dash until the rate is
+        captured -- same rule compact_money states for a missing figure.
+        {% endcomment %}
+        <div class="highlights-row">
+            <div class="highlights-left">
+                <div class="highlight-card" style="padding-top: 0;">
+                    <p class="current-text" style="text-align: left;">pay off all debts in</p>
+                    {% if dscr_cashflow.term_current_years %}
+                    <p class="current-price text-red" style="margin-top: 0.8rem;" contenteditable="true">{{ dscr_cashflow.term_current_years|whole }} YRS</p>
+                    {% else %}
+                    <p class="current-price current-price--unknown" style="margin-top: 0.8rem;">&mdash;</p>
+                    {% endif %}
+                </div>
+            </div>
+            <div style="width: 1%;"></div>
+            <div class="highlights-center" style="margin-top: -0.6rem;"></div>
+            <div style="width: 1%;"></div>
+            <div class="highlights-left">
+                <div class="highlight-right-card" style="padding-top: 0;">
+                    <p class="current-text" style="text-align: right;">pay off all debts in</p>
+                    {% if dscr_cashflow.term_new_accelerated_years %}
+                    <p class="current-price text-accent-blue" style="margin-top: 0.8rem;" contenteditable="true">{{ dscr_cashflow.term_new_accelerated_years|whole }} YRS</p>
+                    {% else %}
+                    <p class="current-price current-price--unknown" style="margin-top: 0.8rem;">&mdash;</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endwith %}
+
+    <div class="highlights-row">
+        <div class="highlights-center" style="display: flex; justify-content: center; width: 100%;">
+            <div class="final-result-card" style="width: 100%;">
+                <p>...Modeled portfolio in a year...</p>
+            </div>
+        </div>
+    </div>
+
+    {% comment %}
+    The doors the cash at closing actually buys, which is a floor -- an integer
+    divide of cash by the down payment -- so the figure is stated plainly. The
+    design's "7+" reads as "or more", and the arithmetic does not support it:
+    at $186,448 and $42,500 a door this client can fund four, not four or more.
+
+    The dollar figure is value_added, not portfolio_value_after: the card
+    prints it behind a "+", which claims an increase, and the whole portfolio
+    is not one. Four doors is $1M of property added to $1.3M already owned --
+    "+$2.3M" overstated the gain by the size of the portfolio.
+    {% endcomment %}
+    <div class="feature-row">
+        <div class="feature-card">
+            <p class="feature-title" contenteditable="true">{{ dscr_expansion.current_doors }} doors</p>
+            <div class="feature-info">
+                <p class="feature-desc">+capped by income</p>
+            </div>
+        </div>
+        <div style="width: 1%;"></div>
+        <div class="feature-card">
+            {% if dscr_expansion.doors_after %}
+            <p class="feature-title" contenteditable="true">{{ dscr_expansion.doors_after }} doors</p>
+            <div class="feature-info">
+                <p class="feature-desc">+{{ dscr_expansion.value_added|compact_money }} &amp; cash flowing</p>
+            </div>
+            {% else %}
+            <p class="feature-title">{{ dscr_expansion.current_doors }} doors</p>
+            <div class="feature-info">
+                <p class="feature-desc">+cash flowing</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="estimated-card">
+        <p>Estimated for {{ user.first_name|title }} {{ user.last_name|title }} AS OF {{ today|date:"m/d/Y" }}. If you pay more now, you likely save more</p>
+    </div>
+    <div class="call-dashboard">
+        <p>Call (866) 599-0088 or visit goodloan.ai/dashboard</p>
+    </div>
+
+    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_top.svg' %}" alt="Crop" class="crop-image top-left" />
+    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_top.svg' %}" alt="Crop" class="crop-image top-right" />
+    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_bottom.svg' %}" alt="Crop" class="crop-image bottom-left" />
+    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_bottom.svg' %}" alt="Crop" class="crop-image bottom-right" />
+</div>

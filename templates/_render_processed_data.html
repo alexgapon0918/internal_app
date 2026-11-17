@@ -1,0 +1,52 @@
+{% comment %}
+  This partial recursively renders our processed data.
+  If the data is a list, it loops over each item.
+  If it is a dict (with 'scalars' and 'nested'), it renders a table for scalars
+  and an accordion for nested items.
+{% endcomment %}
+{% if data %}
+    {% if data.items %}
+        {# data is a dict with 'scalars' and 'nested' keys #}
+        {% if data.scalars %}
+            <table class="table table-bordered table-sm mb-3">
+                <tbody>
+                    {% for field in data.scalars %}
+                        <tr>
+                            <td style="width:35%; font-weight:bold">{{ field.label|default:"(no label)" }}</td>
+                            <td>{{ field.value }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+        {% if data.nested %}
+            <div class="accordion" id="accordion-{{ forloop.counter0|default:"top" }}">
+                {% for subkey, subval in data.nested.items %}
+                    <div class="accordion-item mb-2">
+                        <h2 class="accordion-header" id="heading-{{ forloop.counter }}">
+                            <button class="accordion-button collapsed"
+                                    type="button"
+                                    data-toggle="collapse"
+                                    data-target="#collapse-{{ forloop.counter }}"
+                                    aria-expanded="false"
+                                    aria-controls="collapse-{{ forloop.counter }}">{{ subkey }}</button>
+                        </h2>
+                        <div id="collapse-{{ forloop.counter }}"
+                             class="accordion-collapse collapse">
+                            <div class="accordion-body">{% include "_render_processed_data.html" with data=subval %}</div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% else %}
+        {# Otherwise, assume data is a list #}
+        <ul class="list-unstyled ms-3">
+            {% for item in data %}
+                <li>{% include "_render_processed_data.html" with data=item %}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+{% else %}
+    <p>(No data)</p>
+{% endif %}

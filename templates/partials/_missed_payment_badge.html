@@ -1,0 +1,17 @@
+{% comment %}
+EXSTNGIMPL-382 follow-up. A missed-payment badge on the account row itself,
+so a rep sees which accounts went late without reading down to the late-pay
+line hanging under the row (partials/adverse_row_panel.html), which keeps
+the full detail.
+
+Expects `entry`, annotated by _attach_adverse_to_entries with
+`missed_payments`: the account's late pays added up. Renders nothing for an
+account the report lists no late pays on -- including every hand-entered row,
+which no report stands behind.
+
+Same vendor-stated facts as the line below the row, no more: a count, and
+the worst lateness. "+" when the report truncated the list, as that line
+does.
+An aggregate late-pay item can carry no count at all; the badge then says
+"missed" with no number rather than "0 missed".
+{% endcomment %}{% if entry.missed_payments %}{% with missed=entry.missed_payments %}<span class="softpull-missed" title="{% if missed.count %}{{ missed.count }}{% if missed.more %}+{% endif %} missed payment{{ missed.count|pluralize }}{% else %}Missed payments{% endif %} reported on this account{% if missed.worst %}, worst {{ missed.worst }} days late{% endif %}. Details below the row.">{% if missed.count %}{{ missed.count }}{% if missed.more %}+{% endif %} {% endif %}missed{% if missed.worst %} &middot; {{ missed.worst }}d{% endif %}</span>{% endwith %}{% endif %}

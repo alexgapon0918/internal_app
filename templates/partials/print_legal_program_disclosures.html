@@ -1,0 +1,26 @@
+{% comment %}
+EXSTNGIMPL-390. One program paragraph per print variant, and only that
+program's: VA funding-fee wording for VA, FHA mortgage-insurance wording for
+FHA, neither for Conventional. The FHA paragraph used to sit unguarded in
+pdf_book.html and the short book, so every client read it, while the only
+VA-fee sentence was guarded on FHA.
+{% endcomment %}
+{% if show_va_legal_blocks %}
+<p class="item-desc">
+    VA Loans: VA loans are available to eligible veterans, active-duty service members, and surviving spouses. A VA funding fee applies unless the borrower is exempt.
+</p>
+{% elif print_variant == 'fha' %}
+<p class="item-desc">
+    FHA Loans: FHA loans are backed by the Federal Housing Administration and subject to FHA lending limits. FHA mortgage insurance premiums (MIP) apply: an upfront premium (UFMIP), which may be financed into the loan amount, and an annual premium paid monthly.
+</p>
+{% elif is_dscr_print %}
+<p class="item-desc">
+    DSCR Loans: DSCR (Debt Service Coverage Ratio) loans are property-cash-flow-based loans for investment properties. Eligibility, pricing, and final terms depend on property review, DSCR ratio, title, appraisal or valuation, entity verification, and underwriting.
+</p>
+<p class="item-desc">
+    Tax Treatment: Tax treatment varies by borrower structure (individual vs. entity), property holding, and use of proceeds. Consult a qualified tax advisor.
+</p>
+<p class="item-desc">
+    Business-Purpose Lending: Investment-property and business-purpose lending rules differ from owner-occupied mortgage rules. Some consumer-protection provisions that apply to primary-residence loans may not apply.
+</p>
+{% endif %}

@@ -1,0 +1,21 @@
+{
+  "statusCode": 200,
+  "data": {
+    "id": 226913595,
+    "propertyType": "OTHER",
+    "estimatedValue": 135,
+    "propertyInfo": {
+      "livingSquareFeet": 0
+    },
+    "ownerInfo": {
+      "owner1FullName": "Saddle Rock",
+      "owner2FullName": null
+    },
+    "lastSale": {
+      "saleDate": "2005-06-27T00:00:00.000Z",
+      "saleAmount": 395778,
+      "sellerNames": "D R Horton Inc",
+      "buyerNames": "Christopher S Cardin, Deanne Cardin"
+    }
+  }
+}

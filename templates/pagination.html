@@ -1,0 +1,60 @@
+{% if page_obj.paginator.num_pages > 1 %}
+<nav aria-label="Page navigation" class="mt-4">
+    <ul class="pagination justify-content-center">
+        <!-- First page -->
+        <li class="page-item{% if not page_obj.has_previous %} disabled{% endif %}">
+            <a class="page-link"
+               href="{% if page_obj.has_previous %}?page=1{% for key,value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}{% else %}#{% endif %}"
+               aria-label="First"
+               {% if not page_obj.has_previous %} tabindex="-1" aria-disabled="true"{% endif %}>&laquo;</a>
+        </li>
+        <!-- Previous page -->
+        <li class="page-item{% if not page_obj.has_previous %} disabled{% endif %}">
+            <a class="page-link"
+               href="{% if page_obj.has_previous %}?page={{ page_obj.previous_page_number }}{% for key,value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}{% else %}#{% endif %}"
+               aria-label="Previous"
+               {% if not page_obj.has_previous %} tabindex="-1" aria-disabled="true"{% endif %}>&lsaquo;</a>
+        </li>
+
+        <!-- Page numbers with smart range -->
+        {% with ''|center:page_obj.paginator.num_pages as range %}
+        {% for _ in range %}
+            {% with forloop.counter as num %}
+                {% if num == page_obj.number %}
+                    <!-- Current page -->
+                    <li class="page-item active">
+                        <span class="page-link">{{ num }}</span>
+                    </li>
+                {% elif num <= 3 or num >= page_obj.paginator.num_pages|add:"-2" or num >= page_obj.number|add:"-2" and num <= page_obj.number|add:"2" %}
+                    <!-- Show first 3 pages, last 3 pages, and 2 pages around current page -->
+                    <li class="page-item">
+                        <a class="page-link"
+                           href="?page={{ num }}{% for key,value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">{{ num }}</a>
+                    </li>
+                {% elif num == 4 and page_obj.number > 6 or num == page_obj.paginator.num_pages|add:"-3" and page_obj.number < page_obj.paginator.num_pages|add:"-5" %}
+                    <!-- Show ellipsis when there are gaps -->
+                    <li class="page-item disabled">
+                        <span class="page-link">...</span>
+                    </li>
+                {% endif %}
+            {% endwith %}
+        {% endfor %}
+        {% endwith %}
+
+        <!-- Next page -->
+        <li class="page-item{% if not page_obj.has_next %} disabled{% endif %}">
+            <a class="page-link"
+               href="{% if page_obj.has_next %}?page={{ page_obj.next_page_number }}{% for key,value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}{% else %}#{% endif %}"
+               aria-label="Next"
+               {% if not page_obj.has_next %} tabindex="-1" aria-disabled="true"{% endif %}>&rsaquo;</a>
+        </li>
+        <!-- Last page -->
+        <li class="page-item{% if not page_obj.has_next %} disabled{% endif %}">
+            <a class="page-link"
+               href="{% if page_obj.has_next %}?page={{ page_obj.paginator.num_pages }}{% for key,value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}{% else %}#{% endif %}"
+               aria-label="Last"
+               {% if not page_obj.has_next %} tabindex="-1" aria-disabled="true"{% endif %}>&raquo;</a>
+        </li>
+    </ul>
+</nav>
+{% endif %} 

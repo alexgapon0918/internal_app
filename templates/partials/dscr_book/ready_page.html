@@ -1,0 +1,129 @@
+{% load static %}
+{% load humanize %}
+{% load mathfilters %}
+{% load filters %}
+{% comment %}
+DSCR book page 11, the last (footer 10 / 10) -- "Ready When You Are".
+EXSTNGIMPL-288.
+
+Its own layout rather than .monthly-expenses-page: no headline figure, and the
+lower two thirds are the NMLS disclosure set in two columns.
+
+The three laurel stats restate page 8's expansion, so they read from
+dscr_expansion -- the doors, the monthly rent they collect and the same figure
+annualised. Nothing new is computed here.
+
+CREDENTIALS ARE GATED. EXSTNGIMPL-318: generate_credentials() returns a
+name-derived GUESS whenever cognito_username is NULL, and printing that guess is
+what broke ~11K sign-ins in EXSTNGIMPL-201. has_cognito_account is true only
+when the username came out of the column verbatim, so the no-account include
+stands in on every other path. The design's "%username%%%" placeholders are
+mockup text, not a format to reproduce.
+
+The design's subtitle reads "the same rents that carry four can carry eleven"
+where the client would hold fourteen doors; this uses the counts.
+{% endcomment %}
+                <div class="dscr-ready-page">
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_top.svg' %}" alt="Crop" class="crop-image top-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_top.svg' %}" alt="Crop" class="crop-image top-right" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_bottom.svg' %}" alt="Crop" class="crop-image bottom-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_bottom.svg' %}" alt="Crop" class="crop-image bottom-right" />
+
+                    <p class="dscr-ready-title">Ready When You Are</p>
+                    <p class="dscr-ready-subtitle">The same rents that carry {{ dscr_expansion.current_doors }} can carry {{ dscr_expansion.doors_after|default_if_none:"more" }}. Your full analysis is in your dashboard.</p>
+
+                    <div class="dscr-ready-stats">
+                        <div class="dscr-ready-stat">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-left.svg' %}" alt="" class="laurel left" />
+                            <div class="dscr-ready-stat-figures">
+                                <p class="dscr-ready-stat-value" contenteditable="true"><span class="dscr-ready-stat-number">{{ dscr_expansion.doors_affordable|default_if_none:"&mdash;" }}</span> New</p>
+                                <p class="dscr-ready-stat-value" contenteditable="true">Doors</p>
+                                <p class="dscr-ready-stat-label">To Portfolio</p>
+                            </div>
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-right.svg' %}" alt="" class="laurel right" />
+                        </div>
+                        <div class="dscr-ready-stat">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-left.svg' %}" alt="" class="laurel left" />
+                            <div class="dscr-ready-stat-figures">
+                                <p class="dscr-ready-stat-value" contenteditable="true"><span class="dscr-ready-stat-number">{{ dscr_expansion.rent_added|money }}</span></p>
+                                <p class="dscr-ready-stat-value">Per Month</p>
+                                <p class="dscr-ready-stat-label">In Rent Collected</p>
+                            </div>
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-right.svg' %}" alt="" class="laurel right" />
+                        </div>
+                        <div class="dscr-ready-stat">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-left.svg' %}" alt="" class="laurel left" />
+                            <div class="dscr-ready-stat-figures">
+                                <p class="dscr-ready-stat-value" contenteditable="true"><span class="dscr-ready-stat-number">{{ dscr_expansion.rent_added_yearly|money }}</span></p>
+                                <p class="dscr-ready-stat-value">Per Year</p>
+                                <p class="dscr-ready-stat-label">Extra Income</p>
+                            </div>
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-right.svg' %}" alt="" class="laurel right" />
+                        </div>
+                        <p class="dscr-ready-stats-note">Based on your current portfolio</p>
+                    </div>
+
+                    <p class="dscr-legal-title">NMLS Licensing Disclosure</p>
+
+                    <div class="dscr-legal-columns">
+                        <p class="dscr-legal-item">NMLS Licensing Disclosure GoodLoan.ai is a licensed trade name of OM Mortgage LLC (NMLS #1972491) in all states where OM Mortgage LLC is authorized to conduct business. All loans and loan-related activities are facilitated exclusively through the licensed entities listed above, and all loans are subject to credit approval and property eligibility. Licensing information is available through the Nationwide Multistate Licensing System at <a href="https://www.nmlsconsumeraccess.org">www.nmlsconsumeraccess.org</a>.</p>
+                        <p class="dscr-legal-item"><span class="n">1 &mdash; Business-Purpose Lending</span> DSCR loans are business-purpose loans made to a business entity and secured by non-owner-occupied residential investment property. They are not available for a primary residence or a second home. Because they are made for business purposes they are exempt from the Truth in Lending Act, RESPA and other federal consumer-credit protections: no Loan Estimate, Closing Disclosure or three-day right of rescission is issued, and no APR is disclosed. You will certify the business purpose at closing, and a personal guaranty from each member is generally required.</p>
+                        <p class="dscr-legal-item"><span class="n">2 &mdash; Fair Lending</span> GoodLoan is an Equal Housing Lender. We do not discriminate on the basis of race, color, religion, national origin, sex, marital status, familial status, disability, age, or because income is derived from a public assistance program. All applications are subject to credit approval and underwriting guidelines.</p>
+                        <p class="dscr-legal-item"><span class="n">3 &mdash; Fair Credit Reporting Act (FCRA)</span> This prescreened offer of credit is based on information in your credit report indicating that you meet certain criteria. The offer is not guaranteed if you do not meet our criteria, including verified rents supporting the required debt-service coverage ratio, a minimum credit score, acceptable property as collateral and an entity in good standing. To stop receiving prescreened offers, call 1-888-567-8688 or visit <a href="https://www.optoutprescreen.com">www.optoutprescreen.com</a>.</p>
+                        <p class="dscr-legal-item"><span class="n">4 &mdash; DSCR Qualification</span> Qualification is based on the property&rsquo;s rent measured against its monthly debt payment (principal, interest, taxes, insurance and any HOA), not on your personal income, tax returns or debt-to-income ratio. Rents are verified by lease or Form 1007 rent schedule, and the lower of actual and market rent may be used. Each program sets its own minimum DSCR, maximum LTV, minimum credit score and reserve requirement, and pricing varies with all four.</p>
+                        <p class="dscr-legal-item"><span class="n">5 &mdash; Loan Cost and Fees</span> Advertised rates may assume the purchase of discount points; a loan without points is available at a higher rate. &ldquo;No closing cost&rdquo; options may carry a higher rate or add fees to the loan amount. Payment figures shown elsewhere in this booklet are principal and interest only and exclude taxes, insurance and any HOA dues.</p>
+                        <p class="dscr-legal-item"><span class="n">6 &mdash; Rate Lock</span> Rates are subject to change without notice and are guaranteed only once a rate lock agreement has been executed. Locks are typically valid for 30 to 60 days depending on the option selected.</p>
+                        <p class="dscr-legal-item"><span class="n">7 &mdash; Prepayment Penalty</span> DSCR loans commonly carry a prepayment penalty, typically a five-year or three-year step-down. The structure you select affects your rate. Ask your loan officer which terms apply to your quote before you lock.</p>
+                        <p class="dscr-legal-item"><span class="n">8 &mdash; Tax Disclosure</span> GoodLoan does not provide tax advice. Deductibility of interest, property taxes and other expenses on investment property depends on your circumstances and current tax law, and may be $0. Tax figures in this booklet are illustrative and assume the marginal rate noted on the page where they appear. Consult a qualified tax advisor to determine eligibility for any tax benefit.</p>
+                        <p class="dscr-legal-item"><span class="n">9 &mdash; Not a Commitment to Lend</span> This booklet is not a commitment to lend and not a pre-approval. Approval is subject to verification of rents, entity documents, credit, reserves and property eligibility, and to appraisal. Conditional approval does not guarantee final loan approval.</p>
+                        <p class="dscr-legal-item"><span class="n">10 &mdash; Licensing and Company Information</span> Company: OM Mortgage LLC &middot; NMLS #1972491 &middot; 2401 W Cypress St, Tampa, FL 33609 &middot; (866) 599-0088 &middot; <a href="https://www.goodloan.ai">www.goodloan.ai</a></p>
+                        <p class="dscr-legal-item"><span class="n">11 &mdash; State-Specific Disclosures</span> California loans made pursuant to the California Residential Mortgage Lending Act.</p>
+                        <p class="dscr-legal-item"><span class="n">12 &mdash; Data Sources</span> Projections use the rents, values and balances available for your portfolio together with public records, third-party property and rent data, and credit data from Equifax&reg;, Experian&reg; and TransUnion&reg;. Figures are informational, update after verification, and may be higher or lower.</p>
+                        <p class="dscr-legal-item"><span class="n">13 &mdash; Projections and Reinvestment Assumptions</span> Cash flow, payoff timelines, equity and portfolio growth in this booklet are modeled illustrations, not predictions or guarantees. Payoff figures assume the stated amount is applied to principal every month with no new borrowing. If it is not reinvested, the timeline is longer. Acquisition scenarios assume each new property qualifies on its own rent, and each requires a separate application, appraisal and approval. Rents shown are gross, before vacancy and maintenance. Nothing here is investment advice or an offer of any security.</p>
+                        <p class="dscr-legal-item"><span class="n">14 &mdash; Risks</span> Debt consolidation: converting unsecured debt into a loan secured by real estate pledges that property, and missed payments can result in foreclosure. Spreading balances over a longer term can increase total interest paid even when the monthly payment falls. Interest-only payments do not reduce principal during the interest-only period and increase when it ends. Market rents and property values can fall, and vacancy, repairs or rate changes can reduce or eliminate cash flow.</p>
+                        <p class="dscr-legal-item"><span class="n">15 &mdash; Why You Received This, Privacy and Consent</span> Selected from credit bureau and public data as likely to benefit, and not opted out as of the date this booklet was prepared: not all recipients will qualify. By providing a phone number you agree we may contact you by call or text; message and data rates may apply and consent is not required to apply. Loan servicing may transfer after closing.</p>
+                        <p class="dscr-legal-item"><span class="n">16 &mdash; Full Legal Disclosures and Opt-Out</span> For complete legal information visit <a href="https://www.goodloan.ai/legal">www.goodloan.ai/legal</a>. To opt out of future prescreened offers based on your credit information, online at <a href="https://www.optoutprescreen.com">www.optoutprescreen.com</a> or by phone at 1-888-567-8688, or by mail. Opting out will not affect your ability to apply for credit through GoodLoan or other lenders.</p>
+                    </div>
+
+                    {% comment %}
+                    Same furniture as page 1's "About GoodLoan" block: the QR in
+                    its own tile, the call-to-action in a second tile beside it,
+                    and the arrow straddling the gap. That page's cash-* rules
+                    are scoped to .about-goodloan-page, so this page carries its
+                    own copies rather than widening those selectors -- the short
+                    book shares the stylesheet and its own cash block is sized
+                    differently.
+
+                    This page's one addition is the credentials column, which
+                    the About block has no equivalent of.
+                    {% endcomment %}
+                    <div class="dscr-ready-cta">
+                        <div class="cash-available-wrapper">
+                            <div class="cash-qr-wrapper">
+                                <a href="https://www.goodloan.ai/dashboard">
+                                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/one-page/qr-code.svg' %}" alt="QR Code" class="qr-code" />
+                                </a>
+                            </div>
+                            <div class="cash-gap"></div>
+                            <div class="cash-text-wrapper">
+                                <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/one-page/arrow.svg' %}" alt="" class="arrow-icon" />
+                                <div class="cash-call">
+                                    <p class="cash-title">Scan Here Or Call<br>(866) 599-0088</p>
+                                    <p class="cash-call-sub">We&rsquo;ll Walk You Through It</p>
+                                </div>
+                                <div class="cash-credentials">
+                                    {% if has_cognito_account %}
+                                    <p class="cash-credential"><span class="k">Username:</span> {{ username_database }}</p>
+                                    {% comment %}EXSTNGIMPL-354: the password line every other client surface
+                                    replaced; this page arrived with EXSTNGIMPL-288 still printing it.{% endcomment %}
+                                    <p class="cash-credential">{% include "partials/_dashboard_login_hint.html" %}</p>
+                                    {% else %}
+                                    {% include "partials/credentials/no_account_cta.html" with title_class="cash-credential-title" text_class="cash-credential" %}
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="page-number even dscr-ready-number">10 / 10</div>
+                </div>

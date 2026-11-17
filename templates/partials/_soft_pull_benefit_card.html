@@ -1,0 +1,57 @@
+{% load static %}{% load filters humanize %}
+{% comment %}
+One laurel-wreath benefit card. EXSTNGIMPL-382 split these out of
+soft_pull_benefits.html so the four cards share one set of override
+controls.
+
+Context:
+  key, label, fmt   which card, and how its figure is formatted
+  calculated        the calculated figure
+  override          SoftPullBenefitOverride, or "" for none
+  last              the bottom card (no divider below)
+  benefits_editable set only on the soft pull page; the household view
+                    includes the panel read-only
+  sub_show, sub_value  IRRRL only: the read-only mortgage payment reduction
+                    printed under the total (2026-10-22 two-label ruling)
+
+A card with an override shows the rep's figure, a Manual badge and the
+calculated figure beside it, so a stale override is visible on sight rather
+than standing in for the calculation unannounced.
+{% endcomment %}
+{% with value=calculated|effective_benefit:override %}{% with state=value|benefit_state %}
+<div class="soft-pull-benefit-card{% if last %} soft-pull-benefit-card--last{% endif %}{% if override %} soft-pull-benefit-card--manual{% endif %}"{% if benefits_editable %} data-benefit-key="{{ key }}" data-benefit-format="{{ fmt }}"{% endif %}>
+    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-left.svg' %}" alt="" class="soft-pull-benefit-card__laurel" />
+    <div class="soft-pull-benefit-card__content">
+        <p class="soft-pull-benefit-card__value{% if state != "positive" %} soft-pull-benefit-card__value--muted{% endif %}">
+            {% if state == "positive" %}
+                {% include "partials/_benefit_figure.html" with value=value fmt=fmt %}
+            {% elif state == "none" %}
+                {% include "partials/_no_benefit.html" %}
+            {% else %}
+                —
+            {% endif %}
+        </p>
+        {% if benefits_editable %}
+        <div class="soft-pull-benefit-card__editor">
+            <input type="number" class="form-control form-control-sm soft-pull-benefit-input" data-benefit-input
+                   step="any" min="0" inputmode="decimal"
+                   value="{% if state == "positive" %}{{ value|stringformat:".2f" }}{% endif %}"
+                   aria-label="{{ label }}, the figure to show instead of the calculated one">
+            <button type="button" class="soft-pull-inline-cancel" data-benefit-cancel aria-label="Cancel" title="Cancel (Esc)">&times;</button>
+        </div>
+        <p class="soft-pull-inline-error" data-benefit-error role="alert"></p>
+        {% endif %}
+        {% if sub_show %}<p class="soft-pull-benefit-card__sub"><span data-figure="irrrl_mortgage_payment_reduction">${{ sub_value|intcomma }}</span> Mortgage payment reduction</p>{% endif %}
+        <p class="soft-pull-benefit-card__label">{{ label }}{% if benefits_editable %}<button type="button" class="soft-pull-benefit-card__edit" data-benefit-edit aria-label="Override {{ label }}" title="Type over this figure"><img src="{% static 'images/icons/edit.svg' %}" alt="" width="14" height="14"></button>{% endif %}</p>
+        {% if override %}
+        <p class="soft-pull-benefit-card__manual">
+            <span class="soft-pull-benefit-card__badge" title="Typed by {{ override.set_by }}">Manual</span>
+            Calculated:
+            {% with calc_state=calculated|benefit_state %}{% if calc_state == "positive" %}{% include "partials/_benefit_figure.html" with value=calculated fmt=fmt %}{% elif calc_state == "none" %}no benefit{% else %}—{% endif %}{% endwith %}
+            {% if benefits_editable %}<button type="button" class="soft-pull-benefit-card__reset" data-benefit-reset>Use calculated</button>{% endif %}
+        </p>
+        {% endif %}
+    </div>
+    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-right.svg' %}" alt="" class="soft-pull-benefit-card__laurel" />
+</div>
+{% endwith %}{% endwith %}

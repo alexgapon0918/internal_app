@@ -1,0 +1,173 @@
+{% comment %}
+Data Validation, collapsed: the badge beside the loan-type pill. It never
+goes away -- on the client page, the Soft Pull page and the DSCR dashboard,
+whatever state the check is in. While anything is left to resolve it shows
+the count and points at the full panel (partials/title_check_panel.html,
+on the client page); once nothing is, it reads Agrees or Validated. Clicking
+it lists the original loan and the changes made.
+
+Same GoodLoan product tokens as the panel, scoped under .dv. The dropdown is
+the one place with a shadow: it overlays the page (portal --shadow-pop).
+{% endcomment %}
+{% if title_check %}
+<div class="dv" id="dataValidation">
+    <button type="button" class="dv-chip" aria-expanded="false" aria-controls="dataValidationChanges">
+        <span class="dv-text">
+            <span class="dv-name">Data Validation</span>
+            <span class="dv-meta">Credit file vs title &amp; deed{% if title_check.fetched_on %} · record pulled {{ title_check.fetched_on|date:"m/d/Y" }}{% endif %}</span>
+        </span>
+        {% if title_check.open and title_check.blocking %}
+            <span class="dv-badge dv-badge--review">{{ title_check.error_count }} to resolve</span>
+        {% elif title_check.open and title_check.warning_count %}
+            <span class="dv-badge dv-badge--review-soft">{{ title_check.warning_count }} conflict{{ title_check.warning_count|pluralize }}</span>
+        {% elif title_check.open %}
+            <span class="dv-badge dv-badge--quiet">{{ title_check.open|length }} to review</span>
+        {% elif title_check.status == "checked" and title_check.resolved %}
+            <span class="dv-badge dv-badge--agree">Validated</span>
+        {% elif title_check.status == "checked" %}
+            <span class="dv-badge dv-badge--agree">Agrees</span>
+        {% else %}
+            <span class="dv-badge dv-badge--quiet">Not checked</span>
+        {% endif %}
+        {% if input_report.blockers %}
+            <span class="dv-badge dv-badge--review" id="dataValidationInputsBadge">{{ input_report.blockers|length }} input{{ input_report.blockers|length|pluralize }} missing</span>
+        {% elif input_report.assumed %}
+            <span class="dv-badge dv-badge--quiet" id="dataValidationInputsBadge">{{ input_report.assumed|length }} assumed</span>
+        {% endif %}
+        <svg class="dv-caret" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5"/></svg>
+    </button>
+
+    <div class="dv-pop" id="dataValidationChanges" role="region" aria-label="Data validation changes" hidden>
+        {% if title_check.open %}
+            <p class="dv-status"><span class="dv-dot dv-dot--conflict"></span>
+                <span>{{ title_check.open|length }} difference{{ title_check.open|pluralize }} with the title still open.
+                <a class="dv-link" href="{% if request.resolver_match.url_name == 'user_detail' %}#titleCheckPanel{% else %}{% url 'user_detail' user.user_id %}#titleCheckPanel{% endif %}">Review {{ title_check.open|pluralize:"it,them" }}</a></span>
+            </p>
+        {% elif title_check.status == "checked" and title_check.resolved %}
+            <p class="dv-status"><span class="dv-dot dv-dot--agree"></span>Every difference with the title has been reviewed. The ones below were kept as they are on the file.</p>
+        {% elif title_check.status == "checked" %}
+            <p class="dv-status"><span class="dv-dot dv-dot--agree"></span>The credit file agrees with the title on every fact checked.</p>
+        {% else %}
+            <p class="dv-status"><span class="dv-dot dv-dot--hollow"></span>{{ title_check.summary }}</p>
+        {% endif %}
+
+        {% if input_report %}
+        <p class="dv-status mt-2"><span class="dv-dot {% if input_report.blockers %}dv-dot--conflict{% else %}dv-dot--hollow{% endif %}"></span>
+            <span>{% if input_report.blockers %}{{ input_report.blockers|length }} missing input{{ input_report.blockers|length|pluralize }} block{{ input_report.blockers|length|pluralize:"s," }} {{ input_report.blocked_labels|length }} surface{{ input_report.blocked_labels|length|pluralize }}{% if input_report.assumed %}; {% endif %}{% endif %}{% if input_report.assumed %}{{ input_report.assumed|length }} assumed{% endif %}.
+            <a class="dv-link" href="{% if request.resolver_match.url_name == 'user_detail' %}#dataValidationInputs{% else %}{% url 'user_detail' user.user_id %}#dataValidationInputs{% endif %}">Resolve</a></span>
+        </p>
+        {% endif %}
+
+        {% include "partials/title_check_loan_facts.html" with loan=title_check.loan %}
+
+        <p class="dv-sec">Changes made</p>
+        {% if title_check.resolved_count %}
+        <ul class="dv-list">
+            {% for label, resolution in title_check.applied %}
+            <li>
+                <span class="dv-fact">{{ label }}</span>
+                {% if resolution.action == "auto_applied" %}
+                <span class="dv-what">Updated automatically to <strong>{{ resolution.title_value }}</strong>{% if resolution.file_value and resolution.file_value != "blank" %} (was {{ resolution.file_value }}){% endif %}</span>
+                <span class="dv-who">{{ resolution.note }} · {{ resolution.resolved_at|date:"m/d/Y" }}</span>
+                {% else %}
+                <span class="dv-what">Set to the title value, <strong>{{ resolution.title_value }}</strong>{% if resolution.file_value and resolution.file_value != "blank" %} (was {{ resolution.file_value }}){% endif %}</span>
+                <span class="dv-who">{{ resolution.resolved_by }} · {{ resolution.resolved_at|date:"m/d/Y" }}</span>
+                {% endif %}
+            </li>
+            {% endfor %}
+            {% for finding, resolution in title_check.resolved %}
+            <li>
+                <span class="dv-fact">{{ finding.label }}</span>
+                <span class="dv-what">{{ resolution.get_action_display }}{% if resolution.action == "keep_file" %}, <strong>{{ resolution.file_value }}</strong>{% endif %}</span>
+                {% if resolution.note %}<q class="dv-note">{{ resolution.note }}</q>{% endif %}
+                <span class="dv-who">{{ resolution.resolved_by }} · {{ resolution.resolved_at|date:"m/d/Y" }}</span>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+            <p class="dv-none">None. The file already matched the title.</p>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    /* The pill row: loan-type pill fills, the chip sits top right. */
+    .dv-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 1rem; }
+    .dv-row > .alert { flex: 1 1 auto; margin-bottom: 0; }
+
+    .dv {
+        --dv-blue: #0496ff; --dv-blue-dark: #0463d7; --dv-blue-tint: #ebf6ff; --dv-blue-line: #cfe6ff;
+        --dv-ink: #101216; --dv-ink-2: #1f2937; --dv-muted: #5a6373; --dv-muted-2: #646d7a; --dv-muted-3: #8a93a2;
+        --dv-line: #e3e9f0; --dv-line-2: #eef3f8; --dv-panel-2: #e3ecf4;
+        --dv-green-ink: #157a48; --dv-green-bg: #e6f7ef;
+        position: relative; flex: none; margin-left: auto;
+        font-family: "Object Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .dv *, .dv *::before, .dv *::after { box-sizing: border-box; }
+
+    .dv-chip { display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 8px 14px 8px 18px;
+        background: #fff; border: 1px solid var(--dv-line); border-radius: 16px; cursor: pointer;
+        font: inherit; text-align: left; color: var(--dv-ink-2); transition: border-color .14s, background .14s; }
+    .dv-chip:hover, .dv-chip[aria-expanded="true"] { border-color: var(--dv-blue); }
+    /* Blue ring for keyboard focus only; no browser (amber) ring after a click. */
+    .dv-chip:focus { outline: none; }
+    .dv-chip:focus-visible { outline: 2px solid var(--dv-blue); outline-offset: 2px; }
+    .dv-text { display: flex; flex-direction: column; gap: 3px; }
+    .dv-name { font-size: 15px; font-weight: 500; color: var(--dv-ink); line-height: 1.1; }
+    .dv-meta { font-size: 12px; color: var(--dv-muted-2); line-height: 1.2; }
+    .dv-badge { flex: none; border-radius: 999px; padding: 5px 11px; font-size: 12px; font-weight: 500;
+        letter-spacing: .04em; text-transform: uppercase; line-height: 1; }
+    .dv-badge--agree { background: var(--dv-green-bg); color: var(--dv-green-ink); }
+    .dv-badge--quiet { background: var(--dv-panel-2); color: var(--dv-muted); }
+    .dv-badge--review { background: #c81e1e; color: #fff; }
+    .dv-badge--review-soft { background: #ffd8d8; color: #bd1c1c; }
+    .dv-caret { width: 12px; height: 12px; flex: none; fill: none; stroke: var(--dv-muted); stroke-width: 1.5;
+        transition: transform .14s; }
+    .dv-chip[aria-expanded="true"] .dv-caret { transform: rotate(180deg); }
+
+    .dv-pop { position: absolute; right: 0; top: calc(100% + 8px); z-index: 1050; width: min(440px, calc(100vw - 32px));
+        background: #fff; border: 1px solid var(--dv-line); border-radius: 16px; padding: 16px 18px;
+        box-shadow: 0 2px 6px -2px rgba(14, 26, 44, .10), 0 10px 24px -10px rgba(14, 26, 44, .18); }
+    .dv-pop[hidden] { display: none; }
+    .dv-status { display: flex; align-items: center; margin: 0; font-size: 14px; color: var(--dv-ink-2); }
+    .dv-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 10px; flex: none; }
+    .dv-dot--agree { background: var(--dv-green-ink); }
+    .dv-dot--hollow { background: #fff; border: 1.5px solid var(--dv-muted-3); }
+    .dv-dot--conflict { background: #c81e1e; }
+    .dv-link { color: var(--dv-blue-dark); font-weight: 500; white-space: nowrap; }
+    .dv-link:hover { color: #0a55b8; }
+    .dv-sec { margin: 14px 0 6px; padding-top: 12px; border-top: 1px solid var(--dv-line-2);
+        font-size: 11px; font-weight: 500; letter-spacing: .07em; text-transform: uppercase; color: var(--dv-muted); }
+    .dv-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+    .dv-list li { display: grid; gap: 2px; font-size: 14px; }
+    .dv-fact { font-weight: 500; color: var(--dv-ink); }
+    .dv-what { color: var(--dv-ink-2); }
+    .dv-what strong { font-weight: 700; color: var(--dv-ink); }
+    .dv-note { color: var(--dv-ink-2); font-size: 13px; }
+    .dv-who { font-size: 12px; color: var(--dv-muted-2); }
+    .dv-none { margin: 0; font-size: 14px; color: var(--dv-muted); }
+
+    @media (max-width: 760px) {
+        .dv { flex: 1 1 100%; margin-left: 0; }
+        .dv-chip { width: 100%; }
+        .dv-pop { left: 0; right: auto; width: 100%; }
+    }
+</style>
+<script>
+    (function () {
+        const root = document.getElementById('dataValidation');
+        if (!root) return;
+        const chip = root.querySelector('.dv-chip');
+        const pop = root.querySelector('.dv-pop');
+        function set(open) {
+            chip.setAttribute('aria-expanded', open ? 'true' : 'false');
+            pop.hidden = !open;
+        }
+        chip.addEventListener('click', function () { set(pop.hidden); });
+        document.addEventListener('click', function (e) { if (!root.contains(e.target)) set(false); });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && !pop.hidden) { set(false); chip.focus(); }
+        });
+    })();
+</script>
+{% endif %}

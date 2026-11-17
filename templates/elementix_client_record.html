@@ -1,0 +1,167 @@
+{% load filters %}{% load static %}
+{% load humanize %}
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>{{ client.first_name }} {{ client.last_name }} &mdash; public record</title>
+        <link rel="stylesheet"
+              href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css">
+        <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+        <link rel="stylesheet" href="{% static 'css/elementix.css' %}">
+        <link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}">
+    </head>
+    <body class="elx">
+        <nav class="navbar navbar-expand-md navbar-light bg-light">
+            <a class="navbar-brand" href="{% url 'user_list' %}">GoodLoan Sales Portal</a>
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav ml-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'user_list' %}">User List</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'user_detail' client.user_id %}">Client record</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'elementix_prospects' %}">Captured</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'logout' %}">Logout</a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+
+        <div class="elx-page">
+            <h1 class="elx-name">{{ client.first_name }} {{ client.last_name }}</h1>
+            <p class="elx-sub">
+                {{ prospect.state|default:"&mdash;" }} &middot;
+                captured {{ prospect.created_at|date:"M j, Y" }} by {{ prospect.created_by }}
+                &middot; public record only, no soft pull run
+            </p>
+
+            {% if error %}
+                <div class="alert alert-warning">{{ error }}</div>
+            {% endif %}
+
+            {% comment %}
+            The standing honesty line. A DSCR file needs value, rent and a
+            ratio per door; this feed carries none of the three and never
+            will. Stating it is the difference between a pre-qualification
+            sheet and a priced file.
+
+            Must be {% comment %}, never a multi-line {# #}: Django's tag_re
+            is not DOTALL, so a two-line {# #} renders to the page as visible
+            text. Two existing tests guard that.
+            {% endcomment %}
+            <div class="ds-card-head">
+                The lien and the property are public record. Where a DSCR file carries
+                <b>value, rent and a ratio</b> per door, this feed carries none of the
+                three &mdash; they arrive with the appraisal and the Form 1007.
+            </div>
+
+            {% comment %}
+            Sits directly under that line on purpose. Both statements are
+            true at once and the pairing is the point: we can price the
+            money, and we still cannot compute THIS borrower's ratio.
+            {% endcomment %}
+            {% include "partials/elementix_base_rate.html" %}
+
+            <h2>Vesting candidates</h2>
+            <p class="elx-sub">
+                A DSCR note is written to an entity, so the question is which of these
+                could go on one. Size is not the answer &mdash; the <b>signature count</b>
+                is, because it is how many recorded instruments carry this person's
+                signature for that entity.
+                {% if candidates_remainder %}
+                    <span class="elx-cap">Top {{ candidates|length }},
+                        {{ candidates_remainder }} more not shown</span>
+                {% endif %}
+            </p>
+            <table class="elx-table">
+                <thead>
+                    <tr>
+                        <th>Entity</th>
+                        <th class="text-right">Mortgages</th>
+                        <th>How we know</th>
+                        <th>Vesting</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for e in candidates %}
+                        <tr>
+                            <td>
+                                {{ e.name }}<br>
+                                <small>{{ e.entity_type }} &middot; {{ e.state }}</small>
+                            </td>
+                            <td class="text-right">{{ e.mortgage_count|default_if_none:"&mdash;" }}</td>
+                            <td>
+                                {% for chip in e.provenance %}
+                                    <span class="elx-chip">{{ chip.label }}</span>
+                                {% empty %}&mdash;{% endfor %}
+                            </td>
+                            <td>{{ e.vesting_verdict }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="4">No linked entities returned.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <h2>Recorded loans</h2>
+            <table class="elx-table">
+                <thead>
+                    <tr>
+                        <th>Lender</th>
+                        <th class="text-right">Amount</th>
+                        <th>Recorded</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for loan in loans %}
+                        <tr>
+                            <td>{{ loan.lender_name|default:"&mdash;" }}</td>
+                            {% comment %}
+                            A missing figure is a dash, never a zero. A
+                            fabricated $0 reads as "no debt" when it means
+                            "we were not told".
+                            {% endcomment %}
+                            <td class="text-right">
+                                {% if loan.amount is None %}&mdash;
+                                {% else %}${{ loan.amount|whole|intcomma }}{% endif %}
+                            </td>
+                            <td>{{ loan.date|default:"&mdash;" }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="3">No recorded loans returned.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <h2>Properties</h2>
+            <table class="elx-table">
+                <thead>
+                    <tr>
+                        <th>Address</th>
+                        <th>Deeded owner</th>
+                        <th class="text-right">Consideration</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for prop in properties %}
+                        <tr>
+                            <td>{{ prop.address|default:"&mdash;" }}</td>
+                            <td>{{ prop.owner_name|default:"&mdash;" }}</td>
+                            <td class="text-right">
+                                {% if prop.consideration %}${{ prop.consideration|whole|intcomma }}
+                                {% else %}&mdash;{% endif %}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="3">No deeded properties returned.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </body>
+</html>

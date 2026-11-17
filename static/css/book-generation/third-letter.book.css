@@ -1,0 +1,254 @@
+@page {
+  size: 6.75in 9.75in;
+  margin: 0;
+}
+
+.letter-container {
+  display: flex;
+  min-height: 9.75in;
+  min-width: 6.75in;
+  width: 6.75in;
+  box-sizing: border-box;
+  flex-direction: column;
+  margin: 0 auto;
+  background-color: white;
+}
+
+.cover-page {
+  position: relative;
+  page-break-after: always;
+  height: 9.75in;
+}
+
+.cover-image {
+  width: 100%;
+}
+
+.cover-page .footer-wrapper {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 1.25rem 4.25rem 4.25rem;
+  position: relative;
+}
+
+.cover-page .footer-wrapper p {
+  font-size: 2.75rem;
+  line-height: 1.2;
+  font-family: var(--font-family-bold);
+  color: black;
+  text-transform: capitalize;
+  width: 82%;
+}
+
+.cover-page .footer-logo {
+  position: absolute;
+  bottom: 4.25rem;
+  right: 4.25rem;
+  width: 6.5rem;
+  margin-bottom: 0.25rem;
+}
+
+.last-page {
+  position: relative;
+  page-break-after: always;
+  height: 9.75in;
+  padding: 4.5rem 4.25rem;
+}
+
+.last-page .extra-title {
+  font-size: 3rem;
+  font-family: var(--font-family-bold);
+  color: #0463D7;
+  line-height: 1.1;
+}
+
+.last-page .call-wrapper {
+  display: flex;
+  justify-content: space-between;
+  margin-top: -0.9rem;
+}
+
+.last-page .call-us {
+  font-size: 3rem;
+  font-family: var(--font-family-bold);
+  color: black;
+  margin-top: 2.15rem;
+}
+
+.last-page .qr-code {
+  width: 12.25rem;
+}
+
+.last-page .company-wrapper {
+  margin-top: 0.6rem;
+  display: flex;
+  justify-content: space-between;
+}
+
+.company-wrapper .company-number-url {
+  font-size: 1.5rem;
+  font-family: var(--font-family-bold);
+  color: #0496FF;
+  line-height: 1.2;
+  margin-bottom: 1rem;
+}
+
+.company-wrapper .company-number-url a {
+  text-decoration: none;
+  color: #0496FF;
+}
+
+.company-wrapper .name-title {
+  font-size: 1rem;
+  font-family: var(--font-family-bold);
+  color: black;
+  line-height: 1.1;
+}
+
+.company-wrapper .name-value {
+  font-size: 1rem;
+  font-family: var(--font-family-regular);
+  color: black;
+  line-height: 1.1;
+}
+
+.company-wrapper .name-value.got-questions-text {
+  font-family: var(--font-family-medium);
+}
+
+.company-wrapper .lock-wrapper {
+  width: 12.25rem;
+  position: relative;
+  padding: 1.25rem 1rem;
+}
+
+.company-wrapper .lock-wrapper .cover-banner {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.company-wrapper .lock-wrapper .small-book-title {
+  font-size: 1rem;
+  font-family: var(--font-family-bold);
+  color: black;
+  line-height: 1.1;
+  position: relative;
+  z-index: 1;
+}
+
+.company-wrapper .lock-wrapper .freedom-text {
+  font-size: 0.35rem;
+  font-family: var(--font-family-bold);
+  color: black;
+  position: relative;
+  text-transform: capitalize;
+  z-index: 1;
+  margin-top: 0.5rem;
+}
+
+.company-wrapper .lock-wrapper .small-pdf-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  position: absolute;
+  z-index: 1;
+  bottom: 1.25rem;
+  left: 0;
+  padding: 0 1rem;
+  width: 100%;
+}
+
+.company-wrapper .lock-wrapper .small-pdf-footer .benefit-text {
+  font-size: 0.25rem;
+  font-family: var(--font-family-regular);
+  color: black;
+}
+
+.company-wrapper .lock-wrapper .small-pdf-footer .cover-logo {
+  width: 4.85rem;
+  margin-bottom: -0.15rem;
+}
+
+.company-wrapper .lock-wrapper .small-pdf-footer .cover-logo-text {
+  font-size: 0.3rem;
+  font-family: var(--font-family-regular);
+  color: black;
+  text-transform: uppercase;
+  text-align: right;
+}
+
+.last-page .saving-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #0463D7;
+  border-radius: 0.75rem;
+  padding: 0.95rem 1.2rem;
+  margin-top: 1rem;
+}
+
+.last-page .saving-footer .footer-logo {
+  min-width: 4.5rem;
+  width: 4.5rem;
+}
+
+.last-page .company-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.last-page .company-info img.home {
+  width: 1.4rem;
+}
+
+.last-page .company-info .company-title {
+  font-size: 1rem;
+  font-family: var(--font-family-bold);
+  color: var(--color-white);
+}
+
+.last-page .saving-footer .company-number, .last-page .saving-footer .company-address {
+  font-size: 0.5rem;
+  line-height: 1.2;
+  font-family: var(--font-family-regular);
+  color: var(--color-white);
+}
+
+.last-page .saving-footer .company-desc {
+  margin-top: 0.15rem;
+  font-size: 6px;
+  font-family: var(--font-family-regular);
+  color: var(--color-white);
+  line-height: 1;
+}
+
+.crop-image {
+  width: 0.42in;
+  position: absolute;
+  z-index: 10;
+}
+
+.crop-image.top-left {
+  top: 0.08in;
+  left: 0.08in;
+}
+
+.crop-image.top-right {
+  top: 0.08in;
+  right: 0.08in;
+}
+
+.crop-image.bottom-left {
+  bottom: 0.08in;
+  left: 0.08in;
+}
+
+.crop-image.bottom-right {
+  bottom: 0.08in;
+  right: 0.08in;
+}

@@ -1,0 +1,31 @@
+{% comment %}
+Quick Register (Epic 1): what ran when this client was registered, shown once
+on the first profile open after the submit. Set by views.quick_register,
+popped from the session by views.user_detail.
+{% endcomment %}
+{% if quick_register_result %}
+<div class="card my-3" id="quickRegisterResult" role="status">
+    <div class="card-body py-3">
+        <div class="d-flex justify-content-between align-items-baseline">
+            <h2 class="h6 mb-2">Quick Register finished{% if quick_register_result.seconds %} in {{ quick_register_result.seconds }} s{% endif %}</h2>
+            <button type="button" class="close" aria-label="Dismiss" onclick="this.closest('#quickRegisterResult').remove()"><span aria-hidden="true">&times;</span></button>
+        </div>
+        <ul class="list-unstyled mb-2 small">
+            {% for step in quick_register_result.steps %}
+                <li class="mb-1">
+                    {% if step.status == "ok" %}<span class="badge badge-success">Done</span>{% elif step.status == "failed" %}<span class="badge badge-danger">Failed</span>{% else %}<span class="badge badge-secondary">Skipped</span>{% endif %}
+                    <strong>{{ step.name }}</strong>{% if step.detail %} &mdash; {{ step.detail }}{% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+        {% if quick_register_result.blockers %}
+            <p class="small font-weight-bold mb-1">Still missing before a quote</p>
+            <ul class="small mb-0 pl-3">
+                {% for line in quick_register_result.blockers %}<li>{{ line }}</li>{% endfor %}
+            </ul>
+        {% else %}
+            <p class="small mb-0 text-success">Nothing missing for a quote.</p>
+        {% endif %}
+    </div>
+</div>
+{% endif %}

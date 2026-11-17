@@ -1,0 +1,143 @@
+{% load filters %}{% comment %}
+EXSTNGIMPL-313: the client's property portfolio, as Pre-Fi grouped it.
+
+Rendered only when the client has properties -- the great majority own one or
+none, and an empty panel on every soft pull is noise.
+
+Rent is the one field here a vendor does not supply. It is rep-entered from the
+lease, per the book's disclosure #4 ("verified by lease or Form 1007 rent
+schedule"), and stays blank until someone enters it. A blank rent is NOT zero:
+it means nobody has recorded one, which is why clearing the box clears the
+source and the timestamp with it.
+
+Values, equity and owner names are county recording estimates, labelled as such
+in the caption. Nothing on this panel feeds a calculation yet.
+{% endcomment %}
+{% if property_entries %}
+<h4>Properties <small class="text-muted">({{ property_entries|length }})</small></h4>
+<div class="card mb-3">
+    <div class="card-body no-hover">
+        <p class="text-muted small mb-3">
+            Values, equity and owner names come from county records and are estimates.
+            Rent is not supplied by any source &mdash; enter it from the lease or rent schedule.
+        </p>
+        {% include "partials/other_property_title_button.html" %}
+        <div class="table-responsive">
+            <table class="table table-sm mb-0" id="propertyPortfolioTable">
+                <thead>
+                    <tr>
+                        <th>Address</th>
+                        <th class="text-right">Value</th>
+                        <th class="text-right">Equity</th>
+                        <th class="text-right">Loans</th>
+                        <th>Owner</th>
+                        <th style="min-width: 210px;">Monthly rent</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for prop in property_entries %}
+                    <tr data-property-id="{{ prop.id }}">
+                        <td>
+                            {{ prop.address|linebreaksbr }}
+                            {% if prop.is_primary %}
+                                <span class="badge badge-secondary">Primary</span>
+                            {% endif %}
+                            {% include "partials/other_property_title.html" with check=prop.title_crosscheck %}
+                        </td>
+                        <td class="text-right">
+                            {% if prop.estimated_value %}${{ prop.estimated_value|whole }}{% else %}&mdash;{% endif %}
+                        </td>
+                        <td class="text-right">
+                            {% if prop.estimated_equity %}${{ prop.estimated_equity|whole }}{% else %}&mdash;{% endif %}
+                        </td>
+                        <td class="text-right">
+                            {% if prop.open_loan_count %}
+                                {{ prop.open_loan_count }} &middot; ${{ prop.open_loan_balance|whole }}
+                            {% else %}
+                                Free &amp; clear
+                            {% endif %}
+                        </td>
+                        <td class="small">{{ prop.owner_names|default:"&mdash;" }}</td>
+                        <td>
+                            <div class="input-group input-group-sm">
+                                <input type="text"
+                                       class="form-control property-rent-input"
+                                       placeholder="Not recorded"
+                                       value="{{ prop.monthly_rent|default_if_none:'' }}">
+                                <select class="form-control property-rent-source">
+                                    <option value="">Source&hellip;</option>
+                                    {% for source in rent_sources %}
+                                        <option value="{{ source }}"
+                                            {% if prop.rent_source == source %}selected{% endif %}>
+                                            {{ source|cut:"_"|title }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <small class="property-rent-status text-muted"></small>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    // Local cookie read rather than the page's getCookie(): this partial must
+    // not depend on the order it is included in.
+    function csrfToken() {
+        var match = document.cookie.match(/(^|;)\s*csrftoken=([^;]*)/);
+        return match ? decodeURIComponent(match[2]) : '';
+    }
+
+    var table = document.getElementById('propertyPortfolioTable');
+    if (!table) { return; }
+
+    function save(row) {
+        var status = row.querySelector('.property-rent-status');
+        status.className = 'property-rent-status text-muted';
+        status.textContent = 'Saving…';
+
+        fetch("{% url 'save_property_rent' user.user_id %}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrfToken()
+            },
+            body: JSON.stringify({
+                property_id: row.dataset.propertyId,
+                monthly_rent: row.querySelector('.property-rent-input').value,
+                rent_source: row.querySelector('.property-rent-source').value
+            })
+        }).then(function (resp) {
+            return resp.json().then(function (body) {
+                return { ok: resp.ok, body: body };
+            });
+        }).then(function (result) {
+            if (result.ok) {
+                status.className = 'property-rent-status text-success';
+                status.textContent = result.body.monthly_rent ? 'Saved' : 'Cleared';
+            } else {
+                // The rep must see WHY it was refused -- a silently ignored
+                // rent would read as saved and quietly feed nothing.
+                status.className = 'property-rent-status text-danger';
+                status.textContent = result.body.error || 'Could not save.';
+            }
+        }).catch(function () {
+            status.className = 'property-rent-status text-danger';
+            status.textContent = 'Could not save.';
+        });
+    }
+
+    table.querySelectorAll('tr[data-property-id]').forEach(function (row) {
+        row.querySelector('.property-rent-input')
+           .addEventListener('change', function () { save(row); });
+        row.querySelector('.property-rent-source')
+           .addEventListener('change', function () { save(row); });
+    });
+})();
+</script>
+{% endif %}

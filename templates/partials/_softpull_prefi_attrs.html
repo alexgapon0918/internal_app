@@ -1,0 +1,23 @@
+{% comment %}
+Pre-Fi metadata data-attributes for a persisted SoftPullEntry row.
+
+Re-renders the same data-attributes that createNewAccordionRow() sets on a
+freshly-inserted Pre-Fi row (see soft_pull.html), so that after a page reload a
+second Pre-Fi pull can dedupe against `.entry-row[data-client-token]` instead of
+inserting a duplicate editable row. The Pre-Fi attributes stay gated on
+client_token: only Pre-Fi rows carry them, which keeps that dedup set clean.
+
+data-source is NOT gated, and must not be. softPullOriginMarker() in
+soft_pull.html reads dataset.source to rebuild the Manual/Verified badge when a
+row is edited in place, and a manual row has no token to fall back on -- so
+gating it meant editing a manual row silently erased its "Manual" badge until
+the next reload. The dedup query selects on [data-client-token] alone, so
+emitting data-source for every row leaves it untouched (EXSTNGIMPL-341).
+
+data-left-out marks a ticked lien the property rule leaves out: it renders
+unticked, and the save collector sends it ticked so a Save does not change it.
+
+Expects `entry` (a SoftPullEntry) in context. Meant to be included INSIDE the
+entry-row opening tag; every attribute is space-prefixed and the whole block is
+empty for manual rows.
+{% endcomment %}{% if entry.omitted %} data-omitted="1"{% endif %}{% if entry.left_out_other_property %} data-left-out="1"{% endif %}{% if entry.source %} data-source="{{ entry.source }}"{% endif %}{% if entry.client_token %} data-client-token="{{ entry.client_token }}"{% if entry.subcategory %} data-subcategory="{{ entry.subcategory }}"{% endif %}{% if entry.credit_limit is not None %} data-credit-limit="{{ entry.credit_limit }}"{% endif %}{% if entry.account_mask %} data-account-mask="{{ entry.account_mask }}"{% endif %}{% if entry.account_responsibility %} data-account-responsibility="{{ entry.account_responsibility }}"{% endif %}{% endif %}

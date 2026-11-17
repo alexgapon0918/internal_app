@@ -1,0 +1,22 @@
+# Local Postgres for development and tests -- the same postgres:16 that CI
+# starts as a service container (.github/workflows/ci-cd.yml).
+#
+#   docker compose up -d db
+#
+# Matches the defaults in .env.example (127.0.0.1:5432, postgres/postgres,
+# database isa_local). Bound to 127.0.0.1 only. The app itself is not
+# containerised; this file only gives you a database.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: isa_local
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - isa_pg:/var/lib/postgresql/data
+
+volumes:
+  isa_pg:

@@ -1,0 +1,8 @@
+{% load filters %}{% load humanize %}{% comment %}
+EXSTNGIMPL-382. One benefit figure, formatted for its card. Shared by the
+card's headline and its "Calculated:" line, so a manual figure and the
+calculated one beside it always read in the same units.
+
+Callers decide when to use it (|benefit_state == "positive"); this only
+formats. fmt: years | money | percent | money_whole.
+{% endcomment %}{% if fmt == "years" %}{{ value|whole }} Years{% elif fmt == "money" %}${{ value|whole|intcomma }}{% elif fmt == "percent" %}{{ value|rate3 }}%{% else %}${{ value|default:0|whole|intcomma }}{% endif %}

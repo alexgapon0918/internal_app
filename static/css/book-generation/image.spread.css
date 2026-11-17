@@ -1,0 +1,381 @@
+@page a4portrait {
+  size: A4 portrait;
+  margin: 0;
+}
+
+@page a3landscape {
+  size: A3 landscape;
+  margin: 0;
+}
+
+.image-container-a3 {
+  display: flex;
+  min-height: 297mm;
+  min-width: 455mm;
+  width: 455mm;
+  box-sizing: border-box;
+  flex-direction: column;
+  margin: 0 auto;
+  background-color: white;
+  padding: 10mm;
+}
+.image-container-a3 .balance-spread-page {
+  page: a3landscape;
+  break-before: always;
+  padding: 0.65in 0.5in 0;
+  height: 297mm;
+}
+
+.image-container-a3 .spread-top-bar {
+  background-color: var(--color-accent-blue-light);
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.image-container-a3 .spread-top-row {
+  display: flex;
+  border-bottom: 1px solid #C8E8FF;
+  padding: 1.25rem 0;
+  position: relative;
+}
+
+.image-container-a3 .spread-top-row .spread-top-item {
+  width: 19%;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.image-container-a3 .spread-top-item .item-title {
+  font-size: 2.85rem;
+  font-family: var(--font-family-heavy);
+  margin-bottom: 0.2rem;
+}
+
+.image-container-a3 .spread-top-item .item-subtitle {
+  font-size: 2.05rem;
+  font-family: var(--font-family-bold);
+  margin-bottom: 0.45rem;
+}
+
+.image-container-a3 .spread-top-item .item-semi-subtitle {
+  font-size: 1.65rem;
+  font-family: var(--font-family-bold);
+  margin-bottom: 0.45rem;
+}
+
+.image-container-a3 .spread-top-item .item-desc {
+  font-size: 1rem;
+  font-family: var(--font-family-regular);
+}
+
+.image-container-a3 .spread-top-item .item-bold-desc {
+  font-size: 1rem;
+  font-family: var(--font-family-bold);
+}
+
+.image-container-a3 .spread-top-item .title-wrapper .grey-text {
+  color: #3D3F4B;
+}
+
+.image-container-a3 .spread-top-item .title-wrapper .logo {
+  width: 100%;
+  height: 3rem;
+}
+
+.image-container-a3 .spread-top-item .cost-icon {
+  min-width: 1.6rem;
+  min-height: 1.6rem;
+  width: 1.6rem;
+  height: 1.6rem;
+  background-color: var(--color-primary-red);
+  padding: 0.3rem 0.4rem;
+  border-radius: 50%;
+  margin-top: 0.3rem;
+}
+
+.image-container-a3 .spread-top-item .cost-icon img {
+  min-width: 0.75rem;
+  min-height: 0.75rem;
+  max-width: 0.75rem;
+  max-height: 0.75rem;
+}
+
+.image-container-a3 .spread-top-row .separator-today {
+  position: absolute;
+  background-color: white;
+  border-radius: 7px;
+  padding: 0.25rem 0.5rem;
+  display: flex;
+  align-items: center;
+  left: 0;
+  top: 0;
+  transform: translateY(-50%);
+  width: 3.9rem;
+}
+
+.image-container-a3 .spread-top-row .separator-end-today {
+  position: absolute;
+  background-color: white;
+  border-radius: 7px;
+  padding: 0.25rem 0.5rem;
+  display: flex;
+  align-items: center;
+  right: 0;
+  top: 0;
+  transform: translateY(-50%);
+  width: 3.9rem;
+}
+
+.image-container-a3 .spread-top-row .separator-today p,
+.image-container-a3 .spread-top-row .separator-end-today p {
+  margin-top: 0.25rem;
+  font-size: 0.8rem;
+  font-family: var(--font-family-medium);
+  color: var(--color-primary-blue);
+  text-transform: uppercase;
+}
+
+.image-container-a3 .spread-top-row .spread-dot-lines {
+  position: absolute;
+  width: 80%;
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -110%);
+}
+
+.image-container-a3 .highlights-row {
+  display: flex;
+  align-items: center;
+}
+
+.image-container-a3 .highlights-row .text-red {
+  color: var(--color-primary-red);
+}
+
+.image-container-a3 .highlights-row .text-blue {
+  color: var(--color-primary-blue);
+}
+
+.image-container-a3 .highlights-row .text-accent-blue {
+  color: var(--color-accent-blue);
+}
+
+.image-container-a3 .highlights-left,
+.image-container-a3 .highlights-right {
+  width: 37%;
+}
+
+.image-container-a3 .highlights-center {
+  width: 24%;
+  position: relative;
+}
+
+.image-container-a3 .highlights-center .red-circle-line {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+}
+
+.image-container-a3 .highlights-center .blue-circle-line {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+}
+
+.image-container-a3 .near-term-card {
+  border-radius: 7px;
+  padding: 0.45rem 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.image-container-a3 .near-term-card.current-plan {
+  background-color: #FFE4E4;
+}
+
+.image-container-a3 .near-term-card.goodloan-plan {
+  background-color: #E3F3FF;
+}
+
+.image-container-a3 .highlight-card .current-plan {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: translateY(-50%);
+  z-index: 1;
+}
+
+.image-container-a3 .highlight-right-card .goodloan-plan {
+  position: absolute;
+  top: 0;
+  right: 0;
+  transform: translateY(-50%);
+  width: fit-content;
+  z-index: 1;
+}
+
+.image-container-a3 .highlights-row .text-badge {
+  margin-top: 0.25rem;
+  font-size: 0.8rem;
+  font-family: var(--font-family-medium);
+  text-transform: uppercase;
+}
+
+.image-container-a3 .highlights-row .text-badge-bold {
+  margin-top: 0.25rem;
+  font-size: 0.8rem;
+  font-family: var(--font-family-heavy);
+  text-transform: uppercase;
+}
+
+.image-container-a3 .highlights-row .highlight-text {
+  margin-top: 0.25rem;
+  font-size: 1.05rem;
+  font-family: var(--font-family-medium);
+  color: #78797F;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.image-container-a3 .highlight-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.35rem 0 1.35rem 2.2rem;
+  position: relative;
+}
+
+.image-container-a3 .highlight-right-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.35rem 2.2rem 1.35rem 0;
+  position: relative;
+}
+
+.image-container-a3 .highlight-card .current-text,
+.image-container-a3 .highlight-right-card .current-text {
+  font-size: 1.15rem;
+  font-family: var(--font-family-medium);
+  color: #3D3F4B;
+  line-height: 1.15;
+}
+
+.image-container-a3 .highlight-card .current-price,
+.image-container-a3 .highlight-right-card .current-price {
+  font-size: 4.5rem;
+  font-family: var(--font-family-heavy);
+}
+
+.image-container-a3 .highlights-row .saving-text {
+  font-size: 1.65rem;
+  font-family: var(--font-family-medium);
+  line-height: 1.2;
+  color: #3D3F4B;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.image-container-a3 .highlights-center .final-result-card {
+  width: 88%;
+  background-color: var(--color-accent-blue-light);
+  border-radius: 12px;
+  padding: 0.5rem 0.7rem;
+}
+
+.image-container-a3 .highlights-center .final-result-card p {
+  margin-top: 0.55rem;
+  font-size: 2.2rem;
+  font-family: var(--font-family-heavy);
+  color: #3D3F4B;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.image-container-a3 .highlight-card .dot-red-line {
+  position: absolute;
+  left: 0.75rem;
+  top: 0;
+  height: 85%;
+  z-index: 0;
+}
+
+.image-container-a3 .highlight-right-card .dot-blue-line {
+  position: absolute;
+  right: 0.75rem;
+  top: 0;
+  height: 85%;
+  z-index: 0;
+}
+
+.image-container-a3 .feature-row {
+  display: flex;
+  margin-top: 1rem;
+}
+
+.image-container-a3 .feature-card {
+  width: 49.5%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem;
+  border-radius: 12px;
+  background-color: #FF4343;
+}
+
+.image-container-a3 .feature-card:last-child {
+  background-color: #0A89FF;
+}
+
+.image-container-a3 .feature-title {
+  margin-top: 0.75rem;
+  font-size: 5rem;
+  font-family: var(--font-family-heavy);
+  color: white;
+  text-transform: uppercase;
+}
+
+.image-container-a3 .feature-info .feature-subtitle {
+  font-size: 1.25rem;
+  font-family: var(--font-family-bold);
+  text-align: right;
+  line-height: 1.2;
+  color: white;
+  text-transform: capitalize;
+}
+
+.image-container-a3 .feature-info .feature-desc {
+  font-size: 1rem;
+  font-family: var(--font-family-regular);
+  color: white;
+  margin-top: 0.5rem;
+  text-transform: uppercase;
+}
+
+.image-container-a3 .page-number-wrapper {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 1rem;
+}
+
+.image-container-a3 .page-number-wrapper p {
+  color: var(--color-grey);
+  font-size: 0.9rem;
+  font-family: var(--font-family-regular);
+}
+
+.image-container-a3 .spread-top-group .item-semi-subtitle {
+  font-size: 1.35rem;
+  font-family: var(--font-family-bold);
+  margin-bottom: 0.25rem;
+  white-space: nowrap;
+}
+
+.image-container-a3 .spread-top-group .item-desc {
+  font-size: 1.1rem;
+  font-family: var(--font-family-regular);
+}

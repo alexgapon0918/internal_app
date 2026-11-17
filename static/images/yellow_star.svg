@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 29.12 29.12">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: none;
+      }
+
+      .cls-2 {
+        fill: url(#linear-gradient);
+      }
+
+      .cls-3 {
+        fill: #0a129a;
+        fill-rule: evenodd;
+      }
+    </style>
+    <linearGradient id="linear-gradient" x1="5.81" y1="3851.49" x2="18.76" y2="3831.08" gradientTransform="translate(-3821.5 127.72) rotate(88.09) scale(1 -1)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#dd931a"/>
+      <stop offset=".04" stop-color="#ffcd38"/>
+      <stop offset=".17" stop-color="#e29a1e"/>
+      <stop offset=".35" stop-color="#f0af30"/>
+      <stop offset=".7" stop-color="#ffcd38"/>
+      <stop offset=".87" stop-color="#e29a1e"/>
+      <stop offset="1" stop-color="#f9bc2e"/>
+    </linearGradient>
+  </defs>
+  <rect class="cls-1" width="29.12" height="29.12"/>
+  <g id="Layer_1" data-name="Layer 1">
+    <circle class="cls-2" cx="14.56" cy="14.56" r="14.56" transform="translate(-.48 28.62) rotate(-88.09)"/>
+    <path class="cls-3" d="M14.56,8.9c.14.06.25.17.32.31l1.24,2.84,3.12.29c.33.03.58.32.54.65-.01.15-.09.29-.2.39l-2.35,2.04.69,3.02c.07.32-.13.64-.46.71-.15.03-.31,0-.44-.07l-2.69-1.58-2.69,1.58c-.29.17-.66.07-.83-.21-.08-.13-.1-.29-.07-.44l.69-3.02-2.35-2.04c-.25-.22-.27-.59-.05-.84.1-.11.24-.19.4-.2l3.12-.29,1.24-2.84c.13-.3.49-.44.79-.31Z"/>
+  </g>
+</svg>

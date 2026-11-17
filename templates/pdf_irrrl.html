@@ -1,0 +1,748 @@
+{% load static %}
+{% load humanize %}
+{% load mathfilters %}
+{% load filters %}
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>IRRRL PDF</title>
+        <link rel="stylesheet" href="{% static 'css/pdf_irrrl.css' %}">
+        <link rel="icon"
+              type="image/x-icon"
+              href="{% static 'favicon_irrrl.ico' %}">
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.9.2/html2pdf.bundle.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    </head>
+    <body>
+        <button class="button-download" onclick="downloadPDF()">Download PDF</button>
+        <button class="button-download" onclick="downloadJPEG()">Download JPEG</button>
+        <main class="irl-container">
+            <!-- Mast Head -->
+            <header class="irl-container__mast-container">
+                <article class="mast-container__main">
+                    <section class="mast-container__title-container">
+                        <img class="title-container__img"
+                             tabindex="0"
+                             src="{% static 'images/pdf-logo.svg' %}"
+                             alt="Logo" />
+                    </section>
+                    <section class="title-container__content-container">
+                        <div class="name-valid-content">
+                            <div tabindex="0" id="grid__1" class="content-container__element">
+                                <h2 class="element__label">Name:</h2>
+                                <p data-name contenteditable="true">{{ user.first_name|lower|capfirst }} {{ user.last_name|lower|capfirst }}</p>
+                            </div>
+                            <div tabindex="0" id="grid__4" class="content-container__element">
+                                <h2 class="element__label">Valid Through:</h2>
+                                <p contenteditable="true">{{ valid_through_date }}</p>
+                            </div>
+                        </div>
+                        <div tabindex="0" id="grid__2" class="content-container__element">
+                            <h2 class="element__label">Address:</h2>
+                            <p contenteditable="true">{{ user.address }}, {{ user.city }}, {{ user.state }} {{ user.zip_code|format_zip }}</p>
+                        </div>
+                        <div tabindex="0" id="grid__3" class="content-container__element">
+                            <h2 class="element__label">Offer ID:</h2>
+                            <p contenteditable="true">{{ user.user_id }}</p>
+                        </div>
+                    </section>
+                </article>
+            </header>
+            <section class="padding-wrapper">
+                <!-- Title -->
+                <h1 class="irl-container__title">VA Rate Reduction Loan Comparison</h1>
+                <!-- Comparison Container -->
+                <article class="irl-container__comparison-container">
+                    <!-- Top Left Container -->
+                    <section class="comparison-container__top-left-container">
+                        {% comment %}
+                        ISA-07. The reduction assumes the client uses the payments
+                        skipped at closing and the escrow refund to pay off other
+                        debt, and counts a debt only where that cash pays it off
+                        (services.irrrl_skipped_payment_payoff). The asterisk
+                        points at "How Your Payment Changes" below, which shows the
+                        debts and the amounts. A negative figure is an increase and
+                        says so; it used to print as "Up to $-123.45 Of Monthly
+                        Payment Reduction".
+                        {% endcomment %}
+                        {# 2026-10-22: two numbers, two labels, each hidden when it is not a reduction. #}
+                        {% if calculated_data.display.show.irrrlMortgagePaymentChange %}
+                        <p contenteditable="true" class="top-left-container__content">
+                            <span contenteditable="true" class="top-left-container__content-span--gray">Estimated</span>
+                            <span contenteditable="true" class="top-left-container__content--bold">
+                                <span data-figure="irrrl_mortgage_payment_reduction">${{ calculated_data.display.irrrlMortgagePaymentChange|intcomma }}</span>
+                            </span>
+                            <br />
+                            Mortgage payment reduction
+                        </p>
+                        {% endif %}
+                        {% if calculated_data.display.show.paymentReduction %}
+                        <p contenteditable="true" class="top-left-container__content">
+                            <span contenteditable="true" class="top-left-container__content--bold">
+                                <span data-figure="payment_reduction">${{ calculated_data.display.paymentReduction|intcomma }}</span>
+                            </span>
+                            <br />
+                            Total monthly reduction*
+                            <span class="top-left-container__content-span--gray">(includes debts paid with your skipped payments)</span>
+                        </p>
+                        {% endif %}
+                    </section>
+                    <!-- Top Right Container -->
+                    <section class="comparison-container__top-right-container">
+                        <p contenteditable="true" class="top-right-container__content">
+                            <!-- [NewAPR%]  -->
+                            <span contenteditable="true"
+                                  class="top-right-container__content-span--large">
+                                <span data-figure="new_rate">{{ calculated_data.display.newRateGoodLoan }}</span>%
+                            </span>
+                            <br />
+                            <!-- New lower rate (APR [NewAPR.00%]) -->
+                            <span contenteditable="true"
+                                  class="top-right-container__content-span--bold">
+                                New Lower Rate <span contenteditable="true" class="--regular">(APR <span data-figure="apr">{{ calculated_data.display.estimatedAPR }}</span>%)</span>
+                            </span>
+                        </p>
+                    </section>
+                    <!-- Bottom Left Container -->
+                    <section class="comparison-container__bottom-left-container">
+                        {% if calculated_data.display.show.paymentReduction and calculated_data.display.show.wealthCreatedMonthlyIRRRL %}
+                        <p contenteditable="true" class="bottom-left-container__content">
+                            <span contenteditable="true"
+                                  class="bottom-left-container__content-span--bold">
+                                ${{ calculated_data.display.paymentReduction|intcomma }}
+                            </span>
+                            <span contenteditable="true"
+                                  class="bottom-left-container__content-span--bold">+</span>
+                            <span contenteditable="true"
+                                  class="bottom-left-container__content-span--bold">
+                                ${{ calculated_data.display.monthlyHomeEquityGoodloanNoSavings|intcomma }}
+                            </span>
+                            <span contenteditable="true"
+                                  class="bottom-left-container__content-span--bold">=</span>
+                            <span contenteditable="true"
+                                  class="bottom-left-container__content-span--bold">
+                                {% if calculated_data.calculatedData.wealthCreatedMonthlyIRRRL < 0 %}-{% endif %}${{ calculated_data.display.abs.wealthCreatedMonthlyIRRRL|intcomma }}
+                            </span>
+                            <span contenteditable="true"
+                                  class="bottom-left-container__content-span--bold"></span>
+                            <span contenteditable="true"
+                                  class="bottom-left-container__content-span--bold --color-text"></span>
+                            {% comment %} {% endwith %} {% endcomment %}
+                            <span contenteditable="true"
+                                  class="bottom-left-container__content-span--regular">
+                                Total Monthly
+                                <br />
+                                Reduction
+                            </span>
+                            <span contenteditable="true"
+                                  class="bottom-left-container__content-span--regular"></span>
+                            <span contenteditable="true"
+                                  class="bottom-left-container__content-span--regular">
+                                Principal
+                                <br />
+                                Contribution
+                            </span>
+                            <span contenteditable="true"
+                                  class="bottom-left-container__content-span--regular"></span>
+                            <span contenteditable="true"
+                                  class="bottom-left-container__content-span--regular">
+                                Wealth Created
+                                <br />
+                                Monthly with GoodLoan
+                            </span>
+                            <span contenteditable="true"
+                                  class="bottom-left-container__content-span--regular"></span>
+                            <span contenteditable="true"
+                                  class="bottom-left-container__content-span--regular --color-text"></span>
+                        </p>
+                        {% endif %}
+                    </section>
+                    <!-- Bottom Right Container -->
+                    <section class="comparison-container__bottom-right-container">
+                        <p contenteditable="true" class="bottom-right-container__content">
+                            {# ISA-07: the label names both halves; this printed the payments alone. #}
+                            <span contenteditable="true"
+                                  class="bottom-right-container__content-span--large">
+                                ${{ calculated_data.display.cashBenefitDeferredPayment5Escrows|intcomma }}
+                            </span>
+                            <br />
+                            <span contenteditable="true"
+                                  class="bottom-right-container__content-span--bold">Up to Two Deferred Payments</span>
+                            <span contenteditable="true"
+                                  class="bottom-right-container__content-span--bold --block">
+                                & Escrow Refund Check
+                            </span>
+                        </p>
+                    </section>
+                </article>
+                <!-- Analysis Container -->
+                <h2 class="irl-container__subtitle">Cash Flow at Closing</h2>
+                <article class="irl-container__analysis-container">
+                    <section class="analysis-container__content-container">
+                        <p contenteditable="true" class="content-container__element">
+                            Up to Two Deferred Payments <span contenteditable="true">+ ${{ calculated_data.display.twoDeferredPayments|intcomma }}</span>
+                        </p>
+                        <hr />
+                        <p contenteditable="true" class="content-container__element">
+                            Escrow Refund Check <span contenteditable="true">+ ${{ calculated_data.display.escrowRefundCheck|intcomma }}</span>
+                        </p>
+                        <hr />
+                        <p contenteditable="true" class="content-container__element">
+                            <span contenteditable="true" class="--bold-blue">Est. Cash Flow at Closing</span>
+                            <span contenteditable="true" class="--bold-blue">=
+                                ${{ calculated_data.display.cashBenefitDeferredPayment5Escrows|intcomma }}
+                            </span>
+                        </p>
+                    </section>
+                    <section class="analysis-container__content-container">
+                        <p contenteditable="true" class="content-container__element">
+                            Est. Cash Flow at Closing
+                            <span contenteditable="true">
+                                ${{ calculated_data.display.cashBenefitDeferredPayment5Escrows|intcomma }}
+                            </span>
+                        </p>
+                        <hr />
+                        <p contenteditable="true" class="content-container__element">
+                            Estimated Closing Cost <span contenteditable="true" class="--bold"> - <span data-figure="closing_costs">${{ calculated_data.display.estimatedClosingCost|intcomma }}</span></span>
+                        </p>
+                        <hr />
+                        {% if calculated_data.display.show.irrrlCashAtClosingNetOfCosts %}
+                        <p contenteditable="true" class="content-container__element">
+                            <span contenteditable="true" class="--bold-blue">Adjusted Cost</span>
+                            {% with adjusted_cost=calculated_data.display.irrrlCashAtClosingNetOfCosts %}
+                                <span contenteditable="true" class="--bold-blue">= ${{ adjusted_cost|intcomma }}</span>
+                            {% endwith %}
+                        </p>
+                        {% endif %}
+                    </section>
+                </article>
+                {# ISA-15: skipped payments are not forgiven and the escrow refund is the client's own money. #}
+                <p class="irl-container__cash-flow-note" style="font-size: 0.55rem; line-height: 1.3; margin: 0.25rem 0 0;">Skipped payments are not forgiven: interest for those months is included in your new loan amount. An escrow refund is the balance of your current escrow account, returned by your current servicer.</p>
+                <article class="irl-container__laurel-container">
+                    {% if calculated_data.display.show.irrrlMortgagePaymentChange %}
+                    <section class="laurel-container__figure">
+                        <img src="{% static 'images/laurel-new-left.svg' %}" alt="Left Laurel" />
+                        <div class="laurel-container__figure--content">
+                            <h2 class="gradient-gold"><span data-figure="irrrl_mortgage_payment_reduction">${{ calculated_data.display.irrrlMortgagePaymentChange|intcomma }}</span></h2>
+                            <p contenteditable="true">Mortgage payment reduction</p>
+                        </div>
+                        <img src="{% static 'images/laurel-new-right.svg' %}" alt="Right Laurel" />
+                    </section>
+                    {% endif %}
+                    {% if calculated_data.display.show.paymentReduction %}
+                    <section class="laurel-container__figure">
+                        <img src="{% static 'images/laurel-new-left.svg' %}" alt="Left Laurel" />
+                        <div class="laurel-container__figure--content">
+                            <h2 class="gradient-gold"><span data-figure="payment_reduction">${{ calculated_data.display.paymentReduction|intcomma }}</span></h2>
+                            <p contenteditable="true">Total monthly reduction*<br />(includes debts paid with your skipped payments)</p>
+                        </div>
+                        <img src="{% static 'images/laurel-new-right.svg' %}" alt="Right Laurel" />
+                    </section>
+                    {% endif %}
+                    <section class="laurel-container__figure">
+                        <img src="{% static 'images/laurel-new-left.svg' %}" alt="Left Laurel" />
+                        <div class="laurel-container__figure--content">
+                            <h2 class="gradient-gold">
+                                {% if calculated_data.calculatedData.availableCashOut > 0 %}
+                                    ${{ calculated_data.display.availableCashOut|intcomma }}
+                                {% else %}
+                                    $0
+                                {% endif %}
+                            </h2>
+                            <p contenteditable="true">Available Cash</p>
+                        </div>
+                        <img src="{% static 'images/laurel-new-right.svg' %}" alt="Right Laurel" />
+                    </section>
+                    {% if calculated_data.display.show.wealthCreatedMonthlyIRRRL %}
+                    <section class="laurel-container__figure">
+                        <img src="{% static 'images/laurel-new-left.svg' %}" alt="Left Laurel" />
+                        <div class="laurel-container__figure--content">
+                            <h2 class="gradient-gold">
+                                {% with wealth_created_monthly=calculated_data.display.wealthCreatedMonthlyIRRRL %}
+                                    {% if wealth_created_monthly < 0 %}-{% endif %}${{ calculated_data.display.abs.wealthCreatedMonthlyIRRRL|intcomma }}
+                                {% endwith %}
+                            </h2>
+                            <p contenteditable="true">Towards Principal</p>
+                        </div>
+                        <img src="{% static 'images/laurel-new-right.svg' %}" alt="Right Laurel" />
+                    </section>
+                    {% endif %}
+                    {% if calculated_data.display.show.termReductionWithSavingsAppliedToRemainingTerm %}
+                    <section class="laurel-container__figure">
+                        <img src="{% static 'images/laurel-new-left.svg' %}" alt="Left Laurel" />
+                        <div class="laurel-container__figure--content">
+                            {% with term_difference=calculated_data.display.termReductionWithSavingsAppliedToRemainingTerm %}
+                                <h2 class="gradient-gold">{{ term_difference }}</h2>
+                            {% endwith %}
+                            <p contenteditable="true">Years Saved</p>
+                        </div>
+                        <img src="{% static 'images/laurel-new-right.svg' %}" alt="Right Laurel" />
+                    </section>
+                    {% endif %}
+                </article>
+                {% comment %}
+                ISA-07. How the payment reduction is built, in the client's terms.
+                Left: the mortgage like for like, plus the debt payments the cash
+                pays off. Right: where that cash goes. Every figure is from
+                services.irrrl_skipped_payment_payoff; the two columns reconcile to
+                the headline (paymentReduction).
+                {% endcomment %}
+                {# 2026-10-22: no increase line on a client sheet; shown only when the payment goes down. #}
+                {% if calculated_data.display.show.paymentReduction %}
+                {% with cd=calculated_data.calculatedData dd=calculated_data.display %}
+                <h2 class="irl-container__subtitle">How Your Payment Changes</h2>
+                <article class="irl-container__analysis-container">
+                    <section class="analysis-container__content-container">
+                        <p contenteditable="true" class="content-container__element">
+                            Mortgage payment today <span contenteditable="true">${{ dd.irrrlEquation.today|intcomma }}</span>
+                        </p>
+                        <hr />
+                        <p contenteditable="true" class="content-container__element">
+                            New mortgage payment <span contenteditable="true">- ${{ dd.irrrlEquation.new|intcomma }}</span>
+                        </p>
+                        <hr />
+                        <p contenteditable="true" class="content-container__element">
+                            Debt payments you no longer make* <span contenteditable="true">+ ${{ dd.irrrlEquation.eliminated|intcomma }}</span>
+                        </p>
+                        <hr />
+                        <p contenteditable="true" class="content-container__element">
+                            <span contenteditable="true" class="--bold-blue">Total monthly reduction</span>
+                            <span contenteditable="true" class="--bold-blue">= ${{ dd.irrrlEquation.reduction_abs|intcomma }}</span>
+                        </p>
+                    </section>
+                    <section class="analysis-container__content-container">
+                        <p contenteditable="true" class="content-container__element">
+                            Skipped payments + escrow refund <span contenteditable="true">${{ dd.irrrlPayoffCash|intcomma }}</span>
+                        </p>
+                        {% for debt in dd.irrrlPaidOff %}
+                        <hr />
+                        <p contenteditable="true" class="content-container__element">
+                            {% if debt.in_full %}Pay off {{ debt.label|lower }}{% else %}Pay down {{ debt.label|lower }}{% endif %}
+                            <span contenteditable="true">- ${{ debt.amount_applied|intcomma }}</span>
+                        </p>
+                        {% endfor %}
+                        <hr />
+                        <p contenteditable="true" class="content-container__element">
+                            <span contenteditable="true" class="--bold">Debt still owed</span>
+                            <span contenteditable="true" class="--bold">${{ dd.irrrlBalanceStillOwed|intcomma }} (${{ dd.irrrlPaymentStillOwed|intcomma }}/mo)</span>
+                        </p>
+                    </section>
+                </article>
+                <p contenteditable="true" class="irl-container__footnote">
+                    * Assumes you use the two mortgage payments you skip and your escrow refund, ${{ dd.irrrlPayoffCash|intcomma }} in all, to pay off {% for debt in dd.irrrlPaidOff %}{% if not forloop.first %}{% if forloop.last %} and {% else %}, {% endif %}{% endif %}{% if debt.in_full %}your {{ debt.label|lower }}{% else %}${{ debt.amount_applied|intcomma }} of your {{ debt.label|lower }}{% endif %}{% empty %}nothing: there is no debt it can pay off{% endfor %}.{% if cd.irrrlStillOwed %} You keep paying {% for debt in dd.irrrlStillOwed %}{% if not forloop.first %}{% if forloop.last %} and {% else %}, {% endif %}{% endif %}{{ debt.label|lower }} (${{ debt.payment|intcomma }}/mo){% endfor %}; those payments are counted in your new total.{% endif %}{% if cd.irrrlPayoffCashLeft > 0 %} ${{ dd.irrrlPayoffCashLeft|intcomma }} is left over.{% endif %} {% if calculated_data.display.show.irrrlMortgagePaymentChange %}Without the payoff, your mortgage payment reduction is ${{ dd.irrrlMortgagePaymentChange|intcomma }}.{% endif %}
+                </p>
+                {% endwith %}
+                {% endif %}
+                <!-- table -->
+                <table class="offer-table" border="0">
+                    <thead>
+                        <tr class="offer-table__header">
+                            <th class="offer-table__label --offer">Description</th>
+                            <th class="offer-table__label --font-size">Existing Loan</th>
+                            <th class="offer-table__label --font-size">Proposed Loans</th>
+                            <th class="offer-table__label --font-size">Comparison</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td contenteditable="true" class="section-title" colspan="4">PAYMENTS</td>
+                        </tr>
+                        <tr class="content">
+                            <td contenteditable="true" class="content__title">Loan Amount</td>
+                            <td contenteditable="true" class="content__number">
+                                ${{ calculated_data.display.mortgageHighestBalance|intcomma }}
+                            </td>
+                            <td contenteditable="true" class="content__number">
+                                <span data-figure="loan_amount">${{ calculated_data.display.newLoanAmountGoodLoan|intcomma }}</span>
+                            </td>
+                            {% with loan_difference=calculated_data.display.newLoanAmountIncrease %}
+                                <td contenteditable="true" class="content__sum content__sum--blue">
+                                    <span contenteditable="true">${{ loan_difference|intcomma }}</span>
+                                    <span contenteditable="true">
+                                        {% if loan_difference > 0 %}
+                                            ↑
+                                        {% else %}
+                                            ↓
+                                        {% endif %}
+                                    </span>
+                                </td>
+                            {% endwith %}
+                        </tr>
+                        <tr class="content">
+                            <td contenteditable="true" class="content__title">
+                                Interest Rate
+                                <br />
+                                <span contenteditable="true" class="content__title--blue">(APR)</span>
+                            </td>
+                            <td contenteditable="true" class="content__number">
+                                {{ calculated_data.display.mortgageCurrentRate }}%
+                                <br />
+                                <span contenteditable="true" class="content__number--sub"></span>
+                            </td>
+                            <td contenteditable="true" class="content__number">
+                                <span data-figure="new_rate">{{ calculated_data.display.newRateGoodLoan }}</span>%
+                                <br />
+                                <span contenteditable="true" class="content__number--sub">(APR <span data-figure="apr">{{ calculated_data.display.estimatedAPR }}</span>%)</span>
+                            </td>
+                            {# ISA-07: rate_difference sat outside its with-block, so this was always blue and down. #}
+                            {% with rate_difference=calculated_data.display.rateChangeFromCurrent %}
+                            <td contenteditable="true"
+                                class="content__sum {% if rate_difference > 0 %}content__sum--red{% else %}content__sum--blue{% endif %}">
+                                <span contenteditable="true">
+                                        {{ rate_difference }}%
+                                </span>
+                                <span contenteditable="true">
+                                    {% if rate_difference > 0 %}
+                                        ↑
+                                    {% else %}
+                                        ↓
+                                    {% endif %}
+                                </span>
+                            </td>
+                            {% endwith %}
+                            {% comment %} {% endwith %} {% endcomment %}
+                        </tr>
+                        <tr class="content">
+                            <td contenteditable="true" class="content__title">Term</td>
+                            <td contenteditable="true" class="content__number">
+                                {{ calculated_data.display.years.remainingTermCurrentMortgage }} Years
+                                <br />
+                                <span contenteditable="true" class="content__number--sub">({{ calculated_data.display.remainingTermCurrentMortgage }} Months)</span>
+                            </td>
+                            <td contenteditable="true" class="content__number">
+                                {{ calculated_data.display.years.newTermWithGoodloan }} Years
+                                <br />
+                                <span contenteditable="true" class="content__number--sub">({{ calculated_data.display.newTermWithGoodloan }} Months)</span>
+                            </td>
+                            {% with term_difference=calculated_data.display.newTermChangeYears %}
+                                <td contenteditable="true" class="content__sum content__sum--blue">
+                                    {% if term_difference == 0 %}
+                                        Same
+                                    {% else %}
+                                        <span contenteditable="true">{{ term_difference }} Years</span>
+                                        <span contenteditable="true">
+                                            {% if term_difference > 0 %}
+                                                ↑
+                                            {% else %}
+                                                ↓
+                                            {% endif %}
+                                        </span>
+                                    {% endif %}
+                                {% endwith %}
+                            </td>
+                            {% comment %} {% endwith %} {% endcomment %}
+                        </tr>
+                        <tr class="content">
+                            <td contenteditable="true" class="content__title">
+                                Term
+                                <br />
+                                With Reinvestment Of Savings
+                            </td>
+                            <td contenteditable="true" class="content__number">
+                                {{ calculated_data.display.years.remainingTermCurrentMortgage }} Years
+                                <br />
+                                <span contenteditable="true" class="content__number--sub">({{ calculated_data.display.remainingTermCurrentMortgage }} Months)</span>
+                            </td>
+                            <td contenteditable="true" class="content__number">
+                                {{ calculated_data.display.years.termGoodLoanSavingsApplied }} Years
+                                <br />
+                                <span contenteditable="true" class="content__number--sub">({{ calculated_data.display.termGoodLoanSavingsApplied }} Months)</span>
+                            </td>
+                            {% with term_difference=calculated_data.display.termReductionWithSavingsAppliedToRemainingTerm %}
+                                <td contenteditable="true" class="content__sum content__sum--blue">
+                                    {% if calculated_data.display.show.termReductionWithSavingsAppliedToRemainingTerm %}
+                                        <span contenteditable="true">{{ term_difference }} Years</span>
+                                        <span contenteditable="true">
+                                            {% if term_difference > 0 %}
+                                                ↑
+                                            {% else %}
+                                                ↓
+                                            {% endif %}
+                                        </span>
+                                    {% endif %}
+                                {% endwith %}
+                            </td>
+                            {% comment %} {% endwith %} {% endcomment %}
+                        </tr>
+                        {% comment %}
+                        ISA-07. This row was labelled "Monthly Principal & Interest" but set
+                        everything the client pays today (mortgage plus every other debt)
+                        against the new P&I alone, and its arrow pointed up for a saving.
+                        Three rows now, each new minus today, red and up when it goes up:
+                        the mortgage with taxes and insurance on both sides, the other
+                        debts (after the skipped-payment payoff), and the total, whose
+                        change is the headline.
+
+                        The other-debts row is the ticked accounts on both sides:
+                        planNonMortgagePayment today, irrrlPaymentStillOwed after the
+                        payoff (the engine's payoff only reaches ticked debt). Unticked
+                        accounts get their own row, so the rows add to the totals.
+                        {% endcomment %}
+                        <tr class="content">
+                            <td contenteditable="true" class="content__title">Monthly Mortgage Payment<br />(with taxes &amp; insurance)</td>
+                            <td contenteditable="true" class="content__number">
+                                ${{ calculated_data.display.currentHousingPayment|intcomma }}
+                            </td>
+                            <td contenteditable="true" class="content__number">
+                                <span data-figure="new_mortgage_payment">${{ calculated_data.display.newMortgagePaymentGoodLoan|intcomma }}</span>
+                            </td>
+                            {% with change=calculated_data.display.housingPaymentChange change_abs=calculated_data.display.abs.housingPaymentChange %}
+                                <td contenteditable="true" class="content__sum {% if change > 0 %}content__sum--red{% else %}content__sum--blue{% endif %}">
+                                    {% if change < 0 %}<span contenteditable="true">${{ change_abs|intcomma }}</span>
+                                    <span contenteditable="true">↓</span>{% endif %}
+                                </td>
+                            {% endwith %}
+                        </tr>
+                        <tr class="content">
+                            <td contenteditable="true" class="content__title">Other Monthly<br />Debt Payments*</td>
+                            <td contenteditable="true" class="content__number">
+                                ${{ calculated_data.display.planNonMortgagePayment|intcomma }}
+                            </td>
+                            <td contenteditable="true" class="content__number">
+                                ${{ calculated_data.display.irrrlPaymentStillOwed|intcomma }}
+                            </td>
+                            {% with change=calculated_data.display.irrrlOtherDebtPaymentChange change_abs=calculated_data.display.abs.irrrlOtherDebtPaymentChange %}
+                                <td contenteditable="true" class="content__sum {% if change > 0 %}content__sum--red{% else %}content__sum--blue{% endif %}">
+                                    {% if change < 0 %}<span contenteditable="true">${{ change_abs|intcomma }}</span>
+                                    <span contenteditable="true">↓</span>{% endif %}
+                                </td>
+                            {% endwith %}
+                        </tr>
+                        {% comment %}
+                        Accounts the rep left unticked: kept, so the same payment on
+                        both sides. They are inside both totals below.
+                        {% endcomment %}
+                        {% if calculated_data.calculatedData.untickedDebtPayment > 0 %}
+                        <tr class="content">
+                            <td contenteditable="true" class="content__title">Debt Not Paid Off<br />(unticked)</td>
+                            <td contenteditable="true" class="content__number">
+                                <span data-figure="unticked_payment">${{ calculated_data.display.untickedDebtPayment|intcomma }}</span>
+                            </td>
+                            <td contenteditable="true" class="content__number">
+                                <span data-figure="unticked_payment">${{ calculated_data.display.untickedDebtPayment|intcomma }}</span>
+                            </td>
+                            <td contenteditable="true" class="content__sum content__sum--blue">
+                                <span contenteditable="true">$0.00</span>
+                            </td>
+                        </tr>
+                        {% endif %}
+                        <tr class="content">
+                            <td contenteditable="true" class="content__title">Total Monthly<br />Payments</td>
+                            <td contenteditable="true" class="content__number">
+                                <span data-figure="current_total_payment">${{ calculated_data.display.totalMonthlyPayment|intcomma }}</span>
+                            </td>
+                            <td contenteditable="true" class="content__number">
+                                <span data-figure="new_total_payment">${{ calculated_data.display.newTotalMonthlyPayment|intcomma }}</span>
+                            </td>
+                            {% with change=calculated_data.display.totalMonthlyPaymentChange change_abs=calculated_data.display.abs.totalMonthlyPaymentChange %}
+                                <td contenteditable="true" class="content__sum {% if change > 0 %}content__sum--red{% else %}content__sum--blue{% endif %}">
+                                    {% if change < 0 %}<span contenteditable="true">${{ change_abs|intcomma }}</span>
+                                    <span contenteditable="true">↓</span>{% endif %}
+                                </td>
+                            {% endwith %}
+                        </tr>
+                        <tr class="content">
+                            <td contenteditable="true" class="content__title">Amount Going toward Interest</td>
+                            {% comment %} Calculate or fetch these values if available in your data {% endcomment %}
+                            <td contenteditable="true" class="content__number">
+                                ${{ calculated_data.display.firstMonthInterestPaymentCurrent|intcomma }}
+                            </td>
+                            <td contenteditable="true" class="content__number">
+                                ${{ calculated_data.display.firstMonthInterestPaymentGoodloan|intcomma }}
+                            </td>
+                            {% with interest_difference=calculated_data.display.firstMonthInterestChange %}
+                                <td contenteditable="true"
+                                    class="content__sum {% if interest_difference > 0 %}content__sum--red{% else %}content__sum--blue{% endif %}">
+                                    <span contenteditable="true">${{ interest_difference|intcomma }}</span>
+                                    <span contenteditable="true">
+                                        {% if interest_difference > 0 %}
+                                            ↑
+                                        {% else %}
+                                            ↓
+                                        {% endif %}
+                                    </span>
+                                </td>
+                            {% endwith %}
+                        </tr>
+                        <tr class="content">
+                            <td contenteditable="true" class="content__title">Amount Going toward Principal</td>
+                            {% comment %} Calculate or fetch these values if available in your data {% endcomment %}
+                            <td contenteditable="true" class="content__number">
+                                ${{ calculated_data.display.firstMonthPrincipalPaymentCurrent|intcomma }}
+                            </td>
+                            <td contenteditable="true" class="content__number">
+                                ${{ calculated_data.display.firstMonthPrincipalPaymentGoodloan|intcomma }}
+                            </td>
+                            {% with principal_difference=calculated_data.display.firstMonthPrincipalChange %}
+                                <td contenteditable="true"
+                                    class="content__sum {% if principal_difference > 0 %}content__sum--blue{% else %}content__sum--red{% endif %}">
+                                    <span contenteditable="true">${{ principal_difference|intcomma }}</span>
+                                    <span contenteditable="true">
+                                        {% if principal_difference > 0 %}
+                                            ↑
+                                        {% else %}
+                                            ↓
+                                        {% endif %}
+                                    </span>
+                                </td>
+                            {% endwith %}
+                        </tr>
+                    </tbody>
+                </table>
+                <!-- savings back into mortgage -->
+                <h2 class="irl-container__subtitle">Applying Savings back into Mortgage</h2>
+                <article class="irl-container__analysis-container">
+                    <section class="analysis-container__content-container">
+                        {% with term_difference=calculated_data.display.termReductionWithSavingsAppliedToRemainingTerm %}
+                            {% if calculated_data.display.show.termReductionWithSavingsAppliedToRemainingTerm %}
+                            <p contenteditable="true" class="content-container__element">
+                                <span contenteditable="true" class="--bold">Years Eliminated</span>
+                                <span contenteditable="true" class="--bold-blue">- {{ term_difference }} Years</span>
+                            </p>
+                            {% endif %}
+                        {% endwith %}
+                    </section>
+                    <section class="analysis-container__content-container">
+                        {% if calculated_data.display.show.mortgageInterestSavedWithGoodLoan %}
+                        <p contenteditable="true" class="content-container__element">
+                            <span contenteditable="true" class="--bold">Mortgage Interest Saved</span>
+                            <span contenteditable="true" class="--bold-blue">- <span data-figure="mortgage_interest_saved">${{ calculated_data.display.mortgageInterestSavedWithGoodLoan|intcomma }}</span></span>
+                        </p>
+                        {% endif %}
+                    </section>
+                </article>
+                <!-- benefits row -->
+                <article class="irl-container__benefits-row">
+                    <div class="benefits-row__element">
+                        <img class="benefits-row__element-icon"
+                             src="{% static 'images/check.svg' %}"
+                             alt="Icon 1" />
+                        <p contenteditable="true" class="benefits-row__element-description">No Appraisal</p>
+                    </div>
+                    <div class="benefits-row__element">
+                        <img class="benefits-row__element-icon"
+                             src="{% static 'images/check.svg' %}"
+                             alt="Icon 1" />
+                        <p contenteditable="true" class="benefits-row__element-description">No Income Verification</p>
+                    </div>
+                    <div class="benefits-row__element">
+                        <img class="benefits-row__element-icon"
+                             src="{% static 'images/check.svg' %}"
+                             alt="Icon 1" />
+                        <p contenteditable="true" class="benefits-row__element-description">Close in two weeks</p>
+                    </div>
+                </article>
+            </section>
+            <!-- Footer -->
+            <footer>
+                <div>
+                    <h4 class="footer__goodloan">GoodLoan.ai</h4>
+                    <p contenteditable="true" class="footer__number">
+                        202-381-2211
+                        <br />
+                        info&#64;goodloan.ai
+                    </p>
+                </div>
+                <p contenteditable="true" class="footer__phrase">
+                    419 North Charles St, Baltimore, MD 21201
+                    <br />
+                    OM Mortgage D/B/A Goodloan.ai | NMLS 1972491
+                </p>
+                <img src="{% static 'images/logo__inverted.svg' %}"
+                     alt="GoodLoan Logo"
+                     class="footer__logo" />
+            </footer>
+        </main>
+        <script>
+    function downloadPDF() {
+        const content = document.querySelector('main'); // Reference the main content without changing HTML
+        const filename = "{{ pdf_download_filename|escapejs }}";
+    // Use the correct ID for the content
+        if (!content) {
+            console.error("PDF content not found");
+            return;
+        }
+
+        const opt = {
+            margin: [0, 0, 0, 0],
+            filename: filename,
+            image: { type: 'jpeg', quality: 1 },
+            html2canvas: {
+                scale: 5,
+                logging: true,
+                dpi: 300,
+                letterRendering: true,
+                useCORS: true
+            },
+            jsPDF: {
+                unit: 'mm',
+                format: 'legal',
+                orientation: 'portrait'
+            },
+            pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+        };
+
+    // Convert the content to PDF
+        html2pdf().set(opt).from(content).save().catch(err => console.error('Error generating PDF:', err));
+    }
+
+    function downloadJPEG() {
+        const content = document.querySelector('main');
+        const downloadButton = document.querySelector('button[onclick="downloadJPEG()"]');
+
+        // Check if html2canvas is available
+        if (typeof html2canvas === 'undefined') {
+            // Load html2canvas if not already loaded
+            const script = document.createElement('script');
+            script.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+            script.onload = function() {
+                captureAndDownload();
+            };
+            script.onerror = function() {
+                alert('Failed to load html2canvas library');
+            };
+            document.head.appendChild(script);
+        } else {
+            captureAndDownload();
+        }
+
+        function captureAndDownload() {
+            const nameElement = document.querySelector("[data-name]");
+            let filename = "Financial Details.jpg";
+            if (nameElement) {
+                filename = `${nameElement.textContent.trim()} Sales Loan Comparison.jpg`;
+            }
+
+            html2canvas(content, {
+                scale: 2, // Higher quality
+                useCORS: true,
+                allowTaint: true,
+                backgroundColor: '#ffffff',
+                width: content.offsetWidth,
+                height: content.offsetHeight
+            }).then(canvas => {
+                // Convert canvas to blob
+                canvas.toBlob(function(blob) {
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.style.display = 'none';
+                    a.href = url;
+                    a.download = filename;
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    document.body.removeChild(a);
+                }, 'image/jpeg', 0.9); // 90% quality
+            }).catch(error => {
+                alert('Failed to generate JPEG: ' + error);
+                if (downloadButton) {
+                    downloadButton.style.display = 'block';
+                }
+            });
+        }
+    }
+
+        </script>
+    </body>
+</html>

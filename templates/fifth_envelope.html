@@ -1,0 +1,125 @@
+{% load static %}
+{% load humanize %}
+{% load mathfilters %}
+{% load filters %}
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Fifth Envelope Generation</title>
+        <link rel="icon" type="image/x-icon" href="{% static 'favicon8.ico' %}">
+        <link rel="stylesheet" href="{% static 'css/pdf.component.css' %}">
+        <link rel="stylesheet" href="{% static 'css/book-generation/fifth-envelope.book.css' %}">
+    </head>
+    <body>
+        <div style="position:fixed;top:20px;right:20px;z-index:1000;display:flex;gap:10px;align-items:center;flex-direction:column;">
+            <button
+                type="button"
+                class="download-fifth-envelope-btn"
+                style="padding:10px 20px;background:#0496ff;color:#fff;border:none;border-radius:5px;text-decoration:none;"
+                onclick="downloadFifthEnvelope()"
+            >
+                Download Fifth Envelope PDF
+            </button>
+        </div>
+        
+        <div class="book-container">
+            <section class="letter-container">
+               <div class="cover-page">
+                    <div class="cover-image-wrapper">
+                        <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/envelopes/fifth-envelope.jpg' %}" alt="Cover Image" class="cover-image" />
+                        <p class="company-address">3401 W Cypress St,<br> Tampa, FL 33609</p>
+                        <div class="envelope-client-info">
+                            <p class="envelope-title">
+                                {{ user.first_name|title }},<br>this is<br> your sign
+                            </p>
+                            <p class="client-info">
+                                {{ user.first_name|title }} {{ user.last_name|title }} <br>
+                                {{ user.address|lower|capfirst }} <br>
+                                {{ user.city|lower|capfirst }} <br>
+                                {{ user.state }} {{ user.zip_code|format_zip }}
+                            </p>
+                        </div>
+                    </div>
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_top.svg' %}" alt="Crop" class="crop-image top-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_top.svg' %}" alt="Crop" class="crop-image top-right" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_bottom.svg' %}" alt="Crop" class="crop-image bottom-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_bottom.svg' %}" alt="Crop" class="crop-image bottom-right" />
+               </div>
+            </section>
+        </div>
+
+        <script>
+            function getCookie(name) {
+                let cookieValue = null;
+                if (document.cookie && document.cookie !== '') {
+                    const cookies = document.cookie.split(';');
+                    for (let i = 0; i < cookies.length; i++) {
+                        const cookie = cookies[i].trim();
+                        if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                            break;
+                        }
+                    }
+                }
+                return cookieValue;
+            }
+
+            function sanitize(val) {
+                return (val || '').toString().trim().toLowerCase().replace(/\s+/g, '_');
+            }
+
+            function downloadFifthEnvelope() {
+                const html = document.querySelector('.book-container').outerHTML;
+
+                const downloadButton = document.querySelector('button[onclick="downloadFifthEnvelope()"]');
+                if (downloadButton) {
+                    downloadButton.style.display = 'none';
+                }
+                
+                const firstName = sanitize("{{ user.first_name }}");
+                const lastName = sanitize("{{ user.last_name }}");
+                const address = sanitize("{{ user.address }}");
+                const city = sanitize("{{ user.city }}");
+                const zip = sanitize("{{ user.zip_code|format_zip }}");
+                const filename = `gl_fifth_envelope_${firstName}_${lastName}_${address}_${city}_${zip}.pdf`;
+
+                const url = `{% url 'download_fifth_envelope' user.user_id %}?clickable=${1}`;
+
+                fetch(url, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": getCookie('csrftoken')
+                    },
+                    body: JSON.stringify({ html: html })
+                })
+                .then(response => {
+                    if (!response.ok) throw new Error('Network response was not ok');
+                    return response.blob();
+                })
+                .then(blob => {
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.style.display = 'none';
+                    a.href = url;
+                    a.download = filename;
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    if (downloadButton) {
+                        downloadButton.style.display = 'block';
+                    }
+                })
+                .catch(error => {
+                    alert('Failed to download PDF: ' + error);
+                    if (downloadButton) {
+                        downloadButton.style.display = 'block';
+                    }
+                });
+            }
+        </script>
+    </body>
+</html>
+

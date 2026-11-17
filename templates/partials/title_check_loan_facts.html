@@ -1,0 +1,79 @@
+{% comment %}
+Data Validation's original loan, credit file vs title (title_check.LoanFacts).
+Shown on every open, agreeing or not: inside the open panel
+(partials/title_check_panel.html) and the collapsed chip's dropdown
+(partials/data_validation_chip.html). A newer loan on the title puts amount
+and date on one "New loan" line, as George asked.
+
+Same GoodLoan product tokens as the panel, scoped under .tcl so it reads the
+same inside either parent.
+{% endcomment %}
+{% if loan %}
+<div class="tcl">
+    <table class="tcl-table">
+        <thead>
+            <tr>
+                <th scope="col">Original loan</th>
+                <th scope="col" class="tcl-num">Credit file</th>
+                <th scope="col" class="tcl-num">Title &amp; deed</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% if loan.is_new_loan %}
+            <tr class="tcl-row tcl-row--new" data-loan-fact="new_loan">
+                <th scope="row">New loan <span class="tcl-tag">Refinanced</span></th>
+                <td class="tcl-num" data-label="Credit file">{{ loan.file_line }}</td>
+                <td class="tcl-num" data-label="Title &amp; deed">{{ loan.title_line }}</td>
+            </tr>
+        {% else %}
+            <tr class="tcl-row" data-loan-fact="original_loan_amount">
+                <th scope="row">Original loan amount</th>
+                <td class="tcl-num{% if loan.file_amount is None %} tcl-none{% endif %}" data-label="Credit file">{% if loan.file_amount is not None %}{{ loan.file_amount_display }}{% else %}—{% endif %}</td>
+                <td class="tcl-num{% if loan.title_amount is None %} tcl-none{% endif %}" data-label="Title &amp; deed">{% if loan.title_amount is not None %}{{ loan.title_amount_display }}{% else %}—{% endif %}</td>
+            </tr>
+            <tr class="tcl-row" data-loan-fact="original_loan_date">
+                <th scope="row">Original loan date</th>
+                <td class="tcl-num{% if loan.file_date is None %} tcl-none{% endif %}" data-label="Credit file">{% if loan.file_date is not None %}{{ loan.file_date_display }}{% else %}—{% endif %}</td>
+                <td class="tcl-num{% if loan.title_date is None %} tcl-none{% endif %}" data-label="Title &amp; deed">{% if loan.title_date is not None %}{{ loan.title_date_display }}{% else %}—{% endif %}</td>
+            </tr>
+        {% endif %}
+        </tbody>
+    </table>
+</div>
+
+<style>
+    .tcl {
+        --tcl-ink: #101216; --tcl-muted: #5a6373; --tcl-muted-2: #646d7a;
+        --tcl-line-2: #eef3f8; --tcl-blue-tint: #ebf6ff; --tcl-blue-line: #cfe6ff;
+        --tcl-red-ink: #bd1c1c; --tcl-red-bg: #ffecec;
+        margin-top: 16px;
+        font-family: "Object Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .tcl-table { width: 100%; border-collapse: collapse; }
+    .tcl-table thead th { font-size: 11px; text-transform: uppercase; letter-spacing: .07em; font-weight: 500;
+        color: var(--tcl-muted); text-align: left; padding: 7px 12px; background: var(--tcl-blue-tint);
+        border-bottom: 1px solid var(--tcl-blue-line); }
+    .tcl-table thead th:first-child { border-radius: 8px 0 0 8px; }
+    .tcl-table thead th:last-child { border-radius: 0 8px 8px 0; }
+    .tcl-table tbody th, .tcl-table tbody td { font-size: 14px; padding: 9px 12px; border-bottom: 1px solid var(--tcl-line-2); }
+    .tcl-table tbody th { font-weight: 500; color: var(--tcl-ink); text-align: left; }
+    .tcl-table tbody td { font-weight: 700; color: var(--tcl-ink); white-space: nowrap; }
+    .tcl-table .tcl-num { text-align: right; }
+    .tcl-table td.tcl-none { font-weight: 400; color: var(--tcl-muted-2); }
+    .tcl-tag { display: inline-block; margin-left: 6px; border-radius: 999px; padding: 3px 8px; font-size: 11px;
+        font-weight: 500; letter-spacing: .04em; text-transform: uppercase; line-height: 1;
+        background: var(--tcl-red-bg); color: var(--tcl-red-ink); vertical-align: 1px; }
+
+    /* Narrow screens: each fact on its own block, each figure labelled and
+       still on one line -- a new loan's amount and date never split. */
+    @media (max-width: 760px) {
+        .tcl-table thead { display: none; }
+        .tcl-table, .tcl-table tbody, .tcl-table tr, .tcl-table tbody th, .tcl-table tbody td { display: block; width: auto; }
+        .tcl-row { border-bottom: 1px solid var(--tcl-line-2); padding: 8px 0; }
+        .tcl-table tbody th, .tcl-table tbody td { border: 0; padding: 2px 0; text-align: left; }
+        .tcl-table td.tcl-num { display: flex; align-items: baseline; text-align: left; }
+        .tcl-table td.tcl-num::before { content: attr(data-label); flex: none; width: 104px; font-size: 11px;
+            font-weight: 500; letter-spacing: .07em; text-transform: uppercase; color: var(--tcl-muted); }
+    }
+</style>
+{% endif %}

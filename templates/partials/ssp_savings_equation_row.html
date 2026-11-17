@@ -1,0 +1,53 @@
+{% load humanize %}
+{% comment %}
+EXSTNGIMPL-396. The GoodLoan row of the monthly-savings equation, shared by the
+book and the short book. Every term comes from savings_equation
+(sales_app/ssp_figures.py), rounded once so the printed terms add up to the
+printed total. The tax cell used to be back-computed here as
+savings + GoodLoan payment - current payments, so debt the loan does not pay
+off printed as negative tax savings (client 365707: "+ $-991"). Student loans
+the client keeps get their own line (EXSTNGIMPL-355).
+{% endcomment %}
+                        <div class="monthly-expenses-flex-row{% if savings_equation.extra_terms == 1 %} monthly-expenses-flex-row--five{% elif savings_equation.extra_terms == 2 %} monthly-expenses-flex-row--six{% endif %}" style="margin-top: 3.1rem;">
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount monthly-expenses-flex-cell--current">
+                                <span style="color: inherit; padding: 0;" contenteditable="true" data-ssp-term="current">${{ savings_equation.current|intcomma }}</span>
+                                <p class="monthly-expenses-text">
+                                    TOTAL CURRENT<br> MONTHLY PAYMENTS
+                                </p>
+                            </div>
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount monthly-expenses-flex-cell--current">
+                                <span>-</span><span style="color: inherit; padding: 0;" contenteditable="true" data-ssp-term="goodloan">${{ savings_equation.goodloan_payment|intcomma }}</span>
+                                <p class="monthly-expenses-text" style="padding-left: 2rem;">
+                                    GOODLOAN<br> PAYMENT
+                                </p>
+                            </div>
+                            {% if savings_equation.show_kept_student %}
+                            {# EXSTNGIMPL-355: student loans kept on purpose are not "debts this loan doesn't pay off". #}
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount monthly-expenses-flex-cell--current">
+                                <span>-</span><span style="color: inherit; padding: 0;" contenteditable="true" data-ssp-term="kept_student">${{ savings_equation.kept_student_payment|intcomma }}</span>
+                                <p class="monthly-expenses-text" style="padding-left: 2rem;">
+                                    Student loans you're keeping
+                                </p>
+                            </div>
+                            {% endif %}
+                            {% if savings_equation.show_unpaid %}
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount monthly-expenses-flex-cell--current">
+                                <span>-</span><span style="color: inherit; padding: 0;" contenteditable="true" data-ssp-term="unpaid">${{ savings_equation.unpaid_payment|intcomma }}</span>
+                                <p class="monthly-expenses-text" style="padding-left: 2rem;">
+                                    PAYMENTS ON DEBTS THIS LOAN DOESN’T PAY OFF
+                                </p>
+                            </div>
+                            {% endif %}
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount monthly-expenses-flex-cell--current">
+                                <span>+</span><span style="color: inherit; padding: 0;" contenteditable="true" data-ssp-term="tax">${{ savings_equation.tax_savings|intcomma }}</span>
+                                <p class="monthly-expenses-text" style="padding-left: 2rem;">
+                                    MONTHLY TAX<br> SAVINGS
+                                </p>
+                            </div>
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount total--amount monthly-expenses-flex-cell--savings-blue">
+                                <span>=</span><span style="color: inherit; padding: 0;" contenteditable="true" data-ssp-term="total">${{ savings_equation.total|intcomma }}</span>
+                                <p class="monthly-expenses-text monthly-expenses-flex-cell--savings-blue" style="padding-left: 2rem;">
+                                    TOTAL MONTHLY<br> SAVINGS
+                                </p>
+                            </div>
+                        </div>

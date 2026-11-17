@@ -1,0 +1,790 @@
+{
+ "lender": "Paramount Residential Mortgage Group (PRMG)",
+ "channel": "wholesale",
+ "source_file": "PRMG_WHLS-1000.xls",
+ "source_pages": "Rate Sheet Whls-1000 (Pg 8). Tab 'Govt': VA ladders rows 52-91 (VA 30 Yr Fixed, VA High Balance - 30, VA IRRRL - 30/25, VA IRRRL High Bal - 30) and 'Government Price Adjustments' rows 93-123; effective date/time Govt B4/F4. Tab 'Whls1000': cover, approved states, lock terms. Tab 'FHASPEC' rows 118-148 repeats the same Government Price Adjustments block (identical values) next to FHA spec/low-balance ladders only; no VA ladders there.",
+ "effective": "2026-10-14T09:57:00-07:00",
+ "lock_days": 30,
+ "price_convention_note": "PRMG quotes government ladders and adjustments as cost in points: positive = borrower pays points, negative (shown in parentheses, cell format 0.000_);(0.000)) = rebate/credit; the price cap is quoted as 105.000 in price terms. Ladders converted with price = 100 - points (e.g. Govt F54 -2.382 at 7.625% -> 102.382). Adjustments converted with value = -cost (e.g. FICO 640-659 cost 0.375 -> value -0.375; Texas Group 4 cost -0.150 -> value 0.150). Rates stored as fractions (0.07625) and written as percent with three decimals. 30-day lock column used (sheet also has a 15-day column). Base pricing assumes borrower-paid compensation (Govt B3, Whls1000 A8). Effective time 9:57 AM from Govt F4; time zone taken as Pacific (PDT, -07:00) because the sheet states its cutoffs in PDT -- the sheet does not print a zone next to the time itself.",
+ "products": {
+  "va_30": [
+   [
+    "5.250",
+    "92.873"
+   ],
+   [
+    "5.375",
+    "93.452"
+   ],
+   [
+    "5.500",
+    "93.998"
+   ],
+   [
+    "5.625",
+    "94.192"
+   ],
+   [
+    "5.750",
+    "95.732"
+   ],
+   [
+    "5.875",
+    "96.371"
+   ],
+   [
+    "5.990",
+    "96.842"
+   ],
+   [
+    "6.000",
+    "96.882"
+   ],
+   [
+    "6.125",
+    "97.026"
+   ],
+   [
+    "6.250",
+    "98.323"
+   ],
+   [
+    "6.375",
+    "98.766"
+   ],
+   [
+    "6.500",
+    "99.373"
+   ],
+   [
+    "6.625",
+    "99.527"
+   ],
+   [
+    "6.750",
+    "100.406"
+   ],
+   [
+    "6.875",
+    "100.741"
+   ],
+   [
+    "6.990",
+    "101.341"
+   ],
+   [
+    "7.000",
+    "101.381"
+   ],
+   [
+    "7.125",
+    "101.386"
+   ],
+   [
+    "7.250",
+    "101.654"
+   ],
+   [
+    "7.375",
+    "102.051"
+   ],
+   [
+    "7.500",
+    "102.534"
+   ],
+   [
+    "7.625",
+    "102.382"
+   ]
+  ],
+  "va_30_high_balance": [
+   [
+    "5.250",
+    "92.383"
+   ],
+   [
+    "5.375",
+    "92.962"
+   ],
+   [
+    "5.500",
+    "93.508"
+   ],
+   [
+    "5.625",
+    "93.677"
+   ],
+   [
+    "5.750",
+    "95.367"
+   ],
+   [
+    "5.875",
+    "96.006"
+   ],
+   [
+    "5.990",
+    "96.477"
+   ],
+   [
+    "6.000",
+    "96.517"
+   ],
+   [
+    "6.125",
+    "96.641"
+   ],
+   [
+    "6.250",
+    "97.833"
+   ],
+   [
+    "6.375",
+    "98.235"
+   ],
+   [
+    "6.500",
+    "98.883"
+   ],
+   [
+    "6.625",
+    "99.017"
+   ],
+   [
+    "6.750",
+    "98.916"
+   ],
+   [
+    "6.875",
+    "99.251"
+   ],
+   [
+    "6.990",
+    "99.851"
+   ],
+   [
+    "7.000",
+    "99.891"
+   ],
+   [
+    "7.125",
+    "99.853"
+   ]
+  ],
+  "va_irrrl_30": [
+   [
+    "5.250",
+    "92.873"
+   ],
+   [
+    "5.375",
+    "93.452"
+   ],
+   [
+    "5.500",
+    "93.998"
+   ],
+   [
+    "5.625",
+    "94.192"
+   ],
+   [
+    "5.750",
+    "95.732"
+   ],
+   [
+    "5.875",
+    "96.371"
+   ],
+   [
+    "5.990",
+    "96.842"
+   ],
+   [
+    "6.000",
+    "96.882"
+   ],
+   [
+    "6.125",
+    "97.026"
+   ],
+   [
+    "6.250",
+    "98.323"
+   ],
+   [
+    "6.375",
+    "98.766"
+   ],
+   [
+    "6.500",
+    "99.373"
+   ],
+   [
+    "6.625",
+    "99.527"
+   ],
+   [
+    "6.750",
+    "100.406"
+   ],
+   [
+    "6.875",
+    "100.741"
+   ],
+   [
+    "6.990",
+    "101.341"
+   ],
+   [
+    "7.000",
+    "101.381"
+   ],
+   [
+    "7.125",
+    "101.386"
+   ],
+   [
+    "7.250",
+    "101.654"
+   ],
+   [
+    "7.375",
+    "102.051"
+   ],
+   [
+    "7.500",
+    "102.534"
+   ],
+   [
+    "7.625",
+    "102.382"
+   ]
+  ],
+  "va_irrrl_30_high_balance": [
+   [
+    "5.875",
+    "96.006"
+   ],
+   [
+    "5.990",
+    "96.477"
+   ],
+   [
+    "6.000",
+    "96.517"
+   ],
+   [
+    "6.125",
+    "96.641"
+   ],
+   [
+    "6.250",
+    "97.833"
+   ],
+   [
+    "6.375",
+    "98.235"
+   ],
+   [
+    "6.500",
+    "98.883"
+   ],
+   [
+    "6.625",
+    "99.017"
+   ],
+   [
+    "6.750",
+    "98.916"
+   ],
+   [
+    "6.875",
+    "99.251"
+   ],
+   [
+    "6.990",
+    "99.851"
+   ],
+   [
+    "7.000",
+    "99.891"
+   ],
+   [
+    "7.125",
+    "99.853"
+   ]
+  ],
+  "va_30_high_ltv_cash_out": [
+   [
+    "6.125",
+    "96.276"
+   ],
+   [
+    "6.250",
+    "97.073"
+   ],
+   [
+    "6.375",
+    "97.516"
+   ],
+   [
+    "6.500",
+    "98.123"
+   ],
+   [
+    "6.625",
+    "98.277"
+   ],
+   [
+    "6.750",
+    "97.906"
+   ],
+   [
+    "6.875",
+    "98.241"
+   ],
+   [
+    "7.000",
+    "98.881"
+   ],
+   [
+    "7.125",
+    "98.886"
+   ],
+   [
+    "7.250",
+    "97.654"
+   ],
+   [
+    "7.375",
+    "98.051"
+   ],
+   [
+    "7.500",
+    "98.534"
+   ],
+   [
+    "7.625",
+    "98.382"
+   ]
+  ]
+ },
+ "adjustments": [
+  {
+   "name": "FICO 720+ (VA only)",
+   "value": "0.100",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance",
+     "va_irrrl_30",
+     "va_irrrl_30_high_balance",
+     "va_30_high_ltv_cash_out"
+    ],
+    "fico": [
+     720,
+     null
+    ]
+   }
+  },
+  {
+   "name": "FICO 660-679 (VA IRRRL High Bal only)",
+   "value": "-0.625",
+   "when": {
+    "products": [
+     "va_irrrl_30_high_balance"
+    ],
+    "fico": [
+     660,
+     679
+    ]
+   }
+  },
+  {
+   "name": "FICO 640-659",
+   "value": "-0.375",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance",
+     "va_irrrl_30",
+     "va_irrrl_30_high_balance",
+     "va_30_high_ltv_cash_out"
+    ],
+    "fico": [
+     640,
+     659
+    ]
+   }
+  },
+  {
+   "name": "FICO 620-639",
+   "value": "-0.875",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance",
+     "va_irrrl_30",
+     "va_irrrl_30_high_balance",
+     "va_30_high_ltv_cash_out"
+    ],
+    "fico": [
+     620,
+     639
+    ]
+   }
+  },
+  {
+   "name": "FICO 600-619",
+   "value": "-1.250",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance",
+     "va_irrrl_30",
+     "va_irrrl_30_high_balance",
+     "va_30_high_ltv_cash_out"
+    ],
+    "fico": [
+     600,
+     619
+    ]
+   }
+  },
+  {
+   "name": "FICO 580-599",
+   "value": "-1.750",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance",
+     "va_irrrl_30",
+     "va_irrrl_30_high_balance",
+     "va_30_high_ltv_cash_out"
+    ],
+    "fico": [
+     580,
+     599
+    ]
+   }
+  },
+  {
+   "name": "Loan amount $500k to standard (conforming) limit",
+   "value": "0.100",
+   "when": {
+    "products": [
+     "va_30",
+     "va_irrrl_30",
+     "va_30_high_ltv_cash_out"
+    ],
+    "loan_amount": [
+     500000,
+     null
+    ],
+    "high_balance": false
+   }
+  },
+  {
+   "name": "Loan amount $75k-$99,999",
+   "value": "-0.250",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance",
+     "va_irrrl_30",
+     "va_irrrl_30_high_balance",
+     "va_30_high_ltv_cash_out"
+    ],
+    "loan_amount": [
+     75000,
+     99999.99
+    ]
+   }
+  },
+  {
+   "name": "Loan amount $50k-$74,999",
+   "value": "-0.750",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance",
+     "va_irrrl_30",
+     "va_irrrl_30_high_balance",
+     "va_30_high_ltv_cash_out"
+    ],
+    "loan_amount": [
+     50000,
+     74999.99
+    ]
+   }
+  },
+  {
+   "name": "Loan amount $30k-$49,999",
+   "value": "-2.000",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance",
+     "va_irrrl_30",
+     "va_irrrl_30_high_balance",
+     "va_30_high_ltv_cash_out"
+    ],
+    "loan_amount": [
+     30000,
+     49999.99
+    ]
+   }
+  },
+  {
+   "name": "Loan amount $1M-$1.5M (VA High Bal / VA IRRRL High Bal)",
+   "value": "-0.375",
+   "when": {
+    "products": [
+     "va_30_high_balance",
+     "va_irrrl_30_high_balance"
+    ],
+    "loan_amount": [
+     1000000,
+     1500000
+    ]
+   }
+  },
+  {
+   "name": "Loan amount >$1.5M (VA High Bal)",
+   "value": "-1.000",
+   "when": {
+    "products": [
+     "va_30_high_balance"
+    ],
+    "loan_amount": [
+     1500000.01,
+     null
+    ]
+   }
+  },
+  {
+   "name": "Loan amount >$1.5M (VA IRRRL High Bal)",
+   "value": "-2.500",
+   "when": {
+    "products": [
+     "va_irrrl_30_high_balance"
+    ],
+    "loan_amount": [
+     1500000.01,
+     null
+    ]
+   }
+  },
+  {
+   "name": "VA IRRRL LTV >100-105%",
+   "value": "-0.250",
+   "when": {
+    "products": [
+     "va_irrrl_30",
+     "va_irrrl_30_high_balance"
+    ],
+    "ltv": [
+     100.01,
+     105
+    ]
+   }
+  },
+  {
+   "name": "VA IRRRL LTV >105%",
+   "value": "-0.500",
+   "when": {
+    "products": [
+     "va_irrrl_30",
+     "va_irrrl_30_high_balance"
+    ],
+    "ltv": [
+     105.01,
+     null
+    ]
+   }
+  },
+  {
+   "name": "VA cash-out LTV >90%",
+   "value": "-1.250",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance"
+    ],
+    "purpose": [
+     "cash_out"
+    ],
+    "ltv": [
+     90.01,
+     null
+    ]
+   }
+  },
+  {
+   "name": "Non owner occupied",
+   "value": "-1.000",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance",
+     "va_irrrl_30",
+     "va_irrrl_30_high_balance",
+     "va_30_high_ltv_cash_out"
+    ],
+    "occupancy": [
+     "Investment"
+    ]
+   }
+  },
+  {
+   "name": "VA manufactured home",
+   "value": "-0.500",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance",
+     "va_irrrl_30",
+     "va_irrrl_30_high_balance",
+     "va_30_high_ltv_cash_out"
+    ],
+    "property_type": [
+     "Manufactured"
+    ]
+   }
+  },
+  {
+   "name": "State Group 1 (AZ,CA,CO,HI,IN,MA,MD,ME,MI,MO,UT,VT,WI)",
+   "value": "0.000",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance",
+     "va_irrrl_30",
+     "va_irrrl_30_high_balance",
+     "va_30_high_ltv_cash_out"
+    ],
+    "states": [
+     "AZ",
+     "CA",
+     "CO",
+     "HI",
+     "IN",
+     "MA",
+     "MD",
+     "ME",
+     "MI",
+     "MO",
+     "UT",
+     "VT",
+     "WI"
+    ]
+   }
+  },
+  {
+   "name": "State Group 2 (CT,DC,DE,GA,IA,IL,KY,MN,MT,NE,NJ,NM,OH,OR,RI,TN,VA,WA,WV)",
+   "value": "0.050",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance",
+     "va_irrrl_30",
+     "va_irrrl_30_high_balance",
+     "va_30_high_ltv_cash_out"
+    ],
+    "states": [
+     "CT",
+     "DC",
+     "DE",
+     "GA",
+     "IA",
+     "IL",
+     "KY",
+     "MN",
+     "MT",
+     "NE",
+     "NJ",
+     "NM",
+     "OH",
+     "OR",
+     "RI",
+     "TN",
+     "VA",
+     "WA",
+     "WV"
+    ]
+   }
+  },
+  {
+   "name": "State Group 3 (AK,AL,AR,FL,LA,MS,NC,ND,NH,OK,PA,SC)",
+   "value": "0.100",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance",
+     "va_irrrl_30",
+     "va_irrrl_30_high_balance",
+     "va_30_high_ltv_cash_out"
+    ],
+    "states": [
+     "AK",
+     "AL",
+     "AR",
+     "FL",
+     "LA",
+     "MS",
+     "NC",
+     "ND",
+     "NH",
+     "OK",
+     "PA",
+     "SC"
+    ]
+   }
+  },
+  {
+   "name": "State Group 4 (TX)",
+   "value": "0.150",
+   "when": {
+    "products": [
+     "va_30",
+     "va_30_high_balance",
+     "va_irrrl_30",
+     "va_irrrl_30_high_balance",
+     "va_30_high_ltv_cash_out"
+    ],
+    "states": [
+     "TX"
+    ]
+   }
+  }
+ ],
+ "price_limits": {
+  "max_price": "105.000",
+  "min_price": null
+ },
+ "not_represented": [
+  "FICO below 580 (other than FHA no-score): no adjustment printed; not priced. 'No FICO Score' adjustment (Govt L104/R104) is FHA/non-traditional credit only.",
+  "FICO 660-719 for VA 30, VA High Balance and VA IRRRL: no adjustment printed (0); 660-679 hit applies only to VA IRRRL High Bal.",
+  "Loans < $30,000 (Govt D100/J100): 'Contact Secondary' -- no price.",
+  "States: NY is absent from the Approved States list (Whls1000 A78:B102); ID, KS, NV, SD, WY are approved but in no State/Regional group (no adjustment).",
+  "Seller/Builder Paid Temporary Buydowns cost 0.250 (Govt R114); Temporary Buydowns by note rate <5.25% cost 2.000 (R115) and 5.25%-6.25% cost 0.250 (R116); Lender Paid Temporary Buydowns VA/USDA, 30 yrs: 1-0 1.000, 1-1 1.750, 2-1 2.500 (Govt P119:R119). No buydown condition in the schema.",
+  "Lock periods other than 30 days: 15-day column on the sheet; extended locks 45/60/75/90/120 days cost .150/.350/.600/.800/1.200 Govt in fee (Whls1000 J72:J76); lock extensions 0.020 per day (Whls1000 J66).",
+  "Lender-paid compensation: base pricing assumes borrower-paid compensation; no LPC adjustment printed on the Govt tab.",
+  "Lender fees: underwriting fee $1,245 ($1,120 TX); VA IRRRL underwriting fee $845 (Whls1000 D58:D62). Not a price adjustment.",
+  "Max price applies to 'All Fixed Rates' (105.000); the sheet does not say whether the cap is applied before or after adjustments.",
+  "VA High LTV Cash-out Refi - 30 (Govt P77:R91): the sheet does not state its LTV range; used here for cash-out above 90% LTV (not high balance), the conservative reading. Confirm with PRMG."
+ ],
+ "product_conditions": {
+  "va_30_high_ltv_cash_out": {
+   "purpose": [
+    "cash_out"
+   ],
+   "ltv": [
+    90.01,
+    null
+   ],
+   "high_balance": false
+  }
+ }
+}

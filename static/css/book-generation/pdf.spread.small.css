@@ -1,0 +1,299 @@
+@page {
+  size: letter;
+  margin: 0;
+}
+
+.rebuttals-letter-container {
+  display: flex;
+  min-height: 279mm;
+  min-width: 216mm;
+  width: 216mm;
+  box-sizing: border-box;
+  flex-direction: column;
+  margin: 0 auto;
+  background-color: white;
+}
+
+.summary-page {
+  margin: 0 0.5in;
+  padding-top: 0.4in;
+  page-break-after: always;
+}
+
+.summary-page .debt-header {
+  display: flex;
+  justify-content: space-between;
+}
+
+.summary-page .debt-header .debt-card {
+  font-size: 1.6rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.debt-card .debt-value {
+  font-size: 1.5rem;
+  font-family: var(--font-family-bold);
+  margin-bottom: 0.25rem;
+  text-align: center;
+}
+
+.debt-card .debt-text {
+  font-size: 0.8rem;
+  font-family: var(--font-family-regular);
+  text-align: center;
+}
+
+.summary-page .dot-red {
+  width: 100%;
+}
+
+.summary-page .total-devt-value {
+  font-size: 2.5rem;
+  font-family: var(--font-family-heavy);
+  margin-top: 0.5rem;
+  margin-bottom: 0.25rem;
+  text-align: center;
+}
+
+.summary-page .total-devt-text {
+  font-size: 0.8rem;
+  font-family: var(--font-family-bold);
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+.summary-page .highlights-row {
+  display: flex;
+  align-items: center;
+}
+
+.summary-page .highlights-row .text-red {
+  color: var(--color-primary-red);
+}
+
+.summary-page .highlights-row .text-blue {
+  color: var(--color-secondary-blue);
+}
+
+.summary-page .highlights-row .text-accent-blue {
+  color: var(--color-accent-blue);
+}
+
+.summary-page .highlights-left, 
+.summary-page .highlights-right {
+  width: 37%;
+}
+
+.summary-page .highlights-center {
+  width: 24%;
+  position: relative;
+}
+
+.summary-page .highlights-center .red-circle-line {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+}
+
+.summary-page .highlights-center .blue-circle-line {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+}
+
+.summary-page .near-term-card {
+  border-radius: 7px;
+  padding: 0.45rem 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.summary-page .near-term-card.current-plan {
+  background-color: #FFE4E4;
+}
+
+.summary-page .near-term-card.goodloan-plan {
+  background-color: #E3F3FF;
+}
+
+.summary-page .highlight-card .current-plan {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: translateY(-50%);
+  z-index: 1;
+}
+
+.summary-page .highlight-right-card .goodloan-plan {
+  position: absolute;
+  top: 0;
+  right: 0;
+  transform: translateY(-50%);
+  width: fit-content;
+  z-index: 1;
+}
+
+.summary-page .highlights-row .text-badge {
+  margin-top: 0.25rem;
+  font-size: 0.8rem;
+  font-family: var(--font-family-medium);
+  text-transform: uppercase;
+}
+
+.summary-page .highlights-row .text-badge-bold {
+  margin-top: 0.25rem;
+  font-size: 0.8rem;
+  font-family: var(--font-family-bold);
+  text-transform: uppercase;
+}
+
+.summary-page .highlights-row .highlight-text {
+  margin-top: 0.25rem;
+  font-size: 0.95rem;
+  font-family: var(--font-family-medium);
+  color: #78797F;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.summary-page .highlight-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0;
+  position: relative;
+}
+
+.summary-page .highlight-right-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding: 0;
+  position: relative;
+}
+
+.summary-page .highlight-card .current-text, 
+.summary-page .highlight-right-card .current-text {
+  font-size: 1.rem;
+  font-family: var(--font-family-medium);
+  color: var(--color-black);
+  line-height: 1.1;
+}
+
+.summary-page .highlight-card .current-price, 
+.summary-page .highlight-right-card .current-price {
+  font-size: 3.3rem;
+  font-family: var(--font-family-heavy);
+}
+
+.summary-page .highlights-row .saving-text {
+  font-size: 1.15rem;
+  font-family: var(--font-family-medium);
+  line-height: 1.2;
+  color: var(--color-black);
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.summary-page .highlights-center .final-result-card {
+  width: 88%;
+  background-color: var(--color-accent-blue-light);
+  border-radius: 12px;
+  padding: 0.5rem 0.7rem;
+}
+
+.summary-page .highlights-center .final-result-card p {
+  margin-top: 0.35rem;
+  font-size: 1.3rem;
+  font-family: var(--font-family-bold);
+  color: black;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.summary-page .highlight-card .dot-red-line {
+  position: absolute;
+  left: 0.75rem;
+  top: 0;
+  height: 85%;
+  z-index: 0;
+}
+
+.summary-page .highlight-right-card .dot-blue-line {
+  position: absolute;
+  right: 0.75rem;
+  top: 0;
+  height: 85%;
+  z-index: 0;
+}
+
+.summary-page .feature-row {
+  display: flex;
+  margin-top: 1rem;
+}
+
+.summary-page .feature-card {
+  width: 49.5%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 0.75rem;
+  border-radius: 12px;
+  background-color: #FF4343;
+}
+
+.summary-page .feature-card:last-child {
+  background-color: #0A89FF;
+  align-items: flex-end;
+}
+
+.summary-page .feature-title {
+  margin-top: 0;
+  font-size: 3.5rem;
+  font-family: var(--font-family-heavy);
+  color: white;
+  text-transform: uppercase;
+}
+
+.summary-page .feature-info .feature-subtitle {
+  font-size: 1.25rem;
+  font-family: var(--font-family-bold);
+  text-align: right;
+  line-height: 1.2;
+  color: white;
+  text-transform: capitalize;
+}
+
+.summary-page .feature-info .feature-desc {
+  font-size: 1rem;
+  font-family: var(--font-family-regular);
+  color: white;
+  margin-top: 0.5rem;
+  text-transform: uppercase;
+}
+
+
+.footer-or {
+  position: absolute;
+  background-color: #123666;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 0.75rem;
+  right: 4.6rem;
+  top: 3.1rem;
+  transform: rotate(-32deg);
+  color: white;
+  text-transform: uppercase;
+  font-family: var(--font-family-bold);
+  z-index: 10;
+}

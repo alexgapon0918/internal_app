@@ -1,0 +1,53 @@
+{% load static %}
+{% load humanize %}
+{% load mathfilters %}
+{% load filters %}
+{% comment %}
+DSCR book page 1 -- cover. EXSTNGIMPL-288, Figma node 76-220.
+
+Not the short-book cover with a different photo. Three things differ and each
+is in the design:
+  * the title reads "...'s Investment Strategy", not "Success Package";
+  * a holding-entity line sits under the client name;
+  * the artwork is dscr_cover.png rather than one of the four
+    client_type-selected photos, so this cover does not need that branch.
+The artwork is full-bleed through the shared .cover-banner rule -- the keys and
+their light ground are baked into the PNG, so nothing here positions them.
+{% endcomment %}
+                <div class="cover-page dscr-cover-page">
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_top.svg' %}" alt="Crop" class="crop-image top-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_top.svg' %}" alt="Crop" class="crop-image top-right" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_bottom.svg' %}" alt="Crop" class="crop-image bottom-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_bottom.svg' %}" alt="Crop" class="crop-image bottom-right" />
+
+                    <p class="cover-page-title">
+                        {{ user.first_name|title }} {{ user.last_name|title }}'s<br>Investment Strategy
+                    </p>
+
+                    <div class="cover-client-info">
+                        <p><span>{{ user.first_name|title }} {{ user.last_name|title }}</span></p>
+                        {% comment %}
+                        The entity line only prints when county vesting actually
+                        gave us one. PropertyEntry.owner_names is unconfirmed as
+                        an LLC carrier, so an absent name leaves the line out
+                        rather than printing a guess at the client.
+                        {% endcomment %}
+                        {% if dscr_portfolio.holding_entities %}
+                        <p class="cover-holding-entity">{{ dscr_portfolio.holding_entities.0|entity_name }}</p>
+                        {% endif %}
+                        <p>{{ user.address|title }},<br> {{ user.city|title }}, {{ user.state }} {{ user.zip_code|format_zip }}</p>
+                    </div>
+
+                    <div class="cover-footer-wrapper">
+                        <div class="benefit-analysis-content">
+                            <p class="benefit-text">{{ print_copy.benefit_title }}</p>
+                            <p class="cover-phone">(866) 599-0088</p>
+                        </div>
+                        <div>
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/header-logo2.svg' %}" alt="Cover logo" class="cover-logo" />
+                            <p class="cover-logo-text">UNLOCK THE VALUE OF PERSPECTIVE</p>
+                        </div>
+                    </div>
+
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/dscr_cover.png' %}" alt="Cover page" class="cover-banner" />
+                </div>

@@ -1,0 +1,130 @@
+{% load static %}
+{% load humanize %}
+{% load mathfilters %}
+{% load filters %}
+{% comment %}
+DSCR book page 6 (footer 5 / 10) -- "Your Monthly Cash Flow". EXSTNGIMPL-288.
+
+Built on .monthly-expenses-page, the same class the main book's monthly-savings
+page uses, so the burst badge, the huge headline, the equation table, the pro-tip
+bar and the red/blue statistics graphic all come from pdf.book.css already.
+Only the DSCR deltas are overridden, under .dscr-cashflow-page.
+
+Every figure comes from dscr_cashflow, derived once in dscr_book.cashflow_summary
+so this page and page 7 cannot contradict each other -- page 7's "financing and
+debt payments" IS this page's PITIA plus consumer debt, and its "kept as income"
+IS this page's cash flow today.
+
+PORTFOLIO PITIA IS UNSOURCED. Per-property taxes, insurance and HOA dues are not
+in the schema (PropertyEntry has a P&I estimate and an HOA boolean), and the new
+PITIA additionally needs DSCR loan sizing, which is blocked on the open ratio and
+LTV questions. Both print em dashes with real data, which takes the two cash-flow
+results with them. See dscr_book's page 6/7 comment.
+{% endcomment %}
+                <div class="monthly-expenses-page dscr-cashflow-page">
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_top.svg' %}" alt="Crop" class="crop-image top-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_top.svg' %}" alt="Crop" class="crop-image top-right" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_bottom.svg' %}" alt="Crop" class="crop-image bottom-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_bottom.svg' %}" alt="Crop" class="crop-image bottom-right" />
+
+                    <div class="overdeliver">
+                        <p class="overdeliver-title">Estimates might not be factoring all debts. If you pay more now, you likely save more.</p>
+                    </div>
+
+                    {% with state=dscr_cashflow.cash_flow_delta|benefit_state %}
+                    <p class="monthly-page-title{% if state != "positive" %} monthly-page-title--muted{% endif %}" contenteditable="true">{% if state == "positive" %}{{ dscr_cashflow.cash_flow_delta|money }}{% elif state == "none" %}{% include "partials/_no_benefit.html" %}{% else %}&mdash;{% endif %}</p>
+                    {% endwith %}
+                    <p class="monthly-page-subtitle">Your Monthly Cash Flow</p>
+
+                    <p class="monthly-page-subtext">
+                        If your {{ dscr_cashflow.door_count }} doors are collecting {{ dscr_cashflow.gross_rent|money }} a month and their payments are {{ dscr_cashflow.pitia_current|money }}, the properties are clearing {{ dscr_cashflow.properties_clearing|money }} every month. The problem is what happens next: {{ dscr_cashflow.consumer_payment|money }} of that walks back out to credit cards, auto and business debt, leaving you {{ dscr_cashflow.cash_flow_today|money }}.{% with state=dscr_cashflow.cash_flow_delta|benefit_state %}{% if state == "positive" %} A DSCR refinance can clear those balances and put another {{ dscr_cashflow.cash_flow_delta|money }} back in your pocket each month.{% else %} A DSCR refinance can clear those balances, though at today&rsquo;s rates it does not add to the monthly cash flow.{% endif %}{% endwith %}
+                    </p>
+
+                    <div class="monthly-expenses-flex-table">
+                        <div class="monthly-expenses-flex-row">
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount monthly-expenses-flex-cell--current">
+                                <span style="color: inherit; padding: 0;" contenteditable="true">{{ dscr_cashflow.gross_rent|money }}</span>
+                                <p class="monthly-expenses-text">GROSS RENT,<br> {{ dscr_cashflow.door_count }} DOORS</p>
+                            </div>
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount monthly-expenses-flex-cell--current">
+                                <span>&ndash;</span><span style="color: inherit; padding: 0;" contenteditable="true">{{ dscr_cashflow.pitia_current|money }}</span>
+                                <p class="monthly-expenses-text" style="padding-left: 2rem;">PORTFOLIO<br> PITIA</p>
+                            </div>
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount monthly-expenses-flex-cell--current">
+                                <span>&ndash;</span><span style="color: inherit; padding: 0;" contenteditable="true">{{ dscr_cashflow.consumer_payment|money }}</span>
+                                <p class="monthly-expenses-text" style="padding-left: 2rem;">CONSUMER<br> DEBT PAYMENTS</p>
+                            </div>
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount total--amount monthly-expenses-flex-cell--savings-red">
+                                <span>=</span><span style="color: inherit; padding: 0;" contenteditable="true">{{ dscr_cashflow.cash_flow_today|money }}</span>
+                                <p class="monthly-expenses-text monthly-expenses-flex-cell--savings-red" style="padding-left: 2rem;">CASH FLOW<br> TODAY</p>
+                            </div>
+                        </div>
+                        <div class="monthly-expenses-flex-row">
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount monthly-expenses-flex-cell--current">
+                                <span style="color: inherit; padding: 0;" contenteditable="true">{{ dscr_cashflow.gross_rent|money }}</span>
+                                <p class="monthly-expenses-text">GROSS RENT,<br> {{ dscr_cashflow.door_count }} DOORS</p>
+                            </div>
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount monthly-expenses-flex-cell--current">
+                                <span>&ndash;</span><span style="color: inherit; padding: 0;" contenteditable="true">{{ dscr_cashflow.pitia_new|money }}</span>
+                                <p class="monthly-expenses-text" style="padding-left: 2rem;">PORTFOLIO<br> PITIA</p>
+                            </div>
+                            {% comment %}
+                            What the new loan leaves of the consumer payments:
+                            the dashboard's max-cash sizing (dscr_pricing), $0
+                            when the proceeds clear every balance, which is the
+                            whole argument of the page.
+                            {% endcomment %}
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount monthly-expenses-flex-cell--current">
+                                <span>&ndash;</span><span style="color: inherit; padding: 0;" contenteditable="true">{{ dscr_cashflow.consumer_payment_new|money }}</span>
+                                <p class="monthly-expenses-text" style="padding-left: 2rem;">CONSUMER<br> DEBT PAYMENTS</p>
+                            </div>
+                            {% with cfstate=dscr_cashflow.cash_flow_new|benefit_state %}
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount total--amount {% if cfstate == "positive" %}monthly-expenses-flex-cell--savings-blue{% else %}monthly-expenses-flex-cell--current{% endif %}">
+                                <span>=</span><span style="color: inherit; padding: 0;" contenteditable="true">{{ dscr_cashflow.cash_flow_new|money }}</span>
+                                <p class="monthly-expenses-text {% if cfstate == "positive" %}monthly-expenses-flex-cell--savings-blue{% endif %}" style="padding-left: 2rem;">NEW CASH<br> FLOW</p>
+                            </div>
+                            {% endwith %}
+                        </div>
+                    </div>
+
+                    <div class="tip-card">
+                        <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/yellow_star.svg' %}" alt="Tip Star" />
+                        <p class="tip-text">
+                            <span>Pro tip:</span> Cash flow is the first number the next lender reads, and the number that decides how fast you can buy again. Every $1,000 you add to it carries roughly {{ dscr_cashflow.buying_power_per_1000|money }} of DSCR buying power.
+                        </p>
+                    </div>
+
+                    {% with dstate=dscr_cashflow.cash_flow_delta|benefit_state %}
+                    <div class="statistics-card-wrapper">
+                        <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/statistics.svg' %}" alt="Statistics" />
+                        <div class="monthly-statistics-symbol">
+                            <div class="satistics-wrapper">
+                                <p class="satistics-text">Keep</p>
+                                <p class="satistics-value"><span style="color: inherit;" contenteditable="true">{{ dscr_cashflow.cash_flow_today|money }}</span></p>
+                            </div>
+                            <p class="satistics-or-text">or</p>
+                            <div class="satistics-wrapper">
+                                <p class="satistics-text">Keep</p>
+                                <p class="satistics-value"><span style="color: inherit;" contenteditable="true">{{ dscr_cashflow.cash_flow_new|money }}</span></p>
+                            </div>
+                        </div>
+                        <p class="chart-value{% if dstate != "positive" %} chart-value--muted{% endif %}">{% if dstate == "positive" %}&uarr; <span style="color: inherit;" contenteditable="true">{{ dscr_cashflow.cash_flow_delta|money }}</span>{% elif dstate == "none" %}{% if dscr_cashflow.cash_flow_delta < 0 %}&darr; <span style="color: inherit;" contenteditable="true">{{ dscr_cashflow.cash_flow_delta|money|cut:"-" }}</span> less{% else %}no change{% endif %}{% else %}&mdash;{% endif %}</p>
+                    </div>
+
+                    <div class="statistics-text-wrapper">
+                        <p class="statistics-footer-text red">Every Month</p>
+                        <div style="width: 14%;"></div>
+                        <p class="statistics-footer-text blue">Every Month</p>
+                    </div>
+                    {% endwith %}
+
+                    <p class="monthly-footer-text">on the same {{ dscr_cashflow.door_count }} doors</p>
+
+                    {# Folio left, disclosure beside it, as page 1 has it. This #}
+                    {# was a bare flex wrapper with the folio pulled back up by #}
+                    {# -1.5rem, which put it on the right and overlapping. #}
+                    <div class="dscr-page-footer">
+                        <div class="page-number">5 / 10</div>
+                        <p class="page-disclaimer">Monthly savings are estimates based on the balances shown and modeled taxes/insurance, and may change after appraisal, rent analysis, and<br>underwriting. Interest-only payments don&rsquo;t reduce principal and increase after the interest-only period. Tax savings are illustrative and may be $0. Not tax advice.{% if dscr_cashflow.fico_missing_assumed_640 %} <span id="ficoMissingAssumed640" data-flag="ficoMissingAssumed640">No credit score on file: the new loan is priced at an assumed 640 score and will change with the real one.</span>{% endif %}</p>
+                    </div>
+                </div>

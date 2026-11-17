@@ -1,0 +1,8 @@
+{
+  "name": "internal-sales-app-browser-tests",
+  "private": true,
+  "description": "Playwright drivers for soft-pull behaviour that lives in inline template JS. Not wired into CI - see README.md.",
+  "dependencies": {
+    "playwright-core": "^1.62.1"
+  }
+}

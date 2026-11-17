@@ -1,0 +1,86 @@
+{% comment %}
+EXSTNGIMPL-321 PR3 -- saved views, as a chip row under the tabs.
+
+Deliberately NOT more tabs: a tab means scope, a view means question. Putting
+questions in the tab strip conflates the two and the strip grows without limit.
+
+Two verbs keep this from becoming a permissions system. The owner SHARES a view
+into the library; each viewer PINS it onto their own row. So a share never
+clutters anyone else's screen -- it lands in the library and becomes a chip only
+when that person pins it. Only the owner edits or deletes; anyone else removes it
+from their own views, which is an unpin.
+
+Applying a view is a plain link to its stored querystring. There is no apply
+endpoint, and "applying a view expands the groups it set" comes free: a group
+opens when it holds a value.
+
+Row counts show on EVERY view, per Salvador 2026-09-30. The ticket asked for no
+count on shared views because the number differs per viewer -- which is true,
+and is why the count is computed per request rather than stored.
+{% endcomment %}
+
+{% if saved_views_pinned or saved_views_library %}
+<div class="saved-views mb-3">
+  <span class="saved-views__label">Views</span>
+
+  <div class="saved-views__chips">
+    {% for entry in saved_views_pinned %}
+      <span class="saved-view-chip">
+        <a class="saved-view-chip__apply"
+           href="{% url 'user_list' %}{% if entry.view.query %}?{{ entry.view.query }}{% endif %}"
+           title="Apply this view">
+          {{ entry.view.name }}
+          {% if entry.count is not None %}
+            <span class="saved-view-chip__count">{{ entry.count }}</span>
+          {% endif %}
+        </a>
+
+        {% if entry.is_owner %}
+          <form method="post" action="{% url 'share_client_view' entry.view.pk %}" class="saved-view-chip__form">
+            {% csrf_token %}
+            {% if entry.view.shared %}
+              <input type="hidden" name="shared" value="">
+              <button type="submit" class="saved-view-chip__btn" title="Stop sharing this view">Shared</button>
+            {% else %}
+              <input type="hidden" name="shared" value="1">
+              <button type="submit" class="saved-view-chip__btn" title="Share this view into the library">Private</button>
+            {% endif %}
+          </form>
+          <form method="post" action="{% url 'delete_client_view' entry.view.pk %}" class="saved-view-chip__form">
+            {% csrf_token %}
+            <button type="submit" class="saved-view-chip__btn saved-view-chip__btn--x"
+                    title="Delete this view">&times;</button>
+          </form>
+        {% else %}
+          {# Not mine: removing it means taking it off my row, never destroying it. #}
+          <form method="post" action="{% url 'unpin_client_view' entry.view.pk %}" class="saved-view-chip__form">
+            {% csrf_token %}
+            <button type="submit" class="saved-view-chip__btn saved-view-chip__btn--x"
+                    title="Remove from my views (does not delete {{ entry.view.owner_username }}'s view)">&times;</button>
+          </form>
+        {% endif %}
+      </span>
+    {% endfor %}
+  </div>
+
+  {% if saved_views_library %}
+    <div class="saved-views__library">
+      <span class="saved-views__library-label">Available to pin</span>
+      {% for entry in saved_views_library %}
+        <form method="post" action="{% url 'pin_client_view' entry.view.pk %}" class="saved-view-chip__form">
+          {% csrf_token %}
+          <button type="submit" class="saved-view-pin" title="Pin to my views">
+            + {{ entry.view.name }}
+            {% if entry.count is not None %}
+              <span class="saved-view-chip__count">{{ entry.count }}</span>
+            {% endif %}
+            {% if not entry.is_owner %}
+              <small class="saved-view-pin__owner">{{ entry.view.owner_username }}</small>
+            {% endif %}
+          </button>
+        </form>
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>
+{% endif %}

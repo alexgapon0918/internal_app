@@ -1,0 +1,16 @@
+{% if is_dscr_print %}
+<p class="item-desc">Funding Timing — DSCR closing timing varies by appraisal, title, entity verification, and underwriting.</p>
+{% else %}
+<p class="item-desc">Funding Timing / Rescission — Owner-occupied refinances fund after the federal 3-business-day right of rescission; timing varies by state/recording calendar.</p>
+{% endif %}
+{% if show_va_legal_blocks %}
+<p class="item-desc">IRRRL Specifics — IRRRL requires seasoning and net tangible benefit, owner-occupancy, no cash-out; fees/funding fee may be financed.</p>
+<p class="item-desc">VA Cash-Out Limits — “Up to 100% LTV” is subject to entitlement, residual-income/DTI, property eligibility, state law, and lender overlays; not all borrowers qualify.</p>
+{% endif %}
+<p class="item-desc">Timeline Qualifiers — “Close in ~21 days” / “3-day wire” are estimates dependent on appraisal, title, underwriting, and borrower responsiveness.</p>
+<p class="item-desc">Deferred Payment Clarification — A first-payment gap may occur; interest accrues daily and prepaid interest is collected at closing.</p>
+<p class="item-desc">Closing Costs & Prepaids — May be paid in cash or financed into the loan; financing increases the loan amount and total interest cost.</p>
+<p class="item-desc">Why You Received This — Selected from credit-bureau/public data as likely to benefit and not unsubscribed/opted-out as of {{ today|date:"m.d.Y" }}; not all recipients will qualify.</p>
+<p class="item-desc">Preliminary Figures — Numbers shown are conservative estimates based on prescreen/public data as of {{ today|date:"m.d.Y" }}; figures update after verification and may be higher or lower.</p>
+<p class="item-desc">Privacy / SMS Consent — By providing a phone number, you agree we may contact you by call/text; message/data rates may apply; consent not required to apply.</p>
+<p class="item-desc">Servicing Transfer — Loan ownership/servicing may transfer after closing; notice provided per RESPA.</p>

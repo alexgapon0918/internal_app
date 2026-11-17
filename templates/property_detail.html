@@ -1,0 +1,97 @@
+{% load static %}
+{% load filters %}
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Property Detail (Universal Display)</title>
+        <link rel="stylesheet"
+              href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css">
+        <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+        <link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}">
+        <style>
+            .old-version {
+                display: none;
+            }
+            .new-version {
+                display: block;
+            }
+        </style>
+    </head>
+    <body>
+        <!-- Navigation Bar -->
+        <nav class="navbar navbar-expand-md navbar-light bg-light">
+            <a class="navbar-brand" href="/">GoodLoan Sales Portal</a>
+            <!-- Navbar Toggler Button -->
+            <button class="navbar-toggler"
+                    type="button"
+                    data-toggle="collapse"
+                    data-target="#navbarNav"
+                    aria-controls="navbarNav"
+                    aria-expanded="false"
+                    aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <!-- Navbar Links -->
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ml-auto">
+                    <!-- First Nav Item -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'user_detail' user.user_id %}">&laquo; Back to User Details</a>
+                    </li>
+                    <!-- Second Nav Item -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'logout' %}">Logout</a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+        <div class="container-fluid">
+            <div class="d-flex justify-content-between">
+                <a href="{% url 'user_detail' user.user_id %}" class="btn btn-modern btn-primary">Back</a>
+                <button id="versionToggle" class="btn btn-outline-secondary btn-modern">Switch to Old Version</button>
+            </div>
+
+            <h2 class="mt-4">{{ user.address }}, {{ user.city }}, {{ user.state }} {{ user.zip_code|format_zip }}</h2>
+            {# Uncomment this line for debugging to see the full processed_data: #}
+            {# <pre>{{ processed_data|safe }}</pre> #}
+            <div class="new-version">
+                {% include "_render_processed_new_data.html" with data=raw_json %}
+            </div>
+            <div class="old-version">
+                {% include "_render_processed_data.html" with data=processed_data %}
+            </div>
+            
+        </div>
+        
+        <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"
+                crossorigin="anonymous"></script>
+        <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"
+                crossorigin="anonymous"></script>
+        <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/js/bootstrap.min.js"
+                crossorigin="anonymous"></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                const toggleButton = document.getElementById('versionToggle');
+                const oldVersion = document.querySelector('.old-version');
+                const newVersion = document.querySelector('.new-version');
+                
+                let isOldVersionVisible = false;
+                
+                toggleButton.addEventListener('click', function() {
+                    if (isOldVersionVisible) {
+                        oldVersion.style.display = 'none';
+                        newVersion.style.display = 'block';
+                        toggleButton.textContent = 'Switch to Old Version';
+                        isOldVersionVisible = false;
+                    } else {
+                        oldVersion.style.display = 'block';
+                        newVersion.style.display = 'none';
+                        toggleButton.textContent = 'Switch to New Version';
+                        isOldVersionVisible = true;
+                    }
+                });
+            });
+        </script>
+    </body>
+</html>

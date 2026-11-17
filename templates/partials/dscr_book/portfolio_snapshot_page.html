@@ -1,0 +1,143 @@
+{% load static %}
+{% load humanize %}
+{% load mathfilters %}
+{% load filters %}
+{% comment %}
+DSCR book page 4 (footer 3 / 10) -- "Your Current Real Estate Portfolio
+Snapshot". EXSTNGIMPL-288.
+
+The left cards name the properties, the right cards carry their figures, and
+the two are locked row-for-row: a property added on the left with no matching
+row on the right silently shifts every number down a house. Both sides iterate
+the SAME `dscr_portfolio.investments` list for that reason -- do not split them
+into independently-written markup.
+
+MONEY FORMAT: the property tables and the laurel headline print in full
+(money filter) because the design writes them that way -- $720,000, not $720K.
+Only the three benefit columns round (compact_money). Page 3's comment explains
+the same split.
+
+EST RENT/MO prints an em dash today, on every row and in the total.
+PropertyEntry.monthly_rent is NULL until a rep captures it from a lease or a
+Form 1007 rent schedule (rent-capture UI is a later slice of EXSTNGIMPL-313),
+and no vendor supplies it. That gap is deliberate: rent is the number a DSCR
+approval turns on, so a listing estimate printed here would be wrong in the
+borrower's favour on the one figure that matters. The cells are editable.
+{% endcomment %}
+                <div class="dscr-snapshot-page" id="current-plan">
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_top.svg' %}" alt="Crop" class="crop-image top-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_top.svg' %}" alt="Crop" class="crop-image top-right" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_bottom.svg' %}" alt="Crop" class="crop-image bottom-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_bottom.svg' %}" alt="Crop" class="crop-image bottom-right" />
+
+                    <p class="dscr-snapshot-title">Your Current Real Estate<br>Portfolio Snapshot</p>
+
+                    <p class="dscr-snapshot-intro">
+                        Our data shows about <span class="bold-text"><span data-figure="non_mortgage_balance">${{ calculated_data.display.nonMortgageBalance|intcomma }}</span> of high-interest debt</span> riding alongside your portfolio, costing roughly <span class="cost-text">${{ calculated_data.display.totalNonMortgagePayment|intcomma }} every month</span>. We engage with profiles like yours when we see a chance to optimize those payments into something cost-effective, faster and simpler.
+                    </p>
+
+                    {% if dscr_portfolio.primary %}
+                    <div class="dscr-snapshot-block">
+                        <div class="dscr-prop-card">
+                            <p class="dscr-prop-card-label">Primary Residence</p>
+                            <div class="dscr-prop-row">
+                                <span class="dscr-prop-icon">
+                                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/icons/blue-home.svg' %}" alt="Home" />
+                                </span>
+                                <span class="dscr-prop-address">
+                                    <span class="dscr-prop-street">{{ dscr_portfolio.primary.address|address_line:1 }}</span>
+                                    <span class="dscr-prop-city">{{ dscr_portfolio.primary.address|address_line:2 }}</span>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="dscr-figure-card">
+                            <div class="dscr-figure-head">
+                                <span>Value</span>
+                                <span>Available<br>Equity</span>
+                            </div>
+                            <div class="dscr-figure-row primary">
+                                <span class="dscr-figure-value" contenteditable="true">{{ dscr_portfolio.primary.estimated_value|money }}</span>
+                                <span class="dscr-figure-equity" contenteditable="true">{{ dscr_portfolio.primary.estimated_equity|money }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% if dscr_portfolio.investments %}
+                    <div class="dscr-snapshot-block">
+                        <div class="dscr-prop-card">
+                            <p class="dscr-prop-card-label">Investment Properties</p>
+                            {% for property in dscr_portfolio.investments %}
+                            <div class="dscr-prop-row">
+                                <span class="dscr-prop-index">{{ forloop.counter }}</span>
+                                <span class="dscr-prop-address">
+                                    <span class="dscr-prop-street">{{ property.address|address_line:1 }}</span>
+                                    <span class="dscr-prop-city">{{ property.address|address_line:2 }}</span>
+                                </span>
+                                <span class="dscr-prop-entity">{{ property.owner_names|entity_name }}</span>
+                            </div>
+                            {% endfor %}
+                            <p class="dscr-prop-total">Investment Total &middot; {{ dscr_portfolio.investment_totals.door_count }} Door{{ dscr_portfolio.investment_totals.door_count|pluralize }}</p>
+                        </div>
+                        <div class="dscr-figure-card">
+                            <div class="dscr-figure-head three">
+                                <span>Value</span>
+                                <span>Available<br>Equity</span>
+                                <span>Est<br>Rent/Mo</span>
+                            </div>
+                            {% for property in dscr_portfolio.investments %}
+                            <div class="dscr-figure-row three">
+                                <span class="dscr-figure-value" contenteditable="true">{{ property.estimated_value|money }}</span>
+                                <span class="dscr-figure-equity" contenteditable="true">{{ property.estimated_equity|money }}</span>
+                                <span class="dscr-figure-rent" contenteditable="true">{{ property.monthly_rent|money }}</span>
+                            </div>
+                            {% endfor %}
+                            <div class="dscr-figure-row three total">
+                                <span class="dscr-figure-value" contenteditable="true">{{ dscr_portfolio.investment_totals.value|money }}</span>
+                                <span class="dscr-figure-equity" contenteditable="true">{{ dscr_portfolio.investment_totals.equity|money }}</span>
+                                <span class="dscr-figure-rent" contenteditable="true">{{ dscr_portfolio.investment_totals.rent|money }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <p class="dscr-snapshot-footnote">
+                        <span class="footnote-mark">i</span>
+                        <span><span class="bold-text">DSCR = monthly rent &divide; debt payment</span>. Above 1.0x means the property covers its own financing. A DSCR loan qualifies on that rent, not your personal income or tax returns.</span>
+                    </p>
+
+                    <div class="dscr-laurel-block">
+                        <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-left.svg' %}" alt="" class="laurel left" />
+                        <div class="dscr-laurel-figures">
+                            <p class="dscr-laurel-value" contenteditable="true">{{ dscr_portfolio.total_equity|money }}</p>
+                            <p class="dscr-laurel-label">Available Portfolio Equity</p>
+                            <p class="dscr-laurel-sub">Across {{ dscr_portfolio.door_count }} propert{{ dscr_portfolio.door_count|pluralize:"y,ies" }} &middot; {{ dscr_portfolio.total_value|money }} Value &middot; {{ dscr_portfolio.implied_debt|money }} Debt | Estimate</p>
+                        </div>
+                        <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-right.svg' %}" alt="" class="laurel right" />
+                    </div>
+
+                    <div class="dscr-benefit-strip">
+                        <div class="dscr-benefit-col">
+                            <p class="dscr-benefit-value" contenteditable="true"><span data-figure="non_mortgage_balance">{{ calculated_data.display.nonMortgageBalance|compact_money }}</span></p>
+                            <p class="dscr-benefit-title">Debt Paid Off</p>
+                            <p class="dscr-benefit-desc">Turn equity into working capital, qualified on the rents, not your tax returns.</p>
+                        </div>
+                        <div class="dscr-benefit-col">
+                            <p class="dscr-benefit-value phrase">Stay Private</p>
+                            <p class="dscr-benefit-title">Close In Your LLC Name</p>
+                            <p class="dscr-benefit-desc">Financing stays in your business, separate from your personal credit profile.</p>
+                        </div>
+                        <div class="dscr-benefit-col">
+                            <p class="dscr-benefit-value" contenteditable="true">{{ dscr_portfolio.financing_capacity|compact_money }}</p>
+                            <p class="dscr-benefit-title">Room To Keep Buying</p>
+                            <p class="dscr-benefit-desc">{% if dscr_portfolio.financing_capacity is not None %}Equity across everything you own supports up to ~{{ dscr_portfolio.financing_capacity|compact_money }} in financing. The home&rsquo;s share needs a HELOC or conventional cash-out, not DSCR.{% else %}Shown once every property has a value on file.{% endif %}</p>
+                        </div>
+                    </div>
+
+                    <div class="dscr-reinvest-bar">With Reinvestment Of Savings</div>
+
+                    <div class="dscr-page-footer">
+                        <div class="page-number">3 / 10</div>
+                        <p class="page-disclaimer">Values, equity, and DSCR are estimates, confirmed by appraisal and market-rent analysis. Available equity is not cash available; loan amounts depend on<br>LTV/DSCR limits and closing costs. LLC loans typically require a personal guaranty. DSCR loans are for investment properties only.</p>
+                    </div>
+                </div>

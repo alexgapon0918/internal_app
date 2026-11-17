@@ -1,0 +1,64 @@
+{% load humanize %}
+{% load mathfilters %}
+{% if show_split_mortgage_rows %}
+<div class="spending-table__row">
+    <div class="spending-table__cell" style="white-space: nowrap;">Primary Mortgage</div>
+    {% if calculated_data.financialData.primaryMortgageBalance == 0 %}
+        <div class="spending-table__cell amount" contenteditable="true">-</div>
+    {% else %}
+        <div class="spending-table__cell amount" contenteditable="true">${{ calculated_data.display.primaryMortgageBalance|intcomma }}</div>
+    {% endif %}
+    {% if calculated_data.financialData.primaryMortgagePayment == 0 %}
+        <div class="spending-table__cell amount" contenteditable="true">-</div>
+    {% else %}
+        <div class="spending-table__cell amount" contenteditable="true">${{ calculated_data.display.primaryMortgagePayment|intcomma }}</div>
+    {% endif %}
+    {% if calculated_data.calculatedData.totalMonthlyPayment == 0 %}
+        <div class="spending-table__cell amount" contenteditable="true">-</div>
+    {% else %}
+        <div class="spending-table__cell amount" contenteditable="true">{{ calculated_data.display.share_text.primaryMortgagePaymentShare }}%</div>
+    {% endif %}
+    <div class="spending-table__cell amount" contenteditable="true">{{ calculated_data.display.mortgageCurrentRate }}%</div>
+</div>
+{% else %}
+<div class="spending-table__row">
+    <div class="spending-table__cell">1st Mortgage</div>
+    {% if calculated_data.financialData.mortgageOverallBalance == 0 %}
+        <div class="spending-table__cell amount" contenteditable="true">-</div>
+    {% else %}
+        <div class="spending-table__cell amount" contenteditable="true">${{ calculated_data.display.mortgageOverallBalance|intcomma }}</div>
+    {% endif %}
+    {% if calculated_data.financialData.mortgageMonthlyPayment == 0 %}
+        <div class="spending-table__cell amount" contenteditable="true">-</div>
+    {% else %}
+        <div class="spending-table__cell amount" contenteditable="true">${{ calculated_data.display.mortgageMonthlyPayment|intcomma }}</div>
+    {% endif %}
+    {% if calculated_data.calculatedData.totalMonthlyPayment == 0 %}
+        <div class="spending-table__cell amount" contenteditable="true">-</div>
+    {% else %}
+        <div class="spending-table__cell amount" contenteditable="true">{{ calculated_data.display.share_text.mortgagePaymentShare }}%</div>
+    {% endif %}
+    <div class="spending-table__cell amount" contenteditable="true">{{ calculated_data.display.mortgageCurrentRate }}%</div>
+</div>
+{% endif %}
+{% if calculated_data.financialData.helocProvenance != 'unknown' or calculated_data.financialData.secondMortgageBalance or calculated_data.financialData.secondMortgageMonthlyPayment %}
+<div class="spending-table__row">
+    <div class="spending-table__cell" style="white-space: nowrap;">{% if calculated_data.financialData.helocUnverified %}Home-equity debt{% else %}2nd Mortgage{% endif %}</div>
+    {% if calculated_data.financialData.helocSecondMortgageBalance == 0 or calculated_data.financialData.helocSecondMortgageBalance is None %}
+        <div class="spending-table__cell amount" contenteditable="true">{% if calculated_data.financialData.helocSecondMortgageBalance is None %}—{% else %}-{% endif %}</div>
+    {% else %}
+        <div class="spending-table__cell amount" contenteditable="true">${{ calculated_data.display.helocSecondMortgageBalance|intcomma }}</div>
+    {% endif %}
+    {% if calculated_data.financialData.helocSecondMortgageMonthlyPayment == 0 or calculated_data.financialData.helocSecondMortgageMonthlyPayment is None %}
+        <div class="spending-table__cell amount" contenteditable="true">{% if calculated_data.financialData.helocSecondMortgageMonthlyPayment is None %}—{% else %}-{% endif %}</div>
+    {% else %}
+        <div class="spending-table__cell amount" contenteditable="true">${{ calculated_data.display.helocSecondMortgageMonthlyPayment|intcomma }}</div>
+    {% endif %}
+    {% if calculated_data.financialData.helocSecondMortgageMonthlyPayment is None or calculated_data.calculatedData.totalMonthlyPayment == 0 %}
+        <div class="spending-table__cell amount" contenteditable="true">{% if calculated_data.financialData.helocSecondMortgageMonthlyPayment is None %}—{% else %}-{% endif %}</div>
+    {% else %}
+        <div class="spending-table__cell amount" contenteditable="true">{{ calculated_data.display.share_text.secondMortgagePaymentShare }}%</div>
+    {% endif %}
+    <div class="spending-table__cell amount" contenteditable="true">{% if calculated_data.financialData.secondMortgageCurrentRate %}{{ calculated_data.display.secondMortgageCurrentRate }}%{% else %}-{% endif %}</div>
+</div>
+{% endif %}

@@ -1,0 +1,150 @@
+{% load static %}
+{% load humanize %}
+{% load mathfilters %}
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <style>
+            body {
+                font-family: 'Times New Roman', Times, serif;
+                color: #333;
+                background-color: #FFF;
+                margin: 0;
+                padding: 20px;
+                font-size: 16px;
+            }
+            h1, h2, h3 {
+                font-family: 'Arial', sans-serif;
+                color: #004488;
+            }
+            table {
+                width: 100%;
+                max-width: 600px;
+                border-collapse: collapse;
+                margin-top: 20px;
+                table-layout: fixed;
+            }
+            th, td {
+                border: 1px solid #DDD;
+                padding: 8px;
+                text-align: center;
+                vertical-align: middle;
+                word-wrap: break-word;
+            }
+            th {
+                background-color: #F8F8F8;
+                color: #005A9C;
+            }
+            p {
+                margin-top: 10px;
+                margin-bottom: 10px;
+            }
+            .footer {
+                font-size: 0.8em;
+                text-align: center;
+                margin-top: 40px;
+                color: #666;
+            }
+            .important-info {
+                background-color: #F8F8F8;
+                border-left: 4px solid #004488;
+                padding: 10px;
+                margin-top: 20px;
+                font-size: 1.1em;
+                font-family: 'Times New Roman', Times, serif;
+            }
+            .important-info dt {
+                font-weight: bold;
+                margin-bottom: 10px;
+            }
+
+            .note {
+                font-size: smaller;
+            }
+
+            @media screen and (max-width: 600px) {
+                body {
+                    padding: 10px;
+                }
+                .footer {
+                    font-size: 0.7em;
+                }
+            }
+        </style>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.10/clipboard.min.js"></script>
+    </head>
+    <body>
+        {% load humanize %}
+        <button id="copyButton" onclick="copyEmailContent()">Copy Email</button>
+        <p id="copyConfirmation" style="display:none; color: green;">Copied!</p>
+        <div class="container" id="email-content">
+            <h3>Good Afternoon {{ user.first_name|title }},</h3>
+            <p>My name is {{ render_name }}, I’m one of the {% if print_variant == 'va' %}VA {% endif %}Credit Analysts here at GoodLoan, we work on a mutual database with {% if calculated_data.financialData.lender %}{{ calculated_data.financialData.lender }}{% if purchase_date_year %} who you used to purchase your home back in {{ purchase_date_year }}{% else %}, the lender you used to purchase your home{% endif %}{% else %}the lender you used to purchase your home{% if purchase_date_year %} back in {{ purchase_date_year }}{% endif %}{% endif %}.</p>
+            <p> Your file came across my desk this morning when I was reviewing Rescom Financial clients and I noticed a substantial opportunity to optimize your current setup for monthly cashflow, tax savings and term reduction.</p>
+            <p>Our plan fully accounts for current market conditions.</p>
+            <p>My team and I took the time to prepare an overview of our plan, we call it a Success Package and I have attached it to this email.</p>
+            <p>It walks you through all the benefits in detail, and more importantly, the math behind each part of the solution. This overview is just being rolled out by our company, so we would love your feedback!</p>
+            <p>You can reach me directly at <strong>{{ user_phone_number }}</strong> if you’d like to go over it together.</p>
+            <p>Thank you for your service, and God bless!</p>
+            <p>All the best,</p>
+        </div>
+        <script>
+            function copyEmailContent() {
+            // Get the email content container
+                var emailContent = document.getElementById("email-content");
+
+                // Clone the container so that modifications don't affect the live UI
+                var clonedContent = emailContent.cloneNode(true);
+
+
+                // Create a temporary container offscreen to hold the modified content
+                var tempContainer = document.createElement("div");
+                tempContainer.style.position = "absolute";
+                tempContainer.style.left = "-9999px";
+                tempContainer.appendChild(clonedContent);
+                document.body.appendChild(tempContainer);
+
+                // Create a range and select the contents of the temporary container
+                var range = document.createRange();
+                range.selectNodeContents(tempContainer);
+                var selection = window.getSelection();
+                selection.removeAllRanges();
+                selection.addRange(range);
+
+                // Copy the selection to the clipboard
+                document.execCommand("copy");
+
+                // Cleanup: remove the temporary container and clear the selection
+                document.body.removeChild(tempContainer);
+                selection.removeAllRanges();
+
+                // Show confirmation message
+                var copyConfirmation = document.getElementById("copyConfirmation");
+                copyConfirmation.style.display = "block";
+                setTimeout(function() {
+                    copyConfirmation.style.display = "none";
+                }, 2000);
+            }
+        </script>
+
+        <script>
+            var clipboard = new ClipboardJS('#copyButton1');
+
+            clipboard.on('success', function(e) {
+                var copyConfirmation = document.getElementById("copyConfirmation1");
+                copyConfirmation.style.display = "block";
+
+                setTimeout(function() {
+                    copyConfirmation.style.display = "none";
+                }, 2000);
+
+                e.clearSelection();
+            });
+
+            clipboard.on('error', function(e) {
+                console.error('Error copying text: ', e);
+            });
+        </script>
+    </body>
+</html>

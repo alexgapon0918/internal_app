@@ -1,0 +1,18 @@
+{% comment %}
+No FICO on file: the DSCR plan is priced at 640 (dscr_pricing) until the rep
+enters one. Posts to save_dscr_fico, which validates like the soft pull panel
+and logs who and when to client_field_edits. `prompt_user_id` is the client.
+{% endcomment %}
+<div class="alert alert-warning d-flex flex-wrap align-items-center mb-3" role="alert" id="ficoMissingAssumed640" data-flag="ficoMissingAssumed640">
+    <div class="mr-3 mb-1">
+        <strong>FICO missing &middot; priced at 640.</strong>
+        Enter the client's FICO to price the DSCR plan on the real score.
+    </div>
+    <form method="post" action="{% url 'save_dscr_fico' prompt_user_id %}" class="form-inline">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <label class="sr-only" for="dscrFicoInput">FICO</label>
+        <input type="number" min="300" max="850" step="1" name="fico" id="dscrFicoInput" class="form-control form-control-sm mr-2" placeholder="FICO" required>
+        <button type="submit" class="btn btn-sm btn-primary">Save FICO</button>
+    </form>
+</div>

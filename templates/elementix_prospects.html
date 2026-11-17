@@ -1,0 +1,131 @@
+{% load filters %}{% load static %}
+{% load humanize %}
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Captured Investors (Elementix)</title>
+        <link rel="stylesheet"
+              href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css">
+        <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+        <link rel="stylesheet" href="{% static 'css/elementix.css' %}">
+        <link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}">
+    </head>
+    <body class="elx">
+        <nav class="navbar navbar-expand-md navbar-light bg-light">
+            <a class="navbar-brand" href="{% url 'user_list' %}">GoodLoan Sales Portal</a>
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav ml-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'user_list' %}">User List</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'add_new_client' %}">Add New Client</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'elementix_search' %}">Investor Search</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="{% url 'elementix_prospects' %}">Captured</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'logout' %}">Logout</a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+
+        <div class="elx-page">
+            {% if messages %}
+                <div class="mt-3">
+                    {% for message in messages %}
+                        {% if message.tags == "error" %}
+                            <div class="alert alert-danger">{{ message }}</div>
+                        {% elif message.tags == "success" %}
+                            <div class="alert alert-success">{{ message }}</div>
+                        {% else %}
+                            <div class="alert alert-secondary">{{ message }}</div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <div class="d-flex justify-content-between align-items-baseline mt-4 mb-1">
+                <h1 class="mb-0">Captured investors</h1>
+                <a class="btn btn-outline-primary btn-sm"
+                   href="{% url 'elementix_search' %}">Find more</a>
+            </div>
+            <p class="text-muted">
+                Investors captured from Investor Search. These are prospects in our
+                own records, not clients &mdash; nothing here has been through the
+                pipeline.
+            </p>
+
+            {% if prospects %}
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>State</th>
+                                <th class="text-right">Exposure</th>
+                                <th class="text-right">Loans</th>
+                                <th class="text-right">Properties</th>
+                                <th>Captured</th>
+                                <th>By</th>
+                                <th>Client record</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for p in prospects %}
+                                <tr>
+                                    <td>
+                                        <a href="{% url 'elementix_person' p.elementix_person_id %}">{{ p.name }}</a>
+                                    </td>
+                                    <td>{{ p.state|default:"&mdash;" }}</td>
+                                    {% comment %}
+                                    A missing figure is a dash, never a zero. A fabricated
+                                    0 reads as "no debt" when it means "we were not told".
+                                    {% endcomment %}
+                                    <td class="text-right">
+                                        {% if p.current_exposure is None %}&mdash;
+                                        {% else %}${{ p.current_exposure|whole|intcomma }}{% endif %}
+                                    </td>
+                                    <td class="text-right">{{ p.mortgage_count|default_if_none:"&mdash;" }}</td>
+                                    <td class="text-right">{{ p.ownership_count|default_if_none:"&mdash;" }}</td>
+                                    <td>{{ p.created_at|date:"M j, Y" }}</td>
+                                    <td>{{ p.created_by|default:"&mdash;" }}</td>
+                                    {% comment %}
+                                    Single click, no confirm dialog. Promotion
+                                    is idempotent on promoted_user_id, so a
+                                    double-click is a no-op rather than a
+                                    second client record.
+                                    {% endcomment %}
+                                    <td>
+                                        {% if p.promoted_user_id %}
+                                            <a href="{% url 'elementix_client_record' p.promoted_user_id %}">On client list</a>
+                                        {% else %}
+                                            <form method="post"
+                                                  action="{% url 'elementix_promote_prospect' p.pk %}">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-sm btn-primary">
+                                                    Create client record
+                                                </button>
+                                            </form>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="alert alert-secondary mt-3">
+                    No investors captured yet. Use
+                    <a href="{% url 'elementix_search' %}">Investor Search</a> to find
+                    one, then capture it from their profile.
+                </div>
+            {% endif %}
+        </div>
+    </body>
+</html>

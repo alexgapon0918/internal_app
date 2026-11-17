@@ -1,0 +1,132 @@
+{% load static %}
+{% load humanize %}
+{% load mathfilters %}
+{% load filters %}
+                <div class="cash-available-page" id="cash-available">
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_top.svg' %}" alt="Crop" class="crop-image top-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_top.svg' %}" alt="Crop" class="crop-image top-right" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_bottom.svg' %}" alt="Crop" class="crop-image bottom-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_bottom.svg' %}" alt="Crop" class="crop-image bottom-right" />
+                    {% if dscr_cash %}<p class="cash-available-title" contenteditable="true">{{ dscr_cash.cash_available|money }}</p>{% else %}<p class="cash-available-title" contenteditable="true"><span data-figure="cash_available">${{ calculated_data.display.totalAvailableCashOut|intcomma }}</span></p>{% endif %}
+                    <div class="cash-subtitle-group">
+                        <div class="cash-subtitle-wrapper">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-left.svg' %}" alt="Laurel" />
+                            <p class="cash-subtitle">Cash Available</p>
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-right.svg' %}" alt="Laurel" />
+                        </div>
+                    </div>
+                    <div class="access-up"{% if is_dscr_print %} style="font-size: 1rem;"{% endif %}>
+                        {{ print_copy.cash_available_access }}
+                    </div>
+                    <div class="available-wrapper">
+                        <div class="available-card">
+                            <p class="available-card-title">{{ print_copy.cash_available_use_title }}</p>
+                            <p class="available-card-desc">{{ print_copy.cash_available_use_desc }}</p>
+                        </div>
+                        <div class="available-card">
+                            <p class="available-card-title">Stays tax-Advantaged</p>
+                            <p class="available-card-desc">Cash-out proceeds are generally not treated as taxable income. Tax outcomes can vary, check with a tax professional.<p>
+                        </div>
+                        <div class="available-card">
+                            <p class="available-card-title">Money Wired in Days</p>
+                            <p class="available-card-desc">Your wire typically lands within three business days after closing. Timing depends on your bank and closing conditions.</p>
+                        </div>
+                    </div>
+                    <p class="va-eligibility">{{ print_copy.cash_available_eligibility }}</p>
+                    {% if print_copy.cash_available_unlocked_alt %}
+                    <p class="fully-unlocked" style="font-size: 2.2rem; margin-bottom: 0.95rem;">{{ print_copy.cash_available_unlocked_alt }}</p>
+                    {% endif %}
+                    <p class="fully-unlocked">{{ print_copy.cash_available_unlocked }}</p>
+                    <div class="laurel-row">
+                        {% if calculated_data.display.show.totalMonthlySavingsWithTaxes %}
+                        <div class="laurel-card" style="width: 32%;">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-left.svg' %}" alt="Laurel" />
+                            <div>
+                                <p class="laurel-price" contenteditable="true"><span data-figure="monthly_savings">${{ calculated_data.display.totalMonthlySavingsWithTaxes|intcomma }}</span></p>
+                                <p class="laurel-desc">Monthly Savings</p>
+                            </div>
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-right.svg' %}" alt="Laurel" />
+                        </div>
+                        {% endif %}
+                        <div style="width: 3%;"></div>
+                        <div class="laurel-card" style="width: 32%;">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-left.svg' %}" alt="Laurel" />
+                            <div>
+                                <p class="laurel-price" contenteditable="true"><span data-figure="effective_rate">{{ calculated_data.calculatedData.effectiveRateWithGoodLoan }}</span></p>
+                                <p class="laurel-desc">Effective Rate</p>
+                            </div>
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-right.svg' %}" alt="Laurel" />
+                        </div>
+                        <div style="width: 3%;"></div>
+                        {% if calculated_data.display.show.termReductionWithSavingsAppliedToRemainingTerm %}
+                        <div class="laurel-card" style="width: 32%;">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-left.svg' %}" alt="Laurel" />
+                            <div>
+                                <p class="laurel-price" contenteditable="true"><span data-figure="years_saved">{{ calculated_data.display.termReductionWithSavingsAppliedToRemainingTerm|intcomma }}</span> YRS</p>
+                                <p class="laurel-desc">Term Reduction</p>
+                            </div>
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-right.svg' %}" alt="Laurel" />
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="laurel-row" style="margin-top: 0.9rem; margin-bottom: 1.05rem;">
+                        <div class="laurel-card" style="width: 49%;">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-left.svg' %}" alt="Laurel" />
+                            <div>
+                                {% with yearly_equity=calculated_data.display.yearlyHomeEquityGoodloan %}
+                                    {% if yearly_equity >= 1000000 %}
+                                        <p class="laurel-price" contenteditable="true">{{ calculated_data.display.compact.yearlyHomeEquityGoodloan }}</p>
+                                    {% elif yearly_equity >= 1000 %}
+                                        <p class="laurel-price" contenteditable="true">{{ calculated_data.display.compact.yearlyHomeEquityGoodloan }}</p>
+                                    {% else %}
+                                        <p class="laurel-price" contenteditable="true">${{ yearly_equity|intcomma }}</p>
+                                    {% endif %}
+                                {% endwith %}
+                                <p class="laurel-desc">{{ print_copy.laurel_equity_annual }}</p>
+                            </div>
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-right.svg' %}" alt="Laurel" />
+                        </div>
+                        <div style="width: 2%;"></div>
+                        <div class="laurel-card" style="width: 49%;">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-left.svg' %}" alt="Laurel" />
+                            <div>
+                                {% if calculated_data.calculatedData.potentialTaxBenefitsStartingFirstYear >= 1000000 %}
+                                    <p class="laurel-price" contenteditable="true">{{ calculated_data.display.compact.potentialTaxBenefitsStartingFirstYear }}</p>
+                                {% elif calculated_data.calculatedData.potentialTaxBenefitsStartingFirstYear >= 1000 %}
+                                    <p class="laurel-price" contenteditable="true">{{ calculated_data.display.compact.potentialTaxBenefitsStartingFirstYear }}</p>
+                                {% else %}
+                                    <p class="laurel-price" contenteditable="true">${{ calculated_data.display.potentialTaxBenefitsStartingFirstYear|intcomma }}</p>
+                                {% endif %}
+                                <p class="laurel-desc">Federal Tax Deduction</p>
+                            </div>
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/laurel-new-right.svg' %}" alt="Laurel" />
+                        </div>
+                    </div>
+                    <div class="with-saving-button" style="margin-bottom: 1.6rem;">
+                        with reinvestment of savings
+                    </div>
+                    <div class="info-qr-wrapper">
+                        <div class="info-wrapper">
+                            <p class="info-title">Visit <br><a href="https://www.goodloan.ai">goodloan.ai</a></p>
+                            {# EXSTNGIMPL-318: never print the name-derived guess generate_credentials returns when cognito_username is NULL/empty. #}
+                            {% if has_cognito_account %}
+                            <p class="info-desc">Your Username: <span class="info-text">{{ username_database }}</span></p>
+                            <p class="info-desc">{% include "partials/_dashboard_login_hint.html" %}</p>
+                            {% else %}
+                            {% include "partials/credentials/no_account_cta.html" with title_class="info-desc" text_class="info-desc" %}
+                            {% endif %}
+                            <div style="display: flex; justify-content: center; padding-top: 1rem; padding-bottom: 1rem;">
+                                <div class="or">or</div>
+                            </div>
+                            <p class="info-title">Call <br> <a href="tel:8665990088" style="text-decoration: none;">(866) 599-0088</a></p>
+                            <p class="info-desc" style="font-size: {% if is_dscr_print %}0.9{% else %}1{% endif %}rem;{% if is_dscr_print %} margin-bottom: 0.8rem;{% endif %}"><span class="info-text">{{ print_copy.specialists_cta }}</span></p>
+                        </div>
+                        <div class="tree-wrapper">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/tree.png' %}" alt="Tree" />
+                        </div>
+                    </div>
+                    <div style="display: flex; justify-content: flex-end; margin-top: 0.2rem;">
+                        <p class="page-disclaimer">{{ print_copy.cash_page_disclaimer|safe }}</p>
+                    </div>
+                    <div class="page-number even" style="margin-top: -1.5rem;">10 / 14</div>
+                </div>

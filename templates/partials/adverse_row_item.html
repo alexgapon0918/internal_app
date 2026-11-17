@@ -1,0 +1,54 @@
+{% load filters %}{% comment %}
+The late-pay line for ONE adverse item on ONE account row. Expects `item`.
+
+Content only, and one item at a time -- the caller owns both the loop and the
+wrapper element, because the household page renders each item as its own table
+row (<tr><td colspan="6">) while the soft-pull page renders it as a <div>
+under the account. The FACTS are identical on both pages, so they live here
+once.
+
+Only vendor-stated facts. NO month grid, NO on-time count, NO months-reported,
+NO history start -- the report lists only the months that went bad, so all four
+would be our inference printed as bureau-reported history on a page reps quote
+from. The aggregate shape carries no dates, so it shows neither a latest month
+nor a trajectory.
+
+EXSTNGIMPL-382 follow-up: laid out for reading. The count, then one chip per
+late payment the report lists ("Mar 2026 · 30 days late"), coloured by how
+late, then the account's status. The report's own column ("30 - 03/26, 60 -
+02/25") used to be printed as the line itself; it is now the count's tooltip
+-- still the audit trail behind every chip, no longer something a rep has to
+decode. Text that matches neither of the report's shapes is printed as it
+came, as before.
+{% endcomment %}{% with late=item|late_pay_events %}
+<span class="household-adverse-flag" title="As the report lists it: {{ item.detail }}">
+    {% if item.event_count %}{{ item.event_count }}{% if item.events_truncated %}+{% endif %} late payment{{ item.event_count|pluralize }}{% else %}Late payments{% endif %}
+</span>
+<span class="late-events">
+{% comment %}
+Three states, not two -- latest_event_month is None for BOTH an aggregate row
+(the report gave no dates) and a dated row whose only month(s) failed to parse
+(the report gave a date we could not read). Collapsing them into "over 2 years
+ago" states a false recency for a delinquency that may be weeks old.
+history_shape is the only field that tells the two apart.
+{% endcomment %}
+{% if item.history_shape == "aggregate" %}
+    <span class="late-events__when">From over 2 years ago:</span>
+    {% for event in late.events %}
+    <span class="late-chip late-chip--{{ event.days|late_band }}">{{ event.times }}&times; {{ event.days }} days late</span>
+    {% empty %}
+    <span class="household-adverse-detail">{{ item.detail }}</span>
+    {% endfor %}
+{% else %}
+    {% for event in late.events %}
+    <span class="late-chip late-chip--{{ event.days|late_band }}">{% if event.month %}{{ event.month|date:"M Y" }}{% else %}date not readable{% endif %} &middot; {{ event.days }} days late</span>
+    {% empty %}
+    <span class="household-adverse-detail">{% if item.worst_severity_days %}worst {{ item.worst_severity_days }} days late &middot; {% endif %}{% if item.latest_event_month %}latest {{ item.latest_event_month|date:"M Y" }}{% else %}date not readable{% endif %} &middot; {{ item.detail }}</span>
+    {% endfor %}
+{% endif %}
+{% if late.truncated %}<span class="late-chip late-chip--more" title="The report cut this list short">and more</span>{% endif %}
+</span>
+{% if item.account_status %}
+<span class="late-status">Account {{ item.account_status|lower }}{% if item.account_closed_date %} {{ item.account_closed_date|date:"M Y" }}{% endif %}</span>
+{% endif %}
+{% endwith %}

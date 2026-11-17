@@ -1,0 +1,26 @@
+{% comment %}
+The laurel-wreath benefit cards. Included by soft_pull.html (editable, with
+the rep's overrides) and household.html (read-only, household figures), and
+re-rendered by the soft pull save and preview endpoints.
+{% endcomment %}
+<div id="softPullBenefitsPanel" class="soft-pull-benefits-panel">
+    <hr class="soft-pull-benefits-panel__divider">
+    {# ISA-07: a failing IRRRL is not an offer; say why above the figures. #}
+    {% include "partials/irrrl_ntb_notice.html" with irrrl_ntb=calculated_data.calculatedData.irrrlNtb %}
+
+    {% include "partials/_soft_pull_benefit_card.html" with key="term_reduction" label="Time Savings" fmt="years" calculated=calculated_data.display.termReductionWithSavingsAppliedToRemainingTerm override=benefit_overrides.term_reduction last=False %}
+    {% if calculated_data.display.isIrrrl %}
+    {# 2026-10-22: two numbers, two labels. The override edits the total; the mortgage line is read-only. #}
+    {% include "partials/_soft_pull_benefit_card.html" with key="payment_reduction" label="Total monthly reduction (includes debts paid with your skipped payments)" fmt="money" calculated=calculated_data.display.paymentReduction override=benefit_overrides.payment_reduction last=False sub_show=calculated_data.display.show.irrrlMortgagePaymentChange sub_value=calculated_data.display.irrrlMortgagePaymentChange %}
+    {% else %}
+    {% include "partials/_soft_pull_benefit_card.html" with key="payment_reduction" label="Payment Reduction" fmt="money" calculated=calculated_data.display.paymentReduction override=benefit_overrides.payment_reduction last=False %}
+    {% endif %}
+    {% include "partials/_soft_pull_benefit_card.html" with key="rate_reduction" label="Rate Reduction" fmt="percent" calculated=rate_difference override=benefit_overrides.rate_reduction last=False %}
+    {% if cash_to_borrower is None %}
+    {% include "partials/_soft_pull_benefit_card.html" with key="tax_difference" label="Tax Difference" fmt="money_whole" calculated=calculated_data.display.yearlyTaxBenefitDifference override=benefit_overrides.tax_difference last=True %}
+    {% else %}
+    {% include "partials/_soft_pull_benefit_card.html" with key="tax_difference" label="Tax Difference" fmt="money_whole" calculated=calculated_data.display.yearlyTaxBenefitDifference override=benefit_overrides.tax_difference last=False %}
+    {# Household view only: the soft-pull page shows this in its Cash available block. #}
+    {% include "partials/_soft_pull_benefit_card.html" with key="cash_to_borrower" label="Cash to Borrower" fmt="money_whole" calculated=cash_to_borrower override="" last=True %}
+    {% endif %}
+</div>

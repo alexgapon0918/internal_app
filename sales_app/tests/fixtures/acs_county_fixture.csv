@@ -1,0 +1,23 @@
+# vintage: TEST FIXTURE ONLY (illustrative values, not ACS figures)
+# source: hand-written for sales_app/tests/test_fair_lending_guard_br11.py
+state,county_fips,county,total_population,nh_white_share
+TX,48201,"Harris",4800000,0.2700
+TX,48113,"Dallas",2600000,0.2700
+TX,48029,"Bexar",2000000,0.2600
+TX,48453,"Travis",1300000,0.4700
+TX,48439,"Tarrant",2100000,0.4300
+TX,48085,"Collin",1100000,0.5300
+TX,48121,"Denton",950000,0.5700
+TX,48491,"Williamson",650000,0.5500
+TX,48339,"Montgomery",650000,0.6200
+TX,48157,"Fort Bend",850000,0.2900
+FL,12086,"Miami-Dade",2700000,0.1300
+FL,12095,"Orange",1400000,0.3900
+FL,12031,"Duval",1000000,0.5000
+FL,12057,"Hillsborough",1500000,0.4800
+FL,12103,"Pinellas",960000,0.7200
+FL,12011,"Broward",1950000,0.3300
+FL,12099,"Palm Beach",1500000,0.5300
+FL,12071,"Lee",780000,0.6500
+FL,12105,"Polk",760000,0.5600
+FL,12117,"Seminole",470000,0.5800

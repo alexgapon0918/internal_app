@@ -1,0 +1,352 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>GoodLoan Card</title>
+        <!-- Import existing styles -->
+        <link rel="stylesheet" href="{% static 'css/pdf.component.css' %}">
+        <link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}">
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+        <style>
+            body {
+                background-color: #f5f5f7;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                min-height: 100vh;
+                padding: 10px;
+            }
+
+            .button-download {
+                background-color: #006bb7; /* Reuse from pdf.component.css */
+                border: none;
+                padding: 12px 24px;
+                color: white;
+                font-size: 14px;
+                font-family: var(--font-family-medium);
+                border-radius: 8px;
+                text-transform: uppercase;
+                cursor: pointer;
+                margin-bottom: 20px;
+                font-weight: 500;
+                letter-spacing: 0.5px;
+                transition: all 0.3s ease;
+                box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            }
+
+            .button-download:hover {
+                background-color: #004c8c;
+                transform: translateY(-2px);
+                box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+            }
+
+            .card-container {
+                background: white;
+                width: 100%;
+                max-width: 350px;
+                border-radius: 8px;
+                overflow: hidden;
+                box-shadow: 0 8px 16px rgba(0,0,0,0.08);
+                margin-bottom: 10px;
+            }
+
+            .card-header {
+                background-color: #006bb7; /* Reuse from pdf.component.css */
+                padding: 10px;
+                text-align: center;
+                color: white;
+            }
+
+            .card-logo {
+                height: 50px;
+                margin-bottom: 10px;
+                object-fit: contain;
+            }
+
+            .card-title {
+                font-size: 32px;
+                font-family: var(--font-family-bold);
+                color: white;
+                margin: 5px 0;
+                line-height: 1.2;
+            }
+
+            .card-subtitle {
+                font-size: 8px;
+                font-family: var(--font-family-medium);
+                color: white;
+                letter-spacing: 1px;
+                margin-top: 4px;
+            }
+
+            .card-content {
+                padding: 5px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .content-container__element {
+                margin-bottom: 5px;
+                text-align: center;
+                width: 100%;
+                line-height: 1.3;
+            }
+
+            .label {
+                color: #555;
+                font-size: 14px;
+                font-family: var(--font-family-bold);
+                font-weight: 500;
+                margin-bottom: 5px;
+            }
+
+            .editable {
+                font-family: var(--font-family-regular);
+                font-size: 22px;
+                color: var(--color-text);
+            }
+
+            .qr-container {
+                margin: 5px 0;
+                text-align: center;
+            }
+
+            .qr-code {
+                width: 270px;
+                height: 270px;
+                margin-bottom: 5px;
+                border-radius: 0.3125rem;
+            }
+
+            .login-details {
+                background-color: #f9f9f9;
+                border-radius: 10px;
+                padding: 15px;
+                border: 1px solid #eee;
+                width: 100%;
+            }
+
+            .login-details p {
+                margin: 8px 0;
+                color: var(--color-text);
+                font-size: 15px;
+                font-family: var(--font-family-regular);
+            }
+
+            .login-details strong {
+                font-family: var(--font-family-bold);
+                color: #000;
+            }
+
+            .phrase-container {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                margin: 10px 0 5px 0;
+                gap: 7px;
+            }
+
+            .phrase-container__star {
+                width: 12px;
+                height: 12px;
+            }
+
+            .phrase-container__title {
+                font-size: 14px;
+                font-family: var(--font-family-bold);
+                color: var(--color-text);
+            }
+
+            a {
+                color: #006bb7; /* Reuse from pdf.component.css */
+                text-decoration: none;
+                font-family: var(--font-family-medium);
+            }
+
+            a:hover {
+                color: #004c8c;
+            }
+            .copy-toast {
+            position: fixed;
+            top: 20px;;
+            right: 20px;
+            padding: 10px 16px;
+            background-color: #4caf50; /* green color */
+            color: #fff;
+            border-radius: 4px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            font-family: Arial, sans-serif;
+            z-index: 9999;
+        }
+        .copy-toast.show {
+            opacity: 1;
+        }
+        </style>
+    </head>
+    <body>
+        <div style="display: flex;
+                    justify-content: center;
+                    gap: 10px;
+                    margin-bottom: 20px">
+            <button class="button-download" onclick="downloadPDF()">Download Card</button>
+            <button class="button-download" onclick="copyEmailHTML()">Copy QR and credentials</button>
+        </div>
+        <div class="card-container" id="pdf-content">
+            <div class="card-header">
+                <img src="{% static 'images/logo__inverted.svg' %}"
+                     alt="GoodLoan Logo"
+                     class="card-logo">
+                <h1 class="card-title">GoodLoan.ai</h1>
+                <p class="card-subtitle">POWERED BY OM MORTGAGE</p>
+                <p class="card-subtitle">NMLS:1972491</p>
+            </div>
+            <div class="card-content">
+                <div class="content-container__element">
+                    <p>
+                        <span data-name contenteditable="true" class="editable">{{ user.first_name|lower|capfirst }} {{ user.last_name|lower|capfirst }}</span>
+                    </p>
+                </div>
+                <div class="qr-container">
+                    <img src="data:image/png;base64,{{ qr_image_base64 }}"
+                         width="280"
+                         height="280"
+                         alt="QR Code"
+                         class="qr-code">
+                </div>
+                <div class="login-details">
+                    {# EXSTNGIMPL-318: never print the name-derived guess generate_credentials returns when cognito_username is NULL/empty. #}
+                    {% if has_cognito_account %}
+                    <p>
+                        Log in at <strong><a href="https://www.goodloan.ai"
+   target="_blank"
+   rel="noopener noreferrer">www.goodloan.ai/register</a></strong>
+                    </p>
+                    <p>
+                        Username: <strong>{{ username_database }}</strong>
+                    </p>
+                    <p>
+                        {% include "partials/_dashboard_login_hint.html" %}
+                    </p>
+                    {% else %}
+                    {% include "partials/credentials/no_account_cta.html" with title_class="" text_class="" %}
+                    {% comment %}
+                       The code above this block is the whole card, so it has to say
+                       where it goes now that qr_target_url() sends this arm to the
+                       public site instead of the login the client cannot pass.
+                    {% endcomment %}
+                    <p>
+                        Scan the code to visit <strong>www.goodloan.ai</strong>
+                    </p>
+                    {% endif %}
+                </div>
+                <div class="phrase-container">
+                    <img src="{% static 'images/star.svg' %}"
+                         alt="star"
+                         class="phrase-container__star">
+                    <h2 class="phrase-container__title">Trust and Transparency at GoodLoan.ai</h2>
+                    <img src="{% static 'images/star.svg' %}"
+                         alt="star"
+                         class="phrase-container__star">
+                </div>
+            </div>
+        </div>
+        <script>
+            function downloadPDF() {
+                const nameElement = document.querySelector("[data-name]");
+                let filename = "GoodLoan_Card.pdf";
+                if (nameElement && nameElement.textContent.trim()) {
+                    filename = `${nameElement.textContent.trim()} - GoodLoan Card.pdf`;
+                }
+
+                const element = document.getElementById('pdf-content');
+
+                const opt = {
+                    margin: [1, 0, 0, 0],
+                    filename: filename,
+                    image: { type: 'jpeg', quality: 1 },
+                    html2canvas: {
+                        scale: 3,
+                        useCORS: true,
+                        letterRendering: true,
+                        removeContainer: false,
+                        backgroundColor: null
+                    },
+                    jsPDF: {
+                        unit: 'mm',
+                        format: [91, 180],
+                        orientation: 'portrait',
+                        compress: true
+                    }
+                };
+
+
+
+                html2pdf().set(opt).from(element).save().catch(err => console.error('Error generating PDF:', err));
+            }
+            function copyEmailHTML() {
+                const original = document.getElementById('pdf-content');
+                if (!original) {
+                  alert('No pdf-content element found.');
+                  return;
+                }
+
+                const cloned = original.cloneNode(true);
+
+                const cardHeader = cloned.querySelector('.card-header');
+                if (cardHeader) cardHeader.remove();
+
+                const phraseContainer = cloned.querySelector('.phrase-container');
+                if (phraseContainer) phraseContainer.remove();
+
+                const nameElement = cloned.querySelector('.content-container__element');
+                if (nameElement) nameElement.remove();
+
+                const tempDiv = document.createElement('div');
+                tempDiv.style.position = 'absolute';
+                tempDiv.style.left = '-9999px';
+                tempDiv.appendChild(cloned);
+                document.body.appendChild(tempDiv);
+
+                const range = document.createRange();
+                range.selectNodeContents(tempDiv);
+                const selection = window.getSelection();
+                selection.removeAllRanges();
+                selection.addRange(range);
+
+                try {
+                  document.execCommand('copy');
+                  showCopyToast();  // <-- Show a toast
+                } catch (err) {
+                  console.error('Copy failed:', err);
+                }
+
+                document.body.removeChild(tempDiv);
+                selection.removeAllRanges();
+              }
+
+              function showCopyToast() {
+                const toast = document.createElement('div');
+                toast.textContent = "Copied!";
+                toast.className = "copy-toast";
+
+                document.body.appendChild(toast);
+
+                window.getComputedStyle(toast).opacity;
+                toast.classList.add("show");
+
+                setTimeout(() => {
+                  toast.classList.remove("show");
+                  setTimeout(() => {
+                    document.body.removeChild(toast);
+                  }, 300);
+                }, 2000);
+              }
+        </script>
+    </body>
+</html>

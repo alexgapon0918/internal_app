@@ -1,0 +1,136 @@
+/* Short book variant — reuses pdf.book.css layout; overrides only where needed.
+ *
+ * generate_pdf_from_html extracts only .pdf-container inner content, so there is
+ * no .short-book-container ancestor in the PDF HTML. Scope under .pdf-container
+ * (or page classes) so preview and PDF both receive these overrides.
+ */
+
+.about-goodloan-page-content .about-signature-content {
+    width: 100%;
+}
+
+.about-goodloan-page-content .finances-content-text-title {
+    font-size: 2.85rem;
+    font-family: var(--font-family-bold);
+    color: black;
+    line-height: 1.1;
+    margin-bottom: 0.75rem;
+}
+
+.about-goodloan-page-content .finances-content-text {
+    font-size: 1.2rem;
+    line-height: 1.35;
+    font-family: var(--font-family-regular);
+    color: black;
+    margin-bottom: 0.75rem;
+}
+
+.about-goodloan-page-content .finances-content-text .bold-text {
+    font-family: var(--font-family-bold);
+    color: var(--color-secondary-blue);
+}
+
+.about-goodloan-page-content .finances-content-text .underline-text {
+    text-decoration: underline;
+    color: black;
+}
+
+.about-goodloan-page .about-goodloan-page-desc {
+    border-bottom: none;
+    margin-bottom: 0;
+}
+
+.about-goodloan-page .cash-available-wrapper {
+    display: flex;
+    margin-top: 1rem;
+}
+
+.about-goodloan-page .cash-qr-wrapper {
+    background-color: #F5F9FC;
+    padding: 1rem;
+    border-radius: 0.75rem;
+    width: 20%;
+}
+
+.about-goodloan-page .cash-qr-wrapper .qr-code {
+    width: 100%;
+}
+
+.about-goodloan-page .cash-text-wrapper {
+    width: 79%;
+    background-color: #F5F9FC;
+    padding: 1rem;
+    border-radius: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+}
+
+.about-goodloan-page .cash-text-wrapper .cash-title {
+    font-size: 1.9rem;
+    color: var(--color-secondary-blue);
+    font-family: var(--font-family-medium);
+    margin-bottom: 0.75rem;
+}
+
+.about-goodloan-page .cash-text-wrapper .cash-link {
+    font-size: 0.95rem;
+    font-family: var(--font-family-bold);
+    color: var(--color-accent-blue);
+    margin-bottom: 0.5rem;
+    text-decoration: none;
+}
+
+.about-goodloan-page .cash-text-wrapper .cash-user-group {
+    display: flex;
+    width: 60%;
+    gap: 1.5rem;
+}
+
+.about-goodloan-page .cash-user-group-item .cash-user-group-item-title {
+    font-size: 1.15rem;
+    font-family: var(--font-family-medium);
+    color: var(--color-black);
+}
+
+.about-goodloan-page .cash-user-group-item .cash-user-group-item-value {
+    font-size: 0.95rem;
+    font-family: var(--font-family-medium);
+}
+
+.about-goodloan-page .cash-text-wrapper .circle-flag {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    height: 115%;
+}
+
+.about-goodloan-page .cash-text-wrapper .arrow-icon {
+    position: absolute;
+    left: 0;
+    top: 7%;
+    transform: translateX(-50%);
+    width: 2.5rem;
+}
+
+.total-debt-page .rtotal-debt-title {
+    font-size: 2.8rem;
+    font-family: var(--font-family-bold);
+    color: black;
+    line-height: 1.1;
+    text-align: center;
+}
+
+.debt-card .debt-value {
+    font-size: 1.4rem;
+}
+
+.debt-card .debt-text {
+    text-transform: uppercase;
+}
+
+.total-debt-page .total-devt-value {
+    font-size: 3rem;
+    margin-bottom: 0;
+}

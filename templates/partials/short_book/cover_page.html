@@ -1,0 +1,39 @@
+{% load static %}
+{% load humanize %}
+{% load mathfilters %}
+{% load filters %}
+                <div class="cover-page">
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_top.svg' %}" alt="Crop" class="crop-image top-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_top.svg' %}" alt="Crop" class="crop-image top-right" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_bottom.svg' %}" alt="Crop" class="crop-image bottom-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_bottom.svg' %}" alt="Crop" class="crop-image bottom-right" />
+                    <p class="cover-page-title">
+                        {{ user.first_name|title }} {{ user.last_name|title }}'s<br>Success Package
+                    </p>
+                    <div class="cover-client-info">
+                        <p><span>{{ user.first_name|title }} {{ user.last_name|title }}</span></p>
+                        <p>Client ID:{{ user.user_id }}</p>
+                        <p>{{ user.address }},<br> {{ user.city }}, {{ user.state }} {{ user.zip_code|format_zip }}</p>
+                    </div>
+                    <div class="cover-footer-wrapper">
+                        <div class="benefit-analysis-content">
+                            <div>
+                            <p class="benefit-text">{{ print_copy.benefit_title }}</p>
+                            </div>
+                        </div>
+                        <div>
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/header-logo2.svg' %}" alt="Cover logo" class="cover-logo" />
+                            <p class="cover-logo-text">UNLOCK THE VALUE OF PERSPECTIVE</p>
+                        </div>
+                    </div>
+                    
+                    {% if is_dscr_print %}
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/heloc_cover.jpg' %}" alt="Cover page" class="cover-banner" />
+                    {% elif client_type == 3 %}
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/fha_cover.jpg' %}" alt="Cover page" class="cover-banner" />
+                    {% elif client_type == 2 %}
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/heloc_cover.jpg' %}" alt="Cover page" class="cover-banner" />
+                    {% else %}
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/cashout_cover.jpg' %}" alt="Cover page" class="cover-banner" />
+                    {% endif %}
+                </div>

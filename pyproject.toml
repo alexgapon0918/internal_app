@@ -1,0 +1,48 @@
+# Tool configuration only. The app is not a Python package and is not built
+# or installed from this file; dependencies live in requirements.txt.
+
+# --------------------------------------------------------------------------
+# Legacy files CI does not lint yet (ISA-03).
+#
+# CI runs black --check and ruff on the .py files a change touches. The files
+# below are skipped even when a change touches them, because each one is over
+# 1,000 lines and already failed black or ruff on main @ 14b25b5 (2026-10-20):
+# making the first PR that edits one of them reformat the whole file would
+# bury that PR's real diff.
+#
+# THIS LIST ONLY SHRINKS. A file comes off once it has been cleaned in its own
+# PR (black + ruff on that file alone). Nothing new is ever added:
+# sales_app/tests/test_ci_test_registry.py fails if the list grows, and the
+# black and ruff lists must stay identical.
+# --------------------------------------------------------------------------
+
+[tool.black]
+# force-exclude, not extend-exclude: black's extend-exclude is ignored for
+# files named explicitly on the command line, which is how CI calls it.
+force-exclude = '''
+^/(
+    sales_app/views\.py
+  | sales_app/services\.py
+  | sales_app/models\.py
+  | sales_app/client_filters\.py
+  | sales_app/dscr_book\.py
+  | sales_app/tests/test_services\.py
+  | sales_app/tests/test_dscr_book\.py
+  | sales_app/tests/test_household_soft_pull\.py
+  | sales_app/tests/test_household_merge\.py
+)$
+'''
+
+[tool.ruff]
+# CI passes --force-exclude, so these are skipped even when named explicitly.
+extend-exclude = [
+    "sales_app/views.py",
+    "sales_app/services.py",
+    "sales_app/models.py",
+    "sales_app/client_filters.py",
+    "sales_app/dscr_book.py",
+    "sales_app/tests/test_services.py",
+    "sales_app/tests/test_dscr_book.py",
+    "sales_app/tests/test_household_soft_pull.py",
+    "sales_app/tests/test_household_merge.py",
+]

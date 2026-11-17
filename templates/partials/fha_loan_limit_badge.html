@@ -1,0 +1,6 @@
+{% load humanize %}
+{% if fha_loan_limit %}
+<span class="loan-limit-badge loan-limit-badge--fha" title="HUD FHA county loan limit (1-unit)">
+    FHA Limit ${{ fha_loan_limit|intcomma }}
+</span>
+{% endif %}

@@ -1,0 +1,182 @@
+{% load static %}
+{% load humanize %}
+{% load mathfilters %}
+{% load filters %}
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Fifth Letter Generation</title>
+        <link rel="icon" type="image/x-icon" href="{% static 'favicon8.ico' %}">
+        <link rel="stylesheet" href="{% static 'css/pdf.component.css' %}">
+        <link rel="stylesheet" href="{% static 'css/book-generation/fifth-letter.book.css' %}">
+    </head>
+    <body>
+        <div style="position:fixed;top:20px;right:20px;z-index:1000;display:flex;gap:10px;align-items:center;flex-direction:column;">
+            <button
+                type="button"
+                class="download-fifth-letter-btn"
+                style="padding:10px 20px;background:#0496ff;color:#fff;border:none;border-radius:5px;text-decoration:none;"
+                onclick="downloadFifthLetter()"
+            >
+                Download Fifth Letter PDF
+            </button>
+        </div>
+        
+        <div class="book-container">
+            <section class="letter-container">
+                <div class="cover-page">
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/letter/5th.jpg' %}" alt="Cover" class="cover-image" />
+                    <div class="footer-wrapper">
+                        <div>
+                            <p>No place like a</p>
+                            <p style="margin-left: 4.25rem;"><span>paid-off</span> home</p>
+                        </div>
+                        <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/logo.svg' %}" alt="Logo" class="footer-logo" />
+                    </div>
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_top.svg' %}" alt="Crop" class="crop-image top-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_top.svg' %}" alt="Crop" class="crop-image top-right" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_bottom.svg' %}" alt="Crop" class="crop-image bottom-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_bottom.svg' %}" alt="Crop" class="crop-image bottom-right" />
+                </div>
+                <div class="last-page">
+                    <p class="extra-title">{{ user.first_name|title }}, you’re closer than you think.</p>
+                    <div>
+                        <p class="call-us">You’re paying <span data-figure="current_total_payment">${{ calculated_data.display.totalMonthlyPayment|intcomma }}</span> per month just to be on track to stay in debt until you are {{ age_at_current_payoff }}.</p>
+                        <p class="call-us-forward">There is a better way forward.</p>
+                    </div>
+                    <div class="call-wrapper">
+                        <div>
+                            <p class="company-number-url">Call <a href="tel:8665990088">(866) 599-0088</a><br>or visit<br><a href="https://www.goodloan.ai/dashboard">goodloan.ai/dashboard</a></p>
+                            {# EXSTNGIMPL-318: never print the name-derived guess generate_credentials returns when cognito_username is NULL/empty. #}
+                            {% if has_cognito_account %}
+                            <p class="name-title">Your username:</p>
+                            <p class="name-value">{{ username_database }}</p>
+                            <p class="name-value" style="margin-top: 0.5rem;">{% include "partials/_dashboard_login_hint.html" %}</p>
+                            {% else %}
+                            {% include "partials/credentials/no_account_cta.html" with title_class="name-title" text_class="name-value" %}
+                            {% endif %}
+                        </div>
+                        <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/letter/t-qr-code.svg' %}" alt="QR" class="qr-code" />
+                    </div>
+                    <div class="company-wrapper">
+                        <div></div>
+                        <div class="lock-wrapper">
+                            {% if client_type == 3 %}
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/fha_cover.jpg' %}" alt="Cover page" class="cover-banner" />
+                            {% else %}
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/letter/key.jpg' %}" alt="Cover page" class="cover-banner" />
+                            {% endif %}
+
+                            <p class="small-book-title">{{ user.first_name|title }} {{ user.last_name|title }}'s<br> Success Package</p>
+                            <p class="freedom-text">Freedom<br> Looks Good<br> on You</p>
+                            <div class="small-pdf-footer">
+                                <div class="benefit-analysis-content">
+                                    <div>
+                                        <p class="benefit-text" style="margin-bottom: 0.15rem;" contenteditable="true">{{ today|date:"m.d.Y" }}</p>
+                                        <p class="benefit-text">{{ print_copy.benefit_title }}</p>
+                                    </div>
+                                </div>
+                                <div>
+                                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/header-logo2.svg' %}" alt="Cover logo" class="cover-logo" />
+                                    <p class="cover-logo-text">UNLOCK THE VALUE OF PERSPECTIVE</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="saving-footer">
+                        <div class="footer-info">
+                            <div class="company-info">
+                                <p class="company-title">Offers Team Goodloan.ai</p>
+                                <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/one-page/home.png' %}" alt="Home" class="home" />
+                            </div>
+                            <div style="display: flex; margin-top: 0.3rem;">
+                                <p class="company-number">(866) 599-0088 | info@goodloan.ai</p>
+                                <p class="company-address" style="padding-left: 1.5rem;">3401 W Cypress St, Tampa, FL 33609 | NMLS: 1972491</p>
+                            </div>
+                            <p class="company-desc">You can choose to stop receiving “prescreened” offers of credit from this and other companies by calling TransUnion toll-free at 1-888-567-8688 and Lexis Nexis Risk Solutions toll-free at 866-490-1920, Chex Systems Inc. at 1-800-428-9623, and FactorTrust at 844-773-3321. See Prescreen & Opt-Out Notice on the other side for more information about prescreened offers.</p>
+                            <p class="company-desc" style="margin-top: 0.15rem;">Example: {% include "partials/print_legal_tila_example.html" with part="payment" %} {% include "partials/print_legal_tila_example.html" with part="points" %} This is not a government offer and not made on behalf of your current lender. Actual rates, APR, loan amounts, and payments vary based on credit, income, assets, and other factors. Refinancing may increase the total finance charges over the life of the loan. Subject to underwriting approval.</p>
+                        </div>
+                    </div>
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_top.svg' %}" alt="Crop" class="crop-image top-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_top.svg' %}" alt="Crop" class="crop-image top-right" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_bottom.svg' %}" alt="Crop" class="crop-image bottom-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_bottom.svg' %}" alt="Crop" class="crop-image bottom-right" />
+                </div>
+            </section>
+        </div>
+
+        <script>
+            function getCookie(name) {
+                let cookieValue = null;
+                if (document.cookie && document.cookie !== '') {
+                    const cookies = document.cookie.split(';');
+                    for (let i = 0; i < cookies.length; i++) {
+                        const cookie = cookies[i].trim();
+                        if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                            break;
+                        }
+                    }
+                }
+                return cookieValue;
+            }
+
+            function sanitize(val) {
+                return (val || '').toString().trim().toLowerCase().replace(/\s+/g, '_');
+            }
+
+            function downloadFifthLetter() {
+                const html = document.querySelector('.book-container').outerHTML;
+
+                const downloadButton = document.querySelector('button[onclick="downloadFifthLetter()"]');
+                if (downloadButton) {
+                    downloadButton.style.display = 'none';
+                }
+                
+                const firstName = sanitize("{{ user.first_name }}");
+                const lastName = sanitize("{{ user.last_name }}");
+                const address = sanitize("{{ user.address }}");
+                const city = sanitize("{{ user.city }}");
+                const zip = sanitize("{{ user.zip_code|format_zip }}");
+                const filename = `gl_fifth_letter_${firstName}_${lastName}_${address}_${city}_${zip}.pdf`;
+
+                const url = `{% url 'download_fifth_letter' user.user_id %}?clickable=${1}`;
+
+                fetch(url, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": getCookie('csrftoken')
+                    },
+                    body: JSON.stringify({ html: html })
+                })
+                .then(response => {
+                    if (!response.ok) throw new Error('Network response was not ok');
+                    return response.blob();
+                })
+                .then(blob => {
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.style.display = 'none';
+                    a.href = url;
+                    a.download = filename;
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    if (downloadButton) {
+                        downloadButton.style.display = 'block';
+                    }
+                })
+                .catch(error => {
+                    alert('Failed to download PDF: ' + error);
+                    if (downloadButton) {
+                        downloadButton.style.display = 'block';
+                    }
+                });
+            }
+        </script>
+    </body>
+</html>
+

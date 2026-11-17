@@ -1,0 +1,867 @@
+{% load static %}
+{% load humanize %}
+{% load filters %}
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Household</title>
+        <!-- Bootstrap CSS -->
+        <link rel="stylesheet"
+              href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css">
+        <!-- Custom CSS -->
+        <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+        <link rel="stylesheet" href="{% static 'css/household.css' %}">
+        <link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}">
+        {% comment %}
+        The adverse-credit styles are shared with soft_pull.html, which renders
+        the same blocks for a client in no household.
+        {% endcomment %}
+        {% include "partials/adverse_styles.html" %}
+        {% include "partials/_summary_panel_styles.html" %}
+    </head>
+    <body>
+        <!-- Navigation Bar -->
+        <nav class="navbar navbar-expand-md navbar-light bg-light">
+            <a class="navbar-brand" href="/">GoodLoan Sales Portal</a>
+            <!-- Navbar Toggler Button -->
+            <button class="navbar-toggler"
+                    type="button"
+                    data-toggle="collapse"
+                    data-target="#navbarNav"
+                    aria-controls="navbarNav"
+                    aria-expanded="false"
+                    aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            {% comment %}
+            EXSTNGIMPL-356, Salvador comment 17396: "same as the other
+            screens where the back button is TOP RIGHT with the logout."
+            This is the header every other page uses -- Back then Logout in
+            an ml-auto list, which is what pushes the pair right.
+
+            Until now household.html was the ONLY template in the app with
+            no Logout at all, which is why this page had nothing to sit
+            beside and why the first attempt put the link above the title.
+
+            back_url is always built by reverse() in the view -- ?from=
+            names a route, never a URL -- so this can never point off the
+            app.
+            {% endcomment %}
+            <!-- Navbar Links -->
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ml-auto">
+                    <!-- First Nav Item -->
+                    <li class="nav-item">
+                        <a id="householdBackLink" class="nav-link" href="{{ back_url }}">&laquo; {{ back_label }}</a>
+                    </li>
+                    <!-- Second Nav Item -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'logout' %}">Logout</a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+
+        <div class="container-fluid pb-4">
+            <div class="household-page-header">
+                <h1 class="household-page-title">Household</h1>
+                <form method="post" action="{% url 'household_unlink' household.id %}" class="mb-0">
+                    {% csrf_token %}
+                    <button type="submit" class="btn household-pill-btn">
+                        Unlink household
+                    </button>
+                </form>
+            </div>
+            <p class="household-page-subtitle">
+                {% if link_source == "manual" %}
+                    Linked manually by a rep.
+                {% else %}
+                    Linked automatically &mdash; both files share an address and each
+                    names the other as spouse.
+                {% endif %}
+            </p>
+
+            {% if shared_contact %}
+            <div class="alert alert-warning">
+                <strong>Shared contact detail.</strong> Both files list the same email
+                or phone number. Confirm each person gave consent personally before
+                running a second soft pull &mdash; consent cannot be attributed to a
+                specific person when the contact details are identical.
+            </div>
+            {% endif %}
+
+            {% comment %}
+            EXSTNGIMPL-330 step 1. Linking these two declared that one loan sits
+            on two credit files, and those files are typically about four months
+            apart -- which is why their mortgage balances disagree. The badge
+            clears itself once BOTH sides carry a pull dated on or after the
+            link, so it never needs to be dismissed. It does not appear for the
+            15,584 households linked before this existed.
+            {% endcomment %}
+            {% if refresh_outstanding %}
+            <div class="alert alert-info" role="status">
+                <strong>Both files need a fresh pull.</strong> These two were linked
+                as a household, but their credit files were captured at different
+                times &mdash; which is usually why the same mortgage shows two
+                different balances below. Pulling both puts them on one date.
+                <span class="text-muted">
+                    This clears on its own once both sides have been refreshed.
+                </span>
+            </div>
+            {% endif %}
+
+            {% comment %}
+            Every action a client file has (edit, property data, emails,
+            documents, marketing, base rate), on the file the household
+            benefits are priced on. Delete stays on each person's own file.
+            {% endcomment %}
+            {% if action_user %}
+            <p class="text-muted small mb-1">Actions below run on {{ action_user.first_name }} {{ action_user.last_name }}'s file.</p>
+            {% include "user_action_buttons.html" with user=action_user hide_delete=True %}
+            {% endif %}
+
+            {% comment %}
+            Laid out like the soft-pull page: a left sidebar, the household's
+            people and debts beside it. Below lg it stacks on top, as the
+            soft-pull sidebar does.
+
+            EXSTNGIMPL-382 follow-up. The sidebar holds the household benefits
+            and each person's editable details, and folds to the side: the
+            rail button shrinks it to a thin strip and the debts take the full
+            width. The page remembers which way the rep left it.
+            {% endcomment %}
+            <div class="row household-layout" data-household-layout>
+                <aside class="col-lg-3 mb-4 household-sidebar" id="householdSidebar">
+                    <div class="household-sidebar__bar">
+                        <button type="button" class="household-sidebar__toggle" data-sidebar-toggle
+                                aria-controls="householdSidebarBody" aria-expanded="true"
+                                title="Fold the sidebar to the side">
+                            <span class="household-sidebar__chevron" aria-hidden="true"></span>
+                            <span class="household-sidebar__toggle-text">Hide</span>
+                        </button>
+                        <span class="household-sidebar__rail-label" aria-hidden="true">Benefits &amp; details</span>
+                    </div>
+                    <div class="household-sidebar__body" id="householdSidebarBody">
+                        {% if household_benefits %}
+                        {% comment %}
+                        The household as one borrower: the mortgage holder's loan
+                        with both spouses' included debts consolidated, joint
+                        accounts once. See _household_benefits. Rendered even with
+                        no rows yet -- it then prices the mortgage holder's own
+                        file, the same figures their soft pull shows. Calculated,
+                        never typed in (EXSTNGIMPL-383).
+                        {% endcomment %}
+                        <section id="householdBenefits" class="household-benefits mb-4">
+                            <h4 class="mb-1">Household benefits</h4>
+                            <p class="text-muted small mb-2">
+                                {% if household_benefits.from_profile %}
+                                The household's figures &mdash; the same ones both client pages and the client Dashboard show: {{ household_benefits.anchor_name }}'s loan, both people's included debts, the mortgage and joint accounts counted once.
+                                {% if not household_benefits.both_pulled %}
+                                One spouse has no soft pull yet, so their debts come from their file's totals.
+                                {% endif %}
+                                {% else %}
+                                On {{ household_benefits.anchor_name }}'s mortgage, consolidating the debts included.
+                                {% if not household_benefits.both_pulled %}
+                                One of the two borrowers has no soft pull yet, so their debts are not in these figures.
+                                {% endif %}
+                                {% endif %}
+                            </p>
+                            <div class="card household-credit-wrap">
+                                <div class="card-body no-hover">
+                                    {% include "partials/soft_pull_benefits.html" with calculated_data=household_benefits.calculated_data rate_difference=household_benefits.rate_difference cash_to_borrower=household_benefits.cash_to_borrower %}
+                                </div>
+                            </div>
+                        </section>
+                        {% endif %}
+                        {% comment %}
+                        The house both members share: one set of figures, saved to
+                        both files (household_property_save). Linking is what makes
+                        them one house. Balances are not here: each file's balances
+                        come from its own credit report.
+                        {% endcomment %}
+                        <section class="{% if property_card.editable %}household-member-details {% endif %}household-property-details mb-4"{% if property_card.editable %} data-member-id="property"{% endif %}>
+                            <h4 class="mb-1">Home &amp; mortgage</h4>
+                            {% if property_card.editable %}
+                            <p class="text-muted small mb-2">Linked household, so a change here is saved to both files.</p>
+                            {% if property_card.differs %}
+                            <p class="small mb-2 household-property-differs" data-property-differs>The two files disagree on some figures. Saving a line puts both files on the figure you keep.</p>
+                            {% endif %}
+                            {% else %}
+                            <p class="text-muted small mb-2">One of these files has no financial record yet, so there is nowhere to save the house figures. Open that client's file first.</p>
+                            {% endif %}
+                            <div class="card">
+                                <div class="card-body no-hover">
+                                    {% if property_card.editable %}
+                                    {% for line in property_card.lines %}
+                                    {% include "partials/_soft_pull_detail_row.html" with row=line.field label=line.label field=line.field display=line.display value=line.value placeholder=line.placeholder inputmode="decimal" kind="" %}
+                                    {% endfor %}
+                                    <div class="household-details-savebar" data-member-savebar hidden>
+                                        <button type="button" class="btn btn-primary btn-sm" data-member-save>Save to both files</button>
+                                        <button type="button" class="btn btn-link btn-sm" data-member-discard>Discard</button>
+                                    </div>
+                                    <p class="household-details-status mb-0" data-member-status role="status"></p>
+                                    {% else %}
+                                    {% for line in property_card.lines %}
+                                    <div class="row mb-3 align-items-center">
+                                        <div class="col-md-4 col-lg-12 col-xl-4"><p class="detail-item-title text-capitalize mb-0">{{ line.label }}</p></div>
+                                        <div class="col-md-8 col-lg-12 col-xl-8"><p class="mb-0">{{ line.display }}</p></div>
+                                    </div>
+                                    {% endfor %}
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </section>
+                        {% comment %}
+                        EXSTNGIMPL-382. Each person's details, editable the same way
+                        as the soft pull page's left-hand panel. Personal fields save
+                        to THIS person's record only (EXSTNGIMPL-383); the address
+                        rows are the household's and, since the household-dominant
+                        design (2026-10-21), save to both files.
+                        {% endcomment %}
+                        {% for member in members %}
+                        {% if member.summary_panel %}
+                        {% with sp=member.summary_panel %}
+                        <section class="household-member-details mb-4" data-member-id="{{ member.user_id }}">
+                            <h4 class="mb-2">{{ member.user.first_name|default:"Client" }}'s details</h4>
+                            <div class="card">
+                                <div class="card-body no-hover">
+                                                {% include "partials/_soft_pull_detail_row.html" with row="name" label="Name" kind="name" display=sp.displays.name first=sp.inputs.first_name last=sp.inputs.last_name %}
+                                                {% include "partials/_soft_pull_detail_row.html" with row="email" label="Email" field="email" display=sp.displays.email value=sp.inputs.email input_type="email" maxlength=50 placeholder="name@example.com" kind="" %}
+                                                {% include "partials/_soft_pull_detail_row.html" with row="phone_number" label="Phone" field="phone_number" display=sp.displays.phone_number value=sp.inputs.phone_number input_type="tel" placeholder="(555) 555-5555" inputmode="tel" kind="" %}
+                                                {% include "partials/_soft_pull_detail_row.html" with row="birth_date" label="Age" field="birth_date" display=sp.displays.birth_date value=sp.inputs.birth_date placeholder="Birth MM/YYYY" maxlength=7 inputmode="numeric" kind="" %}
+                                                {% include "partials/_soft_pull_detail_row.html" with row="spouse_name" label="Co-borrower Name" field="spouse_name" display=sp.displays.spouse_name value=sp.inputs.spouse_name kind="" %}
+                                                {% include "partials/_soft_pull_detail_row.html" with row="fico" label="FICO" field="fico" display=sp.displays.fico value=sp.inputs.fico input_type="number" placeholder="300-850" inputmode="numeric" kind="" %}
+                                                {% include "partials/_soft_pull_detail_row.html" with row="address" label="Address" field="address" display=sp.displays.address value=sp.inputs.address maxlength=100 kind="" %}
+                                                {% include "partials/_soft_pull_detail_row.html" with row="city" label="City" field="city" display=sp.displays.city value=sp.inputs.city maxlength=50 kind="" %}
+                                                {% include "partials/_soft_pull_detail_row.html" with row="state" label="State" field="state" kind="state" display=sp.displays.state value=sp.inputs.state %}
+                                                {% include "partials/_soft_pull_detail_row.html" with row="zip_code" label="ZIP" field="zip_code" display=sp.displays.zip_code value=sp.inputs.zip_code maxlength=10 placeholder="5 digits" inputmode="numeric" kind="" %}
+                                    <div class="household-details-savebar" data-member-savebar hidden>
+                                        <button type="button" class="btn btn-primary btn-sm" data-member-save>Save {{ member.user.first_name|default:"client" }}'s details</button>
+                                        <button type="button" class="btn btn-link btn-sm" data-member-discard>Discard</button>
+                                    </div>
+                                    <p class="text-muted small mb-1">Address, city, state and ZIP are the household's and save to both files.</p>
+                                    <p class="household-details-status mb-0" data-member-status role="status"></p>
+                                </div>
+                            </div>
+                        </section>
+                        {% endwith %}
+                        {% endif %}
+                        {% endfor %}
+                    </div>
+                </aside>
+                <div class="col-lg-9 household-main">
+                    <div class="row mb-4">
+                        {% for member in members %}
+                        <div class="col-md-6 mb-3 mb-md-0">
+                            <div class="card household-member-card h-100 {% if not member.has_data %}household-member-empty{% endif %}" data-member-card="{{ member.user_id }}">
+                                <div class="card-body pb-2">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <span class="household-member-name" data-member-name>
+                                            {{ member.user.first_name }} {{ member.user.last_name }}
+                                        </span>
+                                        <span class="household-badge {% if member.role == 'primary' %}household-badge--solid{% else %}household-badge--outline household-badge--spouse{% endif %} text-uppercase">{% if member.role == 'primary' %}Primary{% else %}Co-borrower{% endif %}</span>
+                                    </div>
+                                    <div class="household-member-meta">
+                                        <span>
+                                            <span class="household-member-meta-label">FICO:</span>
+                                            <span data-member-fico>{% if member.fico %}{{ member.fico }}{% else %}Unknown{% endif %}</span>
+                                        </span>
+                                        <span>
+                                            <span class="household-member-meta-label">Last Pull:</span>
+                                            {% if member.last_pull_at %}{{ member.last_pull_at|date:"M j, Y" }}{% else %}&mdash;{% endif %}
+                                        </span>
+                                        {% comment %}
+                                        EXSTNGIMPL-330. Last Pull dates the soft-pull
+                                        rows; this dates the BALANCES, which is the
+                                        figure a rep is reconciling. The two spouses'
+                                        files sit a median 118 days apart, and that gap
+                                        is the reason their mortgage numbers disagree.
+                                        Two different claims, so two different words:
+                                        "Refreshed" means a bureau put these numbers
+                                        here on that day, "From import" means we have
+                                        never refreshed them and this is only when the
+                                        row was loaded.
+                                        {% endcomment %}
+                                        <span>
+                                            <span class="household-member-meta-label">Figures:</span>
+                                            {% if member.data_as_of %}
+                                                Refreshed {{ member.data_as_of|date:"M j, Y" }}
+                                            {% elif member.created_at %}
+                                                From import {{ member.created_at|date:"M j, Y" }}
+                                            {% else %}&mdash;{% endif %}
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="household-member-footer">
+                                    {% if member.has_data %}
+                                        <span class="household-member-status">
+                                            <span class="household-icon household-icon--check" aria-hidden="true"></span>
+                                            Soft-pull data on file
+                                        </span>
+                                    {% elif member.pulled_not_saved %}
+                                        {% comment %}
+                                        A pull persists nothing to soft_pull_entries.
+                                        Calling this "no data" contradicts the adverse
+                                        counts rendered just above it.
+                                        {% endcomment %}
+                                        <span class="household-member-status household-member-status--missing">
+                                            Pulled, not saved
+                                        </span>
+                                    {% else %}
+                                        <span class="household-member-status household-member-status--missing">
+                                            No soft-pull data
+                                        </span>
+                                    {% endif %}
+                                    <span>
+                                        <a href="{% url 'soft_pull_view' member.user_id %}" class="household-member-link mr-3">
+                                            Soft pull
+                                        </a>
+                                        <a href="{% url 'user_detail' member.user_id %}" class="household-member-link">
+                                            View Client File
+                                        </a>
+                                    </span>
+                                </div>
+                                {% comment %}
+                                The counts and the could-not-read warning. Shared with
+                                soft_pull.html, which renders the same block for a
+                                client who is in no household -- every honesty rule
+                                they encode lives in partials/adverse_summary.html.
+                                The member context IS the dict _adverse_context_for
+                                returns, plus this card's own keys, so it passes in
+                                whole.
+                                {% endcomment %}
+                                {% include "partials/adverse_summary.html" with adverse=member %}
+                                {% if not member.has_data %}
+                                <div class="household-member-footer">
+                                    <span class="text-muted">
+                                        {% if member.pulled_not_saved %}
+                                            This person's credit was pulled, but the
+                                            accounts were never saved. Open their
+                                            soft-pull page and click <strong>Save</strong>
+                                            &mdash; re-running Pre-Fi costs another
+                                            credit inquiry and is not needed.
+                                        {% else %}
+                                            Run Pre-Fi, then click <strong>Save</strong>,
+                                            to bring this person's debts into the
+                                            household view.
+                                        {% endif %}
+                                    </span>
+                                    <a href="{% url 'soft_pull_view' member.user_id %}"
+                                       class="btn btn-primary btn-sm">
+                                        {% if member.pulled_not_saved %}Open &amp; save{% else %}Run Pre-Fi{% endif %}
+                                    </a>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    {% if not profile.left_has_data and not profile.right_has_data %}
+                    <div class="household-empty-state mb-4">
+                        <p class="mb-2 text-muted">
+                            Neither file has saved soft-pull data yet.
+                        </p>
+                        {% comment %}
+                        The last sentence is the point. All 15,584 households were
+                        linked in bulk and most render this state -- correct
+                        behaviour that reads like a bug unless the page says so.
+                        {% endcomment %}
+                        <p class="mb-0">
+                            Run Pre-Fi for each person above and click
+                            <strong>Save</strong> on their soft-pull page to see their
+                            combined debts here. Linking a household moves no data on
+                            its own.
+                        </p>
+                    </div>
+                    {% else %}
+
+                        {% if profile.joint_count %}
+                        <p class="text-muted">
+                            {{ profile.joint_count }} account{{ profile.joint_count|pluralize }}
+                            appear{{ profile.joint_count|pluralize:"s," }} on both reports and
+                            {{ profile.joint_count|pluralize:"is,are" }} counted once below.
+                        </p>
+                        {% endif %}
+
+                        <div class="card household-credit-wrap">
+                            <div class="card-body no-hover household-credit">
+                                <div class="credit-header household-credit-header">
+                                    <div class="name-column">
+                                        <p class="mb-0 text-uppercase">Account</p>
+                                    </div>
+                                    <div class="balance-column">
+                                        <p class="mb-0 text-uppercase">Balance <span class="household-sort-caret" aria-hidden="true">&#8645;</span></p>
+                                    </div>
+                                    <div class="payment-column">
+                                        <p class="mb-0 text-uppercase">Payments <span class="household-sort-caret" aria-hidden="true">&#8645;</span></p>
+                                    </div>
+                                    <div class="person-column">
+                                        <p class="mb-0 text-uppercase">Person / Amount</p>
+                                    </div>
+                                    <div class="status-column"></div>
+                                    <div class="badge-column"></div>
+                                </div>
+                                <div class="accordion-group">
+                                    {% for group in category_groups %}
+                                    <div class="accordion entry-accordion mb-3" id="accordionHousehold{{ forloop.counter }}">
+                                        <div class="entry-header"
+                                             id="headingHousehold{{ forloop.counter }}"
+                                             data-toggle="collapse"
+                                             data-target="#collapseHousehold{{ forloop.counter }}"
+                                             aria-expanded="true"
+                                             aria-controls="collapseHousehold{{ forloop.counter }}">
+                                            <div class="name-column">
+                                                <p class="mb-0 font-weight-bold">
+                                                    {{ group.label }}
+                                                    <span class="household-group-count">
+                                                        {% if group.total_count == group.included_count %}
+                                                            ({{ group.total_count }})
+                                                        {% else %}
+                                                            ({{ group.total_count }} row{{ group.total_count|pluralize }}, {{ group.included_count }} counted)
+                                                        {% endif %}
+                                                    </span>
+                                                </p>
+                                            </div>
+                                            <div class="balance-column entry-header-total"><p class="mb-0 font-weight-bold household-cell-amount">${{ group.total_balance|whole|intcomma }}</p></div>
+                                            <div class="payment-column entry-header-total"><p class="mb-0 font-weight-bold household-cell-amount">${{ group.total_payment|whole|intcomma }}</p></div>
+                                            <div class="person-column"></div>
+                                            <div class="status-column"></div>
+                                            <div class="badge-column"><p class="toogle-icon mb-0">›</p></div>
+                                        </div>
+                                        <div id="collapseHousehold{{ forloop.counter }}"
+                                             class="collapse show"
+                                             aria-labelledby="headingHousehold{{ forloop.counter }}"
+                                             data-parent="#accordionHousehold{{ forloop.counter }}">
+                                            {% for row in group.rows %}
+                                            <div class="entry-row household-entry-row{% if row.omitted %} household-row-excluded{% endif %}{% if row.adverse_late_pays or row.adverse_collections %} household-row-adverse{% endif %}" data-entry-ids="{% for s in row.sources %}{{ s.entry_id }}{% if not forloop.last %},{% endif %}{% endfor %}">
+                                                <div class="name-column">
+                                                    <p class="mb-0 text-uppercase household-row-account">
+                                                        <span class="household-row-index">{{ forloop.counter|stringformat:"02d" }} /</span>
+                                                        {% if row.account_mask %}
+                                                            <span class="household-row-mask">{{ row.account_mask }}</span>
+                                                        {% endif %}
+                                                        <span class="household-row-lender">{{ row.lender|default:"(no lender)" }}</span>
+                                                    </p>
+                                                </div>
+                                                <div class="balance-column">
+                                                    <p class="mb-0 household-cell-amount">{% if row.balance_amount is not None %}${{ row.balance_amount|whole|intcomma }}{% else %}&mdash;{% endif %}</p>
+                                                </div>
+                                                <div class="payment-column">
+                                                    <p class="mb-0 household-cell-amount">{% if row.payment_amount is not None %}${{ row.payment_amount|whole|intcomma }}{% else %}&mdash;{% endif %}</p>
+                                                </div>
+                                                <div class="person-column">
+                                                    {% if row.is_joint %}
+                                                        {% for s in row.sources %}
+                                                        <span class="household-source"><span class="household-source-name">{{ s.owner_name }}</span><span class="household-source-amount">${{ s.balance_amount|default_if_none:0|whole|intcomma }}</span></span>
+                                                        {% endfor %}
+                                                    {% endif %}
+                                                </div>
+                                                <div class="status-column">
+                                                    {% if row.is_joint %}
+                                                        <span class="household-status household-status--counted">
+                                                            <span class="household-icon household-icon--check" aria-hidden="true"></span>
+                                                            Counted once
+                                                        </span>
+                                                    {% endif %}
+                                                    {% if not row.flag_for_including %}
+                                                        <span class="household-status household-status--excluded">
+                                                            <span class="household-icon household-icon--excluded" aria-hidden="true"></span>
+                                                            {% if row.omitted %}Omitted{% else %}In DTI{% endif %}
+                                                        </span>
+                                                    {% endif %}
+                                                    {% comment %}
+                                                    Two badges, never one merged
+                                                    count. A late payment on a live
+                                                    account and a charged-off one are
+                                                    different facts for a rep, and
+                                                    "3 Adverse" would tell them
+                                                    neither. A row can carry both.
+
+                                                    The count is of REPORT ROWS, each
+                                                    of which is one account's
+                                                    late-pay record -- not a count of
+                                                    late months. The months live in
+                                                    the panel below the row, where
+                                                    the report's own left column is
+                                                    printed verbatim beside them.
+                                                    {% endcomment %}
+                                                    {% if row.adverse_late_pays %}
+                                                        <span class="household-status household-status--late">
+                                                            <span class="household-icon household-icon--alert" aria-hidden="true"></span>
+                                                            {{ row.adverse_late_pays|length }} Late Payment{{ row.adverse_late_pays|length|pluralize }}
+                                                        </span>
+                                                    {% endif %}
+                                                    {% comment %}
+                                                    Only ever an account the bureau
+                                                    still reports OPEN, and only when
+                                                    exactly one tradeline carried the
+                                                    lender -- see attach_collections.
+                                                    No count and no balance here: the
+                                                    badge says WHICH account this is,
+                                                    and a charge-off's balance and
+                                                    remark are stated in full in the
+                                                    person-level block. A row cannot
+                                                    hold two collections without two
+                                                    report rows naming one lender,
+                                                    and that is the ambiguous case
+                                                    attach_collections refuses to
+                                                    attach at all.
+                                                    {% endcomment %}
+                                                    {% if row.adverse_collections %}
+                                                        <span class="household-status household-status--collection">
+                                                            <span class="household-icon household-icon--alert" aria-hidden="true"></span>
+                                                            Collection Account
+                                                        </span>
+                                                    {% endif %}
+                                                </div>
+                                                <div class="badge-column text-right">
+                                                    {% if row.owner_role %}
+                                                        <span class="household-badge {% if row.owner_role == 'CO-BORROWER' %}household-badge--outline household-badge--spouse{% else %}household-badge--solid{% endif %}{% if row.owner_role == 'JOINT' %} household-badge--joint{% endif %} household-owner-badge">{{ row.owner_role }}</span>
+                                                    {% endif %}
+                                                    {% for flag in row.responsibility_flags %}
+                                                        <span class="household-badge household-badge--flag household-flag-badge">{{ flag }}</span>
+                                                    {% endfor %}
+                                                    <button type="button" class="btn btn-link p-0 household-debt-edit" data-debt-edit
+                                                            aria-label="Edit {{ row.lender|default:'this debt' }}" title="Edit this debt{% if row.is_joint %} on both reports{% endif %}">
+                                                        <img src="{% static 'images/icons/edit.svg' %}" alt="" width="18" height="18">
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            <div class="household-debt-editor" data-debt-editor hidden>
+                                                <label class="mb-0">Balance
+                                                    <input type="number" class="form-control form-control-sm" name="balance_amount" min="0" step="0.01" inputmode="decimal"
+                                                           value="{% if row.balance_amount is not None %}{{ row.balance_amount|stringformat:'.2f' }}{% endif %}">
+                                                </label>
+                                                <label class="mb-0">Payment
+                                                    <input type="number" class="form-control form-control-sm" name="payment_amount" min="0" step="0.01" inputmode="decimal"
+                                                           value="{% if row.payment_amount is not None %}{{ row.payment_amount|stringformat:'.2f' }}{% endif %}">
+                                                </label>
+                                                <label class="mb-0">Status
+                                                    <select class="form-control form-control-sm" name="debt_status">
+                                                        <option value="payoff"{% if row.flag_for_including %} selected{% endif %}>Pay off</option>
+                                                        <option value="dti"{% if not row.flag_for_including and not row.omitted %} selected{% endif %}>Leave in DTI</option>
+                                                        <option value="omitted"{% if row.omitted %} selected{% endif %}>Omit</option>
+                                                    </select>
+                                                </label>
+                                                <button type="button" class="btn btn-primary btn-sm" data-debt-save>Save{% if row.is_joint %} to both reports{% endif %}</button>
+                                                <button type="button" class="btn btn-link btn-sm" data-debt-cancel>Cancel</button>
+                                                <span class="small" data-debt-status role="status"></span>
+                                            </div>
+                                            {% include "partials/adverse_row_panel.html" with entry=row %}
+                                            {% endfor %}
+                                            <div class="total-row">
+                                                <div class="name-column">
+                                                    <p class="mb-0 text-uppercase font-weight-bold household-total-label">Total:</p>
+                                                </div>
+                                                <div class="balance-column">
+                                                    <p class="mb-0 font-weight-bold household-cell-amount">${{ group.total_balance|whole|intcomma }}</p>
+                                                </div>
+                                                <div class="payment-column">
+                                                    <p class="mb-0 font-weight-bold household-cell-amount">${{ group.total_payment|whole|intcomma }}</p>
+                                                </div>
+                                                <div class="person-column"></div>
+                                                <div class="status-column"></div>
+                                                <div class="badge-column"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                    <div class="household-grand-total">
+                                        <div class="name-column">
+                                            <p class="mb-0 household-grand-total-label">
+                                                {% if profile.left_has_data and profile.right_has_data %}
+                                                    Household total
+                                                {% else %}
+                                                    Partial total
+                                                {% endif %}
+                                            </p>
+                                        </div>
+                                        <div class="balance-column">
+                                            <p class="mb-0 household-cell-amount">${{ profile.totals.balance|whole|intcomma }}</p>
+                                        </div>
+                                        <div class="payment-column">
+                                            <p class="mb-0 household-cell-amount">${{ profile.totals.payment|whole|intcomma }}</p>
+                                        </div>
+                                        <div class="person-column"></div>
+                                        <div class="status-column"></div>
+                                        <div class="badge-column"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {% if not profile.left_has_data or not profile.right_has_data %}
+                        <p class="text-muted small mt-2">
+                            One of the two borrowers has no soft-pull data yet &mdash; this is not the full household.
+                        </p>
+                        {% endif %}
+
+                    {% endif %}
+
+                    {% comment %}
+                    Adverse items that attach to no open account. The markup lives in
+                    the partial because soft_pull.html renders the identical block for
+                    the 194k users who are in no household -- see
+                    partials/adverse_person_block.html for why the block exists at all
+                    and what it must never derive.
+
+                    Included OUTSIDE the has-data branch above, on purpose: a person
+                    can carry adverse items with no saved tradeline rows whatsoever.
+                    {% endcomment %}
+                    {% for member in members %}
+                        {% include "partials/adverse_person_block.html" with adverse=member person_name=member.user.first_name %}
+                    {% endfor %}
+                </div>
+            </div>
+
+        </div>
+        <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"
+                crossorigin="anonymous"></script>
+        <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"
+                crossorigin="anonymous"></script>
+        <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/js/bootstrap.min.js"
+                crossorigin="anonymous"></script>
+        <script>
+{% include "partials/_summary_panel_js.html" %}
+
+            // Debts are editable here. The row's figures go to every entry it
+            // stands for (both spouses' for a joint account), then the page
+            // reloads so the totals and benefits recompute.
+            document.querySelectorAll('[data-debt-edit]').forEach(function (button) {
+                const row = button.closest('[data-entry-ids]');
+                const editor = row.nextElementSibling;
+                const status = editor.querySelector('[data-debt-status]');
+                button.addEventListener('click', function () {
+                    editor.hidden = !editor.hidden;
+                    if (!editor.hidden) editor.querySelector('input').focus();
+                });
+                editor.querySelector('[data-debt-cancel]').addEventListener('click', function () {
+                    editor.hidden = true;
+                    status.textContent = '';
+                });
+                editor.querySelector('[data-debt-save]').addEventListener('click', async function (event) {
+                    const save = event.currentTarget;
+                    save.disabled = true;
+                    status.textContent = 'Saving...';
+                    try {
+                        const response = await fetch('{% url "household_debt_save" household.id %}', {
+                            method: 'POST',
+                            credentials: 'same-origin',
+                            headers: {'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}'},
+                            body: JSON.stringify({
+                                entry_ids: row.dataset.entryIds.split(','),
+                                balance_amount: editor.querySelector('[name="balance_amount"]').value || '0',
+                                payment_amount: editor.querySelector('[name="payment_amount"]').value || '0',
+                                flag_for_including: editor.querySelector('[name="debt_status"]').value === 'payoff',
+                                omitted: editor.querySelector('[name="debt_status"]').value === 'omitted'
+                            })
+                        });
+                        const data = await response.json().catch(function () { return {}; });
+                        if (response.ok && data.success) {
+                            window.location.reload();
+                            return;
+                        }
+                        status.textContent = data.message || 'The debt was not saved.';
+                    } catch (error) {
+                        status.textContent = 'The debt was not saved: the server could not be reached.';
+                    }
+                    save.disabled = false;
+                });
+            });
+
+            // EXSTNGIMPL-382 on the Household view. Each person's card keeps
+            // its own edits and saves them on its own, to that person's
+            // record. Nothing here can write to the other spouse.
+            //
+            // The Home & mortgage card rides the same machinery under the id
+            // "property": it is the one card that saves to BOTH files, through
+            // its own endpoint.
+            const householdDetailEdits = {};
+
+            function memberDetailsOf(el) {
+                return el.closest('[data-member-id]');
+            }
+
+            function summaryPanelEditStore(row) {
+                const id = memberDetailsOf(row).dataset.memberId;
+                if (!householdDetailEdits[id]) householdDetailEdits[id] = {};
+                return householdDetailEdits[id];
+            }
+
+            function summaryPanelRowSettled(row) {
+                updateMemberSaveBar(memberDetailsOf(row));
+            }
+
+            function memberHasEdits(details) {
+                return Object.keys(householdDetailEdits[details.dataset.memberId] || {}).length > 0;
+            }
+
+            function updateMemberSaveBar(details) {
+                details.querySelector('[data-member-savebar]').hidden = !memberHasEdits(details);
+            }
+
+            function setMemberStatus(details, text, isError) {
+                const status = details.querySelector('[data-member-status]');
+                status.textContent = text || '';
+                status.classList.toggle('household-details-status--error', !!isError);
+            }
+
+            function setMemberBusy(details, busy) {
+                details.querySelectorAll('[data-member-save], [data-member-discard]').forEach(function(button) {
+                    button.disabled = busy;
+                });
+            }
+
+            async function saveMemberDetails(details) {
+                setMemberStatus(details, '');
+                if (!commitOpenDetailRows(details)) return;
+                const id = details.dataset.memberId;
+                const edits = householdDetailEdits[id] || {};
+                if (!Object.keys(edits).length) return;
+                setMemberBusy(details, true);
+                setMemberStatus(details, 'Saving\u2026');
+                let saved = false;
+                const isProperty = id === 'property';
+                try {
+                    const response = await fetch(
+                        isProperty
+                            ? '/household/{{ household.pk }}/property/'
+                            : '/household/{{ household.pk }}/member/' + id + '/details/',
+                        {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRFToken': '{{ csrf_token }}'
+                            },
+                            body: JSON.stringify(isProperty ? { property: edits } : { user_details: edits })
+                        }
+                    );
+                    if (!response.ok) {
+                        setMemberStatus(details, 'Could not save. Please try again.', true);
+                        return;
+                    }
+                    const result = await response.json();
+                    if (!result.success) {
+                        setMemberStatus(details, '');
+                        if (!showDetailFieldError(details, result.field, result.message)) {
+                            setMemberStatus(details, result.message || 'Could not save.', true);
+                        }
+                        return;
+                    }
+                    saved = true;
+                    // Saved. Everything below only redraws the page.
+                    householdDetailEdits[id] = {};
+                    applyStoredDetailValues(details, isProperty ? result.property : result.user_details);
+                    updateMemberSaveBar(details);
+                    if (isProperty) {
+                        const differs = details.querySelector('[data-property-differs]');
+                        if (differs && result.property) differs.hidden = !result.property.differs.length;
+                    }
+                    const card = document.querySelector('.household-member-card[data-member-card="' + id + '"]');
+                    const displays = result.user_details && result.user_details.displays;
+                    if (card && displays) {
+                        const name = card.querySelector('[data-member-name]');
+                        if (name) name.textContent = displays.name;
+                        const fico = card.querySelector('[data-member-fico]');
+                        if (fico) fico.textContent = displays.fico || 'Unknown';
+                    }
+                    let panelUpdated = false;
+                    if (result.benefits_html) {
+                        const panel = document.getElementById('softPullBenefitsPanel');
+                        if (panel) {
+                            panel.outerHTML = result.benefits_html;
+                            panelUpdated = true;
+                        }
+                    }
+                    setMemberStatus(
+                        details,
+                        result.benefits_refreshed === false || (result.benefits_html && !panelUpdated)
+                            ? 'Saved. The household figures are out of date \u2014 refresh the page.'
+                            : 'Saved.'
+                    );
+                } catch (error) {
+                    console.error('Household details save:', error);
+                    setMemberStatus(
+                        details,
+                        saved
+                            ? 'Saved. Refresh the page to see the updated figures.'
+                            : 'Could not save. Please try again.',
+                        !saved
+                    );
+                } finally {
+                    setMemberBusy(details, false);
+                }
+            }
+
+            function discardMemberDetails(details) {
+                details.querySelectorAll('.soft-pull-detail-row').forEach(function(row) {
+                    row.querySelectorAll('[data-detail-input]').forEach(function(input) {
+                        input.value = input.dataset.original || '';
+                    });
+                    clearSoftPullInlineError(row, '[data-detail-error]');
+                    row.classList.remove('soft-pull-detail-editing');
+                    syncDetailRowEdits(row);
+                });
+                updateMemberSaveBar(details);
+                setMemberStatus(details, '');
+            }
+
+            document.querySelectorAll('.household-member-details').forEach(function(details) {
+                wireDetailRows(details);
+                details.querySelector('[data-member-save]').addEventListener('click', function() {
+                    saveMemberDetails(details);
+                });
+                details.querySelector('[data-member-discard]').addEventListener('click', function() {
+                    discardMemberDetails(details);
+                });
+            });
+
+            // The sidebar folds to the side: a thin rail, with the debts taking
+            // the full width. Remembered per household as a per-viewer
+            // convenience -- without storage (private window, blocked site
+            // data) it simply opens unfolded.
+            (function() {
+                const layout = document.querySelector('[data-household-layout]');
+                const toggle = document.querySelector('[data-sidebar-toggle]');
+                if (!layout || !toggle) return;
+                const key = 'household-{{ household.pk }}-sidebar';
+                function setFolded(folded, remember) {
+                    layout.classList.toggle('is-sidebar-folded', folded);
+                    toggle.setAttribute('aria-expanded', folded ? 'false' : 'true');
+                    toggle.title = folded ? 'Show the sidebar' : 'Fold the sidebar to the side';
+                    toggle.querySelector('.household-sidebar__toggle-text').textContent = folded ? 'Show' : 'Hide';
+                    if (remember) {
+                        try { window.localStorage.setItem(key, folded ? 'folded' : 'open'); } catch (error) { /* no storage */ }
+                    }
+                }
+                let saved = null;
+                try { saved = window.localStorage.getItem(key); } catch (error) { /* no storage */ }
+                setFolded(saved === 'folded', false);
+                toggle.addEventListener('click', function() {
+                    setFolded(!layout.classList.contains('is-sidebar-folded'), true);
+                });
+                // The rail's label is part of the strip a rep clicks to bring it back.
+                const label = document.querySelector('.household-sidebar__rail-label');
+                if (label) {
+                    label.addEventListener('click', function() {
+                        if (layout.classList.contains('is-sidebar-folded')) setFolded(false, true);
+                    });
+                }
+            })();
+
+            // This page has no Save Changes button to remind anyone, so leaving
+            // with kept-but-unsaved details asks first.
+            window.addEventListener('beforeunload', function(event) {
+                const pending = Array.prototype.some.call(
+                    document.querySelectorAll('.household-member-details'), memberHasEdits
+                );
+                if (pending) {
+                    event.preventDefault();
+                    event.returnValue = '';
+                }
+            });
+        </script>
+    </body>
+</html>

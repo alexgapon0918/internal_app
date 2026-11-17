@@ -1,0 +1,119 @@
+{% load static %}
+{% load humanize %}
+{% load mathfilters %}
+{% load filters %}
+{% comment %}
+DSCR book page 10 (footer 9 / 10) -- "Your Cash Available". EXSTNGIMPL-288.
+
+The page that shows the whole cash-out derivation, and the source of the figure
+pages 3 and 8 quote. Same .monthly-expenses-page base as pages 6-9.
+
+Row one is the position today: rental value less the liens is equity, and $0 of
+it is reachable -- that $0 is the argument, not a missing number, because a
+DTI-underwritten lender will not lend against rental equity without returns.
+
+Row two is the DSCR loan: value x 80%, less the payoffs, less closing costs.
+
+THE 80% AND THE 1.15x COME FROM THIS PAGE'S OWN DESIGN, which settles both
+questions the DSCR spec had left open. 80% also matches
+client_types.DSCR_MAX_LTV, so the "up to 75%" caption on the portfolio page was
+the outlier and is now driven from the constant. print_copy's _dscr_copy still
+claims "up to 100%" on its cash-available line -- that one is still wrong and
+is not this page's to fix.
+
+Applied to the INVESTMENT portfolio only: the primary residence is not
+collateral for a DSCR portfolio loan.
+{% endcomment %}
+                <div class="monthly-expenses-page dscr-cash-page">
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_top.svg' %}" alt="Crop" class="crop-image top-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_top.svg' %}" alt="Crop" class="crop-image top-right" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_bottom.svg' %}" alt="Crop" class="crop-image bottom-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_bottom.svg' %}" alt="Crop" class="crop-image bottom-right" />
+
+                    {# The plan's cash out, as the dashboard and the client page print it. #}
+                    <p class="monthly-page-title" contenteditable="true">{{ dscr_cash.cash_available|compact_money }}</p>
+                    <p class="monthly-page-subtitle">Your Cash Available</p>
+
+                    <p class="monthly-page-subtext">
+                        Your {{ dscr_cash.door_count }} rentals are worth {{ dscr_cash.investment_value|money }} and carry {{ dscr_cash.existing_lien|money }} of debt, so {{ dscr_cash.equity_locked|money }} of equity is sitting there doing nothing. A DSCR cash-out qualifies on the rents those properties already collect, not on your tax returns. Take it as one loan across all {{ dscr_cash.door_count }}, or refinance a door at a time and pull cash only from the ones you choose.
+                    </p>
+
+                    <div class="monthly-expenses-flex-table" style="padding: 1.55rem 1.6rem;">
+                        <div class="monthly-expenses-flex-row">
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount monthly-expenses-flex-cell--current">
+                                <span style="color: inherit; padding: 0;" contenteditable="true">{{ dscr_cash.investment_value|compact_money }}</span>
+                                <p class="monthly-expenses-text">INVESTMENT<br> VALUE, {{ dscr_cash.door_count }}<br> DOORS</p>
+                            </div>
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount monthly-expenses-flex-cell--current">
+                                <span>&ndash;</span><span style="color: inherit; padding: 0;" contenteditable="true">{{ dscr_cash.existing_lien|compact_money }}</span>
+                                <p class="monthly-expenses-text" style="padding-left: 2rem;">EXISTING LIEN</p>
+                            </div>
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount monthly-expenses-flex-cell--current">
+                                <span>=</span><span style="color: inherit; padding: 0;" contenteditable="true">{{ dscr_cash.equity_locked|compact_money }}</span>
+                                <p class="monthly-expenses-text" style="padding-left: 2rem;">EQUITY,<br> LOCKED UP</p>
+                            </div>
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount total--amount monthly-expenses-flex-cell--savings-red">
+                                <span>&rarr;</span><span style="color: inherit; padding: 0;" contenteditable="true">{{ dscr_cash.cash_today|money }}</span>
+                                <p class="monthly-expenses-text monthly-expenses-flex-cell--savings-red" style="padding-left: 2rem;">CASH AVAILABLE<br> TODAY</p>
+                            </div>
+                        </div>
+                        <div class="monthly-expenses-flex-row">
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount monthly-expenses-flex-cell--current">
+                                <span style="color: inherit; padding: 0;" contenteditable="true">{{ dscr_cash.investment_value|compact_money }}</span>
+                                <p class="monthly-expenses-text">INVESTMENT<br> VALUE, {{ dscr_cash.door_count }}<br> DOORS</p>
+                            </div>
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount monthly-expenses-flex-cell--current">
+                                <span>&lowast;</span><span style="color: inherit; padding: 0;" contenteditable="true">{{ dscr_cash.ltv_percent }}%</span>
+                                <p class="monthly-expenses-text" style="padding-left: 2rem;">MAX DSCR<br> LOAN-TO-VALUE</p>
+                            </div>
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount monthly-expenses-flex-cell--current">
+                                <span>=</span><span style="color: inherit; padding: 0;" contenteditable="true">{{ dscr_cash.new_loan|compact_money }}</span>
+                                <p class="monthly-expenses-text" style="padding-left: 2rem;">NEW LOAN</p>
+                            </div>
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount total--amount monthly-expenses-flex-cell--savings-blue">
+                                <span>&rarr;</span><span style="color: inherit; padding: 0;" contenteditable="true">{{ dscr_cash.cash_in_hand|compact_money }}</span>
+                                <p class="monthly-expenses-text monthly-expenses-flex-cell--savings-blue" style="padding-left: 2rem;">CASH IN HAND<br><span class="dscr-cash-after">AFTER {{ dscr_cash.payoffs|money }}<br>OF PAYOFFS AND<br>{{ dscr_cash.closing_costs|money }} OF COSTS</span></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% comment %}The dashboard's plan, door by door (dscr_projection).{% endcomment %}
+                    {% include "partials/dscr_plan_table.html" with plan=dscr_cash.properties plan_has_points=dscr_cashflow.hard_money_count %}
+
+                    <div class="tip-card">
+                        <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/yellow_star.svg' %}" alt="Tip Star" />
+                        <p class="tip-text">
+                            <span>Pro tip:</span> Cash-out proceeds are not income, so the wire is not taxed as income and lands the same day as closing. {% if dscr_cashflow.meets_target_coverage %}At {{ dscr_cash.ltv_percent }}% the portfolio still covers its own financing at {{ dscr_cashflow.coverage_ratio }}x with the rents doing the qualifying, not you.{% elif dscr_cashflow.coverage_ratio %}At {{ dscr_cash.ltv_percent }}% the rents cover {{ dscr_cashflow.coverage_ratio }}x the new financing, and the rents do the qualifying, not you.{% else %}The rents do the qualifying, not you.{% endif %}
+                        </p>
+                    </div>
+
+                    {% comment %} No gain badge on this page -- the design has none. {% endcomment %}
+                    <div class="statistics-card-wrapper">
+                        <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/statistics.svg' %}" alt="Statistics" />
+                        <div class="monthly-statistics-symbol">
+                            <div class="satistics-wrapper">
+                                <p class="satistics-text">Use</p>
+                                <p class="satistics-value"><span style="color: inherit;" contenteditable="true">{{ dscr_cash.cash_today|money }}</span></p>
+                            </div>
+                            <p class="satistics-or-text">or</p>
+                            <div class="satistics-wrapper">
+                                <p class="satistics-text">Use A</p>
+                                <p class="satistics-value"><span style="color: inherit;" contenteditable="true">{{ dscr_cash.cash_available|compact_money }}</span></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="statistics-text-wrapper">
+                        <p class="statistics-footer-text red">Cash Available</p>
+                        <div style="width: 14%;"></div>
+                        <p class="statistics-footer-text blue">Cash Available</p>
+                    </div>
+
+                    <p class="monthly-footer-text">and offset any increase with strategic savings</p>
+
+                    {# Folio left, disclosure beside it, as pages 5 and 7 have it. #}
+                    <div class="dscr-page-footer">
+                        <div class="page-number">{{ page_label|default:"9 / 10" }}</div>
+                        <p class="page-disclaimer">Cash available is an estimate based on estimated property values and balances, and depends on appraisal, market rents, program LTV/DSCR limits, and<br>closing costs. Proceeds are generally not treated as taxable income, but tax outcomes vary. Consult a tax professional. Not a commitment to lend.{% if dscr_cash.fico_missing_assumed_640 %} <span data-flag="ficoMissingAssumed640">No credit score on file: the loan is sized and priced at an assumed 640 score.</span>{% endif %}</p>
+                    </div>
+                </div>

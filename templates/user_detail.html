@@ -1,0 +1,2217 @@
+{% load static %}
+{% load humanize %}
+{% load mathfilters %}
+{% load filters %}
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>{{ user|person_tab_title|default:"User Details" }}</title>
+        <!-- Bootstrap CSS -->
+        <link rel="stylesheet"
+              href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css">
+        <!-- Custom CSS -->
+        <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+        <link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}">
+        <style>
+            /* EXSTNGIMPL-315: how much to trust the figure beside it.
+               The colour is the meaning; the words never name a source. */
+            .prov-dot {
+                display: inline-block;
+                /* 7px. At 8 the dot competed with the number it annotates;
+                   at 6 it read as a speck. The figure is the content and the
+                   dot is a margin note, so it should sit just below the
+                   number in weight -- present, not loud. */
+                width: 7px;
+                height: 7px;
+                border-radius: 50%;
+                background-color: currentColor;
+                /* The DEFAULT placement is trailing, with a 6px gap. It is
+                   what the overview cards, the S&P row and the free-text
+                   fields still use.
+
+                   Originally the dot rendered between the "$" and the digits,
+                   which pushed every number 15px right and broke the left
+                   edge the eye scans down -- hence trailing. The two railed
+                   contexts (debt table, property card) have since moved the
+                   dot to a reserved gutter on the LEFT instead, which fixes
+                   that same left edge properly rather than dodging it; they
+                   override these margins below. Nothing may be added to the
+                   left side HERE, in the shared rule. */
+                margin-left: 6px;
+                margin-right: 0;
+                /* Optically centred on the digits rather than sat on the
+                   baseline. Lowercase x-height is roughly half the font size,
+                   and a 7px disc needs lifting about a third of that. */
+                vertical-align: 0.15em;
+                flex: none;
+            }
+
+            /* A soft halo in the dot's own colour: it gives the disc a little
+               presence at 6px without making it bigger or louder. Derived from
+               currentColor so it can never drift from the fill. Guarded --
+               where color-mix is unsupported the dot simply renders flat,
+               which is the previous appearance and perfectly legible. */
+            @supports (background: color-mix(in srgb, red 50%, transparent)) {
+                .prov-dot {
+                    box-shadow: 0 0 0 2.5px
+                        color-mix(in srgb, currentColor 16%, transparent);
+                }
+            }
+
+            /* EXSTNGIMPL-315, third pass. THE RULE: a dot must never move the
+               number it annotates. Whether we happen to track a field is our
+               business, not something a rep should be able to read off the
+               position of the digits.
+
+               Both earlier passes broke that rule in opposite directions.
+               #286 gave the figure a fixed-width LEFT-aligned slot: the dots
+               lined up but floated six or seven characters out into white
+               space on short values, so Zaur rejected it on sight. #288 then
+               RIGHT-aligned the figure, which reattached the dot -- but the
+               dot was still laid out INSIDE the right-aligned box, so a
+               figure with provenance ended 13px (6px gap + 7px disc) to the
+               left of one without. Measured on a real client at 1440px, in
+               WebKit, Blink AND Gecko alike: the Balance column's digits
+               zigzagged between two edges 13px apart, row to row, wherever a
+               row happened to be untracked (auto loans, the non-mortgage and
+               with-mortgage totals). That is what the floor called chaotic,
+               and it was never a Safari bug -- all three engines agreed to
+               the pixel.
+
+               The fix was to reserve the dot's lane whether or not a dot is
+               there, and take the dot out of flow into it.
+
+               FOURTH PASS -- the lane moved to the LEFT. Reserving a lane made
+               the dots behave, but the figures were still right-aligned, so
+               the numbers themselves had no common left edge: measured on a
+               real client, the digits STARTED at 47px apart down the Balance
+               column, and in the property card $0 began 150px right of the
+               address above it. Zaur marked the edge he wanted with a line
+               through both cards: everything in a value column should start
+               in the same place, because that is the edge the eye scans.
+
+               Left-aligning alone is not enough -- it is what pass 1 did, and
+               it puts the dots back to scattering (measured: 46px of travel,
+               the original "dots are like dancing" complaint). The three
+               properties only hold together if the dot sits on the SAME side
+               as the alignment edge. So the lane is now a gutter to the LEFT
+               of the figure:
+
+                 * numbers share a left edge, tracked or not  (spread 0px)
+                 * dots rail, because that edge is fixed       (spread 0px)
+                 * the dot is immediately beside its number, so it can never
+                   strand the way pass 1's did
+
+               A left gutter was one of the two placements Zaur marked as
+               acceptable on new_dot.png originally. It lost then only because
+               a left-hanging dot needed absolute positioning that would land
+               on the previous column -- which is exactly what reserving the
+               gutter with padding now prevents.
+
+               Total horizontal padding on these cells is unchanged at 25px
+               (it just moved from the right side to the left), so the table's
+               width, height and wrapping are all identical to pass 3.
+
+               The 6px gap and 7px disc are Zaur's, tuned by eye -- see
+               .prov-dot above. Do not retune them without showing him a
+               render.
+               docs/superpowers/specs/2026-08-21-provenance-dot-alignment-design.md */
+            .prov-figure {
+                display: inline-block;
+            }
+
+            /* Debt table: the cell's content edge is the rail, and the gutter
+               to its left holds the dot. */
+            .finance-table td:nth-child(2),
+            .finance-table td:nth-child(3) {
+                text-align: left;
+                position: relative;
+                /* 12px of cell padding + the 13px gutter (7px disc + 6px gap). */
+                padding-left: 25px;
+                /* Left-aligned columns need no trailing padding, and giving it
+                   back is what keeps the Account column from losing width and
+                   rewrapping its labels. */
+                padding-right: 0;
+            }
+            /* Out of flow, into the gutter. This is what stops the dot moving
+               where the number starts. */
+            .finance-table td:nth-child(2) .prov-dot,
+            .finance-table td:nth-child(3) .prov-dot {
+                position: absolute;
+                left: 12px;
+                top: 50%;
+                transform: translateY(-50%);
+                margin-left: 0;
+                vertical-align: baseline;
+            }
+
+            /* Property card: same idea, but the gutter goes on EVERY value in
+               the column -- the plain-text rows (address, city, lender, date)
+               as well as the figures. They share one left edge with the money
+               rows, which is the alignment Zaur drew, and it is also why the
+               10.75ch slot is gone: a slot can only push a value right of it. */
+            .mortgage-details .col-md-8 > p {
+                position: relative;
+                padding-left: 13px;
+            }
+            .mortgage-details .col-md-8 > p .prov-dot {
+                position: absolute;
+                left: 0;
+                /* Centred on the FIRST line, not the paragraph -- a long
+                   lender name wraps to two lines and the dot belongs beside
+                   the first of them. */
+                top: 0.5em;
+                margin-left: 0;
+            }
+
+            /* EXSTNGIMPL-358 second pass -- Salvador's layout review, comment
+               17693. ONE ROW IS ONE BLOCK: the label, the figure on the
+               label's line, and any note directly under that figure, in the
+               figure's column.
+
+               The gap between rows lives on the .row, not on the paragraphs
+               inside it. That is what "notes run into the next label" was:
+               a figure carried Bootstrap's 1rem bottom margin and the note
+               under it carried mb-0, so the note sat in the NEXT row's gap
+               and a row with a note was spaced differently from one without.
+               1rem is today's effective gap, so rows that never had a note
+               do not move. */
+            .mortgage-details .row {
+                margin-bottom: 1rem;
+            }
+            .mortgage-details .col-md-4 > p,
+            .mortgage-details .col-md-8 > p {
+                margin-bottom: 0;
+            }
+
+            /* Notes share the figures' 13px gutter. They were <small>, which
+               the `> p` rule above does not match, so every note in this card
+               hung 13px to the LEFT of the figure it belongs to -- the
+               misalignment in Salvador's item 1. */
+            .mortgage-details .col-md-8 > .row-note {
+                display: block;
+                position: relative;
+                padding-left: 13px;
+                margin-top: 0.15rem;
+                margin-bottom: 0;
+                /* One step below the figure, not two. <small> is 80%, and on
+                   a narrow viewport the card's own sizes step down again, so
+                   the notes were landing near 0.7rem. "At a readable size"
+                   is Salvador's wording for exactly that. */
+                font-size: 0.875rem;
+                line-height: 1.35;
+            }
+
+            /* An INFERRED figure gets a hollow dot. It rails with the sourced
+               figures above it -- which is what Salvador asked for, so the
+               column has one left edge -- while a ring rather than a disc
+               still says "not a number from this client's file".
+
+               NOT GREY, the other option on comment 17693. #B8BEC7 grey is
+               already UNAVAILABLE in provenance.py -- "we hold nothing for
+               this field" -- so a grey dot here would tell a rep the opposite
+               of the sentence beside it. The ring takes currentColor from the
+               muted text it belongs to, so it cannot drift from it and it
+               borrows no hex from the provenance palette.
+
+               Deliberately NOT .prov-dot: that class is the provenance
+               language (EXSTNGIMPL-315), and this figure has no provenance
+               the dots can express. */
+            .est-dot {
+                display: inline-block;
+                width: 7px;
+                height: 7px;
+                border-radius: 50%;
+                background-color: transparent;
+                border: 1px solid currentColor;
+                vertical-align: 0.15em;
+                flex: none;
+            }
+            /* Same gutter, same optical centring as .prov-dot above, so the
+               two kinds of dot sit on one rail. */
+            .mortgage-details .col-md-8 > p .est-dot {
+                position: absolute;
+                left: 0;
+                top: 0.5em;
+                margin-left: 0;
+            }
+
+            /* LOAD-BEARING. .prov-figure is an inline-block, i.e. an atomic
+               inline, and the boundary AFTER it is a break opportunity that
+               the word joiner in _provenance_dot.html does not suppress. (The
+               dot itself has always been an inline-block, and the joiner did
+               hold before slots existed -- so it is the figure becoming an
+               atomic inline that introduced the break, not the dot being one.)
+               Without this the dot drops onto a line of its own
+               at the cell's left edge -- measured at dot_x=18, dot_y=45 --
+               which is exactly the bug the joiner was added to prevent.
+               Do not remove. Safe on these two columns because they contain
+               nothing but a figure and its dot; the Account column, whose
+               labels must wrap, is nth-child(1) and is untouched. */
+            .finance-table td:nth-child(2),
+            .finance-table td:nth-child(3),
+            /* The S&P projection cells are NOT slotted -- they sit in one
+               horizontal row and cannot dance -- but they still carry a dot,
+               and the word joiner alone does not hold it: measured, WebKit and
+               Gecko strand the dot on its own line once the figure reaches its
+               17-character maximum in a ~1200px window. Only 2 of 150,617
+               clients get a figure that wide, but the rule is free. */
+            .interest-payment-table td,
+            .prov-line {
+                white-space: nowrap;
+            }
+            /* Custom modal styles for favorite loading */
+            #favoriteLoadingModal {
+                background-color: rgba(0, 0, 0, 0.5);
+                transition: opacity 0.15s linear;
+            }
+            
+            #favoriteLoadingModal.show {
+                display: block !important;
+            }
+            
+            #favoriteLoadingModal:not(.show) {
+                display: none !important;
+            }
+            
+            /* Ensure modal backdrop is properly styled */
+            .modal-open {
+                overflow: hidden;
+            }
+            /* The Dev group's "See the math" (partials/_see_the_math.html). */
+            .see-math-toggle {
+                margin-left: 6px;
+                padding: 0 6px;
+                border: 1px solid #adb5bd;
+                border-radius: 3px;
+                background: #f8f9fa;
+                color: #495057;
+                font-size: 11px;
+                line-height: 16px;
+                vertical-align: middle;
+            }
+            .see-math-body:not([hidden]) {
+                display: block;
+                margin-top: 4px;
+                padding: 6px 8px;
+                border-left: 3px solid #6c757d;
+                background: #f8f9fa;
+                color: #212529;
+                font-size: 12px;
+                font-weight: normal;
+                text-align: left;
+                text-transform: none;
+                white-space: normal;
+                overflow-wrap: anywhere;
+            }
+            .see-math-line { display: block; color: inherit; white-space: normal; }
+            .see-math-note { color: #6c757d; font-style: italic; }
+            .see-math-check { display: block; margin-top: 2px; font-weight: bold; }
+            .see-math-match { color: #1e7e34; }
+            .see-math-mismatch, .see-math-error { color: #c82333; }
+            .see-math-source { display: block; color: #6c757d; }
+        </style>
+    </head>
+    <body>
+        <!-- Navigation Bar -->
+        <nav class="navbar navbar-expand-md navbar-light bg-light">
+            <a class="navbar-brand" href="/">GoodLoan Sales Portal</a>
+            <!-- Navbar Toggler Button -->
+            <button class="navbar-toggler"
+                    type="button"
+                    data-toggle="collapse"
+                    data-target="#navbarNav"
+                    aria-controls="navbarNav"
+                    aria-expanded="false"
+                    aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <!-- Navbar Links -->
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ml-auto">
+                    <!-- First Nav Item -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'user_list' %}">&laquo; Back</a>
+                    </li>
+                    <!-- Second Nav Item -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'logout' %}">Logout</a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+        <div class="container-fluid">
+            {% include 'partials/quick_register_result.html' %}
+            {% include 'user_action_buttons.html' %}
+            {% include 'partials/title_check_panel.html' %}
+            {% include 'partials/input_checklist.html' %}
+        </div>
+        {% csrf_token %}
+        
+        <!-- Loading Modal -->
+        <div class="modal fade" id="favoriteLoadingModal" tabindex="-1" role="dialog" aria-labelledby="favoriteLoadingModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false" style="display: none;">
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content">
+                    <div class="modal-body text-center">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="sr-only">Loading...</span>
+                        </div>
+                        <p class="mt-3 mb-0">Updating favorite status...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="container-fluid pb-4">
+            {% comment %}
+            EXSTNGIMPL-265 item 1. Above everything else on the page on
+            purpose: a CallTools screen pop redirects a rep straight here the
+            moment a call connects, so this banner is what the dialer path
+            shows too. It has to be the first thing read.
+
+            {% comment %} and not {# #}: Django's tag_re is not DOTALL, so a
+            multi-line {# #} is not a comment at all and prints to the page --
+            which would put this note inside the client's own record.
+            {% endcomment %}
+            {% if user.do_not_call %}
+            <div class="alert alert-danger d-flex align-items-center mb-4" role="alert">
+                <strong class="mr-2">DO NOT CALL</strong>
+                <span>
+                    This person asked not to be contacted and is on the
+                    permanent Do Not Call list. Do not call, text or email
+                    them. Future data batches exclude them automatically.
+                </span>
+            </div>
+            {% endif %}
+            {% include "partials/_household_banner.html" %}
+            <div class="row">
+                <!-- User Details -->
+                <div class="col-lg-6 col-xl-4 d-flex flex-column mb-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4>User Details</h4>
+                    </div>
+                    <div class="card flex-grow-1">
+                        <div class="card-body no-hover" style="padding-left: 2.1rem;">
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <p class="detail-item-title text-capitalize">Name</p>
+                                </div>
+                                <div class="col-md-8">
+                                    <p>
+                                        {{ user.first_name }} {{ user.last_name }}
+                                        {% include "partials/campaign_star.html" %}
+                                        <button type="button" 
+                                                class="btn btn-link p-0 ml-2 favorite-btn" 
+                                                data-user-id="{{ user.user_id }}"
+                                                data-favorited="{{ is_favorited|yesno:'true,false' }}">
+                                            <span class="favorite-icon">
+                                                {% if is_favorited %}
+                                                    <img src="{% static 'images/icons/heart.svg' %}" width="16" alt="Favorite">
+                                                {% else %}
+                                                    <img src="{% static 'images/icons/empty-heart.svg' %}" width="16" alt="Favorite">
+                                                {% endif %}
+                                            </span>
+                                        </button>
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <p class="detail-item-title text-capitalize">Email</p>
+                                </div>
+                                <div class="col-md-8">
+                                    <p>{{ user.email }}</p>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <p class="detail-item-title text-capitalize">Phone</p>
+                                </div>
+                                <div class="col-md-8">
+                                    <p>{{ user.phone_number|format_phone }}</p>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <p class="detail-item-title text-capitalize">Age</p>
+                                </div>
+                                <div class="col-md-8">
+                                    <p>{% if user_age %}{{ user_age }} years {% else %}{{ user.birth_date }}{% endif %}</p>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <p class="detail-item-title text-capitalize">Co-borrower Name</p>
+                                </div>
+                                <div class="col-md-8">
+                                    <p>{{ calculated_data.financialData.spouseName }}{% include "_provenance_dot.html" with dot=provenance.spouseName %}</p>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <p class="detail-item-title text-capitalize">FICO</p>
+                                </div>
+                                <div class="col-md-8">
+                                    {% comment %}FICO precedence (sales_app/fico_sync.py): the newest soft pull is copied in;
+                                    with no score the quote is priced at 620 and says so.{% endcomment %}
+                                    <p id="ficoValue">{% if user.fico %}{{ user.fico }}{% if fico_source and fico_source.source != "file" %} <small class="text-muted">· {{ fico_source.label }}{% if fico_source.as_of %} {{ fico_source.as_of|date:"m/d/Y" }}{% endif %}</small>{% endif %}{% else %}620 <span class="badge badge-light border" title="No FICO on file: the quote is priced at 620. Run a soft pull or enter it.">Assumed</span>{% endif %}</p>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <p class="detail-item-title text-capitalize">Trades Opened</p>
+                                </div>
+                                <div class="col-md-8">
+                                    <p>{% if calculated_data.calculatedData.openAccountsCount is not none %}{{ calculated_data.display.openAccountsCount }}{% else %}-{% endif %}{% see_the_math "openAccountsCount" %}</p>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <p class="detail-item-title text-capitalize mb-0">Disability</p>
+                                </div>
+                                <div class="col-md-8">
+                                    <p class="mb-0">
+                                        {{ calculated_data.calculatedData.possibleDisability }}{% see_the_math "possibleDisability" %}
+                                    </p>
+                                </div>
+                            </div>
+                            {% if calculated_data.calculatedData.estimatedAnnualSalary is not none %}
+                            <div class="row mt-3">
+                                <div class="col-md-4">
+                                    <p class="detail-item-title text-capitalize mb-0">EST Annual Salary</p>
+                                </div>
+                                <div class="col-md-8">
+                                    <p class="mb-0">${{calculated_data.display.estimatedAnnualSalary|intcomma }}{% include "_provenance_dot.html" with dot=provenance.estimatedAnnualSalary %}{% see_the_math "estimatedAnnualSalary" %}</p>
+                                </div>
+                            </div>
+                            {% endif %}
+                            <hr>
+                            <h5 class="mb-3 text-uppercase">Dashboard</h5>
+                            {% comment %}
+                            No level gate here on purpose: every client type gets this
+                            block (EXSTNGIMPL-316). The gate that used to allowlist
+                            levels 1/2/4 hid credentials from FHA and level-NULL
+                            clients who had a perfectly good Cognito account.
+
+                            The remaining condition is about the account, not the
+                            level. Only the stored cognito_username is a real login;
+                            when that column is NULL/empty generate_credentials falls
+                            back to a bare firstnamelastname guess that Cognito most
+                            likely never issued (EXSTNGIMPL-201, ~11K broken logins).
+                            Printing the guess sends the rep off with a login that
+                            fails at the door, so say there is no account instead.
+                            {% endcomment %}
+                            {% if has_cognito_account %}
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <p class="detail-item-title text-capitalize">Username</p>
+                                </div>
+                                <div class="col-md-8">
+                                    <p>{{ username_database }}</p>
+                                </div>
+                            </div>
+                            {% comment %}
+                            ISA-11: no password row. Clients sign in with a one-time
+                            code sent to the phone on file, and the address-derived
+                            password this row used to show is no longer generated.
+                            {% endcomment %}
+                            {% else %}
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <p class="text-danger">
+                                        <img src="{% static 'images/icons/warning.svg' %}" width="16" alt="Warning" class="mr-2" style="margin-top: -0.25rem;">NO DASHBOARD ACCOUNT
+                                    </p>
+                                    <p class="small text-muted">
+                                        This client has no Cognito username on file, so
+                                        there is no dashboard login to give out. Do not
+                                        guess one &mdash; a fabricated username fails at
+                                        login.
+                                    </p>
+                                </div>
+                            </div>
+                            {% endif %}
+                            <div class="row mb-3">
+                                <div class="col-md-4">
+                                    <p class="detail-item-title text-capitalize mb-0">Campaign</p>
+                                </div>
+                                <div class="col-md-8">
+                                    <p class="mb-0">{% if calculated_data.financialData.campaign %}{{ calculated_data.financialData.campaign }}{% else %}-{% endif %}</p>
+                                </div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-md-12">
+                                    <div class="loan-limit-badges-row d-flex flex-wrap align-items-center">
+                                        {% comment %}
+                                        Level 2 reaches leftoverPayment > 0 without any LTV cap: an IRRRL
+                                        refinances the mortgage only, and since ISA-07 its leftover is the
+                                        debt the skipped payments and escrow refund do not pay off. Blaming
+                                        that on LTV sends reps to edit the home value, which cannot move an
+                                        IRRRL.
+                                        {% endcomment %}
+                                        {% if calculated_data.calculatedData.leftoverPayment > 0 %}
+                                        <button class="btn-ltv"><img src="{% static 'images/icons/warning.svg' %}" width="16" alt="Favorite" class="mr-2" style="margin-top: -0.25rem;">{% if client_level == 2 %}DEBT STILL OWED{% else %}LTV LIMITED{% endif %}</button>
+                                        {% endif %}
+                                        {% if fha_loan_limit or conventional_loan_limit %}
+                                        {% include "partials/loan_limit_badges.html" %}
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Mortgage Details -->
+                <div class="col-lg-6 col-xl-4 d-flex flex-column mb-4">
+                    <h4>Mortgage Details</h4>
+                    <div class="card flex-grow-1">
+                        <div class="card-body no-hover mortgage-details" style="padding-left: 2.1rem;">
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <p class="detail-item-title text-capitalize">Address</p>
+                                </div>
+                                <div class="col-md-8">
+                                    <p>{{ user.address }}</p>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <p class="detail-item-title text-capitalize">City</p>
+                                </div>
+                                <div class="col-md-8">
+                                    <p>{{ user.city }}</p>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <p class="detail-item-title text-capitalize">State</p>
+                                </div>
+                                <div class="col-md-8">
+                                    <p>{{ user.state }}</p>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <p class="detail-item-title text-capitalize">ZIP</p>
+                                </div>
+                                <div class="col-md-8">
+                                    <p>{{ user.zip_code|format_zip }}</p>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <p class="detail-item-title text-capitalize">Lender</p>
+                                </div>
+                                <div class="col-md-8">
+                                    <p>{{ calculated_data.financialData.lender }}{% include "_provenance_dot.html" with dot=provenance.lender %}</p>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <p class="detail-item-title text-capitalize">Purchase Date</p>
+                                </div>
+                                <div class="col-md-8">
+                                    <p>{{ purchase_date_us }}</p>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <p class="detail-item-title text-capitalize">Home market value</p>
+                                </div>
+                                <div class="col-md-8">
+                                    <p class="prov-line"><span class="prov-figure">{% if calculated_data.financialData.homeMarketValue %}${{ calculated_data.display.homeMarketValue|intcomma }}{% else %}Unavailable{% endif %}</span>{% include "_provenance_dot.html" with dot=provenance.homeMarketValue %}{% see_the_math "homeMarketValue" %}</p>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <p class="detail-item-title text-capitalize">Property taxes</p>
+                                </div>
+                                <div class="col-md-8">
+                                    {% if calculated_data.financialData.propertyTaxExempt %}
+                                    <p class="prov-line"><span class="prov-figure">Exempt</span></p>
+                                    <small class="text-muted row-note" data-tax-exempt>100% P&amp;T homestead, confirmed by a rep. Billed before exemption: ${{ calculated_data.display.propertyTaxesBilled|intcomma }}{% see_the_math "propertyTaxesBilled" %}</small>
+                                    {% else %}
+                                    <p class="prov-line"><span class="prov-figure">${{ calculated_data.display.propertyTaxes|intcomma }}</span>{% include "_provenance_dot.html" with dot=provenance.propertyTaxes %}{% see_the_math "propertyTaxes" %}</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% include "partials/_property_tax.html" %}
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <p class="detail-item-title text-capitalize">EST Insurance</p>
+                                </div>
+                                <div class="col-md-8">
+                                    <p class="prov-line"><span class="prov-figure">${{ calculated_data.display.homeownersInsuranceUsed|intcomma }}</span>{% include "_provenance_dot.html" with dot=provenance.homeownersInsuranceAnnual %}{% see_the_math "homeownersInsuranceUsed" %}</p>
+                                    {% with ins=calculated_data.financialData %}{% if ins.homeownersInsuranceSource == "modeled" %}<small class="text-muted row-note" data-insurance-source="modeled">Not on file. Modeled: NAIC {{ ins.homeownersInsuranceModel.naicYear }} {{ ins.homeownersInsuranceModel.state }} premium ${{ ins.homeownersInsuranceModel.naicPremium|whole|intcomma }} for a ${{ ins.homeownersInsuranceModel.coverage|whole|intcomma }} dwelling ({{ ins.homeownersInsuranceModel.coverageBasis }}) &times; {{ ins.homeownersInsuranceModel.factor|floatformat:2 }} calibration</small>{% elif ins.homeownersInsuranceSource == "default" %}<small class="text-muted row-note" data-insurance-source="default">Not on file. Flat default of $125 a month</small>{% endif %}{% endwith %}
+                                </div>
+                            </div>
+                            {% include "partials/_insurance_increase.html" %}
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <p class="detail-item-title text-capitalize">Mortgage current rate</p>
+                                </div>
+                                <div class="col-md-8">
+                                    <p class="prov-line"><span class="prov-figure">{{ calculated_data.display.mortgageCurrentRate }}%</span>{% include "_provenance_dot.html" with dot=provenance.mortgageCurrentRate %}{% see_the_math "mortgageCurrentRate" %}</p>
+                                </div>
+                            </div>
+                            {% comment %}
+                            EXSTNGIMPL-303. What a DSCR file is actually
+                            underwritten on. Everything above describes the
+                            home; a DSCR loan is priced on the doors' rent
+                            against their PITIA, and on whether this property
+                            can sit on the product at all.
+
+                            Figures come from dscr.client_record_context,
+                            which the DSCR dashboard also reads, so a rep
+                            moving between the two pages sees one blended
+                            DSCR. An em dash is a figure we do not hold, never
+                            a zero -- "no rent recorded for this door" and
+                            "this door earns nothing" are different calls.
+                            {% endcomment %}
+                            {% if dscr_record.has_portfolio %}
+                            <hr class="mt-4 mb-3">
+                            <p class="card-item-title">DSCR &middot; THIS FILE</p>
+                            <div class="row">
+                                <div class="col-md-4"><p class="detail-item-title text-capitalize">Occupancy</p></div>
+                                <div class="col-md-8"><p>{{ dscr_record.occupancy }}</p></div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4"><p class="detail-item-title text-capitalize">DSCR Eligible</p></div>
+                                <div class="col-md-8"><p>{% if dscr_record.eligible %}Yes{% else %}No &mdash; {{ dscr_record.eligibility_reason }}{% endif %}</p></div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4"><p class="detail-item-title text-capitalize">Investment Doors</p></div>
+                                <div class="col-md-8"><p>{{ dscr_record.doors }}</p></div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4"><p class="detail-item-title text-capitalize">Portfolio Value</p></div>
+                                <div class="col-md-8"><p class="prov-line"><span class="prov-figure">{% if dscr_record.portfolio_value is None %}&mdash;{% else %}${{ dscr_record.portfolio_value|whole|intcomma }}{% endif %}</span>{% include "_provenance_dot.html" with dot=dscr_record_dot %}{% see_the_math "dscrRecord.portfolio_value" dscr_record.portfolio_value scope=dscr_record %}</p></div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4"><p class="detail-item-title text-capitalize">Portfolio Rent</p></div>
+                                <div class="col-md-8"><p>{% if dscr_record.portfolio_rent is None %}&mdash;{% else %}${{ dscr_record.portfolio_rent|whole|intcomma }} / mo{% see_the_math "dscrRecord.portfolio_rent" dscr_record.portfolio_rent scope=dscr_record %}{% endif %}</p></div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4"><p class="detail-item-title text-capitalize">Portfolio PITIA</p></div>
+                                <div class="col-md-8"><p>{% if dscr_record.portfolio_pitia is None %}&mdash;{% else %}${{ dscr_record.portfolio_pitia|whole|intcomma }} / mo{% see_the_math "dscrRecord.portfolio_pitia" dscr_record.portfolio_pitia scope=dscr_record %}{% endif %}</p></div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4"><p class="detail-item-title text-capitalize">Total Portfolio Cashflow</p></div>
+                                <div class="col-md-8"><p>{% if dscr_record.cashflow_monthly is None %}&mdash;{% else %}${{ dscr_record.cashflow_monthly|whole|intcomma }} / mo{% see_the_math "dscrRecord.cashflow_monthly" dscr_record.cashflow_monthly scope=dscr_record %} &middot; ${{ dscr_record.cashflow_yearly|whole|intcomma }} / yr{% see_the_math "dscrRecord.cashflow_yearly" dscr_record.cashflow_yearly scope=dscr_record %}{% endif %}</p></div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4"><p class="detail-item-title text-capitalize">Average Cashflow Per Door</p></div>
+                                <div class="col-md-8"><p>{% if dscr_record.cashflow_per_door_monthly is None %}&mdash;{% else %}${{ dscr_record.cashflow_per_door_monthly|whole|intcomma }} / mo{% see_the_math "dscrRecord.cashflow_per_door_monthly" dscr_record.cashflow_per_door_monthly scope=dscr_record %} &middot; ${{ dscr_record.cashflow_per_door_yearly|whole|intcomma }} / yr{% see_the_math "dscrRecord.cashflow_per_door_yearly" dscr_record.cashflow_per_door_yearly scope=dscr_record %}{% endif %}</p></div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4"><p class="detail-item-title text-capitalize">Blended DSCR</p></div>
+                                <div class="col-md-8"><p>{% if dscr_record.blended_dscr is None %}&mdash;{% else %}{{ dscr_record.blended_dscr }}x{% see_the_math "dscrRecord.blended_dscr" dscr_record.blended_dscr scope=dscr_record %}{% endif %}</p></div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <!-- Financial Details -->
+                <div class="col-xl-4 d-flex flex-column mb-4">
+                    <h4>Financial Details</h4>
+                    <div class="card flex-grow-1">
+                        <div class="card-body" style="padding-left: 2.1rem;">
+                            <p class="card-item-title">TOTAL</p>
+                            <div class="row">
+                                <div class="col-md-12" style="width: 100%; overflow-x: auto;">
+                                    <table class="table finance-table mb-0">
+                                        <thead>
+                                          <tr>
+                                            <th scope="col">Accout</th>
+                                            <th scope="col">Balance</th>
+                                            <th scope="col">Payments</th>
+                                          </tr>
+                                        </thead>
+                                        <tbody>
+                                          <tr>
+                                            <td>Total Installment(No Edu)</td>
+                                            <td><span class="prov-figure">${{ installment_balance_display|whole|intcomma }}</span>{% include "_provenance_dot.html" with dot=provenance.installmentDebtWoStudentDebt %}</td>
+                                            <td>
+                                                {% with installment=installment_payment_display estimated=calculated_data.financialData.installmentEstimatedMonthlyPayment %}
+                                                    {% if not installment and not estimated %}
+                                                        $0
+                                                    {% elif not installment %}
+                                                        ${{ calculated_data.display.installmentEstimatedMonthlyPayment|intcomma }}{% see_the_math "installmentEstimatedMonthlyPayment" %}
+                                                    {% elif not estimated %}
+                                                        ${{ installment|whole|intcomma }}
+                                                    {% elif installment > estimated %}
+                                                        ${{ installment|whole|intcomma }}
+                                                    {% else %}
+                                                        ${{ calculated_data.display.installmentEstimatedMonthlyPayment|intcomma }}{% see_the_math "installmentEstimatedMonthlyPayment" %}
+                                                    {% endif %}
+                                                {% endwith %}
+                                            </td>
+                                          </tr>
+                                          <tr>
+                                            <td>Total Revolving</td>
+                                            <td><span class="prov-figure">${{ calculated_data.display.revolvingDebt|intcomma }}</span>{% include "_provenance_dot.html" with dot=provenance.revolvingDebt %}{% see_the_math "revolvingDebt" %}</td>
+                                            <td><span class="prov-figure">${{ calculated_data.display.revolvingDebtMonthlyPayment|intcomma }}</span>{% include "_provenance_dot.html" with dot=provenance.revolvingDebtMonthlyPayment %}{% see_the_math "revolvingDebtMonthlyPayment" %}</td>
+                                          </tr>
+                                          <tr>
+                                            <td>Total Auto Loans</td>
+                                            <td>${{ calculated_data.display.autoLoanTotalBalance|intcomma }}{% see_the_math "autoLoanTotalBalance" %}</td>
+                                            <td>
+                                                ${{ calculated_data.display.autoLoanTotalMonthlyPayment|intcomma }}{% see_the_math "autoLoanTotalMonthlyPayment" %}
+                                            </td>
+                                          </tr>
+                                          <tr>
+                                            <td>Total Student Loans</td>
+                                            <td><span class="prov-figure">${{ calculated_data.display.studentLoanBalance|default:0|intcomma }}</span>{% include "_provenance_dot.html" with dot=provenance.studentLoanBalance %}{% see_the_math "studentLoanBalance" %}</td>
+                                            <td><span class="prov-figure">${{ calculated_data.display.studentLoanPayment|default:0|intcomma }}</span>{% include "_provenance_dot.html" with dot=provenance.studentLoanPayment %}{% see_the_math "studentLoanPayment" %}</td>
+                                          </tr>
+                                          {% comment %}EXSTNGIMPL-340 follow-up: the same row the soft-pull page's
+                                          summary table has, so the two agree on the categories. No provenance dot:
+                                          the figure is a sum of soft_pull_entries rows, not a tracked
+                                          financial_status field, and a dot here would claim a lineage it has not
+                                          got. The installment row above is shown NET of this -- see
+                                          collections_split_for_detail_page for why it must be.{% endcomment %}
+                                          <tr>
+                                            <td>Total Collections</td>
+                                            <td>${{ collections_balance_display|whole|intcomma }}</td>
+                                            <td>${{ collections_payment_display|whole|intcomma }}</td>
+                                          </tr>
+                                          <tr>
+                                            <td class="detail-item-title">Total Non-Mortgage</td>
+                                            <td><span data-figure="non_mortgage_balance">${{ calculated_data.display.nonMortgageBalance|intcomma }}</span>{% see_the_math "nonMortgageBalance" %}
+                                            <td><span data-figure="non_mortgage_payment">${{ calculated_data.display.totalNonMortgagePayment|intcomma }}</span>{% see_the_math "totalNonMortgagePayment" %}</td>
+                                          </tr>
+                                          {% if client_level == 5 %}
+                                          {% comment %}
+                                          EXSTNGIMPL-303. The investment row EXSTNGIMPL-313 removed, back
+                                          from the source that comment asked for.
+
+                                          313 pulled it because the only split available then was
+                                          mortgageHighestBalance/Payment -- the MAX over the same
+                                          tradelines the primary row SUMs -- so one mortgage printed
+                                          twice. dscr.split_mortgage_by_use groups by PROPERTY instead,
+                                          which is the per-property grouping that comment named, so both
+                                          rows now say what they claim to.
+
+                                          Both rows carry the ESTIMATED dot: these are the county's
+                                          property records, not the credit report, and the two disagree
+                                          for portfolio clients. The engine's Total Mortgage below is
+                                          deliberately left alone -- 303 says to retain it -- but be aware
+                                          it is the credit report's real-estate total, which for a
+                                          portfolio is short by most of the portfolio.
+                                          {% endcomment %}
+                                          {% if dscr_record.has_portfolio %}
+                                          <tr>
+                                            <td>Primary Mortgage</td>
+                                            <td><span class="prov-figure">{% if dscr_record.mortgage_primary.balance is None %}&mdash;{% else %}${{ dscr_record.mortgage_primary.balance|whole|intcomma }}{% endif %}</span>{% include "_provenance_dot.html" with dot=dscr_record_dot %}{% see_the_math "dscrRecord.mortgage_primary.balance" dscr_record.mortgage_primary.balance scope=dscr_record %}</td>
+                                            <td><span class="prov-figure">{% if dscr_record.mortgage_primary.payment is None %}&mdash;{% else %}${{ dscr_record.mortgage_primary.payment|whole|intcomma }}{% endif %}</span>{% include "_provenance_dot.html" with dot=dscr_record_dot %}{% see_the_math "dscrRecord.mortgage_primary.payment" dscr_record.mortgage_primary.payment scope=dscr_record %}</td>
+                                          </tr>
+                                          <tr>
+                                            <td>Investment Mortgage</td>
+                                            <td><span class="prov-figure">{% if dscr_record.mortgage_investment.balance is None %}&mdash;{% else %}${{ dscr_record.mortgage_investment.balance|whole|intcomma }}{% endif %}</span>{% include "_provenance_dot.html" with dot=dscr_record_dot %}{% see_the_math "dscrRecord.mortgage_investment.balance" dscr_record.mortgage_investment.balance scope=dscr_record %}</td>
+                                            <td><span class="prov-figure">{% if dscr_record.mortgage_investment.payment is None %}&mdash;{% else %}${{ dscr_record.mortgage_investment.payment|whole|intcomma }}{% endif %}</span>{% include "_provenance_dot.html" with dot=dscr_record_dot %}{% see_the_math "dscrRecord.mortgage_investment.payment" dscr_record.mortgage_investment.payment scope=dscr_record %}</td>
+                                          </tr>
+                                          {% comment %}
+                                          An em dash, never $0: split_mortgage_by_use returns
+                                          None on purpose when the home's lien was not
+                                          captured, or when any door is missing a balance or a
+                                          payment. That was the EXSTNGIMPL-288 review fix, and
+                                          default_if_none:0 here undid it -- a client whose
+                                          lien we do not hold looked like they owned the home
+                                          outright. EXSTNGIMPL-303 review.
+                                          {% endcomment %}
+                                          <tr>
+                                            <td class="detail-item-title">Total Mortgage (properties)</td>
+                                            <td><span class="prov-figure">{% if dscr_record.mortgage_total.balance is None %}&mdash;{% else %}${{ dscr_record.mortgage_total.balance|whole|intcomma }}{% endif %}</span>{% include "_provenance_dot.html" with dot=dscr_record_dot %}{% see_the_math "dscrRecord.mortgage_total.balance" dscr_record.mortgage_total.balance scope=dscr_record %}</td>
+                                            <td><span class="prov-figure">{% if dscr_record.mortgage_total.payment is None %}&mdash;{% else %}${{ dscr_record.mortgage_total.payment|whole|intcomma }}{% endif %}</span>{% include "_provenance_dot.html" with dot=dscr_record_dot %}{% see_the_math "dscrRecord.mortgage_total.payment" dscr_record.mortgage_total.payment scope=dscr_record %}</td>
+                                          </tr>
+                                          {% else %}
+                                          <tr>
+                                            <td>Primary Mortgage</td>
+                                            <td><span class="prov-figure">${{ calculated_data.display.primaryMortgageBalance|intcomma }}</span>{% include "_provenance_dot.html" with dot=provenance.primaryMortgageBalance %}{% see_the_math "primaryMortgageBalance" %}</td>
+                                            <td><span class="prov-figure">${{ calculated_data.display.primaryMortgagePayment|intcomma }}</span>{% include "_provenance_dot.html" with dot=provenance.primaryMortgagePayment %}{% see_the_math "primaryMortgagePayment" %}</td>
+                                          </tr>
+                                          {% endif %}
+                                          {% comment %}
+                                          The combined primary + second row that sat here is replaced by the
+                                          Total Mortgage row under HELOC / Second Mortgage, which adds the HELOC
+                                          as well. Keeping both printed the second mortgage twice.
+                                          {% endcomment %}
+                                          {% else %}
+                                          <tr>
+                                            <td>First Mortgage</td>
+                                            <td><span class="prov-figure">${{ calculated_data.display.mortgageOverallBalance|intcomma }}</span>{% include "_provenance_dot.html" with dot=provenance.mortgageOverallBalance %}{% see_the_math "mortgageOverallBalance" %}</td>
+                                            <td><span class="prov-figure">${{ calculated_data.display.mortgageMonthlyPayment|intcomma }}</span>{% include "_provenance_dot.html" with dot=provenance.mortgageMonthlyPayment %}{% see_the_math "mortgageMonthlyPayment" %}</td>
+                                          </tr>
+                                          {% endif %}
+                                          <tr>
+                                            <td>Total HELOC / Second Mortgage</td>
+                                            {% comment %}
+                                            Nothing on file reads $0, not a dash. This row used to print an em
+                                            dash when we held no HELOC figure at all -- 119,519 of 225,462 clients --
+                                            but the Total With Mortgage row below already counts an unknown HELOC as
+                                            zero (services.py sets heloc_bal_for_mortgage = 0.0 when the provenance
+                                            is 'unknown'), so the dash made this row disagree with its own total. The
+                                            grey 'Not available' dot carries the unknown instead, which resolve()
+                                            already returns for a blank value. See test_heloc_row_display.
+                                            {% endcomment %}
+                                            {% if calculated_data.financialData.helocUnverified %}
+                                            <td><span class="prov-figure">${{ calculated_data.display.confirmedSecondLienBalance|default:0|intcomma }}</span></td>
+                                            <td><span class="prov-figure">${{ calculated_data.display.confirmedSecondLienMonthlyPayment|default:0|intcomma }}</span></td>
+                                            {% else %}
+                                            <td><span class="prov-figure">${{ calculated_data.display.helocSecondMortgageBalance|default:0|intcomma }}</span>{% include "_provenance_dot.html" with dot=provenance.helocSecondMortgageBalance %}{% see_the_math "helocSecondMortgageBalance" %}</td>
+                                            <td><span class="prov-figure">${{ calculated_data.display.helocSecondMortgageMonthlyPayment|default:0|intcomma }}</span>{% include "_provenance_dot.html" with dot=provenance.helocSecondMortgageMonthlyPayment %}{% see_the_math "helocSecondMortgageMonthlyPayment" %}</td>
+                                            {% endif %}
+                                          </tr>
+                                          {% if calculated_data.financialData.helocUnverified %}
+                                          {% comment %}
+                                          Title first: home-equity debt the bureau reports but the title does not
+                                          record as a second lien. Still in every total below and in the payoff,
+                                          priced at the HELOC rate; a rep confirms it before it is called a lien.
+                                          {% endcomment %}
+                                          <tr data-row="unverified-home-equity">
+                                            <td>Unverified home-equity debt <span class="badge badge-warning" data-flag="helocUnverified" title="The credit file shows home-equity debt, but the title records no open second lien. Confirm with the client.">Verify</span></td>
+                                            <td><span class="prov-figure">${{ calculated_data.display.unverifiedHomeEquityBalance|default:0|intcomma }}</span></td>
+                                            <td><span class="prov-figure">${{ calculated_data.display.unverifiedHomeEquityMonthlyPayment|default:0|intcomma }}</span></td>
+                                          </tr>
+                                          {% endif %}
+                                          {% comment %}
+                                          First + HELOC / second, computed by the engine (totalMortgageBalance),
+                                          not summed here: an unknown HELOC counts as zero there, and this row
+                                          must agree with Total With Mortgage below.
+                                          {% endcomment %}
+                                          <tr>
+                                            <td class="detail-item-title">Total Mortgage</td>
+                                            <td>${{ calculated_data.display.totalMortgageBalance|intcomma }}{% see_the_math "totalMortgageBalance" %}</td>
+                                            <td>${{ calculated_data.display.totalMortgagePayment|intcomma }}{% see_the_math "totalMortgagePayment" %}</td>
+                                          </tr>
+                                          <tr>
+                                            <td class="detail-item-title">Total With Mortgage</td>
+                                            <td><span data-figure="current_total_balance">${{ calculated_data.display.totalCurrentBalance|intcomma }}</span>{% see_the_math "totalCurrentBalance" %}</td>
+                                            <td><span class="prov-figure"><span data-figure="current_total_payment">${{ calculated_data.display.totalMonthlyPayment|intcomma }}</span></span>{% include "_provenance_dot.html" with dot=provenance.totalMonthlyPayment %}{% see_the_math "totalMonthlyPayment" %}</td>
+                                          </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div class="row">
+<!--                                ToDo see details-->
+<!--                                <div class="col-md-12">-->
+<!--                                    <span class="show-detail underline mb-3 d-inline-block">See Details</span>-->
+<!--                                </div>-->
+                            </div>
+                            {% if calculated_data.calculatedData.totalMonthlySavingsWithTaxes > 2000 or student_loan_pain.isPainPoint %}
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <div class="mortgage-badge-group mb-3">
+                                            {% if calculated_data.calculatedData.totalMonthlySavingsWithTaxes > 2000 %}
+                                            <button class="btn btn-sm btn-outline-danger rounded-pill">High Savings</button>
+                                            {% endif %}
+                                            {% if student_loan_pain.isPainPoint %}
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-danger rounded-pill"
+                                                    title="Student loan pain point: ${{ student_loan_pain.balance|whole|intcomma }} ({{ student_loan_pain.level }}×)">
+                                                Student Loans ${{ student_loan_pain.balance|whole|intcomma }} · {{ student_loan_pain.level }}x
+                                            </button>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endif %}
+                            {% if pain_point_impact or pain_point_flags %}
+                                {% comment %}
+                                EXSTNGIMPL-385. Every pain point the client qualifies for,
+                                ranked by the shared engine; each line is the client's own
+                                numbers. No trait or archetype names (decision D2).
+                                {% endcomment %}
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <div class="pain-point-impact mb-3" data-testid="pain-point-impact">
+                                            <h6 class="mb-2">Pain Point Impact</h6>
+                                            {% for flag in pain_point_flags %}
+                                            <span class="badge badge-pill badge-warning text-wrap text-left mb-2 d-inline-block"
+                                                  data-flag="{{ flag.key }}">{{ flag.reason }}</span>
+                                            {% endfor %}
+                                            <ol class="pl-3 mb-0">
+                                                {% for pain in pain_point_impact %}
+                                                <li class="mb-1" data-pain="{{ pain.key }}">
+                                                    <strong>{{ pain.key }}</strong>
+                                                    {% if pain.evidence %}<div class="text-muted small">{{ pain.evidence }}</div>{% endif %}
+                                                </li>
+                                                {% endfor %}
+                                            </ol>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endif %}
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <a class="btn btn-primary btn-modern btn-block" href="{% url 'soft_pull_view' user.user_id %}">
+                                        <img src="{% static 'images/circle-plus.svg' %}"
+                                             alt="Add"
+                                             class="btn-icon mr-2">
+                                        Update Data From SoftPull
+                                    </a>
+                                    {% if household_id %}
+                                    {% comment %}
+                                    ?from= names THIS page so the household
+                                    view can offer a way back to it. It is a
+                                    route token plus a user_id, never a URL --
+                                    see utils/household.resolve_back_target.
+
+                                    {% comment %}, not {# #}: Django's tag_re
+                                    is not DOTALL, so a {# #} that does not
+                                    close on its own line is not a comment at
+                                    all and renders straight onto the page.
+                                    {% endcomment %}
+                                    <a class="btn btn-outline-primary btn-modern btn-block mt-2"
+                                       href="{% url 'household_view' household_id %}?from=client:{{ user.user_id }}">
+                                        View household
+                                    </a>
+                                    {% endif %}
+                                    {% comment %}
+                                    DataMoon enrichment. One vendor call per
+                                    press, so this is a button and never an
+                                    on-load fetch: per-call cost is not known
+                                    and a page view must not spend.
+
+                                    A block tag rather than a hash comment:
+                                    Django's tag_re is not DOTALL, so a hash
+                                    comment spanning more than one line is NOT
+                                    stripped and renders onto the page.
+                                    {% endcomment %}
+                                    {% comment %}
+                                    data-refresh-label is what the label BECOMES
+                                    after a click. The server decides the label
+                                    on page load, but a click does not reload,
+                                    so the handler has to change it: a button
+                                    still offering to "look up" after a lookup
+                                    that worked reads as nothing having happened.
+                                    {% endcomment %}
+                                    <button type="button"
+                                            class="btn btn-outline-secondary btn-modern btn-block mt-2"
+                                            id="datamoon-enrich-btn"
+                                            data-url="{% url 'datamoon_enrich' user.user_id %}"
+                                            data-refresh-label="Refresh household data">
+                                        {% if datamoon_looked_up_at %}Refresh household data{% else %}Look up household data{% endif %}
+                                    </button>
+                                    {% comment %}
+                                    The dot's colour rides on the container so
+                                    the rows this block's handler builds carry
+                                    the same dot as the server-rendered ones.
+                                    The hex stays in sales_app/provenance.py.
+                                    {% endcomment %}
+                                    <div id="datamoon-result" class="mt-2 small"
+                                         data-dot-colour="{{ datamoon_dot.colour }}"
+                                         data-dot-label="{{ datamoon_dot.label }}">
+                                        {% comment %}
+                                        Branches on the OUTCOME, not on whether
+                                        any rows survived. A match whose fields
+                                        the allowlist emptied -- a vendor rename
+                                        would do that to every client at once --
+                                        is still a match, and the Do-Not-Call
+                                        list comes from a different half of the
+                                        response than the fields do, so it has
+                                        to render on its own.
+                                        {% endcomment %}
+                                        {% if datamoon_matched %}
+                                            {% for row in datamoon_rows %}
+                                                <div>{{ row.label }}: <strong>{{ row.value }}</strong>{% include "_provenance_dot.html" with dot=datamoon_dot %}</div>
+                                            {% endfor %}
+                                            {% if datamoon_dnc %}
+                                                <div class="text-danger mt-1">On Do-Not-Call: {{ datamoon_dnc|join:", " }}</div>
+                                            {% endif %}
+                                            <div class="text-muted mt-1">Marketing estimates, not verified or bureau data. Looked up {{ datamoon_looked_up_at|date:"M j, Y" }}.</div>
+                                        {% elif datamoon_looked_up_at %}
+                                            <div class="text-muted">No matching record for this client. Checked {{ datamoon_looked_up_at|date:"M j, Y" }}.</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% comment %}
+                EXSTNGIMPL-303. The portfolio, door by door.
+
+                Only the DSCR-eligible doors are totalled. A primary residence
+                is owner-occupied and so cannot sit on a DSCR loan at all --
+                it is listed below the total with the reason, rather than
+                left out silently, because every DSCR figure on this page
+                covers the investment doors only and a rep needs to see what
+                the page is NOT describing.
+
+                Rents and escrows come from the property records. A door we
+                hold no rent for shows an em dash and no DSCR rather than a
+                0.00x that reads as a door earning nothing.
+                {% endcomment %}
+                {% if dscr_record.has_portfolio %}
+                <div class="col-md-12 mb-4">
+                    <h4>Portfolio</h4>
+                    <div class="card">
+                        <div class="card-body no-hover">
+                            <div class="row">
+                                <div class="col-md-12" style="width: 100%; overflow-x: auto;">
+                                    <table class="table finance-table mb-0 portfolio-table">
+                                        <thead>
+                                          <tr>
+                                            <th scope="col">Property</th>
+                                            <th scope="col">Value</th>
+                                            <th scope="col">Lien</th>
+                                            <th scope="col">Equity</th>
+                                            <th scope="col">LTV</th>
+                                            <th scope="col">Rent</th>
+                                            <th scope="col">PITIA</th>
+                                            <th scope="col">DSCR</th>
+                                          </tr>
+                                        </thead>
+                                        <tbody>
+                                          {% for row in dscr_record.rows %}
+                                          <tr>
+                                            <td><span class="pf-n">{{ forloop.counter }}</span> <b>{{ row.street }}</b><br><span class="pf-ct">{{ row.locality }}{% if row.property_type %} &middot; {{ row.property_type }}{% endif %}{% if row.pitia_basis == "pi" %} &middot; no escrow on file, PITIA is P&amp;I only{% endif %}</span></td>
+                                            <td>{% if row.value is None %}&mdash;{% else %}${{ row.value|whole|intcomma }}{% see_the_math "dscrProperty.value" row.value scope=row %}{% endif %}</td>
+                                            <td>{% if row.lien is None %}&mdash;{% else %}${{ row.lien|whole|intcomma }}{% see_the_math "dscrProperty.lien" row.lien scope=row %}{% endif %}</td>
+                                            <td>{% if row.equity is None %}&mdash;{% else %}${{ row.equity|whole|intcomma }}{% see_the_math "dscrProperty.equity" row.equity scope=row %}{% endif %}</td>
+                                            <td>{% if row.ltv is None %}&mdash;{% else %}{{ row.ltv }}%{% see_the_math "dscrProperty.ltv" row.ltv scope=row %}{% endif %}</td>
+                                            <td>{% if row.rent is None %}&mdash;{% else %}${{ row.rent|whole|intcomma }}{% see_the_math "dscrProperty.rent" row.rent scope=row %}{% endif %}</td>
+                                            <td>{% if row.pitia is None %}&mdash;{% else %}${{ row.pitia|whole|intcomma }}{% see_the_math "dscrProperty.pitia" row.pitia scope=row %}{% endif %}</td>
+                                            <td>{% if row.dscr is None %}&mdash;{% else %}<span class="{% if row.below_floor %}dscr-no{% else %}dscr-yes{% endif %}">{{ row.dscr }}x</span>{% see_the_math "dscrProperty.dscr" row.dscr scope=row %}{% endif %}</td>
+                                          </tr>
+                                          {% endfor %}
+                                          <tr class="detail-item-title">
+                                            <td>DSCR-eligible total &middot; {{ dscr_record.eligible_total.doors }} door{{ dscr_record.eligible_total.doors|pluralize }}{% if dscr_record.eligible_total.doors_rated is not None and dscr_record.eligible_total.doors_rated != dscr_record.eligible_total.doors %} &middot; rent and DSCR cover {{ dscr_record.eligible_total.doors_rated }}{% endif %}</td>
+                                            <td>{% if dscr_record.eligible_total.value is None %}&mdash;{% else %}${{ dscr_record.eligible_total.value|whole|intcomma }}{% see_the_math "dscrEligibleTotal.value" dscr_record.eligible_total.value scope=dscr_record.eligible_total %}{% endif %}</td>
+                                            <td>{% if dscr_record.eligible_total.lien is None %}&mdash;{% else %}${{ dscr_record.eligible_total.lien|whole|intcomma }}{% see_the_math "dscrEligibleTotal.lien" dscr_record.eligible_total.lien scope=dscr_record.eligible_total %}{% endif %}</td>
+                                            <td>{% if dscr_record.eligible_total.equity is None %}&mdash;{% else %}${{ dscr_record.eligible_total.equity|whole|intcomma }}{% see_the_math "dscrEligibleTotal.equity" dscr_record.eligible_total.equity scope=dscr_record.eligible_total %}{% endif %}</td>
+                                            <td>{% if dscr_record.eligible_total.ltv is None %}&mdash;{% else %}{{ dscr_record.eligible_total.ltv }}%{% see_the_math "dscrEligibleTotal.ltv" dscr_record.eligible_total.ltv scope=dscr_record.eligible_total %}{% endif %}</td>
+                                            <td>{% if dscr_record.eligible_total.rent is None %}&mdash;{% else %}${{ dscr_record.eligible_total.rent|whole|intcomma }}{% see_the_math "dscrEligibleTotal.rent" dscr_record.eligible_total.rent scope=dscr_record.eligible_total %}{% endif %}</td>
+                                            <td>{% if dscr_record.eligible_total.pitia is None %}&mdash;{% else %}${{ dscr_record.eligible_total.pitia|whole|intcomma }}{% see_the_math "dscrEligibleTotal.pitia" dscr_record.eligible_total.pitia scope=dscr_record.eligible_total %}{% endif %}</td>
+                                            <td>{% if dscr_record.eligible_total.dscr is None %}&mdash;{% else %}<span class="{% if dscr_record.eligible_total.below_floor %}dscr-no{% else %}dscr-yes{% endif %}">{{ dscr_record.eligible_total.dscr }}x</span>{% see_the_math "dscrEligibleTotal.dscr" dscr_record.eligible_total.dscr scope=dscr_record.eligible_total %}{% endif %}</td>
+                                          </tr>
+                                          {% for row in dscr_record.not_eligible %}
+                                          <tr class="pf-excluded">
+                                            <td><span class="pf-n">&mdash;</span> <b>{{ row.street }}</b>
+                                                <span class="pf-flag">Not DSCR-eligible</span> <span class="pf-flag ok">{{ row.alternate }}</span><br>
+                                                <span class="pf-ct">{{ row.locality }} &middot; {{ row.reason }}</span></td>
+                                            <td>{% if row.value is None %}&mdash;{% else %}${{ row.value|whole|intcomma }}{% see_the_math "dscrProperty.value" row.value scope=row %}{% endif %}</td>
+                                            <td>{% if row.lien is None %}&mdash;{% else %}${{ row.lien|whole|intcomma }}{% see_the_math "dscrProperty.lien" row.lien scope=row %}{% endif %}</td>
+                                            <td>{% if row.equity is None %}&mdash;{% else %}${{ row.equity|whole|intcomma }}{% see_the_math "dscrProperty.equity" row.equity scope=row %}{% endif %}</td>
+                                            <td>{% if row.ltv is None %}&mdash;{% else %}{{ row.ltv }}%{% see_the_math "dscrProperty.ltv" row.ltv scope=row %}{% endif %}</td>
+                                            <td>&mdash;</td><td>&mdash;</td><td>&mdash;</td>
+                                          </tr>
+                                          {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            {% if dscr_record.not_eligible %}
+                            <div class="row mt-3">
+                                <div class="col-md-12">
+                                    <div class="alert alert-warning mb-0" role="alert">
+                                        <b>The primary residence is owner-occupied, so it cannot sit on a DSCR loan.</b>
+                                        Every DSCR number on this page is the {{ dscr_record.doors }} investment
+                                        door{{ dscr_record.doors|pluralize }} only &mdash; its equity is a second track.
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+                            {% comment %}
+                            EXSTNGIMPL-303. The primary residence cannot sit on
+                            a DSCR loan, so its equity is a separate deal. These
+                            are the cash-out programs it CAN take, priced, so
+                            the rep can see what the DSCR figures above are not
+                            covering.
+
+                            Max loan is the LTV cap or the county loan limit,
+                            whichever binds. The VA row appears only when the
+                            existing lien is already a VA loan -- va_loan_date
+                            is the only thing on file that says so -- because a
+                            100% row the client cannot take is the one number a
+                            rep must not quote.
+                            {% endcomment %}
+                            {% if dscr_record.second_track %}
+                            <p class="card-item-title mt-4 mb-2">Second track &mdash; {{ dscr_record.second_track.address }}
+                                {% if dscr_record.second_track.value %}&middot; ${{ dscr_record.second_track.value|whole|intcomma }} value{% see_the_math "dscrSecondTrack.value" dscr_record.second_track.value scope=dscr_record.second_track %}{% endif %}
+                                {% if dscr_record.second_track.lien %}&middot; ${{ dscr_record.second_track.lien|whole|intcomma }} lien{% see_the_math "dscrSecondTrack.lien" dscr_record.second_track.lien scope=dscr_record.second_track %}{% endif %}
+                                {% if dscr_record.second_track.locality %}&middot; {{ dscr_record.second_track.locality }}{% endif %}</p>
+                            <div class="row">
+                                <div class="col-md-12" style="width: 100%; overflow-x: auto;">
+                                    <table class="table finance-table mb-0 portfolio-table">
+                                        <thead>
+                                          <tr>
+                                            <th scope="col">Program</th>
+                                            <th scope="col">Max LTV</th>
+                                            <th scope="col">Max loan</th>
+                                            <th scope="col">Loan limit</th>
+                                            <th scope="col">Cash out</th>
+                                            <th scope="col">Eligibility</th>
+                                          </tr>
+                                        </thead>
+                                        <tbody>
+                                          {% for row in dscr_record.second_track.rows %}
+                                          <tr{% if row.program == dscr_record.second_track.best %} class="sc-recommended"{% endif %}>
+                                            <td><b>{{ row.program }}</b>{% if row.program == dscr_record.second_track.best %} <span class="pf-flag rec">Best</span>{% endif %}<br><span class="pf-ct">{{ row.note }}</span></td>
+                                            <td>{{ row.max_ltv_pct }}%{% see_the_math "dscrSecondTrack.max_ltv_pct" row.max_ltv_pct scope=row %}</td>
+                                            <td>{% if row.max_loan is None %}&mdash;{% else %}${{ row.max_loan|whole|intcomma }}{% see_the_math "dscrSecondTrack.max_loan" row.max_loan scope=row %}{% endif %}</td>
+                                            <td>{% if row.limit is None %}{{ row.limit_note }}{% else %}${{ row.limit|whole|intcomma }}{% see_the_math "dscrSecondTrack.limit" row.limit scope=row %}<br><span class="pf-ct">{{ row.limit_note }}</span>{% endif %}</td>
+                                            <td class="sc-cash">{% if row.cash_out is None %}&mdash;{% else %}${{ row.cash_out|whole|intcomma }}{% see_the_math "dscrSecondTrack.cash_out" row.cash_out scope=row %}{% endif %}</td>
+                                            <td>{% if not row.eligible %}<span class="doc-st missing">not eligible</span>{% elif row.advice %}<span class="doc-st received">eligible, {{ row.advice }}</span>{% else %}<span class="doc-st verified">eligible</span>{% endif %}</td>
+                                          </tr>
+                                          {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            {% if dscr_record.second_track.limits_unavailable %}
+                            <div class="row mt-3">
+                                <div class="col-md-12">
+                                    <div class="alert alert-warning mb-0" role="alert">
+                                        No county loan limit on file for this client's ZIP, so each row is sized on
+                                        its LTV cap alone. A county limit below the cap would lower the max loan and
+                                        the cash out &mdash; re-check at lock.
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+                            {% endif %}
+                            {% if dscr_record.doors_excluded %}
+                            <div class="row mt-3">
+                                <div class="col-md-12">
+                                    <div class="alert alert-warning mb-0" role="alert">
+                                        Coverage and cash flow cover
+                                        {{ dscr_record.doors_counted }} of {{ dscr_record.doors }} door{{ dscr_record.doors|pluralize }}.
+                                        {{ dscr_record.doors_excluded }} {{ dscr_record.doors_excluded|pluralize:"is,are" }} left out of
+                                        both the rent and the PITIA, because a door needs both before it can be
+                                        measured &mdash; counting its cost without its income would understate the
+                                        ratio. Value, lien and equity above still cover every door.
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                {% endif %}
+                {% comment %}
+                EXSTNGIMPL-303. The DSCR before/after.
+
+                The GoodLoan column is the max-LTV cash-out route the
+                projection recommends; the other routes stay on the DSCR
+                dashboard, where the binding-constraint column explains what
+                separates them.
+
+                "Payment Reduction" appears only when there is one. A cash-out
+                grows the loan, so for most portfolio clients the payment
+                rises -- 283262's goes up $2,385 -- and the row says so in its
+                own words rather than printing a reduction of minus anything.
+                {% endcomment %}
+                {% if dscr_benefits %}
+                <div class="col-md-12 mb-4 benefits-overview-section">
+                    <h4>Benefits overview</h4>
+                    <div class="card">
+                        <div class="card-body no-hover">
+                            <div class="row">
+                                <div class="col-overview">
+                                    <div class="overview-card">
+                                        <p class="text-uppercase mb-0">CURRENT PLAN</p>
+                                    </div>
+                                </div>
+                                <div class="col-overview">
+                                    <div class="overview-card">
+                                        <p class="detail-item-title text-capitalize mb-1">Blended DSCR Now</p>
+                                        <p class="mb-0">{% if dscr_benefits.current.dscr is None %}&mdash;{% else %}{{ dscr_benefits.current.dscr }}x{% see_the_math "dscrBenefits.current.dscr" dscr_benefits.current.dscr scope=dscr_benefits %}{% if dscr_benefits.doors_unrated %} <span class="pf-ct">{{ dscr_benefits.doors_rated }}{% see_the_math "dscrBenefits.doors_rated" dscr_benefits.doors_rated scope=dscr_benefits %} of {{ dscr_benefits.door_count }} doors</span>{% endif %}{% endif %}</p>
+                                    </div>
+                                </div>
+                                <div class="col-overview">
+                                    <div class="overview-card">
+                                        <p class="detail-item-title text-capitalize mb-1">Monthly Payments Now</p>
+                                        <p class="mb-0">{% if dscr_benefits.current.monthly_payments is None %}&mdash;{% else %}${{ dscr_benefits.current.monthly_payments|whole|intcomma }}{% see_the_math "dscrBenefits.current.monthly_payments" dscr_benefits.current.monthly_payments scope=dscr_benefits %}{% endif %}</p>
+                                    </div>
+                                </div>
+                                <div class="col-overview">
+                                    <div class="overview-card">
+                                        <p class="detail-item-title text-capitalize mb-1">Cash Available Now</p>
+                                        <p class="mb-0">{% if dscr_benefits.current.cash_available is None %}&mdash;{% else %}${{ dscr_benefits.current.cash_available|whole|intcomma }}{% see_the_math "dscrBenefits.current.cash_available" dscr_benefits.current.cash_available scope=dscr_benefits %}{% endif %}</p>
+                                    </div>
+                                </div>
+                                <div class="col-overview">
+                                    <div class="overview-card">
+                                        <p class="detail-item-title text-capitalize mb-1">Portfolio Cash Flow Now</p>
+                                        <p class="mb-0">{% if dscr_benefits.current.cash_flow is None %}&mdash;{% else %}${{ dscr_benefits.current.cash_flow|whole|intcomma }}{% see_the_math "dscrBenefits.current.cash_flow" dscr_benefits.current.cash_flow scope=dscr_benefits %}{% endif %}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-overview">
+                                    <div class="overview-card">
+                                        <p class="text-uppercase mb-0">GOODLOAN PLAN</p>
+                                    </div>
+                                </div>
+                                <div class="col-overview">
+                                    <div class="overview-card no-border">
+                                        <p class="detail-item-title text-capitalize mb-1">Blended DSCR GoodLoan</p>
+                                        <p class="mb-0">{% if dscr_benefits.goodloan.dscr is None %}&mdash;{% else %}<span class="{% if dscr_benefits.below_floor %}dscr-no{% else %}dscr-yes{% endif %}">{{ dscr_benefits.goodloan.dscr }}x</span>{% see_the_math "dscrBenefits.goodloan.dscr" dscr_benefits.goodloan.dscr scope=dscr_benefits %}{% endif %}</p>
+                                        {% comment %}
+                                        The max-LTV route is sized on the cap alone, so it can
+                                        price under the coverage floor. The scenario table refuses
+                                        to recommend such a structure; this column must not present
+                                        it as the plan either. EXSTNGIMPL-303 review.
+                                        {% endcomment %}
+                                        {% if dscr_benefits.below_floor %}
+                                        <p class="mb-0 small text-muted">Below the {{ dscr_benefits.min_coverage }}x floor &mdash; not a structure a lender would write.</p>
+                                        {% endif %}
+                                        <p class="mb-0 small text-muted">{% if dscr_benefits.goodloan.ltv_pct %}{{ dscr_benefits.goodloan.ltv_pct }}%{% see_the_math "dscrBenefits.goodloan.ltv_pct" dscr_benefits.goodloan.ltv_pct scope=dscr_benefits %} LTV cash-out, {{ dscr_benefits.goodloan.term_months|years_whole }}-yr term{% see_the_math "dscrBenefits.goodloan.term_months" dscr_benefits.goodloan.term_months scope=dscr_benefits %}{% endif %}</p>
+                                    </div>
+                                </div>
+                                <div class="col-overview">
+                                    <div class="overview-card no-border">
+                                        <p class="detail-item-title text-capitalize mb-1">Monthly Payments GoodLoan</p>
+                                        <p class="mb-0">{% if dscr_benefits.goodloan.monthly_payments is None %}&mdash;{% else %}${{ dscr_benefits.goodloan.monthly_payments|whole|intcomma }}{% see_the_math "dscrBenefits.goodloan.monthly_payments" dscr_benefits.goodloan.monthly_payments scope=dscr_benefits %}{% endif %}</p>
+                                        <p class="mb-0 small text-muted">{% if dscr_benefits.difference.consumer_debt_cleared %}${{ dscr_benefits.difference.consumer_debt_cleared|whole|intcomma }} of consumer debt gone{% see_the_math "dscrBenefits.difference.consumer_debt_cleared" dscr_benefits.difference.consumer_debt_cleared scope=dscr_benefits %}{% endif %}</p>
+                                    </div>
+                                </div>
+                                <div class="col-overview">
+                                    <div class="overview-card no-border">
+                                        <p class="detail-item-title text-capitalize mb-1">Cash Out GoodLoan</p>
+                                        <p class="mb-0">{% if dscr_benefits.goodloan.cash_out is None %}&mdash;{% else %}${{ dscr_benefits.goodloan.cash_out|whole|intcomma }}{% see_the_math "dscrBenefits.goodloan.cash_out" dscr_benefits.goodloan.cash_out scope=dscr_benefits %}{% endif %}</p>
+                                    </div>
+                                </div>
+                                <div class="col-overview">
+                                    <div class="overview-card no-border">
+                                        <p class="detail-item-title text-capitalize mb-1">Portfolio Cash Flow GoodLoan</p>
+                                        <p class="mb-0">{% if dscr_benefits.goodloan.cash_flow is None %}&mdash;{% else %}${{ dscr_benefits.goodloan.cash_flow|whole|intcomma }}{% see_the_math "dscrBenefits.goodloan.cash_flow" dscr_benefits.goodloan.cash_flow scope=dscr_benefits %}{% endif %}</p>
+                                        <p class="mb-0 small text-muted">{% if dscr_benefits.goodloan.rent is not None and dscr_benefits.goodloan.pitia is not None %}Rent ${{ dscr_benefits.goodloan.rent|whole|intcomma }}{% see_the_math "dscrBenefits.goodloan.rent" dscr_benefits.goodloan.rent scope=dscr_benefits %} &minus; PITIA ${{ dscr_benefits.goodloan.pitia|whole|intcomma }}{% see_the_math "dscrBenefits.goodloan.pitia" dscr_benefits.goodloan.pitia scope=dscr_benefits %}{% endif %}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row difference-overview-section">
+                                <div class="col-overview">
+                                    <div class="overview-card">
+                                        <p class="text-uppercase mb-0">DIFFERENCE</p>
+                                    </div>
+                                </div>
+                                <div class="col-overview">
+                                    <div class="overview-card success-card border-primary">
+                                        <p class="font-weight-bold text-capitalize mb-1 text-primary">Cash Unlocked</p>
+                                        <p class="mb-0">{% if dscr_benefits.difference.cash_unlocked is None %}&mdash;{% else %}${{ dscr_benefits.difference.cash_unlocked|whole|intcomma }}{% see_the_math "dscrBenefits.difference.cash_unlocked" dscr_benefits.difference.cash_unlocked scope=dscr_benefits %}{% endif %}</p>
+                                    </div>
+                                </div>
+                                {% if calculated_data.display.show.paymentReduction %}
+                                <div class="col-overview">
+                                    <div class="overview-card success-card border-primary">
+                                        <p class="font-weight-bold text-capitalize mb-1 text-primary">Payment Reduction</p>
+                                        <p class="mb-0">{% if dscr_benefits.difference.payment_reduction %}${{ dscr_benefits.difference.payment_reduction|whole|intcomma }}{% see_the_math "dscrBenefits.difference.payment_reduction" dscr_benefits.difference.payment_reduction scope=dscr_benefits %}{% elif dscr_benefits.difference.payment_increase %}<span class="text-muted">Payments rise ${{ dscr_benefits.difference.payment_increase|whole|intcomma }} &mdash; the loan is larger</span>{% see_the_math "dscrBenefits.difference.payment_increase" dscr_benefits.difference.payment_increase scope=dscr_benefits %}{% else %}&mdash;{% endif %}</p>
+                                    </div>
+                                </div>
+                                {% endif %}
+                                <div class="col-overview">
+                                    <div class="overview-card success-card border-primary">
+                                        <p class="font-weight-bold text-capitalize mb-1 text-primary">Consumer Debt Cleared</p>
+                                        <p class="mb-0">{% if dscr_benefits.difference.consumer_debt_cleared is None %}&mdash;{% else %}${{ dscr_benefits.difference.consumer_debt_cleared|whole|intcomma }}{% see_the_math "dscrBenefits.difference.consumer_debt_cleared" dscr_benefits.difference.consumer_debt_cleared scope=dscr_benefits %}{% endif %}</p>
+                                    </div>
+                                </div>
+                                <div class="col-overview">
+                                    <div class="overview-card success-card border-primary">
+                                        <p class="font-weight-bold text-capitalize mb-1 text-primary">Left After Payoff</p>
+                                        <p class="mb-0">{% if dscr_benefits.difference.left_after_payoff is None %}&mdash;{% else %}${{ dscr_benefits.difference.left_after_payoff|whole|intcomma }}{% see_the_math "dscrBenefits.difference.left_after_payoff" dscr_benefits.difference.left_after_payoff scope=dscr_benefits %}{% endif %}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+                {% comment %}
+                EXSTNGIMPL-303. Hidden for a DSCR client, who gets the
+                portfolio panel above instead. These rows describe one
+                primary mortgage -- remaining term, blended rate, annual
+                write-off -- which is not what a DSCR deal turns on, and
+                showing both panels left a rep two "Benefits overview"
+                headings with different definitions of the same client.
+                {% endcomment %}
+                {% if not dscr_benefits %}
+                <div class="col-md-12 mb-4 benefits-overview-section">
+                    <h4>Benefits overview</h4>
+                    <div class="card">
+                        <div class="card-body no-hover">
+                            {% comment %}
+                            ISA-07: an IRRRL is offered only when it passes VA's
+                            net tangible benefit test. When it fails, this says
+                            so with the reasons and figures, and the plan row
+                            below is labelled as not an offer.
+                            CALC-09: a quote missing an input it needs is not
+                            priced on a stand-in zero. The engine blanks every
+                            offer figure (they render as blanks / dashes below)
+                            and says which input is missing.
+                            {% endcomment %}
+                            {% if calculated_data.calculatedData.quoteAvailable is False %}
+                            <div class="alert alert-warning mb-3" id="quoteUnavailableNotice" role="status">
+                                GoodLoan plan unavailable: missing {{ calculated_data.calculatedData.quoteUnavailableReasons|join:", " }}. <a href="#dataValidationInputs">Resolve it in Data Validation</a>.
+                            </div>
+                            {% elif input_report.assumed %}
+                            <p class="text-muted small mb-3" id="quoteAssumedNotice" role="status">
+                                Priced on assumed inputs: {% for item in input_report.assumed %}{{ item.label }}{% if item.value %} {{ item.value }}{% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}. <a href="#dataValidationInputs">See Data Validation</a>.
+                            </p>
+                            {% endif %}
+                            {% include "partials/irrrl_ntb_notice.html" with irrrl_ntb=calculated_data.calculatedData.irrrlNtb show_pass=True %}
+                            <div class="row">
+                                <div class="col-overview">
+                                    <div class="overview-card">
+                                        <p class="text-uppercase mb-0">CURRENT PLAN</p>
+                                    </div>
+                                </div>
+                                <div class="col-overview">
+                                    <div class="overview-card">
+                                        <p class="detail-item-title text-capitalize mb-1">Remaining Term Now</p>
+                                        <p class="mb-0">{{ calculated_data.display.years.remainingTermCurrentMortgage }} Years{% see_the_math "remainingTermCurrentMortgage" %}</p>
+                                    </div>
+                                </div>
+                                <div class="col-overview">
+                                    <div class="overview-card">
+                                        <p class="detail-item-title text-capitalize mb-1">Monthly payments Now</p>
+                                        <p class="mb-0 prov-line"><span class="prov-figure"><span data-figure="current_total_payment">${{ calculated_data.display.totalMonthlyPayment|intcomma }}</span></span>{% include "_provenance_dot.html" with dot=provenance.totalMonthlyPayment %}{% see_the_math "totalMonthlyPayment" %}</p>
+                                    </div>
+                                </div>
+                                <div class="col-overview">
+                                    <div class="overview-card">
+                                        <p class="detail-item-title text-capitalize mb-1">Blended Rate Now</p>
+                                        <p class="mb-0"><span data-figure="blended_rate">{{ calculated_data.display.currentBlendedRate }}</span>%{% include "_provenance_dot.html" with dot=provenance.currentBlendedRate %}{% see_the_math "currentBlendedRate" %}</p>
+                                    </div>
+                                </div>
+                                <div class="col-overview">
+                                    <div class="overview-card">
+                                        <p class="detail-item-title text-capitalize mb-1">Annual Write off Now</p>
+                                        <p class="mb-0 prov-line"><span class="prov-figure">${{ calculated_data.display.currentYearlyTaxBenefit|intcomma }}</span>{% include "_provenance_dot.html" with dot=provenance.currentYearlyTaxBenefit %}{% see_the_math "currentYearlyTaxBenefit" %}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-overview">
+                                    <div class="overview-card">
+                                        <p class="text-uppercase mb-0">GOODLOAN PLAN</p>
+                                        {% if calculated_data.calculatedData.irrrlNtbPasses is False %}
+                                        <p class="small text-danger mb-0">IRRRL not offered (fails VA test)</p>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="col-overview">
+                                    <div class="overview-card no-border">
+                                        <p class="detail-item-title text-capitalize mb-1">Remaining Term GoodLoan</p>
+                                        <p class="mb-0"><span data-figure="goodloan_term_years">{{ calculated_data.display.years.termGoodLoanSavingsApplied }}</span> Years{% see_the_math "termGoodLoanSavingsApplied" %}</p>
+                                    </div>
+                                </div>
+                                <div class="col-overview">
+                                    <div class="overview-card no-border">
+                                        <p class="detail-item-title text-capitalize mb-1">Monthly Payments GoodLoan</p>
+                                        <p class="mb-0 prov-line"><span class="prov-figure"><span data-figure="new_total_payment">${{ calculated_data.display.newTotalMonthlyPayment|intcomma }}</span></span>{% include "_provenance_dot.html" with dot=provenance.newTotalMonthlyPayment %}{% see_the_math "newTotalMonthlyPayment" %}</p>
+                                        {% comment %}
+                                        EXSTNGIMPL-377: the figure above is the TOTAL and
+                                        already contains this, so it reads "includes" --
+                                        printed as an addition the rep would count it twice.
+
+                                        IRRRL used to be the exception ("+"), because its
+                                        total left the leftover out. Since ISA-07 it is in
+                                        the total for IRRRL too: the payments on debt the
+                                        skipped payments and escrow refund do not pay off.
+                                        {% endcomment %}
+                                        {% if calculated_data.calculatedData.leftoverPayment > 0 %}
+                                        <p class="mb-0 small text-muted">includes ${{ calculated_data.display.leftoverPayment|intcomma }}{% see_the_math "leftoverPayment" %}{% include "_provenance_dot.html" with dot=provenance.leftoverPayment %} {% if client_level == 2 %}debt not paid off by skipped payments (IRRRL){% else %}leftover debt (LTV limited){% endif %}
+                                        {% comment %}
+                                        Accounts left unticked on the soft pull are not paid
+                                        off: still paid after closing, so they are in this total
+                                        exactly as they are in today's (views.get_user_financial_data).
+                                        {% endcomment %}
+                                        {% if calculated_data.calculatedData.untickedDebtPayment > 0 %}
+                                        <p class="mb-0 small text-muted">includes <span data-figure="unticked_payment">${{ calculated_data.display.untickedDebtPayment|intcomma }}</span> unticked debt (not paid off){% see_the_math "untickedDebtPayment" %}</p>
+                                        {% endif %}</p>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="col-overview">
+                                    <div class="overview-card no-border">
+                                        <p class="font-weight-bold text-capitalize mb-1">Effective Rate GoodLoan</p>
+                                        <p class="mb-0"><span data-figure="effective_rate">{{ calculated_data.calculatedData.effectiveRateWithGoodLoan }}</span>{% include "_provenance_dot.html" with dot=provenance.effectiveRateWithGoodLoan %}{% see_the_math "effectiveRateWithGoodLoan" %}</p>
+                                    </div>
+                                </div>
+                                <div class="col-overview">
+                                    <div class="overview-card no-border">
+                                        <p class="font-weight-bold text-capitalize mb-1">Annual Write off GoodLoan</p>
+                                        <p class="mb-0 prov-line"><span class="prov-figure">${{ calculated_data.display.potentialTaxBenefitsStartingFirstYear|intcomma }}</span>{% include "_provenance_dot.html" with dot=provenance.potentialTaxBenefitsStartingFirstYear %}{% see_the_math "potentialTaxBenefitsStartingFirstYear" %}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row difference-overview-section">
+                                <div class="col-overview">
+                                    <div class="overview-card">
+                                        <p class="text-uppercase mb-0">DIFFERENCE</p>
+                                    </div>
+                                </div>
+                                {% if calculated_data.display.show.termReductionWithSavingsAppliedToRemainingTerm %}
+                                <div class="col-overview">
+                                    {% with state=calculated_data.display.termReductionWithSavingsAppliedToRemainingTerm|benefit_state %}
+                                    <div class="overview-card success-card {% if state == "positive" %}border-primary{% else %}overview-card--quiet{% endif %}">
+                                        <p class="font-weight-bold text-capitalize mb-1 text-primary">Time Savings</p>
+                                        <p class="mb-0">{% if state == "positive" %}<span data-figure="years_saved">{{ calculated_data.display.termReductionWithSavingsAppliedToRemainingTerm }}</span> Years{% elif state == "none" %}{% include "partials/_no_benefit.html" %}{% else %}—{% endif %}{% see_the_math "yearsSaved" calculated_data.display.termReductionWithSavingsAppliedToRemainingTerm %}</p>
+                                    </div>
+                                    {% endwith %}
+                                </div>
+                                {% endif %}
+                                {# 2026-10-22: an IRRRL reduction is two numbers, each with its own label and check. #}
+                                {% if calculated_data.display.isIrrrl and calculated_data.display.show.irrrlMortgagePaymentChange %}
+                                <div class="col-overview">
+                                    <div class="overview-card success-card border-primary">
+                                        <p class="font-weight-bold text-capitalize mb-1 text-primary">Mortgage Payment Reduction</p>
+                                        <p class="mb-0"><span data-figure="irrrl_mortgage_payment_reduction">${{ calculated_data.display.irrrlMortgagePaymentChange|intcomma }}</span>{% see_the_math "irrrlMortgagePaymentChange" %}</p>
+                                    </div>
+                                </div>
+                                {% endif %}
+                                {% if calculated_data.display.show.paymentReduction %}
+                                <div class="col-overview">
+                                    {% with state=calculated_data.display.paymentReduction|benefit_state %}
+                                    <div class="overview-card success-card {% if state == "positive" %}border-primary{% else %}overview-card--quiet{% endif %}">
+                                        {% if not calculated_data.display.isIrrrl %}
+                                        <p class="font-weight-bold text-capitalize mb-1 text-primary">Payment Reduction</p>
+                                        {% else %}
+                                        <p class="font-weight-bold text-capitalize mb-1 text-primary">Total Monthly Reduction</p>
+                                        <p class="small text-muted mb-1">(includes debts paid with your skipped payments)</p>
+                                        {% endif %}
+                                        <p class="mb-0 prov-line"><span class="prov-figure">{% if state == "positive" %}<span data-figure="payment_reduction">${{ calculated_data.display.paymentReduction|intcomma }}</span>{% elif state == "none" %}{% include "partials/_no_benefit.html" %}{% else %}—{% endif %}</span>{% include "_provenance_dot.html" with dot=provenance.paymentReduction %}{% see_the_math "paymentReduction" %}</p>
+                                    </div>
+                                    {% endwith %}
+                                </div>
+                                {% endif %}
+                                {% if calculated_data.display.show.effectiveRateReduction %}
+                                <div class="col-overview">
+                                    {% with state=rate_difference|benefit_state %}
+                                    <div class="overview-card success-card {% if state == "positive" %}border-primary{% else %}overview-card--quiet{% endif %}">
+                                        <p class="font-weight-bold text-capitalize mb-1 text-primary">Rate Reduction</p>
+                                        <p class="mb-0">{% if state == "positive" %}{{ rate_difference|rate3 }}%{% see_the_math "rate_difference" rate_difference %}{% elif state == "none" %}{% include "partials/_no_benefit.html" %}{% else %}—{% endif %}</p>
+                                    </div>
+                                    {% endwith %}
+                                </div>
+                                {% endif %}
+                                {% if calculated_data.display.show.yearlyTaxBenefitDifference %}
+                                <div class="col-overview">
+                                    {% with state=calculated_data.display.yearlyTaxBenefitDifference|benefit_state %}
+                                    <div class="overview-card success-card {% if state == "positive" %}border-primary{% else %}overview-card--quiet{% endif %}">
+                                        <p class="font-weight-bold text-capitalize mb-1 text-primary">Tax Difference</p>
+                                        <p class="mb-0">{% if state == "positive" %}${{ calculated_data.display.yearlyTaxBenefitDifference|default:0|intcomma }}{% elif state == "none" %}{% include "partials/_no_benefit.html" %}{% else %}—{% endif %}{% see_the_math "yearlyTaxBenefitDifference" %}</p>
+                                    </div>
+                                    {% endwith %}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% comment %}
+                EXSTNGIMPL-303. The structures a rep can talk through on the
+                call, priced side by side.
+
+                "Binding constraint" is what makes the table worth reading: it
+                names whether the LTV cap or the DSCR floor stops the loan
+                growing, and how much room the other one had. The
+                DSCR-supported figure inverts the annuity -- the floor fixes
+                the most PITIA the rent can carry, and what is left after
+                escrow is the P&I a loan has to fit inside.
+
+                The design's single-door row is not here: pricing one door
+                needs its own lien, rent and escrow against a portfolio-level
+                current, which is a different shape from the routes the
+                projection builds. The debt-payoff row shows only when there
+                IS consumer debt to clear, because that is exactly how its
+                loan is sized -- without debt it is the rate-and-term row
+                under another name.
+                {% endcomment %}
+                {% if dscr_scenarios %}
+                <div class="col-md-12 mb-4">
+                    <h4>DSCR scenarios</h4>
+                    {% if dscr_projection.fico_missing_assumed_640 %}
+                        {% include "partials/dscr_fico_prompt.html" with prompt_user_id=user.user_id %}
+                    {% endif %}
+                    <div class="card">
+                        <div class="card-body no-hover">
+                            <p class="small text-muted mb-1">The plan, property by property &middot; {{ dscr_projection.objective }} &middot; {{ dscr_projection.max_cash.summary }}</p>
+                            {% include "partials/dscr_plan_table.html" with plan=dscr_projection.properties plan_has_points=dscr_projection.max_cash.points %}
+                            <p class="card-item-title">Program max {{ dscr_scenarios.cap_pct }}%{% see_the_math "dscrScenario.cap_pct" dscr_scenarios.cap_pct scope=dscr_scenarios %} LTV cash-out
+                                &middot; DSCR floor {{ dscr_scenarios.min_coverage }}x
+                                &middot; Modelled at {{ dscr_scenarios.rate_pct }}%{% see_the_math "dscrScenario.rate_pct" dscr_scenarios.rate_pct scope=dscr_scenarios %} over {{ dscr_scenarios.term_years }} years{% see_the_math "dscrScenario.term_years" dscr_scenarios.term_years scope=dscr_scenarios %}{% if dscr_scenarios.rate_note %} &middot; {{ dscr_scenarios.rate_note }}{% endif %}</p>
+                            <div class="row">
+                                <div class="col-md-12" style="width: 100%; overflow-x: auto;">
+                                    <table class="table finance-table mb-0 scenario-table">
+                                        <thead>
+                                          <tr>
+                                            <th scope="col">Scenario</th>
+                                            <th scope="col">New loan</th>
+                                            <th scope="col">Cash out</th>
+                                            <th scope="col">New PITIA</th>
+                                            <th scope="col">New DSCR</th>
+                                            <th scope="col">Binding constraint</th>
+                                          </tr>
+                                        </thead>
+                                        <tbody>
+                                          {% for row in dscr_scenarios.rows %}
+                                          <tr{% if row.recommended %} class="sc-recommended"{% endif %}>
+                                            <td><b>{{ row.label }}</b>{% if row.recommended %} <span class="pf-flag rec">Recommended</span>{% endif %}<br><span class="pf-ct">{{ row.note }}</span></td>
+                                            <td>{% if row.new_loan is None %}&mdash;{% else %}${{ row.new_loan|whole|intcomma }}{% see_the_math "dscrScenario.new_loan" row.new_loan scope=row %}{% endif %}</td>
+                                            <td class="sc-cash">{% if row.cash_out is None %}&mdash;{% else %}${{ row.cash_out|whole|intcomma }}{% see_the_math "dscrScenario.cash_out" row.cash_out scope=row %}{% endif %}</td>
+                                            <td>{% if row.pitia is None %}&mdash;{% else %}${{ row.pitia|whole|intcomma }}{% see_the_math "dscrScenario.pitia" row.pitia scope=row %}{% endif %}</td>
+                                            <td>{% if row.dscr is None %}&mdash;{% else %}<span class="{% if row.ratio_is_partial %}dscr-partial{% elif row.below_floor %}dscr-no{% else %}dscr-yes{% endif %}">{{ row.dscr }}x</span>{% see_the_math "dscrScenario.dscr" row.dscr scope=row %}{% if row.ratio_is_partial %} <span class="pf-ct">{{ row.doors_rated }} of {{ row.door_count }} doors</span>{% endif %}{% endif %}</td>
+                                            <td class="sc-bind">{% if row.constraint %}{% if row.constraint.binds %}<b>{{ row.constraint.binds }}</b> {% endif %}{{ row.constraint.detail }}{% else %}&mdash;{% endif %}</td>
+                                          </tr>
+                                          {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div class="row mt-3">
+                                <div class="col-md-12">
+                                    <div class="alert alert-primary mb-0" role="alert">
+                                        {% if dscr_scenarios.cleared %}The recommended row clears <b>${{ dscr_scenarios.cleared|whole|intcomma }}</b>{% see_the_math "dscrScenario.cleared" dscr_scenarios.cleared scope=dscr_scenarios %} of consumer debt{% if dscr_scenarios.left_after_payoff %} and still leaves <b>${{ dscr_scenarios.left_after_payoff|whole|intcomma }}</b>{% see_the_math "dscrScenario.left_after_payoff" dscr_scenarios.left_after_payoff scope=dscr_scenarios %}{% endif %}. {% endif %}
+                                        Total monthly payments go
+                                        {% if dscr_scenarios.payment_now is not None %}${{ dscr_scenarios.payment_now|whole|intcomma }}{% see_the_math "dscrScenario.payment_now" dscr_scenarios.payment_now scope=dscr_scenarios %}{% else %}&mdash;{% endif %}
+                                        &rarr;
+                                        {% if dscr_scenarios.payment_new is not None %}${{ dscr_scenarios.payment_new|whole|intcomma }}{% see_the_math "dscrScenario.payment_new" dscr_scenarios.payment_new scope=dscr_scenarios %}{% else %}&mdash;{% endif %}.
+                                        Estimates &mdash; final numbers depend on appraisal, verified rents and lock.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% comment %}
+                EXSTNGIMPL-303. What the file clears, and on what terms.
+
+                Every figure is a rule the code already enforces --
+                coverage_verdict's routes, MIN_COVERAGE, MAX_LTV,
+                NO_RATIO_MAX_LTV -- read back to the rep rather than restated
+                as a second copy that could drift.
+
+                The record mock also shows a DSCR tier band ("Top band
+                >=1.25x"), reserves verified, and prepayment-penalty pricing.
+                None of those exist: the coverage rule is binary at the floor
+                rather than banded, and nothing in the schema records reserves
+                or prepayment terms. Left out rather than invented, because a
+                number a rep quotes on a call has to come from somewhere.
+                {% endcomment %}
+                {% if dscr_eligibility %}
+                <div class="col-md-12 mb-4">
+                    <h4>Eligibility &amp; pricing</h4>
+                    <div class="card">
+                        <div class="card-body no-hover">
+                            <div class="row">
+                                <div class="col-overview">
+                                    <div class="overview-card">
+                                        <p class="detail-item-title text-capitalize mb-1">DSCR</p>
+                                        <p class="mb-0">{% if dscr_eligibility.ratio is None %}&mdash;{% else %}<span class="{% if dscr_eligibility.ratio_is_partial %}dscr-partial{% elif dscr_eligibility.below_floor %}dscr-no{% else %}dscr-yes{% endif %}">{{ dscr_eligibility.ratio }}x</span>{% see_the_math "dscrEligibility.ratio" dscr_eligibility.ratio scope=dscr_eligibility %}{% if dscr_eligibility.ratio_is_partial %} <span class="pf-ct">{{ dscr_eligibility.doors_rated }}{% see_the_math "dscrEligibility.doors_rated" dscr_eligibility.doors_rated scope=dscr_eligibility %} of {{ dscr_eligibility.door_count }} doors</span>{% endif %}{% endif %}</p>
+                                        <p class="mb-0 small text-muted">{{ dscr_eligibility.route_title }}. {{ dscr_eligibility.route_detail }}</p>
+                                    </div>
+                                </div>
+                                <div class="col-overview">
+                                    <div class="overview-card">
+                                        <p class="detail-item-title text-capitalize mb-1">LTV</p>
+                                        <p class="mb-0">{% if dscr_eligibility.ltv_now_pct is None %}&mdash;{% else %}{{ dscr_eligibility.ltv_now_pct }}%{% see_the_math "dscrEligibility.ltv_now_pct" dscr_eligibility.ltv_now_pct scope=dscr_eligibility %}{% endif %} &rarr; {% if dscr_eligibility.ltv_max_pct is None %}&mdash;{% else %}{{ dscr_eligibility.ltv_max_pct }}%{% see_the_math "dscrEligibility.ltv_max_pct" dscr_eligibility.ltv_max_pct scope=dscr_eligibility %}{% endif %}</p>
+                                        <p class="mb-0 small text-muted">Steps to {{ dscr_eligibility.no_ratio_pct }}%{% see_the_math "dscrEligibility.no_ratio_pct" dscr_eligibility.no_ratio_pct scope=dscr_eligibility %} below {{ dscr_eligibility.min_coverage }}x coverage.</p>
+                                    </div>
+                                </div>
+                                <div class="col-overview">
+                                    <div class="overview-card">
+                                        <p class="detail-item-title text-capitalize mb-1">Guarantor FICO</p>
+                                        <p class="mb-0">{% if dscr_eligibility.fico %}{{ dscr_eligibility.fico }}{% else %}&mdash;{% endif %}{% if dscr_eligibility.fico_missing_assumed_640 %} <span class="badge badge-warning" data-flag="ficoMissingAssumed640">FICO missing &middot; priced at 640</span>{% endif %}</p>
+                                        <p class="mb-0 small text-muted">{% if dscr_eligibility.rate_note %}{{ dscr_eligibility.rate_note }}{% else %}Priced into the {{ dscr_eligibility.rate_pct }}%{% see_the_math "dscrEligibility.rate_pct" dscr_eligibility.rate_pct scope=dscr_eligibility %} rate. No DTI is calculated.{% endif %}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row mt-3">
+                                <div class="col-md-12">
+                                    <div class="alert alert-warning mb-0" role="alert">
+                                        <b>Below {{ dscr_eligibility.min_coverage }}x.</b>
+                                        Doors that price under the floor are still financeable on the
+                                        no-ratio route, capped at {{ dscr_eligibility.no_ratio_pct }}%{% see_the_math "dscrEligibility.no_ratio_pct" dscr_eligibility.no_ratio_pct scope=dscr_eligibility %} LTV.
+                                        {% if dscr_eligibility.below_floor %}This file is below the line.{% else %}Nothing here is below the line.{% endif %}
+                                        {{ dscr_eligibility.basis_note }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+
+                {% comment %}
+                The same new loan over 15 years, beside the offer above. Only
+                when there is an engine result to compare; the partial says why
+                when there is no offer.
+                {% endcomment %}
+                {% if fifteen_year %}
+                {% include "partials/fifteen_year_option.html" %}
+                {% endif %}
+                <div class="col-xl-6">
+                    <h4>Additional Details</h4>
+                    <div class="card mb-4">
+                        <div class="card-body no-hover">
+                            <div class="row mb-4">
+                                <h5 class="text-uppercase mb-3 pl-4">interest payment</h5>
+                                <div class="col-md-12" style="width: 100%; overflow-x: auto;">
+                                    <table class="table interest-payment-table">
+                                        <thead>
+                                          <tr>
+                                            <th scope="col" class="text-capitalize">#</th>
+                                            <th scope="col" class="text-capitalize">On credit cards</th>
+                                            <th scope="col" class="text-capitalize">On a Car loan</th>
+                                            <th scope="col" class="text-capitalize">On installment</th>
+                                          </tr>
+                                        </thead>
+                                        <tbody>
+                                          <tr>
+                                            <td scope="row" class="text-uppercase">DAily</td>
+                                            <td>${{ calculated_data.display.interestDailyCreditCards|intcomma }}{% see_the_math "interestDailyCreditCards" %}</td>
+                                            <td>${{ calculated_data.display.interestDailyCarLoan|intcomma }}{% see_the_math "interestDailyCarLoan" %}</td>
+                                            <td>${{ calculated_data.display.interestDailyInstallment|intcomma }}{% see_the_math "interestDailyInstallment" %}</td>
+                                          </tr>
+                                          <tr>
+                                            <td scope="row" class="text-uppercase">monthly</td>
+                                            <td>${{ calculated_data.display.interestMonthlyCreditCards|intcomma }}{% see_the_math "interestMonthlyCreditCards" %}</td>
+                                            <td>${{ calculated_data.display.interestMonthlyCarLoan|intcomma }}{% see_the_math "interestMonthlyCarLoan" %}</td>
+                                            <td>${{ calculated_data.display.interestMonthlyInstallment|intcomma }}{% see_the_math "interestMonthlyInstallment" %}</td>
+                                          </tr>
+                                          <tr>
+                                            <td scope="row" class="text-uppercase">yearly</td>
+                                            <td>${{ calculated_data.display.interestYearlyCreditCards|intcomma }}{% see_the_math "interestYearlyCreditCards" %}</td>
+                                            <td>${{ calculated_data.display.interestYearlyCarLoan|intcomma }}{% see_the_math "interestYearlyCarLoan" %}</td>
+                                            <td>${{ calculated_data.display.interestYearlyInstallment|intcomma }}{% see_the_math "interestYearlyInstallment" %}</td>
+                                          </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div class="row mb-4">
+                                <h5 class="text-uppercase mb-3 pl-4">new loan performance</h5>
+                                <div class="col-md-12" style="width: 100%; overflow-x: auto;">
+                                    <table class="table interest-payment-table">
+                                        <thead>
+                                          <tr>
+                                            <th scope="col" class="text-capitalize">#</th>
+                                            <th scope="col" class="text-capitalize">remaining balance</th>
+                                            <th scope="col" class="text-capitalize">Term Months</th>
+                                            <th scope="col" class="text-capitalize">Term Years</th>
+                                          </tr>
+                                        </thead>
+                                        <tbody>
+                                          <tr>
+                                            <td scope="row" class="text-uppercase">1/3 paid</td>
+                                            <td>${{ calculated_data.display.balanceAfterFirstThird|intcomma }}{% see_the_math "balanceAfterFirstThird" %}</td>
+                                            <td class="text-capitalize">{{ calculated_data.display.firstThirdDurationMonths|intcomma }} months{% see_the_math "firstThirdDurationMonths" %}</td>
+                                            <td class="text-capitalize">{{ calculated_data.calculatedData.firstThirdDurationPretty|intcomma }}{% see_the_math "firstThirdDurationPretty" %}</td>
+                                          </tr>
+                                          <tr>
+                                            <td scope="row" class="text-uppercase">2/3 paid</td>
+                                            <td>${{ calculated_data.display.balanceAfterSecondThird|intcomma }}{% see_the_math "balanceAfterSecondThird" %}</td>
+                                            <td class="text-capitalize">{{ calculated_data.display.secondThirdDurationMonths|intcomma }} months{% see_the_math "secondThirdDurationMonths" %}</td>
+                                            <td class="text-capitalize">{{ calculated_data.calculatedData.secondThirdDurationPretty|intcomma }}{% see_the_math "secondThirdDurationPretty" %}</td>
+                                          </tr>
+                                          <tr>
+                                            <td scope="row" class="text-uppercase">debt free</td>
+                                            <td>${{ calculated_data.display.balanceAfterFinalThird|intcomma }}{% see_the_math "balanceAfterFinalThird" %}</td>
+                                            <td class="text-capitalize">{{ calculated_data.display.finalThirdDurationMonths|intcomma }} months{% see_the_math "finalThirdDurationMonths" %}</td>
+                                            <td class="text-capitalize">{{ calculated_data.calculatedData.finalThirdDurationPretty|intcomma }}{% see_the_math "finalThirdDurationPretty" %}</td>
+                                          </tr>
+                                          <tr>
+                                            <th scope="row" class="text-uppercase">overall</th>
+                                            <th></th>
+                                            <th class="text-capitalize">
+                                                {{ calculated_data.display.amortizationTotalMonths|intcomma }}{% see_the_math "amortizationTotalMonths" calculated_data.display.amortizationTotalMonths %} months
+                                            </th>
+                                            <th class="text-capitalize">{{ calculated_data.calculatedData.overallTermPretty|intcomma }}{% see_the_math "overallTermPretty" %}</th>
+                                          </tr>
+                                        </tbody>
+                                      </table>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <h5 class="text-uppercase mb-3 pl-4">monthly savings invested in s&P (9.9%)</h5>
+                                <div class="col-md-12" style="width: 100%; overflow-x: auto;">
+                                    <table class="table interest-payment-table">
+                                        <thead>
+                                          <tr>
+                                            <th scope="col" class="text-capitalize pb-0">in 15 years</th>
+                                            <th scope="col" class="text-capitalize pb-0">in 20 years</th>
+                                            <th scope="col" class="text-capitalize pb-0">in 30 years</th>
+                                          </tr>
+                                        </thead>
+                                        <tbody>
+                                          <tr>
+                                            <td class="pt-0 no-border">${{ calculated_data.display.savingsInvestedSNP15y|intcomma }}{% include "_provenance_dot.html" with dot=provenance.savingsInvestedSNP15y %}{% see_the_math "savingsInvestedSNP15y" %}</td>
+                                            <td class="pt-0 no-border">${{ calculated_data.display.savingsInvestedSNP20y|intcomma }}{% include "_provenance_dot.html" with dot=provenance.savingsInvestedSNP20y %}{% see_the_math "savingsInvestedSNP20y" %}</td>
+                                            <td class="pt-0 no-border">${{ calculated_data.display.savingsInvestedSNP30y|intcomma }}{% include "_provenance_dot.html" with dot=provenance.savingsInvestedSNP30y %}{% see_the_math "savingsInvestedSNP30y" %}</td>
+                                          </tr>
+                                        </tbody>
+                                      </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-6 d-flex flex-column">
+                    <h4>Mortgage History</h4>
+                    <div class="card mb-4 flex-grow-1">
+                        <div class="card-body no-hover">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <h5 class="text-uppercase mb-3">Current</h5>
+                                </div>
+                            </div>
+                            <div class="row" style="margin-top: 0.7rem;">
+                                <div class="col-md-4">
+                                    <p class="font-weight-bold text-capitalize">Amount</p>
+                                </div>
+                                <div class="col-md-8">
+                                    <p>${{ calculated_data.display.mortgageHighestBalance|intcomma }}{% include "_provenance_dot.html" with dot=provenance.mortgageHighestBalance %}{% see_the_math "mortgageHighestBalance" %}</p>
+                                </div>
+                            </div>
+                            <!-- <div class="row">
+                                <div class="col-md-4">
+                                    <p class="font-weight-bold text-capitalize">Open</p>
+                                </div>
+                                <div class="col-md-8">
+                                    <p>Yes</p>
+                                </div>
+                            </div> -->
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <p class="font-weight-bold text-capitalize">Interest Rate</p>
+                                </div>
+                                <div class="col-md-8">
+                                    <p>{{ calculated_data.display.mortgageCurrentRate }}%{% include "_provenance_dot.html" with dot=provenance.mortgageCurrentRate %}{% see_the_math "mortgageCurrentRate" %}</p>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <p class="font-weight-bold text-capitalize">Lender Name</p>
+                                </div>
+                                <div class="col-md-8">
+                                    <p>{{ calculated_data.financialData.lender }}{% include "_provenance_dot.html" with dot=provenance.lender %}</p>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <p class="font-weight-bold text-capitalize">Loan Type</p>
+                                </div>
+                                <div class="col-md-8">
+                                    <p>{{ current_loan_type|default:"-" }}</p>
+                                </div>
+                            </div>
+                            <!-- <div class="row">
+                                <div class="col-md-4">
+                                    <p class="font-weight-bold text-capitalize">Loan Type Code</p>
+                                </div>
+                                <div class="col-md-8">
+                                    <p>LOC</p>
+                                </div>
+                            </div> -->
+                            <!-- <div class="row">
+                                <div class="col-md-4">
+                                    <p class="font-weight-bold text-capitalize">Position</p>
+                                </div>
+                                <div class="col-md-8">
+                                    <p>Second</p>
+                                </div>
+                            </div> -->
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <p class="font-weight-bold text-capitalize">Recording Date</p>
+                                </div>
+                                <div class="col-md-8">
+                                    <p>{{ calculated_data.financialData.originalLoanDate }}{% include "_provenance_dot.html" with dot=provenance.originalLoanDate %}</p>
+                                </div>
+                            </div>
+                            <!-- <div class="row">
+                                <div class="col-md-4">
+                                    <p class="font-weight-bold text-capitalize mb-0">Maturity Date</p>
+                                </div>
+                                <div class="col-md-8">
+                                    <p class="mb-0">2054-11-01</p>
+                                </div>
+                            </div> -->
+                            <!-- <hr>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <p class="font-weight-bold text-capitalize">Amount</p>
+                                </div>
+                                <div class="col-md-8">
+                                    <p>90,000</p>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <p class="font-weight-bold text-capitalize">Open</p>
+                                </div>
+                                <div class="col-md-8">
+                                    <p>Yes</p>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <p class="font-weight-bold text-capitalize">Interest Rate</p>
+                                </div>
+                                <div class="col-md-8">
+                                    <p>0</p>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <p class="font-weight-bold text-capitalize">Lender Name</p>
+                                </div>
+                                <div class="col-md-8">
+                                    <p>The Golden 1 Cu</p>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <p class="font-weight-bold text-capitalize">Loan Type</p>
+                                </div>
+                                <div class="col-md-8">
+                                    <p>Credit Line (Revolving)</p>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <p class="font-weight-bold text-capitalize">Loan Type Code</p>
+                                </div>
+                                <div class="col-md-8">
+                                    <p>LOC</p>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <p class="font-weight-bold text-capitalize">Position</p>
+                                </div>
+                                <div class="col-md-8">
+                                    <p>Second</p>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <p class="font-weight-bold text-capitalize">Recording Date</p>
+                                </div>
+                                <div class="col-md-8">
+                                    <p>2024-10-23</p>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <p class="font-weight-bold text-capitalize">Maturity Date</p>
+                                </div>
+                                <div class="col-md-8">
+                                    <p>2054-11-01</p>
+                                </div>
+                            </div> -->
+                        </div>
+                    </div>
+
+                    {% if calculated_data.calculatedData.debtToIncome or calculated_data.calculatedData.goodloanDebtToIncome or calculated_data.calculatedData.creditCardUtilization %}
+                    <h4>DTI</h4>
+                    <div class="card mb-4 flex-grow-1">
+                        <div class="card-body no-hover">
+                            {% if calculated_data.calculatedData.debtToIncome %}
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <p class="font-weight-bold text-capitalize">DTI</p>
+                                </div>
+                                <div class="col-md-8">
+                                    <p><span data-figure="dti_before">{{ calculated_data.display.debtToIncome }}</span>%{% see_the_math "debtToIncome" %}</p>
+                                </div>
+                            </div>
+                            {% endif %}
+                            {% if calculated_data.calculatedData.goodloanDebtToIncome %}
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <p class="font-weight-bold text-capitalize">DTI Goodloan</p>
+                                </div>
+                                <div class="col-md-8">
+                                    <p><span data-figure="dti_after">{{ calculated_data.display.goodloanDebtToIncome|intcomma }}</span>%{% see_the_math "goodloanDebtToIncome" %}</p>
+                                </div>
+                            </div>
+                            {% endif %}
+                            {% if calculated_data.calculatedData.creditCardUtilization %}
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <p class="font-weight-bold text-capitalize">Credit Utilization</p>
+                                </div>
+                                <div class="col-md-8">
+                                    <p>{{ calculated_data.display.creditCardUtilization }}%{% see_the_math "creditCardUtilization" %}</p>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="col-xl-8">
+                    <div class="accordion detail-accordion" id="accordionExample">
+                        <div class="card">
+                            <div class="card-header d-flex justify-content-between align-items-center" id="headingOne" data-toggle="collapse" data-target="#collapseOne" aria-expanded="false" aria-controls="collapseOne">
+                                <p class="detail-item-title mb-0">
+                                    Financial Details & Calculated Data
+                                </p>
+                                <p class="toogle-icon mb-0">›</p>
+                            </div>
+                            <div id="collapseOne" class="collapse" aria-labelledby="headingOne" data-parent="#accordionExample">
+                                <div class="card-body">
+                                    <div class="row">
+                                        <!-- Financial Details -->
+                                        <div class="col-md-6 d-flex flex-column mb-4">
+                                            <h4>Financial Details</h4>
+                                            <div>
+                                                {% if financial_status %}
+                                                    {% for field in financial_status.get_fields %}
+                                                        {% if field.name == "resolving debt" %}
+                                                            <p>
+                                                                <strong>Revolving Debt:</strong> {{ field.value }}
+                                                            </p>
+                                                        {% elif field.name == "resolving debt monthly payment" %}
+                                                            <p>
+                                                                <strong>Revolving Debt Monthly Payment:</strong> {{ field.value }}
+                                                            </p>
+                                                        {% else %}
+                                                            <p>
+                                                                <strong>{{ field.name|capfirst }}:</strong> {{ field.value }}
+                                                            </p>
+                                                        {% endif %}
+                                                    {% endfor %}
+                                                {% else %}
+                                                    <p>No financial details available.</p>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        <!-- Calculated Data -->
+                                        <div class="col-md-6">
+                                            <h4>Calculated Data</h4>
+                                            <div>
+                                                {% if calculated_data %}
+                                                    {% for key, value in calculated_data.calculatedData.items %}
+                                                        <p>
+                                                            <strong>{{ key|capfirst }}:</strong> {{ value }}{% see_the_math key %}
+                                                        </p>
+                                                    {% endfor %}
+                                                {% else %}
+                                                    <p>No calculated data available.</p>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% if show_math %}
+    <script>
+        // The Dev group's "See the math" toggles (partials/_see_the_math.html).
+        document.addEventListener('click', function (event) {
+            var button = event.target.closest('.see-math-toggle');
+            if (!button) return;
+            var body = button.nextElementSibling;
+            body.hidden = !body.hidden;
+            button.setAttribute('aria-expanded', String(!body.hidden));
+        });
+    </script>
+    {% endif %}
+    <script>
+        var changeRateBtn = document.getElementById('change-rate-btn');
+        if (changeRateBtn) {
+            changeRateBtn.addEventListener('click', function() {
+                var formDiv = document.getElementById('change-rate-form');
+                if (formDiv) {
+                    formDiv.style.display = (formDiv.style.display === 'none' || formDiv.style.display === '') ? 'block' : 'none';
+                }
+            });
+        }
+    </script>
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"
+            crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"
+            crossorigin="anonymous"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/js/bootstrap.min.js"
+            crossorigin="anonymous"></script>
+    
+    <!-- Favorite Toggle Script -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const favoriteBtn = document.querySelector('.favorite-btn');
+            const loadingModal = document.getElementById('favoriteLoadingModal');
+            
+            if (favoriteBtn) {
+                favoriteBtn.addEventListener('click', function() {
+                    const userId = this.getAttribute('data-user-id');
+                    const isFavorited = this.getAttribute('data-favorited') === 'true';
+                    const icon = this.querySelector('.favorite-icon');
+                    
+                    // Show loading modal
+                    if (loadingModal) {
+                        loadingModal.style.display = 'block';
+                        loadingModal.classList.add('show');
+                        document.body.classList.add('modal-open');
+                    }
+                    
+                    // Disable button during request
+                    this.disabled = true;
+                    
+                    fetch(`/user/${userId}/toggle-favorite/`, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]')?.value || '',
+                            'Content-Type': 'application/json',
+                        },
+                        credentials: 'same-origin'
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            if (data.is_favorited) {
+                                icon.innerHTML = '<img src="/static/images/icons/heart.svg" width="16" alt="Favorite">';
+                                this.setAttribute('data-favorited', 'true');
+                            } else {
+                                icon.innerHTML = '<img src="/static/images/icons/empty-heart.svg" width="16" alt="Favorite">';
+                                this.setAttribute('data-favorited', 'false');
+                            }
+                        } else {
+                            alert('Error: ' + (data.error || 'Failed to update favorite status'));
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('Error updating favorite status');
+                    })
+                    .finally(() => {
+                        // Hide loading modal
+                        if (loadingModal) {
+                            loadingModal.style.display = 'none';
+                            loadingModal.classList.remove('show');
+                            document.body.classList.remove('modal-open');
+                        }
+                        
+                        // Re-enable button
+                        this.disabled = false;
+                    });
+                });
+            }
+        });
+
+        // DataMoon household lookup. Fires only on click -- see the button.
+        document.addEventListener('DOMContentLoaded', function () {
+            var btn = document.getElementById('datamoon-enrich-btn');
+            var out = document.getElementById('datamoon-result');
+            if (!btn || !out) { return; }
+
+            // What the button must say once a lookup has happened. The server
+            // sets the label on page load from whether a snapshot exists; a
+            // click does not reload, so keeping the two in step is this
+            // handler's job.
+            var refreshLabel = btn.dataset.refreshLabel;
+
+            // The same provenance dot the server-rendered rows carry. Colour
+            // and words both come from sales_app/provenance.py via the
+            // container's data attributes -- the colour carries the meaning
+            // and the word deliberately does not, so neither is spelled out
+            // here.
+            function provenanceDot() {
+                var colour = out.dataset.dotColour;
+                if (!colour) { return null; }
+                var span = document.createElement('span');
+                span.className = 'prov-dot';
+                span.style.color = colour;
+                span.title = out.dataset.dotLabel || '';
+                span.setAttribute('aria-label', out.dataset.dotLabel || '');
+                return span;
+            }
+
+            // Built as nodes with textContent, never as an HTML string. These
+            // values are the vendor's, and concatenating them into innerHTML
+            // would run whatever they sent us in the rep's browser. The
+            // server-rendered half is auto-escaped by Django; this is the
+            // other half of the same guarantee.
+            function line(text, className) {
+                var div = document.createElement('div');
+                if (className) { div.className = className; }
+                div.textContent = text;
+                return div;
+            }
+
+            btn.addEventListener('click', function () {
+                btn.disabled = true;
+                out.textContent = 'Looking up...';
+
+                fetch(btn.dataset.url, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]')?.value || '',
+                        'Content-Type': 'application/json'
+                    },
+                    credentials: 'same-origin'
+                })
+                .then(function (r) {
+                    return r.json().then(function (d) { return { ok: r.ok, data: d }; });
+                })
+                .then(function (res) {
+                    if (!res.ok) {
+                        out.textContent = res.data.error || 'Lookup failed.';
+                        return;
+                    }
+                    // A snapshot was stored either way -- a miss is recorded so
+                    // we do not pay twice to rediscover it -- so the label must
+                    // now say what a reload would say, match or no match.
+                    if (refreshLabel) { btn.textContent = refreshLabel; }
+
+                    if (!res.data.matched) {
+                        // Says nothing about who else lives there.
+                        out.textContent = 'No matching record for this client.';
+                        return;
+                    }
+                    // Labels, ordering and Yes/No all come from the server --
+                    // templates/ is policed for hardcoded program words, so the
+                    // wording for these fields deliberately lives in
+                    // sales_app/utils/datamoon/mapping.py instead.
+                    out.textContent = '';
+                    (res.data.rows || []).forEach(function (row) {
+                        var div = line(row.label + ': ');
+                        var value = document.createElement('strong');
+                        value.textContent = row.value;
+                        div.appendChild(value);
+                        var dot = provenanceDot();
+                        if (dot) { div.appendChild(dot); }
+                        out.appendChild(div);
+                    });
+                    if ((res.data.dnc || []).length) {
+                        out.appendChild(line(
+                            'On Do-Not-Call: ' + res.data.dnc.join(', '),
+                            'text-danger mt-1'
+                        ));
+                    }
+                    // Credit here is a marketing estimate, not a bureau score.
+                    // It was wrong by 88 points on 1 of 5 checked clients, so
+                    // the caveat travels with the number wherever it is shown.
+                    out.appendChild(line(
+                        'Marketing estimates, not verified or bureau data.',
+                        'text-muted mt-1'
+                    ));
+                })
+                .catch(function () {
+                    out.textContent = 'Lookup failed.';
+                })
+                .finally(function () {
+                    btn.disabled = false;
+                });
+            });
+        });
+    </script>
+</body>
+</html>

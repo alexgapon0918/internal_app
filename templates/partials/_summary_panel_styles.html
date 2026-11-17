@@ -1,0 +1,201 @@
+{% comment %}
+EXSTNGIMPL-382. Styles for the editable User Details lines and benefit cards,
+shared by soft_pull.html and household.html.
+{% endcomment %}
+<style>
+    /* The display shows while a line is closed and the editor while it
+       is open -- the same rule as soft_pull.html's affordability rows. */
+    .soft-pull-inline-value {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .soft-pull-inline-body {
+        flex: 1;
+        min-width: 0;
+    }
+    .soft-pull-detail-display {
+        overflow-wrap: anywhere;
+    }
+    .soft-pull-detail-edit {
+        cursor: pointer;
+        vertical-align: middle;
+    }
+    .soft-pull-detail-row .soft-pull-detail-editor,
+    .soft-pull-detail-row:not(.soft-pull-detail-editing) .soft-pull-inline-cancel,
+    .soft-pull-afford-row:not(.soft-pull-afford-editing) .soft-pull-inline-cancel {
+        display: none !important;
+    }
+    .soft-pull-detail-row.soft-pull-detail-editing .soft-pull-detail-editor {
+        display: block !important;
+    }
+    .soft-pull-detail-row.soft-pull-detail-editing .soft-pull-detail-display {
+        display: none !important;
+    }
+    .soft-pull-detail-name {
+        display: flex;
+        gap: 6px;
+    }
+    .soft-pull-detail-dirty .soft-pull-detail-display::after,
+    .soft-pull-benefit-card--pending .soft-pull-benefit-card__value::after {
+        content: " (unsaved)";
+        color: #b7791f;
+        font-size: 0.75rem;
+        font-weight: 400;
+    }
+    .soft-pull-inline-cancel {
+        border: 0;
+        background: transparent;
+        color: #718096;
+        font-size: 1.25rem;
+        line-height: 1;
+        padding: 0 2px;
+        cursor: pointer;
+    }
+    .soft-pull-inline-error {
+        display: none;
+        color: #c53030;
+        font-size: 0.8rem;
+        margin: 4px 0 0;
+    }
+    .soft-pull-inline-error.is-shown {
+        display: block;
+    }
+    .soft-pull-benefit-card__editor {
+        display: none;
+        align-items: center;
+        gap: 6px;
+        margin: 4px 0;
+    }
+    .soft-pull-benefit-card--editing .soft-pull-benefit-card__editor {
+        display: flex;
+    }
+    .soft-pull-benefit-card--editing .soft-pull-benefit-card__value {
+        display: none;
+    }
+    .soft-pull-benefit-card__edit,
+    .soft-pull-benefit-card__reset {
+        border: 0;
+        background: transparent;
+        padding: 0 0 0 6px;
+        cursor: pointer;
+        vertical-align: baseline;
+    }
+    .soft-pull-benefit-card__reset {
+        color: #2b6cb0;
+        text-decoration: underline;
+        font-size: 0.75rem;
+    }
+    .soft-pull-benefit-card__manual {
+        font-size: 0.75rem;
+        color: #4a5568;
+        margin: 2px 0 0;
+    }
+    .soft-pull-benefit-card__badge {
+        display: inline-block;
+        background: #fefcbf;
+        color: #744210;
+        border-radius: 4px;
+        padding: 0 6px;
+        font-weight: 600;
+        margin-right: 4px;
+    }
+</style>
+<style>
+    /* The Household view's sidebar: benefits and each person's details,
+       folding to the side into a thin rail so the debts take the width. */
+    .household-sidebar__bar {
+        display: flex;
+        justify-content: flex-end;
+        margin-bottom: 6px;
+    }
+    .household-sidebar__toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border: 1px solid #cbd5e0;
+        background: #fff;
+        color: #2d3748;
+        border-radius: 999px;
+        padding: 2px 10px 2px 8px;
+        font-size: 0.75rem;
+        cursor: pointer;
+    }
+    .household-sidebar__toggle:hover {
+        border-color: #3182ce;
+        color: #2b6cb0;
+    }
+    .household-sidebar__chevron {
+        width: 7px;
+        height: 7px;
+        border-left: 2px solid currentColor;
+        border-bottom: 2px solid currentColor;
+        transform: rotate(45deg);
+        margin-left: 2px;
+    }
+    .household-sidebar__rail-label {
+        display: none;
+    }
+    @media (min-width: 992px) {
+        .household-sidebar,
+        .household-main {
+            transition: flex-basis 0.2s ease, max-width 0.2s ease;
+        }
+        .household-layout.is-sidebar-folded > .household-sidebar {
+            flex: 0 0 52px;
+            max-width: 52px;
+            padding-right: 0;
+        }
+        .household-layout.is-sidebar-folded > .household-main {
+            flex: 1 1 0;
+            max-width: calc(100% - 52px);
+        }
+        .household-layout.is-sidebar-folded .household-sidebar__bar {
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            position: sticky;
+            top: 12px;
+        }
+        .household-layout.is-sidebar-folded .household-sidebar__toggle-text {
+            display: none;
+        }
+        .household-layout.is-sidebar-folded .household-sidebar__toggle {
+            padding: 6px;
+        }
+        .household-layout.is-sidebar-folded .household-sidebar__rail-label {
+            display: block;
+            writing-mode: vertical-rl;
+            transform: rotate(180deg);
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            color: #4a5568;
+            cursor: pointer;
+        }
+    }
+    .household-layout.is-sidebar-folded .household-sidebar__body {
+        display: none;
+    }
+    .household-layout.is-sidebar-folded .household-sidebar__chevron {
+        transform: rotate(-135deg);
+        margin: 0 2px 0 0;
+    }
+    .household-details-savebar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin: 4px 0 8px;
+    }
+    .household-details-savebar[hidden] {
+        display: none;
+    }
+    .household-details-status {
+        font-size: 0.8rem;
+        margin: 0 0 8px;
+    }
+    .household-details-status--error {
+        color: #c53030;
+    }
+</style>

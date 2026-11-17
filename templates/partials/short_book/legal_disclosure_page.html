@@ -1,0 +1,261 @@
+{% load static %}
+{% load humanize %}
+{% load mathfilters %}
+{% load filters %}
+                <div class="legal-disclosure-page">
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_top.svg' %}" alt="Crop" class="crop-image top-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_top.svg' %}" alt="Crop" class="crop-image top-right" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_bottom.svg' %}" alt="Crop" class="crop-image bottom-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_bottom.svg' %}" alt="Crop" class="crop-image bottom-right" />
+                    <p class="legal-title">Legal Disclosure</p>
+                    <div class="disclosure-group">
+                        <div style="flex: 1;">
+                            <div class="disclosure-item">
+                                <div class="item-title">
+                                    <p>NMLS Licensing Disclosure</p>
+                                </div>
+                                <div class="item-text-wrapper">
+                                    <p class="item-desc">
+                                        GoodLoan.ai is a licensed trade name of OM Mortgage LLC (NMLS #1972491) in all states where OM Mortgage LLC is authorized to conduct business.<br>
+                                        GoodLoan.ai does not conduct mortgage business. All loans and loan-related activities are facilitated exclusively through the licensed entities listed above.<br>
+                                        All loans are subject to credit approval, income verification, and property eligibility. Licensing information can be verified through the Nationwide Multistate Licensing System (NMLS) at <a href="https://www.nmlsconsumeraccess.org">www.nmlsconsumeraccess.org</a>.
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="disclosure-item">
+                                <div class="item-title">
+                                    <p>1 — Truth in Lending Act (TILA) Disclosure</p>
+                                </div>
+                                <div class="item-text-wrapper">
+                                    <p class="item-desc">
+                                        This advertisement includes specific credit terms. Therefore, the following Truth in Lending Act (TILA) disclosures apply:
+                                    </p>
+                                    <ul>
+                                        <li class="item-desc">
+                                            {% include "partials/print_legal_tila_example.html" with part="apr" %}
+                                        </li>
+                                        <li class="item-desc">
+                                            Loan Term: The advertised rate is based on a 30-year fixed-term loan.
+                                        </li>
+                                        <li class="item-desc">
+                                            Payment Terms: Monthly payments are based on principal and interest only and include modeled values for taxes, insurance, or other escrow items.
+                                        </li>
+                                        {% include "partials/print_legal_tila_va_funding_fee.html" %}
+                                        <li class="item-desc">
+                                            Variable-Rate Disclosure (if applicable): This offer applies to a fixed-rate loan. If an adjustable-rate mortgage (ARM) is selected, the rate may adjust based on market conditions.
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="disclosure-item">
+                                <div class="item-title">
+                                    <p>2 — ECOA Disclosure</p>
+                                </div>
+                                <div class="item-text-wrapper">
+                                    <p class="item-desc">
+                                        GoodLoan does not discriminate based on race, color, religion, national origin, sex, marital status, age, or income derived from public assistance programs. All loan applications are subject to credit approval and underwriting guidelines.
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="disclosure-item">
+                                <div class="item-title">
+                                    <p>3 — Fair Housing Act Disclosure</p>
+                                </div>
+                                <div class="item-text-wrapper">
+                                    <p class="item-desc">
+                                        We are an Equal Housing Lender. We do not discriminate based on race, color, religion, sex, handicap, familial status, or national origin.
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="disclosure-item">
+                                <div class="item-title">
+                                    <p>4 — Fair Credit Reporting Act (FCRA) Disclosure</p>
+                                </div>
+                                <div class="item-text-wrapper">
+                                    <p class="item-desc">
+                                        This prescreened offer of credit is based on information in your credit report indicating that you meet certain criteria.<br> If you do not wish to receive prescreened offers of credit, you may opt out by calling 1-888-567-8688 or visiting <a href="https://www.optoutprescreen.com">www.optoutprescreen.com</a>.
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="disclosure-item">
+                                <div class="item-title">
+                                    <p>5 — Loan Program-Specific Disclosures</p>
+                                </div>
+                                <div class="item-text-wrapper">
+                                    {% include "partials/print_legal_program_disclosures.html" %}
+
+                                </div>
+                            </div>
+                            <div class="disclosure-item">
+                                <div class="item-title">
+                                    <p>6 — Loan Cost and Fee Disclosure</p>
+                                </div>
+                                <div class="item-text-wrapper">
+                                    <p class="item-desc">
+                                        {% include "partials/print_legal_tila_example.html" with part="points" %}<br> Borrowers may choose a loan without discount points at a higher interest rate.<br> "No closing costs" or "low-cost" loan options may include higher interest rates or add fees to the total loan amount.
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="disclosure-item">
+                                <div class="item-title">
+                                    <p>7 — Payment Example Disclosure</p>
+                                </div>
+                                <div class="item-text-wrapper">
+                                    <p class="item-desc">
+                                        {% include "partials/print_legal_tila_example.html" with part="payment" %}
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="disclosure-item">
+                                <div class="item-title">
+                                    <p>8 — Rate Lock Disclosure</p>
+                                </div>
+                                <div class="item-text-wrapper">
+                                    <p class="item-desc">
+                                        Rates are subject to change without notice and are only guaranteed once a Rate Lock Agreement has been executed. Rate locks are typically valid for 30 to 60 days, depending on the selected option.
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="disclosure-item">
+                                <div class="item-title">
+                                    <p>9 — Tax Deduction Disclosure</p>
+                                </div>
+                                <div class="item-text-wrapper">
+                                    <p class="item-desc">
+                                        Potential tax benefits, such as mortgage interest deductions, depend on individual circumstances and current tax laws. GoodLoan does not provide tax advice.<br>Borrowers should consult a qualified tax advisor to determine eligibility for any tax benefits.
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="disclosure-item">
+                                <div class="item-title">
+                                    <p>10 — Not a Commitment to Lend</p>
+                                </div>
+                                <div class="item-text-wrapper">
+                                    <p class="item-desc">
+                                        This advertisement is not a commitment to lend. Loan approval is subject to verification of credit, income, employment, and property eligibility.<br> Final terms will be disclosed in the Loan Estimate (LE) and Closing Disclosure (CD) provided before closing.
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="disclosure-item">
+                                <div class="item-title">
+                                    <p>11 — Pre-Approval and Conditional Approval Disclosure</p>
+                                </div>
+                                <div class="item-text-wrapper">
+                                    <p class="item-desc">
+                                        Pre-approval is not a final loan approval and is subject to verification of income, credit, and property eligibility.<br> Conditional approval does not guarantee final loan approval.
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="disclosure-item">
+                                <div class="item-title">
+                                    <p>12 — Licensing and Company Information</p>
+                                </div>
+                                <div class="item-text-wrapper">
+                                    <p class="item-desc">
+                                        All advertisements include the following company information:
+                                    </p>
+                                    <div>
+                                        <p class="item-desc">Company Name: OM Mortgage LLC</p>
+                                        <p class="item-desc">NMLS ID: NMLS #1972491</p>
+                                        <p class="item-desc">Address: 3401 W Cypress St, Tampa, FL 33609</p>
+                                        <p class="item-desc">Contact: (866) 599-0088 <br> <a href="https://www.goodloan.ai">www.goodloan.ai</a></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="flex: 1;">
+                            <div class="disclosure-item">
+                                <div class="item-title">
+                                    <p>13 — State-Specific Disclosures</p>
+                                </div>
+                                <div class="item-text-wrapper">
+                                    <p class="item-desc">California: Loans made pursuant to the California Residential Mortgage Lending Act.</p>
+                                </div>
+                            </div>
+                            <div class="disclosure-item">
+                                <div class="item-title">
+                                    <p>14 — Data Sources for Financial Projections</p>
+                                </div>
+                                <div class="item-text-wrapper">
+                                    <p class="item-desc">The financial projections, cost analyses, and savings estimates presented in this booklet are based on data obtained from trusted third-party sources:</p>
+                                    <ol>
+                                        <li class="item-desc">Inflation Data: Inflation rates and cost-of-living increases are sourced from the U.S. Bureau of Labor Statistics (BLS), reflecting the most recent Consumer Price Index (CPI) data available at the time of preparation.</li>
+                                        <li class="item-desc">Financial and Credit Data: The figures related to your current debts, credit obligations, and payment history are derived from information provided by the three major credit reporting agencies: Equifax®, Experian®, and TransUnion®.</li>
+                                    </ol>
+                                    <p class="item-desc">These figures are intended for informational purposes only and are subject to change based on updated data from these sources. Final loan terms and savings will be determined after a full underwriting review and verification of current financial conditions.</p>
+                                </div>
+                            </div>
+                            <div class="disclosure-item">
+                                <div class="item-title">
+                                    <p>15 — Effective Rate, Blended Rate, and Refinancing Assumptions</p>
+                                </div>
+                                <div class="item-text-wrapper">
+                                    <p class="item-desc">The Effective Rate presented in this booklet represents the adjusted cost of borrowing across all debts included in your GoodLoan structure. It reflects not just the interest rate on your mortgage but also the impact of consolidating higher-interest debts into a single, streamlined payment and using all savings generated to prepay the mortgage.</p>
+                                    <p class="item-desc">
+                                        Reinvestment Assumption:<br>The Effective Rate projection assumes that 100% of the monthly savings generated by the new loan structure are reinvested into the mortgage payment. If savings are not fully reinvested, the Effective Rate and associated term reduction will be less impactful.
+                                    </p>
+                                    <p class="item-desc">
+                                        Loan Term Impact:<br>
+                                        <ul>
+                                            <li class="item-desc">30-Year Term: The displayed Effective Rate assumes a new 30-year mortgage term.</li>
+                                            <li class="item-desc">Shorter Terms: Opting for a shorter loan term (e.g., 15 or 20 years) will further reduce the Effective Rate but may result in higher monthly payments.</li>
+                                            <li class="item-desc">Longer Terms: Extending the loan term increases the Effective Rate and total interest paid over time.</li>
+                                        </ul>
+                                    </p>
+                                    <p class="item-desc">
+                                        Estimates Only:<br>The Effective Rate provided is based on preliminary estimates and subject to change pending a full underwriting review, updated credit profile, and final loan approval. 
+                                    </p>
+                                    <p class="item-desc">
+                                        Important Notice:<br>
+                                        The Effective Rate is intended to illustrate the long-term impact of consolidating high-interest consumer debts into a single mortgage structure. It does not reflect repayment timelines for individual debts outside the GoodLoan solution.<br>
+                                        Refinancing should be viewed as a strategic financial decision, not a recurring solution. We encourage borrowers to carefully consider their long-term financial goals and consult with a financial advisor before refinancing multiple times.
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="disclosure-item">
+                                <div class="item-title">
+                                    <p>16 — Eligibility, Timing & Assumptions</p>
+                                </div>
+                                <div class="item-text-wrapper">
+                                    <p class="item-desc">Debt Consolidation Warning — Converting unsecured debts to a home-secured loan pledges your property; missed payments can result in foreclosure.</p>
+                                    <p class="item-desc">Cash-Out Interest Rule — Mortgage interest is generally deductible only if proceeds are used to buy/build/substantially improve the securing home; using cash-out to pay personal debts may not be deductible. Consult a tax advisor.</p>
+                                    {% include "partials/print_legal_eligibility_assumptions.html" %}
+                                </div>
+                            </div>
+                            <div class="disclosure-item">
+                                <div class="item-title">
+                                    <p>17 — Full Legal Disclosures</p>
+                                </div>
+                                <div class="item-text-wrapper">
+                                    <p class="item-desc">
+                                        For complete legal information and disclosures, visit <a href="https://www.goodloan.ai/legal">https://www.goodloan.ai/legal</a>
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="disclosure-item">
+                                <div class="item-title">
+                                    <p>Opt-Out Instructions for Prescreened Offers</p>
+                                </div>
+                                <div class="item-text-wrapper">
+                                    <p class="item-desc">If you wish to opt out of future prescreened credit offers based on your credit information, you can request removal through one of the following methods:</p>
+                                    <ol>
+                                        <li class="item-desc">
+                                            Online: Visit the official Opt-Out website at <a href="https://www.optoutprescreen.com">www.optoutprescreen.com</a>.
+                                        </li>
+                                        <li class="item-desc">
+                                            Phone: Call 1-888-567-8688 (1-888-5-OPT-OUT).
+                                        </li>
+                                        <li class="item-desc">
+                                            Mail: Submit a written request by completing the form available on the Opt-Out Prescreen website and mailing it to the address provided.
+                                        </li>
+                                    </ol>
+                                    <p class="item-desc">
+                                        Opting out will not affect your ability to apply for credit directly through GoodLoan or other lenders.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/legal-home.svg' %}" alt="Home" class="disclosure-home-image" />
+                    <div class="page-number even">14 / 14</div>
+                </div>

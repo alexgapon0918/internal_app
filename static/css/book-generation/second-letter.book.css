@@ -1,0 +1,1726 @@
+@page {
+  size: 9.5in 12in;
+  margin: 0;
+}
+
+.letter-container {
+  display: flex;
+  min-height: 12in;
+  min-width: 9.5in;
+  width: 9.5in;
+  box-sizing: border-box;
+  flex-direction: column;
+  margin: 0 auto;
+  background-color: white;
+}
+
+.cover-page {
+  position: relative;
+  page-break-after: always;
+  height: 12in;
+}
+
+.cover-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+}
+
+.cover-page .cover-title-wrapper {
+  z-index: 2;
+  position: absolute;
+  left: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 12rem;
+}
+
+.cover-title-wrapper .cover-subtitle {
+  font-size: 1.75rem;
+  line-height: 1.1;
+  font-family: var(--font-family-bold);
+  color: black;
+  text-align: center;
+}
+
+.cover-title-wrapper .cover-title {
+  font-size: 4.5rem;
+  line-height: 1.2;
+  font-family: var(--font-family-bold);
+  color: black;
+  text-align: center;
+}
+
+.cover-title-wrapper .cover-info {
+  font-size: 1.15rem;
+  line-height: 1.3;
+  font-family: var(--font-family-regular);
+  color: black;
+}
+
+.cover-page .logo-wrapper {
+  display: flex;
+  justify-content: center;
+  position: absolute;
+  left: 0;
+  width: 100%;
+  z-index: 2;
+  padding-top: 54rem;
+}
+
+.cover-page .logo-wrapper .cover-logo {
+  width: 14rem;
+}
+
+.last-cover-page {
+  position: relative;
+  page-break-after: always;
+  height: 12in;
+  padding: 0 3rem 3rem;
+}
+
+.last-cover-page .cover-image {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+}
+
+.last-cover-page .top-wrapper {
+  display: flex;
+  justify-content: center;
+  position: relative;
+  z-index: 2;
+}
+
+.last-cover-page .top-wrapper .intersect-image {
+  width: 14rem;
+}
+
+.last-cover-page .cover-logo-wrapper {
+  display: flex;
+  justify-content: center;
+  padding-top: 2.5rem;
+  position: relative;
+  z-index: 2;
+}
+
+.cover-logo-wrapper .cover-logo-group {
+  display: flex;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #EAF2F9;
+}
+
+.last-cover-page .company-info {
+  margin-top: 1rem;
+  display: flex;
+  gap: 11.8rem;
+  justify-content: center;
+  position: relative;
+  z-index: 2;
+  margin-left: 1rem;
+}
+
+.last-cover-page .company-info .info-text {
+  font-size: 1rem;
+  font-family: var(--font-family-regular);
+  color: black;
+}
+
+.cover-logo-wrapper .logo-title {
+  font-size: 3.4rem;
+  font-family: var(--font-family-bold);
+  margin-bottom: 0.2rem;
+  color: black;
+}
+
+.cover-logo-wrapper .logo-desc {
+  font-size: 1.07rem;
+  text-align: right;
+  font-family: var(--font-family-medium);
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: black;
+}
+
+.last-cover-page .last-cover {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  z-index: 0;
+}
+
+.footer-links {
+  display: flex;
+  justify-content: center;
+  position: absolute;
+  bottom: 6.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+}
+
+.footer-links .link-group {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.link-group .link-item {
+  padding: 0 1.5rem;
+  border-right: 1px solid #0463D7;
+}
+
+.link-group .link-item:first-child {
+  padding-left: 0;
+}
+
+.link-group .link-item:last-child {
+  padding-right: 0;
+  border-right: 0;
+}
+
+.link-group .link-item a {
+  text-decoration: none;
+  text-transform: uppercase;
+  font-size: 1.2rem;
+  font-family: var(--font-family-medium);
+  color: #0463D7;
+}
+
+.prayed-for-page {
+  position: relative;
+  page-break-after: always;
+  padding: 5rem 5rem 4.35rem;
+  height: 12in;
+}
+
+.letter-top-wrapper {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  position: relative;
+}
+
+.letter-top-wrapper .circle-up-arrow {
+  position: absolute;
+  top: -0.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.letter-top-wrapper .cash-user-group-item-title {
+  font-size: 0.95rem;
+  line-height: 1.2;
+  font-family: var(--font-family-bold);
+  color: black;
+}
+
+.letter-top-wrapper .cash-user-group-item-value {
+  font-size: 0.95rem;
+  line-height: 1.2;
+  font-family: var(--font-family-regular);
+  color: black;
+}
+
+.prayed-for-page .prayed-for-title {
+  font-size: 2.75rem;
+  line-height: 1.1;
+  font-family: var(--font-family-bold);
+  color: black;
+  text-align: center;
+  margin-top: 0.8rem;
+  text-transform: capitalize;
+}
+
+.prayed-for-page .prayed-for-desc {
+  font-size: 1.1rem;
+  line-height: 1.2;
+  font-family: var(--font-family-medium);
+  color: black;
+  text-align: center;
+  margin-top: 1.2rem;
+  margin-bottom: 2rem;
+}
+
+.prayed-for-page .highlights-row {
+  display: flex;
+  align-items: center;
+}
+
+.prayed-for-page .highlights-row .text-red {
+  color: var(--color-primary-red);
+}
+
+.prayed-for-page .highlights-row .text-blue {
+  color: var(--color-secondary-blue);
+}
+
+.prayed-for-page .highlights-row .text-accent-blue {
+  color: var(--color-accent-blue);
+}
+
+.prayed-for-page .highlights-left, 
+.prayed-for-page .highlights-right {
+  width: 37%;
+}
+
+.prayed-for-page .highlights-center {
+  width: 24%;
+  position: relative;
+}
+
+.prayed-for-page .highlights-center .red-circle-line {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+}
+
+.prayed-for-page .highlights-center .blue-circle-line {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+}
+
+.prayed-for-page .near-term-card {
+  border-radius: 7px;
+  padding: 0.45rem 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.prayed-for-page .near-term-card.current-plan {
+  background-color: #FFE4E4;
+}
+
+.prayed-for-page .near-term-card.goodloan-plan {
+  background-color: #E3F3FF;
+}
+
+.prayed-for-page .highlight-card .current-plan {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: translateY(-50%);
+  z-index: 1;
+}
+
+.prayed-for-page .highlight-right-card .goodloan-plan {
+  position: absolute;
+  top: 0;
+  right: 0;
+  transform: translateY(-50%);
+  width: fit-content;
+  z-index: 1;
+}
+
+.prayed-for-page .highlights-row .text-badge {
+  margin-top: 0.25rem;
+  font-size: 0.8rem;
+  font-family: var(--font-family-medium);
+  text-transform: uppercase;
+}
+
+.prayed-for-page .highlights-row .text-badge-bold {
+  margin-top: 0.25rem;
+  font-size: 0.8rem;
+  font-family: var(--font-family-bold);
+  text-transform: uppercase;
+}
+
+.prayed-for-page .highlights-row .highlight-text {
+  margin-top: 0.25rem;
+  font-size: 0.95rem;
+  font-family: var(--font-family-medium);
+  color: #78797F;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.prayed-for-page .highlight-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0;
+  position: relative;
+}
+
+.prayed-for-page .highlight-right-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding: 0;
+  position: relative;
+}
+
+.prayed-for-page .highlight-card .current-text, 
+.prayed-for-page .highlight-right-card .current-text {
+  font-size: 1.rem;
+  font-family: var(--font-family-medium);
+  color: var(--color-black);
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.prayed-for-page .highlight-card .current-price, 
+.prayed-for-page .highlight-right-card .current-price {
+  font-size: 3.5rem;
+  font-family: var(--font-family-heavy);
+}
+
+/* A figure we do not have, not a figure that is zero.
+
+   AFTER the rule above, not before it: both selectors are (0,3,0), so source
+   order decides, and while this sat higher in the file the base 3.5rem won
+   and the modifier did nothing. That is how "No benefit at current rates"
+   came to render at 3.5rem and push page 3 onto a second sheet.
+
+   0.95rem matches the IRRRL page's own muted figure. */
+.prayed-for-page .highlight-card .current-price--unknown,
+.prayed-for-page .highlight-right-card .current-price--unknown {
+  font-size: 0.95rem;
+  line-height: 1.25;
+  font-family: var(--font-family-medium);
+  color: #8a8a8a;
+}
+
+.prayed-for-page .highlights-row .saving-text {
+  font-size: 1.15rem;
+  font-family: var(--font-family-medium);
+  line-height: 1.2;
+  color: var(--color-black);
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.prayed-for-page .highlights-row .more-text {
+  font-size: 0.9rem;
+  font-family: var(--font-family-medium);
+  color: #0463D7;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.prayed-for-page .highlights-center .final-result-card {
+  width: 88%;
+  background-color: var(--color-accent-blue-light);
+  border-radius: 12px;
+  padding: 0.5rem 0.7rem;
+}
+
+.prayed-for-page .highlights-center .final-result-card p {
+  margin-top: 0.35rem;
+  font-size: 1.3rem;
+  font-family: var(--font-family-bold);
+  color: black;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.prayed-for-page .highlight-card .dot-red-line {
+  position: absolute;
+  left: 0.75rem;
+  top: 0;
+  height: 85%;
+  z-index: 0;
+}
+
+.prayed-for-page .highlight-right-card .dot-blue-line {
+  position: absolute;
+  right: 0.75rem;
+  top: 0;
+  height: 85%;
+  z-index: 0;
+}
+
+.prayed-for-page .divider-line {
+  width: 100%;
+  height: 1px;
+  background-color: #EAF2F9;
+  margin-bottom: 0.5rem;
+}
+
+.prayed-for-page .feature-row {
+  display: flex;
+  margin-top: 1rem;
+  margin-bottom: 1.1rem;
+}
+
+.prayed-for-page .feature-card {
+  width: 49.5%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 0.75rem;
+  border-radius: 12px;
+  background-color: #FF4343;
+}
+
+.prayed-for-page .feature-card:last-child {
+  background-color: #0A89FF;
+  align-items: flex-end;
+}
+
+.prayed-for-page .feature-title {
+  margin-top: 0;
+  font-size: 3.25rem;
+  font-family: var(--font-family-heavy);
+  color: white;
+  text-transform: uppercase;
+}
+
+.prayed-for-page .feature-info .feature-subtitle {
+  font-size: 1.25rem;
+  font-family: var(--font-family-bold);
+  text-align: right;
+  line-height: 1.2;
+  color: white;
+  text-transform: capitalize;
+}
+
+.prayed-for-page .feature-info .feature-desc {
+  font-size: 1rem;
+  font-family: var(--font-family-regular);
+  color: white;
+  margin-top: 0.5rem;
+  text-transform: uppercase;
+}
+
+.prayed-for-page .estimated-card {
+  background-color: #FFECEC;
+  padding: 0.85rem 0.75rem 0.6rem;
+  border-radius: 12px;
+}
+
+.prayed-for-page .estimated-card p {
+  font-size: 0.75rem;
+  font-family: var(--font-family-regular);
+  color: black;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.prayed-for-page .call-dashboard {
+  background-color: #0463D7;
+  border-radius: 2rem;
+  padding: 1rem 0 0.75rem;
+  margin-top: 0.85rem;
+}
+
+.prayed-for-page .call-dashboard p {
+  font-size: 1.65rem;
+  font-family: var(--font-family-bold);
+  color: white;
+  text-align: center;
+}
+
+.prayed-for-page .impact-btn-group {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0.7rem;
+}
+
+.prayed-for-page .impact-btn-group .impact-btn {
+  border: 1px solid #0496FF;
+  border-radius: 2rem;
+  padding: 0.7rem 1.15rem 0.65rem;
+  background-color: transparent;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  font-family: var(--font-family-medium);
+  text-transform: capitalize;
+}
+
+.prayed-for-page .impact-btn-group .impact-btn span {
+  margin-left: 0.45rem;
+  position: relative;
+  top: -0.1rem;
+}
+
+.your-number-page {
+  position: relative;
+  page-break-after: always;
+  height: 12in;
+  padding: 5rem 5rem 4.35rem;
+}
+
+/* EXSTNGIMPL-290: left, beside the heart, not centred above it. */
+.your-number-page .your-number-title {
+  font-size: 2.7rem;
+  line-height: 1.12;
+  font-family: var(--font-family-bold);
+  color: black;
+  text-align: left;
+  margin-top: 1.2rem;
+  margin-bottom: 0;
+  text-transform: capitalize;
+}
+
+.your-number-page .your-number-desc {
+  font-size: 1.05rem;
+  line-height: 1.3;
+  font-family: var(--font-family-medium);
+  color: black;
+  text-align: left;
+  margin-top: 0.75rem;
+  margin-bottom: 1.1rem;
+}
+
+.cash-text-wrapper {
+  background-color: #EAF2F9;
+  padding: 1.5rem 1.25rem;
+  border-radius: 1rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+}
+
+.cash-text-wrapper .cash-title {
+  font-size: 1.75rem;
+  color: #0463D7;
+  line-height: 1.2;
+  font-family: var(--font-family-medium);
+  margin-bottom: 0.75rem;
+  text-transform: capitalize;
+}
+
+.cash-text-wrapper .cash-link {
+  font-size: 1.05rem;
+  font-family: var(--font-family-bold);
+  color: var(--color-accent-blue);
+  margin-bottom: 0.5rem;
+  text-decoration: none;
+}
+
+.cash-text-wrapper .cash-user-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.cash-user-group-item .cash-user-group-item-title {
+  font-size: 1.25rem;
+  line-height: 1.1;
+  font-family: var(--font-family-bold);
+  color: var(--color-black);
+}
+
+.cash-user-group-item .cash-user-group-item-value {
+  font-size: 1.25rem;
+  line-height: 1.1;
+  color: var(--color-black);
+  font-family: var(--font-family-medium);
+}
+
+.cash-text-wrapper .circle-flag {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  height: 100%;
+}
+
+.your-number-page .laurel-row {
+  display: flex;
+}
+
+.your-number-page .laurel-row .laurel-card {
+  display: flex;
+  justify-content: space-between;
+}
+
+.your-number-page .laurel-row .laurel-card .laurel-price {
+  font-size: 2.55rem;
+  font-family: var(--font-family-bold);
+  line-height: 1.1;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.your-number-page .laurel-row .laurel-card .laurel-desc {
+  font-size: 0.95rem;
+  font-family: var(--font-family-medium);
+  text-align: center;
+}
+
+.with-saving-button {
+  font-size: 1rem;
+  font-family: var(--font-family-medium);
+  color: var(--color-accent-blue);
+  text-align: center;
+  text-transform: capitalize;
+  padding: 0.6rem 0 0.4rem;
+  border: 1px solid var(--color-accent-blue);
+  margin-top: 0.55rem;
+  border-radius: 1rem;
+}
+
+.your-number-page .saving-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #0463D7;
+  border-radius: 1.2rem;
+  padding: 1.3rem 1.5rem;
+}
+
+.your-number-page .saving-footer .footer-logo {
+  min-width: 4.5rem;
+  width: 4.5rem;
+}
+
+.your-number-page .company-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.your-number-page .company-info img.home {
+  width: 1.4rem;
+}
+
+.your-number-page .company-info .company-title {
+  font-size: 0.9rem;
+  font-family: var(--font-family-bold);
+  color: var(--color-white);
+}
+
+.your-number-page .company-info .company-number, .your-number-page .company-info .company-address {
+  font-size: 0.65rem;
+  line-height: 1.2;
+  font-family: var(--font-family-regular);
+  color: var(--color-white);
+}
+
+.your-number-page .saving-footer .company-desc {
+  margin-top: 0.45rem;
+  line-height: 1.3;
+  font-size: 0.5rem;
+  font-family: var(--font-family-regular);
+  color: var(--color-white);
+}
+
+.your-number-page .saving-footer .footer-info {
+  width: 85%;
+}
+
+.scan-qr-wrapper {
+  display: flex;
+  justify-content: center;
+  margin-top: -9.8rem;
+  position: relative;
+}
+
+.scan-qr-wrapper .scan-circle {
+  width: 21.6rem;
+  height: 21.6rem;
+  border-radius: 50%;
+  border: 1px solid #0A89FF;
+  background-color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.scan-qr-wrapper .qr-image {
+  width: 12.5rem;
+}
+
+.scan-circle .scan-text {
+  font-size: 1.75rem;
+  font-family: var(--font-family-medium);
+  color: black;
+  text-align: center;
+  margin-bottom: 0.6rem;
+}
+
+.scan-circle .text-link {
+  font-size: 0.9rem;
+  font-family: var(--font-family-bold);
+  color: #0463D7;
+  text-decoration: none;
+  text-align: center;
+  margin-top: 0.35rem;
+}
+
+.crop-image {
+  width: 0.42in;
+  position: absolute;
+  z-index: 10;
+}
+
+.crop-image.top-left {
+  top: 0.08in;
+  left: 0.08in;
+}
+
+.crop-image.top-right {
+  top: 0.08in;
+  right: 0.08in;
+}
+
+.crop-image.bottom-left {
+  bottom: 0.08in;
+  left: 0.08in;
+}
+
+.crop-image.bottom-right {
+  bottom: 0.08in;
+  right: 0.08in;
+}
+/* EXSTNGIMPL-354: the login hint is a sentence, not a second credential.
+   This group is already a COLUMN, so the hint needs no basis -- only the
+   breathing room that the box it used to sit inside was providing. */
+.cash-user-group .cash-login-hint {
+  margin-top: 0.35rem;
+}
+
+/* ---------------------------------------------------------------------------
+   EXSTNGIMPL-290 -- page 3's scan circle.
+
+   The design drops the centre column of labels ("MONTHLY SAVINGS", "TAX
+   DEDUCTION", ...) and puts a single circle there instead, with the figures
+   sitting either side of it. One circle across five rows, so it is positioned
+   over the block rather than living in any one row.
+
+   Deliberately the SAME .scan-circle as page 4 -- 21.6rem, same border, same
+   "SCAN HERE" -- so the two pages are not subtly different sizes. The only
+   change is inside: page 4 prints the credentials outside its circle and has
+   the whole width for its QR, while this one carries them within, so the QR
+   gives up the room.
+   --------------------------------------------------------------------------- */
+
+.prayed-for-page .prayed-for-compare {
+  position: relative;
+}
+
+.prayed-for-page .prayed-for-scan {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  /* Absolute positioning makes this flex container shrink-to-fit, and a flex
+     item may shrink below its width -- so .scan-circle kept its 21.6rem
+     height, lost width, and printed as an ellipse. The width is pinned on the
+     wrapper and again on the circle below; a browser preview resolves this
+     differently from WeasyPrint, so neither is left to the engine. */
+  width: 21.6rem;
+  /* .scan-qr-wrapper carries margin-top: -9.8rem so page 4 can pull its
+     circle up over the block above it. Positioned absolutely here, that
+     margin just shifts the circle 157px off centre. */
+  margin-top: 0;
+  /* Over the rows' dotted connectors, under nothing: the figures either side
+     sit outside it. */
+  z-index: 3;
+}
+
+/* The ring is a circle, not an ellipse: a flex item shrinks below `width`
+   unless told not to, which is how it came out squashed. min-width and
+   flex-shrink both, because the two engines disagree about which they honour
+   for a shrink-to-fit absolutely positioned container. */
+.prayed-for-page .prayed-for-scan .scan-circle {
+  min-width: 21.6rem;
+  min-height: 21.6rem;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+/* 12.5rem on page 4. The credentials below need roughly a third of the
+   circle's height, and the ring has to keep its white margin, so the code
+   comes down rather than the circle growing. */
+.prayed-for-page .prayed-for-scan .qr-image {
+  width: 8.6rem;
+  /* Explicit, not left to the SVG: a QR is square, and without a height the
+     box collapses if the asset is slow or missing and the credentials ride
+     up into the code. */
+  height: 8.6rem;
+  display: block;
+}
+
+.prayed-for-page .prayed-for-scan .scan-text {
+  font-size: 1.45rem;
+  margin-bottom: 0.4rem;
+}
+
+.prayed-for-page .scan-credentials {
+  margin-top: 0.55rem;
+  text-align: center;
+  /* Inside the ring, not against it. */
+  max-width: 15.5rem;
+}
+
+.prayed-for-page .scan-credential {
+  font-size: 0.78rem;
+  line-height: 1.35;
+  font-family: var(--font-family-medium);
+  color: black;
+  margin: 0;
+  word-break: break-word;
+}
+
+.prayed-for-page .scan-credential .k {
+  font-family: var(--font-family-bold);
+}
+
+.prayed-for-page .scan-credential-title {
+  font-size: 0.78rem;
+  font-family: var(--font-family-bold);
+  color: black;
+  margin: 0;
+}
+
+/* ---------------------------------------------------------------------------
+   EXSTNGIMPL-290 -- page 4.
+
+   The credentials card and the "WE SUPPORT OUR VETERANS" plaque give way to a
+   credentials line beside the heart illustration, and the laurels move inside
+   a bordered card. The call pill and the three impact cards are cloned from
+   page 3, whose new design drops them.
+   --------------------------------------------------------------------------- */
+
+.your-number-page .your-number-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.2rem;
+  margin-top: 1.8rem;
+  margin-bottom: 1.4rem;
+}
+
+.your-number-page .your-number-top-text {
+  /* The heart is a fixed-width image; the text takes what is left rather than
+     the two shrinking against each other. */
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Username and (when there is no account) the fallback sit side by side, as
+   the design has them. */
+/* Two columns, as the design has them. The second carries the login hint
+   rather than a password, because EXSTNGIMPL-354 forbids printing one on a
+   client-facing surface until the OTP cutover, and this letter is one of the
+   twelve surfaces it names. */
+.your-number-page .your-number-credentials {
+  display: flex;
+  align-items: flex-start;
+}
+
+.your-number-page .your-number-credential {
+  flex: 1;
+  min-width: 0;
+}
+
+.your-number-page .your-number-credential .cash-user-group-item-title,
+.your-number-page .your-number-credential .cash-user-group-item-value {
+  font-size: 1.05rem;
+  line-height: 1.3;
+  color: var(--color-accent-blue);
+}
+
+.your-number-page .your-number-credential .cash-user-group-item-title {
+  font-family: var(--font-family-bold);
+}
+
+.your-number-page .cash-login-hint {
+  font-size: 0.95rem;
+  line-height: 1.3;
+  font-family: var(--font-family-regular);
+  color: black;
+  margin-top: 0.3rem;
+}
+
+.your-number-page .your-number-heart {
+  width: 20rem;
+  /* Pinned both ways: this is a flex item, and the circle on page 3 is the
+     standing reminder that one shrinks below its width without being told. */
+  min-width: 20rem;
+  flex-shrink: 0;
+}
+
+.your-number-page .benefit-unlocked-card {
+  border: 1px solid #0A89FF;
+  border-radius: 0.9rem;
+  padding: 1.4rem 1.3rem 1.15rem;
+  margin-bottom: 1.2rem;
+}
+
+/* The two-figure row is centred rather than pushed to the outer thirds. */
+.your-number-page .benefit-unlocked-card .laurel-row {
+  justify-content: center;
+  gap: 1.2rem;
+}
+
+.your-number-page .benefit-unlocked-title {
+  font-size: 1.95rem;
+  font-family: var(--font-family-bold);
+  color: var(--color-accent-blue);
+  text-align: center;
+  margin: 0 0 0.9rem;
+}
+
+/* The pill and the three cards are page 3's, so they inherit its rules --
+   these only restore the spacing the different neighbours need. */
+/* Inside the benefit card the reinvestment line is small blue caps, not the
+   bordered pill it is elsewhere -- a second ring inside the card's own ring
+   is what the design drops. Scoped to this page so the other users of
+   .with-saving-button keep theirs. */
+.your-number-page .benefit-unlocked-card .with-saving-button {
+  border: none;
+  border-radius: 0;
+  /* A rule across the card above it, and room to breathe between it and the
+     figures. #EAF2F9 is the same hairline .prayed-for-page .divider-line
+     uses, rather than a second near-white of its own. */
+  border-top: 1px solid #EAF2F9;
+  padding: 0.85rem 0 0;
+  margin-top: 1.35rem;
+  margin-bottom: 0 !important;
+  font-size: 0.8rem;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+/* Page 3's rules are scoped to .prayed-for-page, so the markup moved here
+   arrived unstyled. These are not a copy of them: the design inverts both --
+   page 3 has a solid blue pill and outlined cards, page 4 has light fills
+   with dark text throughout. #EAF2F9 is the tint already used by
+   .cash-text-wrapper and the divider rather than a new one. */
+.your-number-page .call-dashboard {
+  background-color: #EAF2F9;
+  border-radius: 2rem;
+  padding: 0.95rem 0 0.9rem;
+  margin-top: 1rem;
+  margin-bottom: 0.9rem;
+}
+
+.your-number-page .call-dashboard p {
+  font-size: 1.35rem;
+  font-family: var(--font-family-bold);
+  color: black;
+  text-align: center;
+}
+
+.your-number-page .call-dashboard .call-number {
+  color: var(--color-accent-blue);
+}
+
+.your-number-page .impact-btn-group {
+  display: flex;
+  align-items: center;
+  /* Flush with the call pill above: the row spans the full width and the
+     space falls between the cards, rather than the group being centred and
+     inset from both edges. */
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.your-number-page .impact-btn-group .impact-btn {
+  display: flex;
+  align-items: center;
+  border: none;
+  border-radius: 2rem;
+  background-color: #EAF2F9;
+  padding: 0.6rem 1rem 0.55rem;
+  font-size: 0.82rem;
+  font-family: var(--font-family-medium);
+  color: black;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+.your-number-page .impact-btn-group .impact-btn .impact-btn-icon {
+  width: 0.95rem;
+  flex-shrink: 0;
+}
+
+.your-number-page .impact-btn-group .impact-btn span {
+  margin-left: 0.4rem;
+}
+
+/* ---------------------------------------------------------------------------
+   EXSTNGIMPL-290 -- the IRRRL cut of page 4.
+
+   Three headline figures rather than five, no reinvestment line, and four
+   cards walking through what happens at closing. Everything else on the page
+   is shared, so these rules only cover what differs.
+   --------------------------------------------------------------------------- */
+
+/* No inner rule: the IRRRL card carries figures only. */
+.your-number-page .irrrl-benefits {
+  border: none;
+  padding: 0;
+  margin-bottom: 1.3rem;
+}
+
+.your-number-page .irrrl-benefits .benefit-unlocked-title {
+  margin-bottom: 1rem;
+}
+
+/* "No benefit at current rates" where a figure would be. Same muting as the
+   other gated headlines; the laurel wreaths either side stay.
+
+   Selector matches .your-number-page .laurel-row .laurel-card .laurel-price
+   (0,3,0) exactly -- written shorter it loses, and the sentence prints at
+   2.55rem, wrapping to four lines and dragging its card taller than the two
+   beside it. */
+.your-number-page .laurel-row .laurel-card .laurel-price--muted {
+  font-size: 0.85rem;
+  font-family: var(--font-family-medium);
+  color: #8a8a8a;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.your-number-page .irrrl-step-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.65rem;
+  margin-bottom: 1.3rem;
+}
+
+.your-number-page .irrrl-step {
+  /* Four across, each taking an equal share of the row rather than sizing to
+     its own text -- the copy lengths differ and the cards should not. */
+  flex: 1 1 0;
+  min-width: 0;
+  background-color: #F6FAFE;
+  border: 1px solid #EAF2F9;
+  border-radius: 0.75rem;
+  padding: 0.8rem 0.75rem 0.85rem;
+}
+
+/* 26x26 native, and the blue disc is part of the asset rather than a CSS
+   background -- so this is the whole badge, not a bare glyph. */
+.your-number-page .irrrl-step-icon {
+  width: 1.6rem;
+  height: 1.6rem;
+  margin-bottom: 0.5rem;
+}
+
+.your-number-page .irrrl-step-title {
+  font-size: 0.72rem;
+  line-height: 1.25;
+  font-family: var(--font-family-bold);
+  color: #8a8a8a;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  margin: 0 0 0.35rem;
+}
+
+.your-number-page .irrrl-step-text {
+  font-size: 0.78rem;
+  line-height: 1.3;
+  font-family: var(--font-family-medium);
+  color: black;
+  margin: 0;
+}
+
+.your-number-page .irrrl-step-text .k {
+  font-family: var(--font-family-bold);
+  color: var(--color-accent-blue);
+}
+
+/* Two cards, not three, so they share the width rather than spreading to the
+   trim with a hole between them. */
+.your-number-page .irrrl-impact .impact-btn {
+  flex: 1 1 0;
+  justify-content: center;
+}
+
+/* The IRRRL cut carries four step cards the general page does not, so it runs
+   taller. The shared spacing above was set to fill the sheet WITHOUT them;
+   scoped here it comes back in rather than the page spilling into the print
+   margin. EXSTNGIMPL-290. */
+.your-number-page.irrrl-page .your-number-top {
+  margin-top: 1.5rem;
+  margin-bottom: 1.2rem;
+}
+
+.your-number-page.irrrl-page .irrrl-benefits {
+  margin-bottom: 1.25rem;
+}
+
+.your-number-page.irrrl-page .irrrl-benefits .benefit-unlocked-title {
+  margin-bottom: 0.9rem;
+}
+
+.your-number-page.irrrl-page .irrrl-benefits .laurel-card {
+  padding: 0.5rem 0;
+}
+
+.your-number-page.irrrl-page .irrrl-step-row {
+  margin-bottom: 1.3rem;
+}
+
+/* The space the gaps gave up goes in here rather than all of it falling to
+   the foot of the sheet: the sections read as tighter groups and the cards
+   carry more of the page. */
+.your-number-page.irrrl-page .irrrl-step {
+  padding: 1.25rem 0.8rem 1.3rem;
+  /* 143px natural; the rest of the reclaimed space lands here rather than at
+     the foot of the sheet. */
+  min-height: 11.1rem;
+}
+
+.your-number-page.irrrl-page .call-dashboard {
+  margin-top: 1rem;
+  margin-bottom: 0.95rem;
+}
+
+.your-number-page.irrrl-page .impact-btn-group {
+  margin-bottom: 1.25rem;
+}
+
+.your-number-page.irrrl-page .impact-btn {
+  padding: 1rem 1rem 0.95rem;
+}
+
+/* ---------------------------------------------------------------------------
+   EXSTNGIMPL-290 -- page 3 for an IRRRL client.
+
+   A different page from the overpayment comparison the other types get: the
+   rate reduction, the two cash figures, and the deferral timeline. The root
+   keeps .prayed-for-page so the sheet size, padding and header rules are the
+   shared ones rather than a second copy.
+   --------------------------------------------------------------------------- */
+
+.prayed-for-page.irrrl-rate-page .irrrl-rate-title {
+  font-size: 2.45rem;
+  line-height: 1.12;
+  font-family: var(--font-family-bold);
+  color: black;
+  text-align: center;
+  margin-top: 2rem;
+  margin-bottom: 0;
+}
+
+.prayed-for-page.irrrl-rate-page .irrrl-rate-desc {
+  font-size: 1.05rem;
+  line-height: 1.3;
+  font-family: var(--font-family-medium);
+  color: black;
+  text-align: center;
+  margin-top: 0.65rem;
+  margin-bottom: 1.05rem;
+}
+
+/* The two cash figures. */
+.irrrl-rate-page .irrrl-impact-row {
+  display: flex;
+  gap: 0.9rem;
+}
+
+.irrrl-rate-page .irrrl-impact-card {
+  flex: 1 1 0;
+  min-width: 0;
+  background-color: #F4F9FE;
+  border: 1px solid #EAF2F9;
+  border-radius: 0.9rem;
+  padding: 1.15rem 0.75rem 1.25rem;
+  text-align: center;
+}
+
+/* The design outlines the second card and leaves it white, so the two read as
+   a pair rather than one block. Border width is unchanged, so both boxes are
+   still the same size to the pixel. */
+.irrrl-rate-page .irrrl-impact-card--outlined {
+  background-color: white;
+  border-color: #3CA0FA;
+}
+
+.irrrl-rate-page .irrrl-impact-label {
+  font-size: 0.78rem;
+  font-family: var(--font-family-bold);
+  color: #8a8a8a;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  margin: 0 0 0.35rem;
+}
+
+.irrrl-rate-page .irrrl-impact-figure {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Wider than it looks it needs to be: this is what pushes the laurels out
+     to the card's edges the way the design has them. */
+  gap: 1.75rem;
+}
+
+/* Width only. The laurel is 2.18x taller than it is wide, so 1.6rem gives the
+   ~56px the design draws; sized any wider it towers over the figure. A
+   browser preview does not show this -- the SVG has no intrinsic size there
+   and the row collapses -- so the height comes from WeasyPrint. */
+.irrrl-rate-page .irrrl-impact-figure img {
+  width: 1.6rem;
+}
+
+.irrrl-rate-page .irrrl-impact-value {
+  font-size: 3.05rem;
+  line-height: 1.1;
+  font-family: var(--font-family-bold);
+  color: black;
+  margin: 0;
+}
+
+.irrrl-rate-page .irrrl-impact-value--muted {
+  font-size: 0.85rem;
+  font-family: var(--font-family-medium);
+  color: #8a8a8a;
+}
+
+.irrrl-rate-page .irrrl-impact-sub {
+  font-size: 0.9rem;
+  line-height: 1.15;
+  font-family: var(--font-family-bold);
+  color: var(--color-accent-blue);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  margin: 0.55rem auto 0;
+  /* Narrower than the card on purpose: the design sets both captions over two
+     lines, breaking after the "+". They would otherwise fit on one. */
+  max-width: 11rem;
+}
+
+/* Current rate against new, with the scan circle sitting over the join. */
+.irrrl-rate-page .irrrl-rate-band {
+  position: relative;
+  display: flex;
+  /* Not stretch: the two halves are different heights and meet on a shared
+     bottom edge, which is how the design draws them. */
+  align-items: flex-end;
+  margin-top: 0.9rem;
+}
+
+.irrrl-rate-page .irrrl-rate-side {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 1rem 1.4rem 0.65rem;
+}
+
+.irrrl-rate-page .irrrl-rate-side--current {
+  min-height: 16.9rem;
+  /* One colour fading out downwards, not two colours across the diagonal:
+     three stops of #FF4343 at 100%, 30% and 0% opacity, per the design's
+     fill. Vertical -- sampling the mock, the alpha is flat across x and only
+     varies with y. */
+  background: linear-gradient(180deg,
+      rgba(255, 67, 67, 1) 0%,
+      rgba(255, 67, 67, 0.3) 30%,
+      rgba(255, 67, 67, 0) 100%);
+  border-radius: 1.3rem 0 0 1.3rem;
+}
+
+/* Roughly half the height of the current-rate side. Its top edge is exposed,
+   so the corner that meets nothing is rounded too. */
+.irrrl-rate-page .irrrl-rate-side--new {
+  min-height: 8.55rem;
+  /* Same construction in #0496FF. The old gradient ran the other way and put
+     the rate and payment on saturated blue; the design leaves the bottom of
+     the block almost white, which is where that text sits. */
+  background: linear-gradient(180deg,
+      rgba(4, 150, 255, 1) 0%,
+      rgba(4, 150, 255, 0.3) 30%,
+      rgba(4, 150, 255, 0) 100%);
+  border-radius: 1.3rem 1.3rem 1.3rem 0;
+  text-align: right;
+}
+
+.irrrl-rate-page .irrrl-rate-value {
+  font-size: 2.1rem;
+  line-height: 1.1;
+  font-family: var(--font-family-bold);
+  color: black;
+  margin: 0;
+}
+
+.irrrl-rate-page .irrrl-rate-caption {
+  font-size: 0.82rem;
+  font-family: var(--font-family-bold);
+  color: #6b6b6b;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  margin: 0.1rem 0 0.35rem;
+}
+
+.irrrl-rate-page .irrrl-rate-payment {
+  font-size: 1.05rem;
+  text-transform: uppercase;
+  font-family: var(--font-family-bold);
+  margin: 0;
+}
+
+.irrrl-rate-page .irrrl-rate-side--current .irrrl-rate-payment {
+  color: var(--color-primary-red);
+}
+
+.irrrl-rate-page .irrrl-rate-side--new .irrrl-rate-payment {
+  color: #0463D7;
+}
+
+/* The drop, on the new-rate side as the design places it. */
+.irrrl-rate-page .irrrl-rate-badge {
+  position: absolute;
+  /* Measured off the design: centre 7.55rem below the band's top, which puts
+     most of the badge above the new-rate side rather than inside it. */
+  top: 4.45rem;
+  right: 1.1rem;
+  width: 6.2rem;
+  height: 6.2rem;
+  border-radius: 50%;
+  background-color: #0463D7;
+  color: white;
+  font-size: 1.35rem;
+  font-family: var(--font-family-bold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+
+/* Over the join of the two halves. Width pinned both ways -- a flex item in
+   a shrink-to-fit absolute wrapper collapses otherwise; see .prayed-for-scan. */
+.irrrl-rate-page .irrrl-rate-scan {
+  position: absolute;
+  /* Not centred in the band: the design hangs the circle over the join so it
+     covers the bottom of the two impact cards. Measured off the mock, the top
+     of the ring sits ~3.5rem above the cards' bottom edge, and the band
+     starts 0.9rem below that edge. Painted after the cards, so it covers
+     them rather than the other way round. */
+  top: -4.56rem;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-top: 0;
+  width: 23rem;
+  z-index: 3;
+}
+
+.irrrl-rate-page .irrrl-rate-scan .scan-circle {
+  width: 23rem;
+  height: 23rem;
+  min-width: 23rem;
+  min-height: 23rem;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+/* Half the ring across, where page 4 gives the code a third: dropping
+   "SCAN HERE" is what pays for it. */
+.irrrl-rate-page .irrrl-rate-scan .qr-image {
+  width: 10.7rem;
+  height: 10.7rem;
+  display: block;
+}
+
+.irrrl-rate-page .irrrl-rate-scan .scan-credentials {
+  margin-top: 0.75rem;
+  max-width: 16.5rem;
+}
+
+.irrrl-rate-page .irrrl-rate-scan .scan-credential {
+  line-height: 1.2;
+}
+
+.irrrl-rate-page .irrrl-rate-scan .scan-credential--label {
+  font-family: var(--font-family-bold);
+}
+
+.irrrl-rate-page .irrrl-rate-scan .scan-login-hint {
+  margin-top: 0.65rem;
+}
+
+/* Closing, the two deferrals, then the first new payment. */
+.irrrl-rate-page .irrrl-timeline {
+  margin-top: 1.25rem;
+}
+
+.irrrl-rate-page .irrrl-timeline-heads {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.irrrl-rate-page .irrrl-timeline-closing {
+  flex: 0 0 19.3%;
+  min-width: 0;
+}
+
+.irrrl-rate-page .irrrl-timeline-head {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.irrrl-rate-page .irrrl-timeline-closing {
+  font-size: 0.75rem;
+  font-family: var(--font-family-bold);
+  color: #8a8a8a;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  text-align: center;
+  margin: 0;
+}
+
+.irrrl-rate-page .irrrl-timeline-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+}
+
+.irrrl-rate-page .irrrl-timeline-head img {
+  width: 1.5rem;
+}
+
+.irrrl-rate-page .irrrl-timeline-save {
+  font-size: 1.05rem;
+  font-family: var(--font-family-bold);
+  text-transform: uppercase;
+  color: black;
+  text-align: center;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.irrrl-rate-page .irrrl-timeline-save--muted {
+  font-size: 0.72rem;
+  font-family: var(--font-family-medium);
+  color: #8a8a8a;
+  white-space: normal;
+}
+
+.irrrl-rate-page .irrrl-timeline-sub {
+  font-size: 0.68rem;
+  font-family: var(--font-family-bold);
+  color: #8a8a8a;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  text-align: center;
+  margin: 0;
+}
+
+.irrrl-rate-page .irrrl-timeline-track {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin-top: 0.5rem;
+  border-top: 3px solid #C5E5FD;
+  padding-top: 0.55rem;
+}
+
+.irrrl-rate-page .irrrl-timeline-stop {
+  flex: 1 1 0;
+  min-width: 0;
+  text-align: center;
+  position: relative;
+}
+
+.irrrl-rate-page .irrrl-timeline-stop:first-child {
+  flex: 0 0 19.3%;
+}
+
+.irrrl-rate-page .irrrl-timeline-dot {
+  display: block;
+  width: 0.78rem;
+  height: 0.78rem;
+  border-radius: 50%;
+  background-color: #0496FF;
+  margin: -1.03rem auto 0.35rem;
+}
+
+.irrrl-rate-page .irrrl-timeline-month {
+  font-size: 0.75rem;
+  font-family: var(--font-family-bold);
+  color: black;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  margin: 0;
+}
+
+.irrrl-rate-page .estimated-card {
+  margin-top: 1.1rem;
+  background-color: white;
+  border: 1px solid #3CA0FA;
+  /* A stadium, not a rounded box -- anything past half the height reads the
+     same, and this cannot drift if the padding changes. */
+  border-radius: 999px;
+  padding: 0.25rem 0.9rem;
+}
+
+.irrrl-rate-page .estimated-card p {
+  color: #3CA0FA;
+  margin: 0;
+}
+
+.irrrl-rate-page .irrrl-feature-row {
+  display: flex;
+  gap: 0.7rem;
+  margin-top: 1rem;
+}
+
+.irrrl-rate-page .irrrl-feature {
+  flex: 1 1 0;
+  min-width: 0;
+  background-color: #F4F9FE;
+  /* A border you can actually see, the same blue as the timeline's rule --
+     #EAF2F9 was all but invisible against the fill. */
+  border: 1px solid #C5E5FD;
+  border-radius: 0.75rem;
+  padding: 1rem 0.7rem 1.1rem;
+}
+
+/* Not equal thirds: the design's third card is wider than the other two,
+   which is what holds "Close In As Little As 10-14 Days" on one line once it
+   is in title case. A little wider than the design's own ~252px, because the
+   PDF is rendered by the browser rather than by WeasyPrint and the two shape
+   30 characters a percent or so apart -- at the design's width the title has
+   4px to spare, which is not enough to bet a wrapped headline on. */
+.irrrl-rate-page .irrrl-feature:last-child {
+  flex-grow: 1.12;
+}
+
+.irrrl-rate-page .irrrl-feature-title {
+  font-size: 0.88rem;
+  line-height: 1.25;
+  font-family: var(--font-family-bold);
+  /* Title case in the design. Done here rather than in the copy so an edit to
+     the wording cannot quietly drop back to sentence case. */
+  text-transform: capitalize;
+  color: var(--color-accent-blue);
+  text-align: center;
+  margin: 0 0 0.3rem;
+}
+
+.irrrl-rate-page .irrrl-feature-text {
+  font-size: 0.75rem;
+  line-height: 1.3;
+  font-family: var(--font-family-medium);
+  color: black;
+  text-align: center;
+  margin: 0;
+}
+
+.irrrl-rate-page .call-dashboard {
+  margin-top: 1rem;
+  /* 1rem/0.75rem renders a 53px pill; the design's is 59px. */
+  padding: 1.2rem 0 0.93rem;
+}
+
+/* The pill's p is white, but `*, ::before, ::after { color: var(--color-text) }`
+   sets a colour ON the span, and a declaration that lands on the element beats
+   an inherited one however weak its selector -- so the number came out
+   #313134 inside a blue pill. The design has the whole line white. The same
+   is true of .prayed-for-page's own page 3, which is left as it is. */
+.irrrl-rate-page .call-dashboard .call-number {
+  color: inherit;
+}
+
+/* ---------------------------------------------------------------------------
+   EXSTNGIMPL-290 -- page 4's card for a DSCR client.
+
+   The portfolio total rather than the refinance's benefit, so the figure is
+   one hero line with the three expansion cards beneath it. Every selector
+   below carries .dscr-benefits, so the IRRRL and standard cuts are untouched.
+   --------------------------------------------------------------------------- */
+
+.your-number-page .dscr-benefits .benefit-unlocked-title {
+  /* Black here, where the standard card's is accent blue: on this page the
+     blue belongs to the figure under it. */
+  color: black;
+  font-size: 2.2rem;
+  margin-bottom: 0.6rem;
+}
+
+/* Explicit widths, not the SVG's intrinsic size: the laurel is 2.18x taller
+   than it is wide, so these are what set the two rows' heights. A browser
+   preview does not show it -- the asset has no intrinsic size over file:// --
+   so the heights come from WeasyPrint. */
+.your-number-page .dscr-benefits .laurel-row .laurel-card img {
+  width: 1.5rem;
+}
+
+.your-number-page .dscr-benefits .dscr-hero-row .laurel-card img {
+  width: 2.4rem;
+}
+
+/* Both of these match at (0,5,0), so the hero rule has to come second to win.
+   Shortening either one loses to the base .laurel-price (0,3,0) chain's
+   later siblings, which is how the muted variant above got caught. */
+.your-number-page .dscr-benefits .laurel-row .laurel-card .laurel-price {
+  font-size: 1.5rem;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.your-number-page .dscr-benefits .laurel-row .laurel-card .laurel-price--hero {
+  font-size: 3.55rem;
+  color: var(--color-accent-blue);
+}
+
+.your-number-page .dscr-benefits .laurel-row .laurel-card .laurel-desc {
+  font-size: 0.76rem;
+  font-family: var(--font-family-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  margin-top: 0.15rem;
+}
+
+.your-number-page .dscr-benefits .dscr-hero-row {
+  justify-content: center;
+  gap: 1.2rem;
+}
+
+/* key-house-girl.png is a taller crop than the other two illustrations --
+   914x1136 against percent-girl's wider frame -- so at the shared 20rem width
+   it stands 398px to their 300 and pushes the footer off the sheet. Sized by
+   HEIGHT here instead, to the same ~21rem the other cuts occupy, with the
+   matching width pinned rather than left to `auto`: an auto width collapses
+   if the asset ever fails to load, and this is a flex item besides. */
+.your-number-page.dscr-page .your-number-heart {
+  width: 16.9rem;
+  min-width: 16.9rem;
+  height: 21rem;
+}
+
+/* The county's figures, named as an estimate because that is what they are. */
+.your-number-page .dscr-benefits .dscr-portfolio-line {
+  font-size: 0.8rem;
+  font-family: var(--font-family-medium);
+  color: #8a8a8a;
+  text-align: center;
+  margin: 0.5rem 0 0.9rem;
+}
+
+/* The same blue as the card's own border, which is what the design draws --
+   both sample #51ADFB at 1px, not the near-white #EAF2F9 page 3 uses between
+   its rows. */
+.your-number-page .dscr-benefits .dscr-divider {
+  width: 100%;
+  height: 1px;
+  background-color: #0A89FF;
+  margin-bottom: 0.9rem;
+}
+
+.your-number-page .dscr-benefits .dscr-portfolio-basis {
+  font-size: 0.76rem;
+  font-family: var(--font-family-bold);
+  color: #b3b3b3;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  text-align: center;
+  margin: 0.9rem 0 0;
+}

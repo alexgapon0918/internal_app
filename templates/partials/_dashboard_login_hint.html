@@ -1,0 +1,15 @@
+{% comment %}
+EXSTNGIMPL-354: what replaces the password line on every client-facing
+surface, ahead of the OTP cutover (EXSTNGIMPL-273).
+
+The username still identifies the account, so it stays. The password is what
+goes: once login is a one-time passcode, every password we have printed,
+emailed or posted is dead text -- and until then it is a live credential
+sitting in an inbox or on a kitchen table.
+
+One file because the ticket says the exact wording is still the copy owner's
+to finalise. Twelve surfaces include this; changing the sentence is one edit
+here, not twelve, and nothing can drift out of step in between.
+
+Text only, no wrapper -- every caller has its own classes and passes them in.
+{% endcomment %}Use your phone number to log in to your dashboard.

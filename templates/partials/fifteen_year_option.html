@@ -1,0 +1,204 @@
+{% load humanize filters %}
+{% comment %}
+The "15-year option" panel on the client page. Expects `fifteen_year` from
+views._fifteen_year_option(): {"available": False, "reason": ...} or
+{"available": True, "comparison", "chart", "milestones", "is_fha"}. Both
+columns come from the canonical engine (the 15-year one from a run at 180
+months); sales_app/scenario_15yr.py reads them and this file only lays them
+out.
+
+Rounded here and nowhere else: dollars whole, rates to three decimals.
+{% endcomment %}
+<style>
+    .fifteen-year-section .fy-tile { border: 1px solid #e5e5ea; border-radius: 8px; padding: 0.75rem 1rem; height: 100%; }
+    .fifteen-year-section .fy-tile-label { color: #6c6c70; font-size: 0.875rem; }
+    .fifteen-year-section .fy-tile-value { font-size: 1.5rem; font-weight: 600; color: #1d1d1f; }
+    .fifteen-year-section .fy-tile-value.text-primary { color: #0496FF !important; }
+    .fifteen-year-section .fy-table th[scope="row"] { font-weight: 500; white-space: nowrap; }
+    .fifteen-year-section .fy-table td, .fifteen-year-section .fy-table th { font-variant-numeric: tabular-nums; }
+    .fifteen-year-section .fy-milestones { font-size: 0.875rem; }
+    .fifteen-year-section .fy-afford { border-radius: 8px; padding: 0.625rem 0.875rem; border: 1px solid #e5e5ea; }
+    .fifteen-year-section .fy-afford--over_limit { background-color: #fff4e5; border-color: #f5c27a; color: #7a4300; }
+    .fifteen-year-section .fy-afford--ok { background-color: #EAF8F3; border-color: #b8e6d3; color: #00603d; }
+    .fifteen-year-section .fy-afford--unknown { background-color: #f5f5f7; color: #6c6c70; }
+    .fifteen-year-section .fy-chart-title { font-weight: 600; }
+    .fifteen-year-section .fy-chart { width: 100%; height: auto; display: block; }
+    .fifteen-year-section .fy-grid { stroke: #e5e5ea; stroke-width: 1; }
+    .fifteen-year-section .fy-axis { fill: #6c6c70; font-size: 18px; }
+    .fifteen-year-section .fy-axis-caption { color: #8e8e93; font-size: 0.75rem; text-align: center; }
+    .fifteen-year-section .fy-line { fill: none; stroke-width: 3.5; stroke-linejoin: round; stroke-linecap: round; }
+    .fifteen-year-section .fy-line--offer { stroke: #8e8e93; }
+    .fifteen-year-section .fy-line--fifteen { stroke: #0496FF; }
+    .fifteen-year-section .fy-legend { font-size: 0.8125rem; color: #6c6c70; }
+    .fifteen-year-section .fy-key { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+    .fifteen-year-section .fy-key--offer { background-color: #8e8e93; }
+    .fifteen-year-section .fy-key--fifteen { background-color: #0496FF; }
+</style>
+<div class="col-md-12 mb-4 fifteen-year-section" id="fifteenYearOption">
+    <h4>15-year option</h4>
+    <div class="card">
+        <div class="card-body no-hover">
+            {% if not fifteen_year.available %}
+            <p class="mb-0 text-muted" id="fifteenYearUnavailable">{{ fifteen_year.reason|default:"No offer on file yet, so there's no 15-year option to compare." }}</p>
+            {% else %}
+            {% with c=fifteen_year.comparison chart=fifteen_year.chart %}
+            <div class="row fy-summary">
+                <div class="col-md-4 mb-3">
+                    <div class="fy-tile">
+                        <p class="fy-tile-label mb-1">Interest saved with 15 years</p>
+                        <p class="fy-tile-value mb-0 text-primary">${{ c.interest_saved|whole|intcomma }}{% see_the_math "fifteenYear.interest_saved" c.interest_saved scope=c %}</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="fy-tile">
+                        <p class="fy-tile-label mb-1">Extra per month for 15 years</p>
+                        <p class="fy-tile-value mb-0">${{ c.extra_per_month|whole|intcomma }}{% see_the_math "fifteenYear.extra_per_month" c.extra_per_month scope=c %}</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="fy-tile">
+                        <p class="fy-tile-label mb-1">Paid off sooner</p>
+                        <p class="fy-tile-value mb-0">{{ c.years_sooner }} year{{ c.years_sooner|pluralize }}{% see_the_math "fifteenYear.years_sooner" c.years_sooner scope=c %}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-lg-6 mb-3">
+                    <div style="width: 100%; overflow-x: auto;">
+                        <table class="table interest-payment-table fy-table mb-0">
+                            <thead>
+                                <tr>
+                                    <th scope="col"></th>
+                                    <th scope="col">{{ c.offer.years }}-year offer</th>
+                                    <th scope="col" class="text-primary">15-year option</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <th scope="row">Rate</th>
+                                    <td>{{ c.offer.rate_pct|rate3 }}%{% see_the_math "fifteenYear.offer.rate_pct" c.offer.rate_pct scope=c %}</td>
+                                    <td>{{ c.fifteen.rate_pct|rate3 }}%{% see_the_math "fifteenYear.fifteen.rate_pct" c.fifteen.rate_pct scope=c %}</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">APR (estimate)</th>
+                                    <td>{% if c.offer.apr_pct is not None %}{{ c.offer.apr_pct|rate3 }}%{% see_the_math "fifteenYear.offer.apr_pct" c.offer.apr_pct scope=c %}{% else %}&mdash;{% endif %}</td>
+                                    <td>{% if c.fifteen.apr_pct is not None %}{{ c.fifteen.apr_pct|rate3 }}%{% see_the_math "fifteenYear.fifteen.apr_pct" c.fifteen.apr_pct scope=c %}{% else %}&mdash;{% endif %}</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">Monthly principal and interest</th>
+                                    <td>${{ c.offer.monthly_pi|whole|intcomma }}{% see_the_math "fifteenYear.offer.monthly_pi" c.offer.monthly_pi scope=c %}</td>
+                                    <td>${{ c.fifteen.monthly_pi|whole|intcomma }}{% see_the_math "fifteenYear.fifteen.monthly_pi" c.fifteen.monthly_pi scope=c %}</td>
+                                </tr>
+                                {% if c.shows_mip %}
+                                <tr id="fifteenYearMip">
+                                    <th scope="row">FHA mortgage insurance</th>
+                                    <td>${{ c.offer.monthly_mip|whole|intcomma }}{% see_the_math "fifteenYear.offer.monthly_mip" c.offer.monthly_mip scope=c %}</td>
+                                    <td>${{ c.fifteen.monthly_mip|whole|intcomma }}{% see_the_math "fifteenYear.fifteen.monthly_mip" c.fifteen.monthly_mip scope=c %}</td>
+                                </tr>
+                                {% endif %}
+                                {% if c.monthly_escrow > 0 %}
+                                <tr>
+                                    <th scope="row">Taxes and insurance</th>
+                                    <td>${{ c.offer.monthly_escrow|whole|intcomma }}{% see_the_math "fifteenYear.offer.monthly_escrow" c.offer.monthly_escrow scope=c %}</td>
+                                    <td>${{ c.fifteen.monthly_escrow|whole|intcomma }}{% see_the_math "fifteenYear.fifteen.monthly_escrow" c.fifteen.monthly_escrow scope=c %}</td>
+                                </tr>
+                                {% endif %}
+                                {% if c.shows_leftover %}
+                                <tr>
+                                    <th scope="row">{% if client_level == 2 %}Debt not paid off by skipped payments{% else %}Leftover debt (LTV limited){% endif %}</th>
+                                    <td>${{ c.offer.leftover_payment|whole|intcomma }}{% see_the_math "fifteenYear.offer.leftover_payment" c.offer.leftover_payment scope=c %}</td>
+                                    <td>${{ c.fifteen.leftover_payment|whole|intcomma }}{% see_the_math "fifteenYear.fifteen.leftover_payment" c.fifteen.leftover_payment scope=c %}</td>
+                                </tr>
+                                {% endif %}
+                                <tr id="fifteenYearMonthlyTotal">
+                                    <th scope="row">Total monthly payment</th>
+                                    <td>${{ c.offer.monthly_total|whole|intcomma }}{% see_the_math "fifteenYear.offer.monthly_total" c.offer.monthly_total scope=c %}</td>
+                                    <td>${{ c.fifteen.monthly_total|whole|intcomma }}{% see_the_math "fifteenYear.fifteen.monthly_total" c.fifteen.monthly_total scope=c %}</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">Total interest</th>
+                                    <td>${{ c.offer.total_interest|whole|intcomma }}{% see_the_math "fifteenYear.offer.total_interest" c.offer.total_interest scope=c %}</td>
+                                    <td>${{ c.fifteen.total_interest|whole|intcomma }}{% see_the_math "fifteenYear.fifteen.total_interest" c.fifteen.total_interest scope=c %}</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">Paid off</th>
+                                    <td>{{ c.offer.payoff_date|date:"M Y" }}{% see_the_math "fifteenYear.offer.payoff_date" c.offer.payoff_date scope=c %}</td>
+                                    <td>{{ c.fifteen.payoff_date|date:"M Y" }}{% see_the_math "fifteenYear.fifteen.payoff_date" c.fifteen.payoff_date scope=c %}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    {% with a=c.affordability %}
+                    <div class="fy-afford fy-afford--{{ a.state }} mt-3" id="fifteenYearAffordability" data-state="{{ a.state }}" role="status">
+                        <p class="mb-0">{% if not a.unknown %}<strong>Affordability:</strong> {% endif %}{{ a.message }}</p>
+                    </div>
+                    {% endwith %}
+                </div>
+
+                <div class="col-lg-6 mb-3">
+                    <p class="fy-chart-title mb-1">{% if chart.measure == "equity" %}Equity by year{% else %}Balance owed by year{% endif %}</p>
+                    <div class="fy-legend mb-1">
+                        <span class="fy-key fy-key--offer"></span>{{ c.offer.years }}-year offer
+                        <span class="fy-key fy-key--fifteen ml-3"></span>15-year option
+                    </div>
+                    <svg class="fy-chart" viewBox="0 0 {{ chart.width }} {{ chart.height }}" role="img"
+                         aria-label="{% if chart.measure == 'equity' %}Equity{% else %}Balance owed{% endif %} by year for the {{ c.offer.years }}-year offer and the 15-year option">
+                        {% for t in chart.y_ticks %}
+                        <line x1="{{ chart.plot_left }}" x2="{{ chart.plot_right }}" y1="{{ t.y }}" y2="{{ t.y }}" class="fy-grid"></line>
+                        <text x="{{ chart.y_label_x }}" y="{{ t.y }}" class="fy-axis" text-anchor="end" dominant-baseline="middle">{{ t.label }}</text>
+                        {% endfor %}
+                        {% for t in chart.x_ticks %}
+                        <text x="{{ t.x }}" y="{{ chart.x_label_y }}" class="fy-axis" text-anchor="middle">{{ t.label }}</text>
+                        {% endfor %}
+                        <polyline points="{{ chart.offer_points }}" class="fy-line fy-line--offer"></polyline>
+                        <polyline points="{{ chart.fifteen_points }}" class="fy-line fy-line--fifteen"></polyline>
+                    </svg>
+                    <p class="fy-axis-caption mb-2">Years from closing</p>
+
+                    <div style="width: 100%; overflow-x: auto;">
+                        <table class="table interest-payment-table fy-table fy-milestones mb-0">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Year</th>
+                                    {% for row in fifteen_year.milestones %}<th scope="col">{{ row.year }}</th>{% endfor %}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <th scope="row">{% if chart.measure == "equity" %}Equity, {{ c.offer.years }} years{% else %}Balance, {{ c.offer.years }} years{% endif %}</th>
+                                    {% for row in fifteen_year.milestones %}<td>${% if chart.measure == "equity" %}{{ row.offer_equity|whole|intcomma }}{% see_the_math "fifteenYear.milestones.offer_equity" row.offer_equity scope=row %}{% else %}{{ row.offer_balance|whole|intcomma }}{% see_the_math "fifteenYear.milestones.offer_balance" row.offer_balance scope=row %}{% endif %}</td>{% endfor %}
+                                </tr>
+                                <tr>
+                                    <th scope="row">{% if chart.measure == "equity" %}Equity, 15 years{% else %}Balance, 15 years{% endif %}</th>
+                                    {% for row in fifteen_year.milestones %}<td>${% if chart.measure == "equity" %}{{ row.fifteen_equity|whole|intcomma }}{% see_the_math "fifteenYear.milestones.fifteen_equity" row.fifteen_equity scope=row %}{% else %}{{ row.fifteen_balance|whole|intcomma }}{% see_the_math "fifteenYear.milestones.fifteen_balance" row.fifteen_balance scope=row %}{% endif %}</td>{% endfor %}
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <ul class="fy-notes small text-muted mb-0 pl-3">
+                <li>{% if c.rate_adjustment_pct == 0 %}The 15-year rate is the same as the offer's rate.{% else %}The 15-year rate is the offer's rate {% if c.rate_adjustment_pct > 0 %}plus{% else %}minus{% endif %} {{ c.rate_adjustment_abs|rate3 }}{% see_the_math "fifteenYear.rate_adjustment_abs" c.rate_adjustment_abs scope=c %} points.{% endif %} That spread is a placeholder until 15-year pricing is set.</li>
+                <li>Same loan amount, ${{ c.loan_amount|whole|intcomma }}{% see_the_math "fifteenYear.loan_amount" c.loan_amount scope=c %}, for both. Assumes the first payment is due {{ c.first_payment_date|date:"M Y" }}{% see_the_math "fifteenYear.first_payment_date" c.first_payment_date scope=c %}.</li>
+                {% if chart.measure == "equity" %}
+                <li>Equity is the home value, held at ${{ c.home_value|whole|intcomma }}, less what is owed on this loan. No appreciation is assumed.</li>
+                {% else %}
+                <li>No home value on file, so the chart shows the balance owed instead of equity.</li>
+                {% endif %}
+                <li>Both columns are priced by the same engine and the same rules: APR assumes closing costs of 4% of the base loan and counts any mortgage insurance.
+                {% if calculated_data.calculatedData.vaFundingFee %}
+                It leaves out the VA funding fee, which is assumed waived.
+                {% endif %}
+                </li>
+                {% if c.shows_mip and c.offer.mip_rate_pct is not None and c.fifteen.mip_rate_pct is not None %}
+                <li>FHA mortgage insurance follows HUD's annual rates for the term: {{ c.offer.mip_rate_pct|rate3 }}%{% see_the_math "fifteenYear.offer.mip_rate_pct" c.offer.mip_rate_pct scope=c %} ({{ c.offer.mip_duration }}) over {{ c.offer.years }} years, {{ c.fifteen.mip_rate_pct|rate3 }}%{% see_the_math "fifteenYear.fifteen.mip_rate_pct" c.fifteen.mip_rate_pct scope=c %} ({{ c.fifteen.mip_duration }}) over 15.</li>
+                {% endif %}
+            </ul>
+            {% endwith %}
+            {% endif %}
+        </div>
+    </div>
+</div>

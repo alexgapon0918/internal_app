@@ -1,0 +1,249 @@
+{% load static %}
+{% load humanize %}
+{% load mathfilters %}
+{% load filters %}
+                <div class="rising-costs-page">
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_top.svg' %}" alt="Crop" class="crop-image top-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_top.svg' %}" alt="Crop" class="crop-image top-right" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_bottom.svg' %}" alt="Crop" class="crop-image bottom-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_bottom.svg' %}" alt="Crop" class="crop-image bottom-right" />
+                    <div class="rising-costs-header">
+                        <p class="rising-costs-title">{{ print_copy.rising_costs_title }}</p>
+                        <div class="rising-costs-content">
+                            <div class="rising-costs-content-text">
+                                <p class="rising-costs-content-text-title">
+                                    Since {{ calculated_data.financialData.purchaseDate|format_purchase_date }}, factors including inflation have impacted your cost of living...
+                                </p>
+                                <p style="font-size: 0.95rem; line-height: 1.4;">
+                                    As of today, our available data indicates {{ print_copy.rising_costs_debt_prefix }} <span contenteditable="true">${{ calculated_data.display.nonMortgageBalance|intcomma }}</span>
+                                and your total balances are about <span contenteditable="true"><span data-figure="current_total_balance">${{ calculated_data.display.totalCurrentBalance|intcomma }}</span></span>.
+                                </p>
+                                <p style="margin-top: 0.7rem; font-family: var(--font-family-bold);">
+                                    These rising costs might be holding you back.<br>It's time to reassess and take control.
+                                </p>
+                            </div>
+                            <div class="rising-costs-content-increases">
+                                <div class="cost-item">
+                                    <div class="cost-item-content">
+                                        <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/icons/red-home.svg' %}" alt="Home" />
+                                        <div class="cost-label">Housing</div>
+                                    </div>
+                                    <div class="cost-percentage">↑ <span style="color: inherit;" contenteditable="true">{{ calculated_data.display.inflationRateForHousing }}</span></div>
+                                </div>
+                                <div class="cost-item">
+                                    <div class="cost-item-content">
+                                        <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/icons/red-car.svg' %}" alt="Truck" />
+                                        <div class="cost-label">Auto</div>
+                                    </div>
+                                    <div class="cost-percentage">↑ <span style="color: inherit;" contenteditable="true">{{ calculated_data.display.inflationRateForAuto }}</span></div>
+                                </div>
+                                <div class="cost-item">
+                                    <div class="cost-item-content">
+                                        <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/icons/red-bread.svg' %}" alt="Pizza" />
+                                        <div class="cost-label">Food</div>
+                                    </div>
+                                    <div class="cost-percentage">↑ <span style="color: inherit;" contenteditable="true">{{ calculated_data.display.inflationRateForFood }}</span></div>
+                                </div>
+                                <div class="cost-item" style="border: none;">
+                                    <div class="cost-item-content">
+                                        <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/icons/red-electric.svg' %}" alt="Electricity" />
+                                        <div class="cost-label">Energy</div>
+                                    </div>
+                                    <div class="cost-percentage">↑ <span style="color: inherit;" contenteditable="true">{{ calculated_data.display.inflationRateForEnergy }}</span></div>
+                                </div>
+                                <p class="cost-item-footer-text">Did your income rise this much?</p>
+                                <p class="page-disclaimer" style="margin-top: 0.3rem; margin-left: 0.25rem;">Source: U.S. Bureau of Labor Statistics (CPI), category indexes.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="rising-costs-subtitle">Your Current Monthly Spending:</p>               
+                    <div class="card-wrapper {% if calculated_data.financialData.secondMortgageBalance or calculated_data.financialData.secondMortgageMonthlyPayment %} table-card--second-mortgage{% endif %}">
+                        <div class="icons-card">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/icons/white-card.svg' %}" class="debt-icon" alt="Revolving" />
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/icons/white-label.svg' %}" class="debt-icon" alt="Label" />
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/icons/white-car.svg' %}" class="debt-icon" alt="Truck" />
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/icons/white-home.svg' %}" class="debt-icon" alt="Home" />
+                            {% if calculated_data.financialData.secondMortgageBalance or calculated_data.financialData.secondMortgageMonthlyPayment %}
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/icons/white-home.svg' %}" class="debt-icon" alt="Home" />
+                            {% endif %}
+                            <div class="debt-shape first"></div>
+                            <div class="debt-shape second"></div>
+                            <div class="debt-shape third"></div>
+                            <div class="debt-shape fourth"></div>
+                            {% if calculated_data.financialData.secondMortgageBalance or calculated_data.financialData.secondMortgageMonthlyPayment %}
+                            <div class="debt-shape fifth"></div>
+                            {% endif %}
+                        </div>
+                        <div class="table-card">
+                            <div class="spending-table spending-table--div">
+                                <div class="spending-table__header spending-table__row">
+                                    <div class="spending-table__cell spending-table__cell--header" style="color: #FF4343;">Estimated Values</div>
+                                    <div class="spending-table__cell spending-table__cell--header">Balance</div>
+                                    <div class="spending-table__cell spending-table__cell--header">Monthly Payment</div>
+                                    <div class="spending-table__cell spending-table__cell--header">% of Payments</div>
+                                    <div class="spending-table__cell spending-table__cell--header">Est Interest Rate</div>
+                                </div>
+                                <div class="spending-table__body">
+                                    <div class="spending-table__row">
+                                        <div class="spending-table__cell">Revolving</div>
+                                        {% if calculated_data.financialData.revolvingDebt == 0 %}
+                                            <div class="spending-table__cell amount" contenteditable="true">-</div>
+                                        {% else %}
+                                            <div class="spending-table__cell amount" contenteditable="true">${{ calculated_data.display.revolvingDebt|intcomma }}</div>
+                                        {% endif %}
+                                        {% if calculated_data.financialData.revolvingDebtMonthlyPayment == 0 %}
+                                            <div class="spending-table__cell amount" contenteditable="true">-</div>
+                                        {% else %}
+                                            <div class="spending-table__cell amount" contenteditable="true">${{ calculated_data.display.revolvingDebtMonthlyPayment|intcomma }}</div>
+                                        {% endif %}
+                                        {% if calculated_data.calculatedData.totalMonthlyPayment == 0 %}
+                                            <div class="spending-table__cell amount" contenteditable="true">-</div>
+                                        {% else %}  
+                                            <div class="spending-table__cell amount" contenteditable="true">{{ calculated_data.display.share_text.revolvingPaymentShare }}%</div>
+                                        {% endif %}
+                                        <div class="spending-table__cell amount" contenteditable="true">18-20%</div>
+                                    </div>
+                                    <div class="spending-table__row">
+                                        <div class="spending-table__cell">Installment</div>
+                                        <div class="spending-table__cell amount" contenteditable="true">
+                                            {% if calculated_data.financialData.installmentDebt and calculated_data.display.installmentMonthlyPayment %}
+                                                ${{ calculated_data.display.installmentDebt|intcomma }}
+                                            {% else %}
+                                                -
+                                            {% endif %}
+                                        </div>
+                                        <div class="spending-table__cell amount" contenteditable="true">
+                                            {% with payment=calculated_data.display.installmentMonthlyPayment %}
+                                                {% if payment %}
+                                                    ${{ payment|intcomma }}
+                                                {% else %}
+                                                    -
+                                                {% endif %}
+                                            {% endwith %}
+                                        </div>
+                                        <div class="spending-table__cell amount" contenteditable="true">
+                                            {% with payment=calculated_data.display.installmentMonthlyPayment %}
+                                                {% if payment %}
+                                                    {{ calculated_data.display.share_text.installmentPaymentShare }}%
+                                                {% else %}
+                                                    -
+                                                {% endif %}
+                                            {% endwith %}
+                                        </div>
+                                        <div class="spending-table__cell amount" contenteditable="true">
+                                            {% if calculated_data.financialData.installmentDebt and calculated_data.display.installmentMonthlyPayment %}
+                                                12%
+                                            {% else %}
+                                                -
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="spending-table__row">
+                                        <div class="spending-table__cell">Car</div>
+                                        {% if calculated_data.financialData.autoLoanTotalBalance == 0 %}
+                                            <div class="spending-table__cell amount" contenteditable="true">-</div>
+                                        {% else %}
+                                            <div class="spending-table__cell amount" contenteditable="true">${{ calculated_data.display.autoLoanTotalBalance|intcomma }}</div>
+                                        {% endif %}
+                                        <div class="spending-table__cell amount" contenteditable="true">
+                                            {% if calculated_data.display.autoLoanTotalMonthlyPayment == 0 %}
+                                                -
+                                            {% else %}
+                                                ${{ calculated_data.display.autoLoanTotalMonthlyPayment|intcomma }}
+                                            {% endif %}
+                                        </div>
+                                        <div class="spending-table__cell amount" contenteditable="true">
+                                            {% if not calculated_data.display.autoLoanPaymentShare %}
+                                                -
+                                            {% else %}
+                                                {{ calculated_data.display.share_text.autoLoanPaymentShare }}%
+                                            {% endif %}
+                                        </div>
+                                        <div class="spending-table__cell amount" contenteditable="true">
+                                            {% if calculated_data.financialData.autoLoanTotalBalance != 0 and calculated_data.display.autoLoanTotalMonthlyPayment != 0 %}
+                                                7%
+                                            {% else %}
+                                                -
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    {% include "partials/print_spending_mortgage_rows.html" %}
+                                    <div class="spending-table__row total-row">
+                                        <div class="spending-table__cell"></div>
+                                        <div class="spending-table__cell amount" contenteditable="true"><span data-figure="current_total_balance">${{ calculated_data.display.totalCurrentBalance|intcomma }}</span></div>
+                                        <div class="spending-table__cell amount" contenteditable="true">${{ calculated_data.display.totalMonthlyPayment|intcomma }}</div>
+                                        <div class="spending-table__cell amount" contenteditable="true">100%</div>
+                                        <div class="spending-table__cell amount" contenteditable="true"><span data-figure="blended_rate">{{ calculated_data.display.currentBlendedRate }}</span>%</div>
+                                    </div>
+                                </div>
+                                <div class="spending-table__footer spending-table__row">
+                                    <div class="spending-table__cell"></div>
+                                    <div class="spending-table__cell">TOTAL BALANCE</div>
+                                    <div class="spending-table__cell">TOTAL PAYMENTS</div>
+                                    <div class="spending-table__cell">TOTAL<br> %</div>
+                                    <div class="spending-table__cell">BLENDED<br> RATE</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="insights-section">
+                            <p>Estimated Snapshot for {{ user.first_name }} {{ user.last_name }} AS OF {{ today|date:"m.d.Y" }}</p>
+                        </div>
+                        
+                        <div class="insights-group">
+                            <div class="insight-item">
+                                {% with annual_payment=calculated_data.display.yearlyTotalMonthlyPayment %}
+                                    <div class="insight-value" contenteditable="true">
+                                        {{ calculated_data.display.compact.yearlyTotalMonthlyPayment }}
+                                    </div>
+                                {% endwith %}
+                                <div class="insight-label">Annual Payments</div>
+                                <div class="insight-description">
+                                    Your current plan is costing you <span style="color: inherit;" contenteditable="true">${{ calculated_data.display.yearlyTotalMonthlyPayment|intcomma }}</span> across all of your debts annually
+                                </div>
+                            </div>
+                            <div class="insight-item">
+                                <div class="insight-value" contenteditable="true">{{ calculated_data.display.years.remainingTermCurrentMortgage }} YRS</div>
+                                <div class="insight-label">Time</div>
+                                <div class="insight-description">
+                                    Your current plan has you on track to become debt-free at age {{ calculated_data.display.ageWhenCurrentDebtPaid }}
+                                </div>
+                            </div>
+                            <div class="insight-item">
+                                <div class="insight-value" contenteditable="true"><span data-figure="blended_rate">{{ calculated_data.display.currentBlendedRate }}</span>%</div>
+                                <div class="insight-label">Blended Rate</div>
+                                <div class="insight-description">
+                                    The average rate you're paying across all of your debt is much higher than what you might think
+                                </div>
+                            </div>
+                            <div class="insight-item">
+                                <div class="insight-value">
+                                    {% with equity=calculated_data.display.yearlyHomeEquityCurrently %}
+                                    <div class="insight-value" contenteditable="true">
+                                        {{ calculated_data.display.compact.yearlyHomeEquityCurrently }}
+                                    </div>
+                                {% endwith %}
+                                </div>
+                                <div class="insight-label">Annual Equity</div>
+                                <div class="insight-description">
+                                    Your current plan is only generating <span style="color: inherit;" contenteditable="true">${{ calculated_data.display.monthlyHomeEquityCurrently|intcomma }}</span> {{ print_copy.equity_monthly_suffix }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tip-card">
+                        <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/yellow_star.svg' %}" alt="Tip Star" />
+                        <p class="tip-text">
+                            {% if calculated_data.financialData.spouseName %}
+                            <span>Our estimates are conservative and may not include {{ calculated_data.financialData.spouseName }}’s debts. If your actual monthly payments are higher than shown, your potential savings are even higher.</span>
+                            {% else %}
+                            <span>Our estimates are conservative. If your actual monthly payments are higher than shown, your potential savings are even higher.</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div style="display: flex;">
+                        <p class="page-disclaimer">Rates shown are estimates based on available data and typical ranges; final rates and terms are confirmed with verified statements and credit report.</p>
+                    </div>
+                    <div class="page-number" style="margin-top: -0.6rem;">3 / 14</div>
+                </div>

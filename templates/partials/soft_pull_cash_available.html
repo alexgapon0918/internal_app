@@ -1,0 +1,126 @@
+{% load static %}
+{% load humanize %}
+{% load mathfilters %}
+
+<div id="cashAvailableBlock"
+     class="cash-available-block mt-4"
+     data-payment-per-dollar="{{ cash_available.payment_per_dollar|default_if_none:'' }}">
+    <div class="cash-available-header" id="headingCashAvailable"
+         data-toggle="collapse" data-target="#collapseCashAvailable"
+         aria-expanded="true" aria-controls="collapseCashAvailable">
+        <div class="name-column">
+            <input class="form-check-input position-static m-0" type="checkbox"
+                   id="cashAvailableHeaderCheck" checked
+                   aria-label="Include all cash available rows">
+            <p class="mb-0 font-weight-bold">CASH AVAILABLE</p>
+        </div>
+        <p class="toogle-icon mb-0">›</p>
+    </div>
+    <div id="collapseCashAvailable" class="collapse show" aria-labelledby="headingCashAvailable">
+        <div class="cash-available-row" data-cash-row="home_value">
+            <div class="name-column">
+                <input class="form-check-input position-static m-0 cash-available-include" type="checkbox" checked
+                       aria-label="Include estimated home value">
+                <p class="mb-0 text-uppercase">Estimated Home Value</p>
+            </div>
+            <div class="balance-column">
+                <p class="mb-0 font-weight-bold cash-available-display" data-cash-field="home_value">${{ cash_available.display.home_value|intcomma }}</p>
+                <input type="number" class="form-control form-control-sm cash-available-input" data-cash-field="home_value"
+                       min="0" step="1" value="{{ cash_available.display.home_value }}"
+                       aria-label="Estimated home value">
+            </div>
+            <div class="payment-column"></div>
+            <div class="weight-column"></div>
+            <div class="edit-column">
+                <img src="{% static 'images/icons/edit.svg' %}" alt="Edit" class="btn-icon cash-available-edit">
+                <img src="{% static 'images/icons/eye-on.svg' %}" alt="Include in total" class="btn-icon cash-available-eye" style="cursor: pointer;">
+                <img src="{% static 'images/icons/trash.svg' %}" alt="Remove from cash available" class="btn-icon cash-available-delete">
+            </div>
+        </div>
+        <div class="cash-available-row" data-cash-row="additional">
+            <div class="name-column">
+                <input class="form-check-input position-static m-0 cash-available-include" type="checkbox" checked
+                       aria-label="Include additional payment">
+                <p class="mb-0 text-uppercase">Additional</p>
+            </div>
+            <div class="balance-column">
+                <p class="mb-0 font-weight-bold cash-available-display" data-cash-field="additional_cash">${{ cash_available.display.additional_cash|intcomma }}</p>
+                <input type="number" class="form-control form-control-sm cash-available-input" data-cash-field="additional_cash"
+                       min="0" step="1" value="{{ cash_available.display.additional_cash }}"
+                       aria-label="Additional cash amount">
+            </div>
+            <div class="payment-column">
+                <p class="mb-0 font-weight-bold cash-available-display">
+                    <span class="cash-available-for">FOR</span>
+                    <span data-cash-field="additional_payment">{% if cash_available.payment_per_dollar is None %}Unavailable{% else %}${{ cash_available.display.additional_payment|intcomma }}{% endif %}</span>
+                    <span class="cash-available-for">/MO</span>
+                </p>
+                <div class="cash-available-inputs-additional">
+                    <span class="cash-available-for">FOR</span>
+                    <input type="number" class="form-control form-control-sm cash-available-input" data-cash-field="additional_payment"
+                           min="0" step="1" value="{{ cash_available.display.additional_payment }}"
+                           aria-label="Additional monthly payment">
+                    <span class="cash-available-for">/MO</span>
+                </div>
+            </div>
+            <div class="weight-column"></div>
+            <div class="edit-column">
+                <img src="{% static 'images/icons/edit.svg' %}" alt="Edit" class="btn-icon cash-available-edit">
+                <img src="{% static 'images/icons/eye-on.svg' %}" alt="Include in total" class="btn-icon cash-available-eye" style="cursor: pointer;">
+                <img src="{% static 'images/icons/trash.svg' %}" alt="Remove from cash available" class="btn-icon cash-available-delete">
+            </div>
+        </div>
+        <div class="cash-available-row" data-cash-row="deferred_escrow"
+             data-deferred="{{ cash_available.deferred_payments }}"
+             data-escrow-refund="{{ cash_available.escrow_refund }}">
+            <div class="name-column">
+                <input class="form-check-input position-static m-0 cash-available-include" type="checkbox" checked
+                       aria-label="Include deferred payments and escrow">
+                <p class="mb-0 text-uppercase">Deferred Payments and Escrow</p>
+            </div>
+            <div class="balance-column">
+                <p class="mb-0 font-weight-bold cash-available-display" data-cash-field="deferred_payments">${{ cash_available.display.deferred_payments|intcomma }}</p>
+                <input type="number" class="form-control form-control-sm cash-available-input" data-cash-field="deferred_payments"
+                       min="0" step="1" value="{{ cash_available.display.deferred_payments }}"
+                       aria-label="Two deferred payments">
+            </div>
+            <div class="payment-column">
+                <p class="mb-0 font-weight-bold cash-available-display">
+                    <span class="cash-available-for">+</span>
+                    <span data-cash-field="escrow_refund">${{ cash_available.display.escrow_refund|intcomma }}</span>
+                </p>
+                <div class="cash-available-inputs-additional">
+                    <span class="cash-available-for">+</span>
+                    <input type="number" class="form-control form-control-sm cash-available-input" data-cash-field="escrow_refund"
+                           min="0" step="1" value="{{ cash_available.display.escrow_refund }}"
+                           aria-label="Escrow refund">
+                </div>
+            </div>
+            <div class="weight-column"></div>
+            <div class="edit-column">
+                <img src="{% static 'images/icons/edit.svg' %}" alt="Edit" class="btn-icon cash-available-edit">
+                <img src="{% static 'images/icons/eye-on.svg' %}" alt="Include in total" class="btn-icon cash-available-eye" style="cursor: pointer;">
+                <img src="{% static 'images/icons/trash.svg' %}" alt="Remove from cash available" class="btn-icon cash-available-delete">
+            </div>
+        </div>
+        <div class="total-row cash-available-total-row">
+            <div class="name-column">
+                <p class="mb-0 text-uppercase font-weight-bold">Total:</p>
+            </div>
+            <div class="balance-column">
+                <p class="mb-0 font-weight-bold" id="cashAvailableTotal">${{ cash_available.display.total|intcomma }}</p>
+            </div>
+            <div class="payment-column"></div>
+            <div class="weight-column"></div>
+            <div class="edit-column"></div>
+        </div>
+        <div class="d-flex justify-content-end">
+            <button type="button" id="addCashAvailableBtn" class="btn btn-primary btn-modern rounded-pill px-4 mt-3">
+                <span id="addCashAvailableBtnVerb">Add</span>
+                <span id="addCashAvailableBtnAmount" class="mx-1">${{ cash_available.display.total|intcomma }}</span>
+                Cash
+            </button>
+        </div>
+        <p id="cashAvailableAddedNote" class="text-right text-muted small mt-2 mb-0" style="display: none;"></p>
+    </div>
+</div>

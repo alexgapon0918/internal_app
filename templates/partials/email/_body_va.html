@@ -1,0 +1,35 @@
+{% load humanize %}
+{% load mathfilters %}
+{% comment %}
+The email a VA borrower gets. jane, 2026-09-10: "we got VA version as default"
+-- so this is today's wording, moved out of email_template.html unchanged when
+the FHA/Conventional and DSCR variants were added (EXSTNGIMPL-337).
+
+Deliberately does NOT pick up the two sentences jane added to her Conventional
+draft (the equity line and the credit-score line). She called today's email
+the VA version, so changing it here would be a copy decision she has not made.
+Raised on the ticket.
+{% endcomment %}
+<p><strong>{{ email_greeting|default:"Good Evening" }} {{ user.first_name|title }},</strong></p>
+<p>
+    Thank you for your call this afternoon. I reviewed your file this morning and {% if calculated_data.display.show.totalMonthlySavingsWithTaxes %}it looks like you are on track to save <strong>over <span data-figure="monthly_savings">${{ calculated_data.display.totalMonthlySavingsWithTaxes|intcomma }}</span> per month. It will also give you</strong>{% else %}it looks like this plan can give you{% endif %} tax benefits, increases in credit score, and two months with no payments until
+    <select id="paymentDateDropdown" name="payment_date">
+        {% for option in payment_date_options %}
+            <option value="{{ option.value }}"{% if forloop.first %} selected{% endif %}>{{ option.display }}</option>
+        {% endfor %}
+    </select>!
+</p>
+<p>
+    The main question is, "What's more important, the monthly savings or becoming debt-free faster?" We can tailor this to whatever your family's needs or goals are, in both the near-term and long-term.
+</p>
+<p>Here is a quick breakdown of the benefits:</p>
+{% include "partials/email/_benefits_table.html" %}
+<p>
+    Over the past three years, home values have increased to unprecedented levels allowing you access to money that you can use to pay down and payoff all of your debts, including your mortgage, faster than on your current terms.
+</p>
+<p>
+    To recap, for our estimates, we have considered that you are paying off approximately <strong><span data-figure="plan_non_mortgage_balance">${{ calculated_data.display.planNonMortgageBalance|intcomma }}</span> in non-mortgage consumer debt</strong> that you are currently <strong>paying about <span data-figure="plan_payoff_payment">${{ calculated_data.display.planPayoffPayment|intcomma }}</span> monthly for</strong>. <u>If you have more debt or higher payments, you will likely save more.</u>
+</p>
+<p>
+    My team and I took the time to prepare a visual overview of our plan, fully detailing not only the benefits but also the math we used to calculate each part of our plan.
+</p>

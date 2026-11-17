@@ -1,0 +1,8 @@
+# GoodLoan's own packages, built from a pinned tag of a private repo and vendored
+# here so CI and Elastic Beanstalk install them with no GitHub credentials.
+# Kept out of requirements.txt because pip-audit --strict fails on anything not on
+# PyPI. Update both apps with one command: painpoints/scripts/rollout.sh <tag>
+#
+# goodloan-ai/painpoints tag v0.7.0 (rules 2026.10.26-v14)
+./vendor/goodloan_painpoints-0.7.0-py3-none-any.whl \
+    --hash=sha256:2f7904c7fae262d53aa7281c0f4b026750545097631584562fb88b7d5731606b

@@ -1,0 +1,39 @@
+{% load filters %}{% load static humanize %}
+<tr data-href="{% url 'user_detail' user.user_id %}" style="cursor: pointer;" class="clickable-row">
+    <td scope="row">
+        {{ user.first_name }} {{ user.last_name }}
+        {% comment %}
+        EXSTNGIMPL-265. Mirror of the badge in user_table_row.html -- this is
+        the partial the SORTED list uses, and the mark has to survive a rep
+        clicking a column header.
+
+        {% comment %} and not {# #}: Django's tag_re is not DOTALL, so a
+        multi-line {# #} is not a comment at all and prints to the page.
+        {% endcomment %}
+        {% if user.do_not_call %}
+        <span class="badge badge-danger ml-2" title="On the Do Not Call list">DO NOT CALL</span>
+        {% endif %}
+        {% if user.is_favorited %}
+        <img src="{% static 'images/icons/heart.svg' %}" width="16" alt="Favorite" class="ml-2" style="margin-top: -4px;">
+        {% endif %}
+        {% include "partials/campaign_star.html" %}
+    </td>
+    <td>{% if user.city %}{{ user.city }}{% else %}-{% endif %}</td>
+    <td>{% if user.state %}{{ user.state }}{% else %}-{% endif %}</td>
+    <td>{% if user.phone_number %}{{ user.phone_number }}{% else %}-{% endif %}</td>
+    <td>{% if user.sort_savings is not None %}${{ user.sort_savings|whole|intcomma }}{% else %}-{% endif %}</td>
+    <td>{% if user.sort_open_accounts is not None %}{{ user.sort_open_accounts }}{% else %}-{% endif %}</td>
+    <td>{% if user.fico is not None %}{{ user.fico }}{% else %}-{% endif %}</td>
+    <td>{% if user.sort_utilization is not None %}{{ user.sort_utilization }}%{% else %}-{% endif %}</td>
+    <td>{% if user.sort_non_mortgage is not None %}${{ user.sort_non_mortgage|whole|intcomma }}{% else %}-{% endif %}</td>
+    <td>{% if user.sort_resolving_debt is not None %}${{ user.sort_resolving_debt|whole|intcomma }}{% else %}-{% endif %}</td>
+    {% comment %}
+    EXSTNGIMPL-321: a filtered field becomes a column, so a reader can see WHY
+    this row qualified instead of taking the count on faith. Values are formatted
+    in Python -- these columns carry both text and numbers, and one template
+    filter chain cannot suit both.
+    {% endcomment %}
+    {% for label, value in user.revealed_values %}
+    <td class="revealed-col">{{ value }}</td>
+    {% endfor %}
+</tr>

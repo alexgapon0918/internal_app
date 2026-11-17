@@ -1,0 +1,17 @@
+{% comment %}
+EXSTNGIMPL-390. The engine ADDS the VA funding fee to the loan unless the
+borrower is recorded as exempt (services.va_funding_fee_waived), so the TILA
+note says the fee is included, and says it is not only when the exemption is
+on file. VA variant only: show_va_legal_blocks is print_variant == "va".
+{% endcomment %}
+{% if show_va_legal_blocks %}
+{% if va_funding_fee_waived %}
+<li class="item-desc">
+    VA Funding Fee: Based on the funding fee exemption recorded for this borrower, the VA funding fee has been waived and is not included in the quoted loan amount, APR, or payment. If the VA does not confirm the exemption, the funding fee would apply and may increase the loan amount, APR, and/or payment.
+</li>
+{% else %}
+<li class="item-desc">
+    VA Funding Fee: The VA funding fee is included in the quoted loan amount, APR, and payment. If the VA confirms that the borrower is exempt from the funding fee, the fee would not be charged and these figures may decrease.
+</li>
+{% endif %}
+{% endif %}

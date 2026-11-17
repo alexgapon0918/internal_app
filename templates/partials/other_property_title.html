@@ -1,0 +1,9 @@
+{% comment %}
+One other property's liens: title vs Pre-Fi vs credit (sales_app/other_property_title.py).
+`check` is a PropertyCrossCheck, or None for the primary home (its title is on Data Validation).
+{% endcomment %}
+{% if check %}
+<div class="small text-muted mt-1">
+    Title: {{ check.summary }}{% for note in check.notes %}<br>{{ note }}{% endfor %}
+</div>
+{% endif %}

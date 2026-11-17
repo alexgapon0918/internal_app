@@ -1,0 +1,39 @@
+{% load humanize %}
+{% load filters %}
+{% comment %}
+EXSTNGIMPL-325 A2. Shown when the client appears in lastSale.sellerNames and
+not among the current owners -- Zaur's Bucket A test, in sales_app/property_sold.py.
+
+User 178465 sold 7218 S UKRAINE ST on 2026-06-16 for $772,000 and the portal
+went on quoting $336,203 at 2.75% with $1,678.15/mo of savings. The lien still
+attached to that record is the client's OWN discharged loan, which is why the
+mortgage panel cannot simply be left to render: it looks like a live balance.
+
+States the sale rather than merely hiding the figures. A rep who sees an empty
+panel assumes missing data and calls the vendor; a rep who reads "sold on this
+date to this buyer" knows there is no offer to make and why.
+{% endcomment %}
+<div class="card mb-3 border-warning" id="property-sold-notice">
+    <div class="card-body">
+        <h4 class="mb-2">Property sold — no mortgage to quote</h4>
+        <p class="mb-3 text-muted">
+            {{ user.first_name }} {{ user.last_name }} is named among the sellers on the
+            last recorded sale and is not a current owner. Mortgage figures are
+            suppressed: any lien still attached to this record predates the sale.
+        </p>
+        <div class="row">
+            <div class="col-md-4 py-2">
+                <p class="mb-1 font-weight-bold">Sale Date</p>
+                <p class="mb-0">{{ property_sold.sale_date|format_date_mmddyyyy|default:"-" }}</p>
+            </div>
+            <div class="col-md-4 py-2">
+                <p class="mb-1 font-weight-bold">Sale Price</p>
+                <p class="mb-0">${{ property_sold.sale_amount|intcomma|default:"-" }}</p>
+            </div>
+            <div class="col-md-4 py-2">
+                <p class="mb-1 font-weight-bold">Sold To</p>
+                <p class="mb-0">{{ property_sold.buyers|default:"-" }}</p>
+            </div>
+        </div>
+    </div>
+</div>

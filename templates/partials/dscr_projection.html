@@ -1,0 +1,265 @@
+{% comment %}
+EXSTNGIMPL-299: "Your Portfolio, Fully Unlocked", the Existing Plan / Benefits /
+GoodLoan comparison, and the closing call to action.
+
+All of it is dscr_projection rendered. Nothing is computed here beyond
+formatting, so the tabs, the comparison and the hero cannot disagree.
+
+The Cash Flow tab and the comparison read the cash-flow sizing (borrow only
+what clears the liens and the debt). Cash Available and Ten More Doors read the
+max-cash sizing (borrow to the cap). The assumptions block at the bottom lists
+the rules nobody has signed off yet; see dscr_projection's docstring.
+{% endcomment %}
+{% load humanize %}
+{% load filters %}
+
+{% with p=dscr.projection %}
+{% if p and p.available %}
+<div class="card mb-3" id="dscrUnlockedCard">
+    <div class="card-body no-hover">
+        <h5 class="mb-3">Your Portfolio, Fully Unlocked</h5>
+        <p class="small text-muted mb-1">The plan, property by property &middot; {{ p.objective }} &middot; {{ p.max_cash.summary }}{% if p.max_cash.unmet_note %} &middot; <span class="dscr-warn">{{ p.max_cash.unmet_note }}</span>{% endif %}</p>
+        {% include "partials/dscr_plan_table.html" with plan=p.max_cash.properties plan_has_points=p.max_cash.points %}
+
+        <ul class="nav nav-tabs" role="tablist">
+            <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#dscrTabCashFlow" role="tab">Cash Flow</a></li>
+            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#dscrTabCash" role="tab">Cash Available</a></li>
+            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#dscrTabTax" role="tab">Annual Tax Deduction</a></li>
+            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#dscrTabDoors" role="tab">Ten More Doors</a></li>
+        </ul>
+
+        <div class="tab-content pt-3">
+            {% with s=p.cash_flow %}
+            <div class="tab-pane fade show active" id="dscrTabCashFlow" role="tabpanel">
+                <div class="row">
+                    <div class="col-md-4 dscr-band-cell">
+                        <div class="dscr-band-label">Current monthly cash flow</div>
+                        {% if p.current.cash_flow is not None %}
+                        <div class="dscr-band-value {% if p.current.cash_flow < 0 %}dscr-negative{% endif %}">{{ p.current.cash_flow|money }}<small>/mo</small></div>
+                        {% else %}<div class="dscr-band-value"><span class="dscr-absent">No rent recorded</span></div>{% endif %}
+                        <div class="dscr-band-note">rent, less door payments and {{ p.current.debt_payment|money }}/mo of debt</div>
+                    </div>
+                    <div class="col-md-4 dscr-band-cell">
+                        <div class="dscr-band-label">Proposed monthly cash flow</div>
+                        {% if s.cash_flow is not None %}
+                        <div class="dscr-band-value {% if s.cash_flow < 0 %}dscr-negative{% endif %}">{{ s.cash_flow|money }}<small>/mo</small></div>
+                        {% else %}<div class="dscr-band-value"><span class="dscr-absent">No rent recorded</span></div>{% endif %}
+                        <div class="dscr-band-note">new door payment {{ s.door_service|money }}/mo{% if s.debt_payment %}, {{ s.debt_payment|money }}/mo of debt left{% endif %}</div>
+                    </div>
+                    <div class="col-md-4 dscr-band-cell">
+                        <div class="dscr-band-label">Coverage on the new loan</div>
+                        {% if s.coverage is not None %}
+                        <div class="dscr-band-value {% if s.coverage < dscr.verdict.min_coverage %}dscr-negative{% endif %}">{{ s.coverage }}x</div>
+                        {% else %}<div class="dscr-band-value"><span class="dscr-absent">Not computed</span></div>{% endif %}
+                        <div class="dscr-band-note">rent &divide; {% if p.escrow_basis == "pitia" %}PITIA{% else %}P&amp;I, so optimistic{% endif %}</div>
+                    </div>
+                </div>
+                <p class="small text-muted mb-0 mt-2">
+                    A {{ s.new_loan|money }} loan across the doors pays off their {{ p.liens|money }} of liens
+                    and clears {{ s.cleared.count }} debt{{ s.cleared.count|pluralize }} totalling {{ s.cleared.balance|money }}
+                    ({{ s.cleared.payment|money }}/mo).
+                    {% if s.left.count %}<span class="dscr-warn">{{ s.left.count }} debt{{ s.left.count|pluralize }} ({{ s.left.balance|money }}) stay{{ s.left.count|pluralize:"s," }}: the {% widthratio p.ltv_cap 1 100 %}% cap does not reach {{ s.left.count|pluralize:"it,them" }}.</span>{% endif %}
+                </p>
+            </div>
+            {% endwith %}
+
+            {% with s=p.max_cash %}
+            <div class="tab-pane fade" id="dscrTabCash" role="tabpanel">
+                <div class="row">
+                    <div class="col-md-4 dscr-band-cell">
+                        <div class="dscr-band-label">Cash available</div>
+                        <div class="dscr-band-value">{{ s.cash_available|money }}</div>
+                        <div class="dscr-band-note">{% widthratio p.ltv_cap 1 100 %}% of {{ p.door_value|money }}, less {{ p.liens|money }} of liens</div>
+                    </div>
+                    <div class="col-md-4 dscr-band-cell">
+                        <div class="dscr-band-label">Debt cleared</div>
+                        <div class="dscr-band-value">{{ s.cleared.balance|money }}</div>
+                        <div class="dscr-band-note">{{ s.cleared.count }} debt{{ s.cleared.count|pluralize }}, {{ s.cleared.payment|money }}/mo</div>
+                    </div>
+                    <div class="col-md-4 dscr-band-cell">
+                        <div class="dscr-band-label">Cash at closing</div>
+                        <div class="dscr-band-value">{{ s.cash_at_closing|money }}</div>
+                        <div class="dscr-band-note">after {{ s.closing_costs|money }} closing costs</div>
+                    </div>
+                </div>
+                <p class="small text-muted mb-0 mt-2">
+                    Borrowing to the cap: a {{ s.new_loan|money }} loan at {{ s.door_service|money }}/mo on the doors.
+                    {% if s.cash_flow is not None %}Monthly cash flow is then {{ s.cash_flow|money }}{% if s.coverage is not None %}, at {{ s.coverage }}x coverage{% endif %}.{% endif %}
+                </p>
+            </div>
+            {% endwith %}
+
+            {% with t=p.cash_flow.tax_deduction %}
+            <div class="tab-pane fade" id="dscrTabTax" role="tabpanel">
+                <div class="row">
+                    <div class="col-md-4 dscr-band-cell">
+                        <div class="dscr-band-label">Annual tax deduction</div>
+                        <div class="dscr-band-value" id="dscrTaxDeduction">{{ t.after|money }}<small>/yr</small></div>
+                        <div class="dscr-band-note">personal and business combined</div>
+                    </div>
+                    <div class="col-md-8 dscr-band-cell">
+                        <p class="small mb-0" id="dscrTaxDisclaimer">
+                            This figure is the sum of personal and business deductions with the new loan.
+                            Personal: mortgage interest on up to $750,000 of principal, plus property taxes on the primary.
+                            Business: all interest, including the new loan.
+                        </p>
+                        <p class="small text-muted mb-0 mt-1">
+                            A deduction, not tax saved. First-year interest, balance &times; rate.
+                            {% if t.estimated_rates %}<span class="dscr-warn">{{ t.estimated_rates }} rate{{ t.estimated_rates|pluralize }} not on file, estimated at 7%{% if p.door_count %} (door loans never record one){% endif %}.</span>{% endif %}
+                            {% if t.home_loan_missing %}<span class="dscr-warn">The primary residence has no loan balance recorded, so its mortgage interest is not counted.</span>{% endif %}
+                            {% if t.primary_taxes_missing %}<span class="dscr-warn">No property taxes recorded on a primary residence, so none are counted.</span>{% endif %}
+                            {% if t.mortgage_interest_capped %}Mortgage interest counted on the first $750,000 of principal only.{% endif %}
+                            Not tax advice.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            {% endwith %}
+
+            {% with x=p.expansion %}
+            <div class="tab-pane fade" id="dscrTabDoors" role="tabpanel">
+                {% if x %}
+                <div class="row">
+                    <div class="col-md-4 dscr-band-cell">
+                        <div class="dscr-band-label">Doors the cash buys</div>
+                        <div class="dscr-band-value">{{ x.doors_affordable }} <small>of {{ x.target_doors }}</small></div>
+                        <div class="dscr-band-note">{{ x.cash_per_door|money }} down each, {{ x.reserves|money }} left as reserves</div>
+                    </div>
+                    <div class="col-md-4 dscr-band-cell">
+                        <div class="dscr-band-label">Buying power</div>
+                        <div class="dscr-band-value">{{ x.buying_power|money }}</div>
+                        <div class="dscr-band-note">the purchase volume your cash supports, at {% widthratio x.down_payment_rate 1 100 %}% down</div>
+                    </div>
+                    <div class="col-md-4 dscr-band-cell">
+                        <div class="dscr-band-label">To reach {{ x.target_doors }} more doors</div>
+                        {% if x.target_shortfall %}
+                        <div class="dscr-band-value">{{ x.target_shortfall|money }}</div>
+                        <div class="dscr-band-note">more cash needed, of {{ x.target_cash|money }}</div>
+                        {% else %}
+                        <div class="dscr-band-value">Covered</div>
+                        <div class="dscr-band-note">{{ x.target_cash|money }} in down payments</div>
+                        {% endif %}
+                    </div>
+                </div>
+                <p class="small text-muted mb-0 mt-2">
+                    Each door priced at the portfolio's average of {{ x.average_door_value|money }}, from {{ p.max_cash.cash_at_closing|money }} at closing.
+                    Closing costs on the new loan already deducted; closing costs on the purchases not included.
+                </p>
+                {% endif %}
+                {% with k=p.capacity %}
+                <div class="row mt-3" id="dscrCapacity">
+                    <div class="col-md-4 dscr-band-cell">
+                        <div class="dscr-band-label">Financing capacity</div>
+                        {% if k %}
+                        <div class="dscr-band-value">{{ k.financing|money }}</div>
+                        <div class="dscr-band-note">the financing your equity can support</div>
+                        {% else %}
+                        <div class="dscr-band-value"><span class="dscr-absent">&mdash;</span></div>
+                        <div class="dscr-band-note">Every property needs a value first.</div>
+                        {% endif %}
+                    </div>
+                    {% if k %}
+                    <div class="col-md-8 dscr-band-cell">
+                        <p class="small mb-0">
+                            {{ k.equity|money }} of equity available at 80% LTV across all real estate, the primary home included,
+                            used as {% widthratio k.down_payment_rate 1 100 %}% down. Subject to appraisal, rents and LTV.
+                            A different figure from buying power, which spends the cash at closing.
+                        </p>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endwith %}
+            </div>
+            {% endwith %}
+        </div>
+    </div>
+</div>
+
+{% comment %}
+Existing Plan / Benefits / GoodLoan. GoodLoan is the cash-flow sizing: the
+comparison answers "what changes each month", which is that sizing's job.
+Benefits is Existing minus GoodLoan, signed so a gain to the client reads
+positive.
+{% endcomment %}
+{% with c=p.current s=p.cash_flow %}
+<div class="card mb-3" id="dscrComparisonCard">
+    <div class="card-body no-hover">
+        <h5 class="mb-3">Existing Plan vs. GoodLoan</h5>
+        <div class="table-responsive">
+        <table class="table table-sm mb-0">
+            <thead>
+                <tr>
+                    <th></th>
+                    <th class="text-right">Existing Plan</th>
+                    <th class="text-right">Benefits</th>
+                    <th class="text-right">GoodLoan</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Monthly payments</td>
+                    <td class="text-right">{{ c.total_payment|money }}</td>
+                    <td class="text-right {% if s.payment_change < 0 %}dscr-negative{% endif %}">{{ s.payment_change|signed_money }}</td>
+                    <td class="text-right">{{ s.total_payment|money }}</td>
+                </tr>
+                <tr>
+                    <td>Monthly cash flow</td>
+                    <td class="text-right">{% if c.cash_flow is not None %}{{ c.cash_flow|money }}{% else %}&mdash;{% endif %}</td>
+                    <td class="text-right">{% if s.cash_flow_change is not None %}{{ s.cash_flow_change|signed_money }}{% else %}&mdash;{% endif %}</td>
+                    <td class="text-right">{% if s.cash_flow is not None %}{{ s.cash_flow|money }}{% else %}&mdash;{% endif %}</td>
+                </tr>
+                <tr>
+                    <td>Debts carried</td>
+                    <td class="text-right">{{ p.debt_to_clear.count }}</td>
+                    <td class="text-right">{{ s.cleared.count }} cleared</td>
+                    <td class="text-right">{{ s.left.count }}</td>
+                </tr>
+                <tr>
+                    <td>Blended rate on that debt</td>
+                    <td class="text-right">{% if c.weighted_rate is not None %}{{ c.weighted_rate }}%{% else %}&mdash;{% endif %}</td>
+                    <td class="text-right"></td>
+                    <td class="text-right">{{ p.rate_pct }}%</td>
+                </tr>
+                <tr>
+                    <td>Annual tax deduction</td>
+                    <td class="text-right">{{ s.tax_deduction.before|money }}</td>
+                    <td class="text-right">{{ s.tax_deduction.change|signed_money }}</td>
+                    <td class="text-right">{{ s.tax_deduction.after|money }}</td>
+                </tr>
+            </tbody>
+        </table>
+        </div>
+    </div>
+</div>
+{% endwith %}
+
+<div class="card mb-3" id="dscrAssumptionsCard">
+    <div class="card-body no-hover small text-muted">
+        <strong>How these figures are projected.</strong>
+        Estimates, on the rules agreed on EXSTNGIMPL-299.
+        <ul class="mb-0 mt-1">
+            <li>Each door is its own loan, chosen door by door ({{ p.objective|lower }}): DSCR at the base rate plus the average LLPA of the lenders' DSCR rate sheets for that door's FICO, LTV, DSCR ratio and loan size, with no state adjustment; hard money (interest-only, {{ p.hard_money_term_months }} months, {{ p.hard_money_points }} points) only where no DSCR lender takes the door. The new loans blend to {{ p.rate_pct|default:"&mdash;" }}%.{% if p.fico_missing_assumed_640 %} <span class="badge badge-warning" data-flag="ficoMissingAssumed640">FICO missing &middot; priced at 640</span>{% endif %}{% if p.rate_note %} <span class="dscr-warn">{{ p.rate_note }}</span>{% endif %}</li>
+            <li>Mortgages and HELOCs come from the property records, not the credit report, so a rental loan is never counted twice. The home's loan stays. Every other included debt is cleared, highest rate first, while the loan reaches.</li>
+            <li>Taxes, insurance and HOA carry over unchanged{% if p.escrow_basis != "pitia" %}, and are <span class="dscr-warn">not recorded on every door, so payments are understated</span>{% endif %}.</li>
+            <li>Purchases at 15% down: buying power, Ten More Doors and financing capacity.</li>
+            <li>Financing capacity counts equity on all real estate, the primary home included.</li>
+            <li>Tax deduction: interest on the home's loan (up to $750,000 of principal) and primary property taxes, plus all business interest. Property loans and unrecorded rates estimated at 7%.</li>
+            <li>Closing costs of {% widthratio p.closing_cost_share 1 100 %}% of the loan are paid from the proceeds; every cash figure is net of them.</li>
+        </ul>
+    </div>
+</div>
+
+<div class="card mb-3 border-primary" id="dscrCtaCard">
+    <div class="card-body no-hover d-flex flex-wrap align-items-center justify-content-between">
+        <div class="mr-3">
+            <h5 class="mb-1">Ready to unlock the portfolio?</h5>
+            <p class="mb-0 text-muted small">Schedule a call or start an application. Send the client their numbers:</p>
+        </div>
+        <div class="mt-2 mt-md-0">
+            <a class="btn btn-primary btn-sm" href="{% url 'generate_email' user.user_id %}" target="_blank">Email client</a>
+            <a class="btn btn-outline-primary btn-sm" href="{% url 'generate_pdf_short_book' user.user_id %}" target="_blank">DSCR book</a>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endwith %}

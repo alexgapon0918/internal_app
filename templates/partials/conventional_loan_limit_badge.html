@@ -1,0 +1,6 @@
+{% load humanize %}
+{% if conventional_loan_limit %}
+<span class="loan-limit-badge loan-limit-badge--conventional" title="HUD GSE county conforming loan limit (1-unit)">
+    Conv. Limit ${{ conventional_loan_limit|intcomma }}
+</span>
+{% endif %}

@@ -1,0 +1,172 @@
+{% comment %}
+EXSTNGIMPL-299: the portfolio at a glance, and the coverage ratio.
+
+Every figure here can legitimately be ABSENT, and absent is rendered as a
+sentence saying which input is missing -- never as a dash and never as zero.
+Rent is rep-entered from the lease; taxes, insurance and HOA dues are too. A
+missing input shown as $0 does not produce a cautious DSCR, it produces a
+confident one that is wrong in the borrower's favour, on the number the loan
+approval turns on.
+
+The verdict reads jane's thresholds (comment 17308): 1.0x coverage, or no
+ratio at 70% LTV. It is computed in dscr.coverage_verdict and only worded here.
+{% endcomment %}
+{% load humanize %}
+{% load filters %}
+
+<div class="dscr-band card mb-3">
+    <div class="card-body no-hover">
+        <div class="row">
+            <div class="col-md-3 dscr-band-cell">
+                <div class="dscr-band-label">Doors</div>
+                <div class="dscr-band-value">
+                    {% if dscr.portfolio %}{{ dscr.portfolio.door_count }}{% else %}0{% endif %}
+                </div>
+                <div class="dscr-band-note">investment properties</div>
+            </div>
+
+            <div class="col-md-3 dscr-band-cell">
+                <div class="dscr-band-label">Portfolio equity</div>
+                <div class="dscr-band-value">
+                    {% if dscr.portfolio.total_equity is not None %}
+                        {{ dscr.portfolio.total_equity|money }}
+                    {% else %}
+                        <span class="dscr-absent">Not recorded</span>
+                    {% endif %}
+                </div>
+                <div class="dscr-band-note">
+                    {% if dscr.portfolio.total_available_equity is not None %}
+                        {{ dscr.portfolio.total_available_equity|money }} available at 80% LTV
+                    {% else %}
+                        county estimate
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="col-md-3 dscr-band-cell">
+                <div class="dscr-band-label">Gross rent</div>
+                <div class="dscr-band-value">
+                    {% if dscr.portfolio.gross_rent is not None %}
+                        {{ dscr.portfolio.gross_rent|money }}<small>/mo</small>
+                    {% else %}
+                        <span class="dscr-absent">Not recorded</span>
+                    {% endif %}
+                </div>
+                <div class="dscr-band-note">
+                    {% if dscr.coverage.doors_missing_rent %}
+                        {{ dscr.coverage.doors_missing_rent }} propert{{ dscr.coverage.doors_missing_rent|pluralize:"y,ies" }} without rent
+                    {% else %}
+                        from the lease or rent schedule
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="col-md-3 dscr-band-cell">
+                <div class="dscr-band-label">DSCR</div>
+                {% if not dscr.coverage %}
+                    <div class="dscr-band-value">
+                        <span class="dscr-absent">&mdash;</span>
+                    </div>
+                    <div class="dscr-band-note">No investment properties on file.</div>
+                {% elif dscr.coverage.ratio is not None %}
+                    <div class="dscr-band-value">{{ dscr.coverage.ratio }}x</div>
+                    <div class="dscr-band-note">
+                        {% if dscr.coverage.basis == "pitia" %}
+                            rent &divide; PITIA
+                        {% else %}
+                            {% comment %}
+                            The denominator here is principal and interest only,
+                            so the ratio is FLATTERING. Saying so is not a
+                            disclaimer for its own sake -- a rep who quotes 1.4x
+                            off a P&I denominator is quoting a number that will
+                            fall when the escrow figures arrive.
+                            {% endcomment %}
+                            <span class="dscr-warn">rent &divide; P&amp;I only &mdash;
+                            taxes/insurance/HOA not recorded, so this is
+                            optimistic</span>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <div class="dscr-band-value">
+                        <span class="dscr-absent">Not computed</span>
+                    </div>
+                    <div class="dscr-band-note">{{ dscr.coverage.unavailable_reason }}</div>
+                {% endif %}
+            </div>
+        </div>
+
+        {% with v=dscr.verdict %}
+        {% if v %}
+        <div class="dscr-verdict dscr-verdict-{{ v.status }} mt-3" data-verdict="{{ v.status }}">
+            {% if v.status == "qualifies" %}
+                <strong>Qualifies on coverage.</strong>
+                {{ v.ratio }}x against a {{ v.min_coverage }}x minimum. Cash-out up to 80% LTV.
+            {% elif v.status == "provisional" %}
+                <strong>Qualifies on P&amp;I only.</strong>
+                {{ v.ratio }}x clears {{ v.min_coverage }}x before taxes, insurance and HOA.
+                Record them to confirm, since they can only lower the ratio.
+            {% elif v.status == "no_ratio" %}
+                {% comment %}
+                EXSTNGIMPL-303 review, third round. A ratio that covers only
+                some of the doors is not a ratio on the portfolio, so it
+                cannot be "under" the floor: this printed "1.43x is under
+                1.00x" about a figure above it. Only the all-doors case makes
+                that claim now.
+                {% endcomment %}
+                <strong>No-ratio route.</strong>
+                {% if v.doors_unrated %}{{ v.gaps_note }}, so coverage cannot be measured, but{% elif v.ratio is not None %}{{ v.ratio }}x is under {{ v.min_coverage }}x, but{% else %}Coverage is not computed, but{% endif %}
+                the doors sit at {% widthratio v.ltv 1 100 %}% LTV. Cash-out is capped at 70% LTV.
+            {% elif v.status == "declined" %}
+                <strong>Does not qualify.</strong>
+                {% if v.ratio is not None %}{{ v.ratio }}x is under {{ v.min_coverage }}x{% else %}Coverage is not computed{% endif %}
+                and the doors are at {% widthratio v.ltv 1 100 %}% LTV, over the 70% no-ratio limit.
+            {% else %}
+                {% comment %}
+                "Unknown" has two causes. Saying "leverage is unknown" on a
+                file whose LTV we know, and whose real gap is missing rent,
+                sends a rep after the wrong field -- and the Eligibility card
+                beside it says the opposite.
+                {% endcomment %}
+                <strong>Cannot tell yet.</strong>
+                {% if v.unknown_reason == "coverage" %}{{ v.gaps_note }}, so coverage cannot be measured, and the doors are at {% widthratio v.ltv 1 100 %}% LTV, over the {% widthratio v.no_ratio_max_ltv 1 100 %}% no-ratio limit.{% else %}{% if v.doors_missing_value %}{{ v.doors_missing_value }} propert{{ v.doors_missing_value|pluralize:"y has,ies have" }} no value, so leverage is unknown{% else %}Leverage is unknown{% endif %},
+                and coverage does not reach {{ v.min_coverage }}x on its own.{% endif %}
+            {% endif %}
+            {% comment %}The plan's cash (dscr_projection), the same figure every DSCR surface prints.{% endcomment %}
+            {% if dscr.projection.available and v.status != "declined" %}
+                <span class="dscr-verdict-cash">{{ dscr.projection.max_cash.cash_available|money }} available from the doors in the plan.</span>
+            {% endif %}
+            <div class="dscr-band-note">{{ v.basis_note }}</div>
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        {% if dscr.summary %}
+        <hr>
+        <div class="row">
+            <div class="col-md-4 dscr-band-cell">
+                <div class="dscr-band-label">Rent net of property loans</div>
+                <div class="dscr-band-value {% if dscr.summary.net_of_mortgages < 0 %}dscr-negative{% endif %}">
+                    {{ dscr.summary.net_of_mortgages|money }}<small>/mo</small>
+                </div>
+            </div>
+            <div class="col-md-4 dscr-band-cell">
+                <div class="dscr-band-label">Consumer debt payment</div>
+                <div class="dscr-band-value">
+                    {{ dscr.summary.consumer_debt_payment|money }}<small>/mo</small>
+                </div>
+            </div>
+            <div class="col-md-4 dscr-band-cell">
+                <div class="dscr-band-label">Retained today</div>
+                {% comment %}
+                Can be negative, and is shown negative. A portfolio whose debt
+                service exceeds its rent is exactly the client this product is
+                for -- hiding it would be the EXSTNGIMPL-325 4b mistake again.
+                {% endcomment %}
+                <div class="dscr-band-value {% if dscr.summary.retained < 0 %}dscr-negative{% endif %}">
+                    {{ dscr.summary.retained|money }}<small>/mo</small>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>

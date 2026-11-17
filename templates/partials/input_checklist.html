@@ -1,0 +1,151 @@
+{% comment %}
+Data Validation, inputs (sales_app/input_requirements.py). Every input the
+quote, the client dashboard and each printed document needs that this client
+is MISSING (the surfaces it names are blocked: documents answer 409 with this
+same list) or ASSUMED (priced on a stated stand-in). One row per input, each
+with the fix: enter it on the Edit page (the field is focused), fill it from
+the title record, or run a soft pull.
+
+Same GoodLoan product tokens as the title panel (partials/title_check_panel.html),
+scoped under .ic. Red means it blocks something; an assumption is quiet. No amber.
+{% endcomment %}
+{% if input_report %}
+<section id="dataValidationInputs" class="ic" aria-labelledby="dataValidationInputsHeading">
+    <header class="ic-head">
+        <div>
+            <h2 id="dataValidationInputsHeading" class="ic-title">Data Validation · Inputs</h2>
+            <p class="ic-meta">What the quote, the client dashboard and print need from this file</p>
+        </div>
+        {% if input_report.blockers %}
+            <span class="ic-band ic-band--review">{{ input_report.blockers|length }} to resolve</span>
+        {% endif %}
+        {% if input_report.assumed %}
+            <span class="ic-band ic-band--quiet">{{ input_report.assumed|length }} assumed</span>
+        {% endif %}
+    </header>
+
+    {% if input_report.blockers %}
+    <p class="ic-lock" role="status">
+        <svg class="ic-lock-ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>
+        Blocked until resolved: {% for label in input_report.blocked_labels %}{{ label }}{% if not forloop.last %}, {% endif %}{% endfor %}.
+    </p>
+    {% endif %}
+
+    <table class="ic-table">
+        <thead>
+            <tr>
+                <th scope="col">Input</th>
+                <th scope="col">Status</th>
+                <th scope="col">Blocks</th>
+                <th scope="col"><span class="ic-sr">How to resolve</span></th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for item in input_report.items %}
+            <tr class="ic-row ic-row--{% if item.blocking %}block{% else %}assumed{% endif %}" data-input-key="{{ item.key }}">
+                <td class="ic-fact" data-label="Input">
+                    {{ item.label }}
+                    <span class="ic-why">{{ item.detail }}</span>
+                </td>
+                <td class="ic-status" data-label="Status">
+                    {% if item.status == "missing" %}
+                        <span class="ic-dot ic-dot--block"></span>Missing
+                    {% else %}
+                        <span class="ic-dot ic-dot--hollow"></span>Assumed{% if item.value %} <strong>{{ item.value }}</strong>{% endif %}
+                    {% endif %}
+                </td>
+                <td class="ic-blocks" data-label="Blocks">
+                    {% for label in item.blocks_labels %}<span class="ic-chip">{{ label }}</span>{% empty %}<span class="ic-none">Nothing</span>{% endfor %}
+                </td>
+                <td class="ic-actions">
+                    {% for action in item.actions %}
+                        <a class="ic-btn{% if forloop.first %} ic-btn--primary{% else %} ic-btn--ghost{% endif %}" href="{{ action.url }}">{{ action.label }}</a>
+                    {% endfor %}
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <details class="ic-surfaces">
+        <summary>By surface</summary>
+        <ul>
+            {% for label, blockers in input_report.surface_rows %}
+            <li>
+                <span class="ic-surface">{{ label }}</span>
+                {% if blockers %}
+                    <span class="ic-verdict ic-verdict--block"><span class="ic-dot ic-dot--block"></span>Blocked: {{ blockers|join:", " }}</span>
+                {% else %}
+                    <span class="ic-verdict"><span class="ic-dot ic-dot--ok"></span>Ready</span>
+                {% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+    </details>
+</section>
+
+<style>
+    .ic {
+        --ic-blue: #0496ff; --ic-blue-dark: #0463d7; --ic-blue-tint: #ebf6ff;
+        --ic-ink: #101216; --ic-ink-2: #1f2937; --ic-muted: #5a6373; --ic-muted-2: #646d7a; --ic-muted-3: #8a93a2;
+        --ic-line: #e3e9f0; --ic-line-2: #eef3f8; --ic-panel-2: #e3ecf4;
+        --ic-red: #c81e1e; --ic-red-tint: #fff4f4; --ic-green-ink: #157a48;
+        margin: 0 0 1.25rem; padding: 18px 20px; background: #fff;
+        border: 1px solid var(--ic-line); border-radius: 16px;
+        font-family: "Object Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--ic-ink-2);
+    }
+    .ic *, .ic *::before, .ic *::after { box-sizing: border-box; }
+    .ic-head { display: flex; align-items: flex-start; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+    .ic-head > div { flex: 1 1 auto; }
+    .ic-title { margin: 0; font-size: 18px; font-weight: 500; color: var(--ic-ink); }
+    .ic-meta { margin: 4px 0 0; font-size: 13px; color: var(--ic-muted-2); }
+    .ic-band { border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 500;
+        letter-spacing: .04em; text-transform: uppercase; line-height: 1; }
+    .ic-band--review { background: var(--ic-red); color: #fff; }
+    .ic-band--quiet { background: var(--ic-panel-2); color: var(--ic-muted); }
+    .ic-lock { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; padding: 10px 12px;
+        background: var(--ic-red-tint); border-radius: 10px; font-size: 14px; color: var(--ic-red); }
+    .ic-lock-ic { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; }
+    .ic-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .ic-table th { padding: 8px 10px; border-bottom: 1px solid var(--ic-line); text-align: left;
+        font-size: 11px; font-weight: 500; letter-spacing: .07em; text-transform: uppercase; color: var(--ic-muted); }
+    .ic-table td { padding: 12px 10px; border-bottom: 1px solid var(--ic-line-2); vertical-align: top; }
+    .ic-row--block .ic-fact { box-shadow: inset 3px 0 0 var(--ic-red); padding-left: 12px; }
+    .ic-fact { font-weight: 500; color: var(--ic-ink); min-width: 200px; }
+    .ic-why { display: block; margin-top: 3px; font-weight: 400; font-size: 13px; color: var(--ic-muted-2); }
+    .ic-status { white-space: nowrap; }
+    .ic-status strong { font-weight: 700; color: var(--ic-ink); }
+    .ic-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; vertical-align: 1px; }
+    .ic-dot--block { background: var(--ic-red); }
+    .ic-dot--hollow { background: #fff; border: 1.5px solid var(--ic-muted-3); }
+    .ic-dot--ok { background: var(--ic-green-ink); }
+    .ic-chip { display: inline-block; margin: 0 4px 4px 0; padding: 3px 8px; border-radius: 999px;
+        background: var(--ic-red-tint); color: var(--ic-red); font-size: 12px; white-space: nowrap; }
+    .ic-none { color: var(--ic-muted-3); font-size: 13px; }
+    .ic-actions { text-align: right; white-space: nowrap; }
+    .ic-btn { display: inline-block; margin: 0 0 4px 6px; padding: 6px 12px; border-radius: 10px; font-size: 13px;
+        font-weight: 500; text-decoration: none; border: 1px solid var(--ic-blue); }
+    .ic-btn--primary { background: var(--ic-blue); color: #fff; }
+    .ic-btn--primary:hover { background: var(--ic-blue-dark); color: #fff; text-decoration: none; }
+    .ic-btn--ghost { background: #fff; color: var(--ic-blue-dark); }
+    .ic-btn--ghost:hover { background: var(--ic-blue-tint); text-decoration: none; }
+    .ic-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .ic-surfaces { margin-top: 12px; font-size: 14px; }
+    .ic-surfaces summary { cursor: pointer; color: var(--ic-blue-dark); font-weight: 500; }
+    .ic-surfaces ul { list-style: none; margin: 10px 0 0; padding: 0; display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px 18px; }
+    .ic-surfaces li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0;
+        border-bottom: 1px solid var(--ic-line-2); }
+    .ic-surface { color: var(--ic-ink); }
+    .ic-verdict { color: var(--ic-muted); text-align: right; }
+    .ic-verdict--block { color: var(--ic-red); }
+    @media (max-width: 760px) {
+        .ic-table thead { display: none; }
+        .ic-table, .ic-table tbody, .ic-table tr, .ic-table td { display: block; width: 100%; }
+        .ic-table td { border: 0; padding: 4px 0; }
+        .ic-table tr { padding: 10px 0; border-bottom: 1px solid var(--ic-line-2); }
+        .ic-actions { text-align: left; }
+        .ic-btn { margin: 4px 6px 0 0; }
+    }
+</style>
+{% endif %}

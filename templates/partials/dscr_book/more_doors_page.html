@@ -1,0 +1,93 @@
+{% load static %}
+{% load humanize %}
+{% load mathfilters %}
+{% load filters %}
+{% comment %}
+DSCR book page 8 (footer 7 / 10) -- "More Doors". EXSTNGIMPL-288.
+
+Same .monthly-expenses-page base as pages 6-7. One equation row rather than
+two, because there is no before-and-after here: it is a single division.
+
+Cash at closing is the SAME cash_out_available page 3 quotes, so the two pages
+cannot disagree -- every figure on this page scales off it.
+
+THE DESIGN'S $436,000 IS NOT REPRODUCIBLE FROM ITS OWN BALANCES. At the 75% of
+value page 3's caption states, the sample portfolio's $2,120,000 of value less
+its $932,000 of recorded liens is $658,000, not $436,000. $436,000 implies about
+64.5% of value, or 75% net of costs and reserves. Both readings are plausible
+and neither is written down, so this page derives from the one constant the code
+already has (dscr_book.DSCR_CASH_OUT_LTV) and every figure here follows from it.
+Change that constant, not this template, once someone rules.
+{% endcomment %}
+                <div class="monthly-expenses-page dscr-doors-page">
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_top.svg' %}" alt="Crop" class="crop-image top-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_top.svg' %}" alt="Crop" class="crop-image top-right" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_bottom.svg' %}" alt="Crop" class="crop-image bottom-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_bottom.svg' %}" alt="Crop" class="crop-image bottom-right" />
+
+                    <p class="monthly-page-title" contenteditable="true">{{ dscr_expansion.doors_affordable|default_if_none:"&mdash;" }}</p>
+                    <p class="monthly-page-subtitle">More Doors</p>
+
+                    <p class="monthly-page-subtext">
+                        The restructure can return {{ dscr_expansion.cash_at_closing|money }} in cash at closing after paying off your debt. At {{ dscr_expansion.down_payment_percent }}% down plus {{ dscr_expansion.door_closing_cost|money }} of closing costs on a {{ dscr_expansion.door_price|money }} rental that is {{ dscr_expansion.doors_affordable|default_if_none:"&mdash;" }} more doors with {{ dscr_expansion.reserves_left|money }} left over for reserves. Each one qualifies on its own lease, so buying them doesn&rsquo;t touch your income, your DTI or your tax returns.
+                    </p>
+
+                    <div class="monthly-expenses-flex-table">
+                        <div class="monthly-expenses-flex-row">
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount monthly-expenses-flex-cell--current">
+                                <span style="color: inherit; padding: 0;" contenteditable="true">{{ dscr_expansion.cash_at_closing|compact_money }}</span>
+                                <p class="monthly-expenses-text">CASH AT<br> CLOSING</p>
+                            </div>
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount monthly-expenses-flex-cell--current">
+                                <span>&divide;</span><span style="color: inherit; padding: 0;" contenteditable="true">{{ dscr_expansion.down_payment_per_door|money }}</span>
+                                <p class="monthly-expenses-text" style="padding-left: 2rem;">{{ dscr_expansion.down_payment_percent }}% DOWN + COSTS<br> ON A {{ dscr_expansion.door_price|money }} DOOR</p>
+                            </div>
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount monthly-expenses-flex-cell--current">
+                                <span>=</span><span style="color: inherit; padding: 0;" contenteditable="true">{{ dscr_expansion.doors_affordable|default_if_none:"&mdash;" }}</span>
+                                <p class="monthly-expenses-text" style="padding-left: 2rem;">DOORS YOU<br> CAN BUY</p>
+                            </div>
+                            <div class="monthly-expenses-flex-cell monthly-expenses-flex-cell--amount total--amount monthly-expenses-flex-cell--savings-blue" style="margin-left: -1.5rem;">
+                                <span>&rarr;</span><span style="color: inherit; padding: 0; white-space: nowrap;" contenteditable="true">{{ dscr_expansion.doors_after|default_if_none:"&mdash;" }} DOORS</span>
+                                <p class="monthly-expenses-text monthly-expenses-flex-cell--savings-blue" style="padding-left: 2rem;">{{ dscr_expansion.rent_after|money }} A MONTH IN<br> RENT</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tip-card">
+                        <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/yellow_star.svg' %}" alt="Tip Star" />
+                        <p class="tip-text">
+                            <span>Pro tip:</span> Each door is underwritten on its own lease, so the next one is no harder to close than the first. Every $1 of the {{ dscr_expansion.cash_deployed|money }} you put in controls about ${{ dscr_expansion.leverage_per_dollar }} of real estate, whether you buy it as a few larger houses or several smaller ones.
+                        </p>
+                    </div>
+
+                    <div class="statistics-card-wrapper">
+                        <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/statistics.svg' %}" alt="Statistics" />
+                        <div class="monthly-statistics-symbol">
+                            <div class="satistics-wrapper">
+                                <p class="satistics-text">Own</p>
+                                <p class="satistics-value"><span style="color: inherit;" contenteditable="true">{{ dscr_expansion.current_doors }}</span></p>
+                            </div>
+                            <p class="satistics-or-text">or</p>
+                            <div class="satistics-wrapper">
+                                <p class="satistics-text">Own</p>
+                                <p class="satistics-value"><span style="color: inherit;" contenteditable="true">{{ dscr_expansion.doors_after|default_if_none:"&mdash;" }}</span></p>
+                            </div>
+                        </div>
+                        {% comment %} The gain is the rent the new doors add in a year. {% endcomment %}
+                        <p class="chart-value">&uarr; <span style="color: inherit;" contenteditable="true">{{ dscr_expansion.doors_affordable|default_if_none:"&mdash;" }}</span> doors</p>
+                    </div>
+
+                    <div class="statistics-text-wrapper">
+                        <p class="statistics-footer-text red">Rent Producing Doors</p>
+                        <div style="width: 14%;"></div>
+                        <p class="statistics-footer-text blue">Rent Producing Doors</p>
+                    </div>
+
+                    <p class="monthly-footer-text">without a single tax return</p>
+
+                    {# Folio left, disclosure beside it, as page 5 has it. #}
+                    <div class="dscr-page-footer">
+                        <div class="page-number">7 / 10</div>
+                        <p class="page-disclaimer">Equity figures are estimates. &ldquo;Equity built&rdquo; reflects projected principal reduction based on balances shown and assumed payments (including<br>reinvested savings, if shown). None is built during an interest-only period. It does not guarantee appreciation or resale value; property values can<br>decline.</p>
+                    </div>
+                </div>

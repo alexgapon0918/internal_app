@@ -1,0 +1,54 @@
+{% load filters %}{% comment %}
+The indicative base rate, shared by the investor profile and the promoted
+client's record. Expects `base_rate` from
+sales_app.utils.elementix.base_rate.base_rate_context(); renders nothing
+without it, which is the correct behaviour on a page that failed to load.
+
+Deliberately NOT a tile in `elx-stats`. Every number in that row is something
+Elementix told us about this person; this one is ours, off our lenders'
+sheets, and the feed carries no rate at all. Sitting it among the vendor
+statistics would read as a fact about the investor.
+
+Must be {% comment %}, never a multi-line {# #}: Django's tag_re is not
+DOTALL, so a two-line {# #} renders to the page as visible text.
+{% endcomment %}
+{% if base_rate.rate %}
+    <div class="elx-card elx-rate">
+        <h2>Indicative base rate</h2>
+        <div class="elx-card-body">
+            <div class="elx-rate-value">{{ base_rate.rate|rate3 }}%</div>
+            <p class="elx-rate-scope">
+                {{ base_rate.product }}
+                &middot; sheets dated {{ base_rate.as_of|date:"M j, Y" }}
+            </p>
+            <p class="elx-rate-note">
+                The mean of our two wholesale sheets, each taken at the rate
+                priced nearest par. It is quoted <b>before</b> the loan-level
+                adjustments for credit score, LTV, DSCR band, loan size,
+                prepay term and state, so a strong file prices below it and a
+                weak one above &mdash; a starting point, <b>not a quote</b>.
+            </p>
+            <table class="elx-table">
+                <thead>
+                    <tr>
+                        <th>Lender</th>
+                        <th class="elx-num">At par</th>
+                        <th>Note</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in base_rate.sheets %}
+                        <tr>
+                            <td>{{ s.lender }}</td>
+                            <td class="elx-num">{{ s.par_rate|rate3 }}%</td>
+                            <td>
+                                {% if s.note %}{{ s.note }}
+                                {% else %}<span class="elx-none">&mdash;</span>{% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endif %}

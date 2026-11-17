@@ -1,0 +1,175 @@
+{% load filters %}{% load static %}{% load humanize %}
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Base Rates</title>
+        <link rel="stylesheet"
+              href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css">
+        <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+        <link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}">
+    </head>
+    <body>
+        <nav class="navbar navbar-expand-md navbar-light bg-light">
+            <a class="navbar-brand" href="{% url 'user_list' %}">GoodLoan Sales Portal</a>
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav ml-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'user_list' %}">User List</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="{% url 'base_rates' %}">Base Rates</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'logout' %}">Logout</a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+
+        <div class="container">
+            {% if messages %}
+                <div class="mt-3">
+                    {% for message in messages %}
+                        {% if message.tags == "error" %}
+                            <div class="alert alert-danger">{{ message }}</div>
+                        {% elif message.tags == "success" %}
+                            <div class="alert alert-success">{{ message }}</div>
+                        {% else %}
+                            <div class="alert alert-secondary">{{ message }}</div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <h1 class="my-4">Base rates</h1>
+            <p class="text-muted">
+                The starting rate for each product. LTV, loan size and FICO
+                adjustments are applied on top. Changing a rate here reprices
+                <strong>every client of that product</strong> the next time
+                their file is opened.
+            </p>
+            {% if file_rate_count %}
+            <div class="alert alert-info">
+                {{ file_rate_count }} client{{ file_rate_count|pluralize }} ha{{ file_rate_count|pluralize:"s,ve" }}
+                their own base rate, set on their file. A change here does not affect them.
+            </div>
+            {% endif %}
+
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Current rate</th>
+                            <th>New rate (%)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for product in products %}
+                        <tr id="rate-{{ product.client_type }}">
+                            <td class="align-middle">{{ product.label }}</td>
+                            <td class="align-middle">
+                                {% if product.rate_percentage is not None %}
+                                    {{ product.rate_percentage|rate3 }}%
+                                {% else %}
+                                    <span class="text-warning">Not set</span>
+                                    <small class="d-block text-muted">
+                                        Quotes for this product are unavailable until set.
+                                    </small>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <form method="post" class="form-inline">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="client_type" value="{{ product.client_type }}">
+                                    <input type="number" step="0.001" min="0" max="100" required
+                                           class="form-control mr-2" style="max-width: 8rem;"
+                                           name="base_rate_percentage"
+                                           aria-label="New {{ product.label }} rate"
+                                           value="{{ product.form.base_rate_percentage.value|default_if_none:'' }}">
+                                    <button class="btn btn-outline-primary" type="submit">Save</button>
+                                    {% for error in product.form.base_rate_percentage.errors %}
+                                        <small class="text-danger d-block w-100">{{ error }}</small>
+                                    {% endfor %}
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <h2 class="my-4" id="loan-limits">Conforming loan limits</h2>
+            <p class="text-muted">
+                FHFA's one-unit baseline. Loans above it price as high balance,
+                and it splits the FHA annual MIP tables. Each year's limit takes
+                effect here on <strong>October 1 of the year before</strong>;
+                FHFA usually publishes it in late November. Saving reprices
+                every client from then on.
+            </p>
+            {% if limit_missing %}
+            <div class="alert alert-warning" id="loan-limit-missing">
+                No limits effective {{ limit_missing|date:"F j, Y" }}: pricing still uses the
+                {{ limit_missing.year }} limits. Add FHFA's {{ limit_missing_for }}
+                limits below once they are published.
+            </div>
+            {% endif %}
+
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Effective</th>
+                            <th>Limits for</th>
+                            <th>Baseline</th>
+                            <th>AK, HI, GU, VI</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for limit in loan_limits %}
+                        <tr id="limit-{{ limit.effective|date:'Y-m-d' }}">
+                            <td class="align-middle">{{ limit.effective|date:"M j, Y" }}</td>
+                            <td class="align-middle">{{ limit.year }}</td>
+                            <td class="align-middle">${{ limit.baseline|intcomma }}</td>
+                            <td class="align-middle">${{ limit.high_baseline|intcomma }}</td>
+                            <td>
+                                <form method="post"
+                                      onsubmit="return confirm('Delete the limits effective {{ limit.effective|date:'M j, Y' }}?');">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="effective" value="{{ limit.effective|date:'Y-m-d' }}">
+                                    <button class="btn btn-sm btn-outline-danger" type="submit"
+                                            name="delete" value="1">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <form method="post" class="mb-5" id="loan-limit-form">
+                {% csrf_token %}
+                <p class="mb-2">Add a year, or correct one by entering its effective date:</p>
+                <div class="form-row">
+                    {% for field in limit_form %}
+                    <div class="col-sm-3 mb-2">
+                        <label class="small mb-1" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% for error in field.errors %}
+                            <small class="text-danger d-block">{{ error }}</small>
+                        {% endfor %}
+                    </div>
+                    {% endfor %}
+                    <div class="col-sm-3 mb-2 d-flex align-items-end">
+                        <button class="btn btn-outline-primary" type="submit">Save limits</button>
+                    </div>
+                </div>
+                {% for error in limit_form.non_field_errors %}
+                    <small class="text-danger d-block">{{ error }}</small>
+                {% endfor %}
+            </form>
+        </div>
+    </body>
+</html>

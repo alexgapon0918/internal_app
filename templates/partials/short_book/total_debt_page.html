@@ -1,0 +1,304 @@
+{% load static %}
+{% load humanize %}
+{% load mathfilters %}
+{% load filters %}
+                <div class="total-debt-page">
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_top.svg' %}" alt="Crop" class="crop-image top-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_top.svg' %}" alt="Crop" class="crop-image top-right" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_left_bottom.svg' %}" alt="Crop" class="crop-image bottom-left" />
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/crop_marks_right_bottom.svg' %}" alt="Crop" class="crop-image bottom-right" />
+                    <p class="rtotal-debt-title">Your Benefits Summary</p>
+                    <div class="debt-header">
+                        <div class="debt-card">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/rebuttals/circle-car.svg' %}" alt="Car" class="debt-image" />
+                            <p class="debt-value">${{ calculated_data.display.autoLoanTotalBalance|intcomma }}</p>
+                            <p class="debt-text">Car Loan Debt</p>
+                        </div>
+                        <div class="debt-card">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/rebuttals/circle-home.svg' %}" alt="Home" class="debt-image" />
+                            <p class="debt-value">${{ calculated_data.display.mortgageOverallBalance|intcomma }}</p>
+                            <p class="debt-text">Mortgage Debt</p>
+                        </div>
+                        <div class="debt-card">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/rebuttals/circle-card.svg' %}" alt="Card" class="debt-image" />
+                            <p class="debt-value">${{ calculated_data.display.revolvingDebt|intcomma }}</p>
+                            <p class="debt-text">Revolving Debt</p>
+                        </div>
+                        <div class="debt-card">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/rebuttals/circle-label.svg' %}" alt="Label" class="debt-image" />
+                            <p class="debt-value">${{ calculated_data.display.installmentDebt|intcomma }}</p>
+                            <p class="debt-text">Other Debts</p>
+                        </div>
+                    </div>
+                    <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/rebuttals/dot-red-line.svg' %}" alt="Dot Red" class="dot-red" />
+                    <p class="total-devt-value">${{ calculated_data.display.totalCurrentBalance|intcomma }}</p>
+                    <p class="total-devt-text">Current Total Debt Balance</p>
+                    <div class="highlights-row">
+                        <div class="highlights-left">
+                            <div class="near-term-card current-plan" style="width: 100%;">
+                                <p class="text-badge-bold text-red">current plan</p>
+                            </div>
+                        </div>
+                        <div style="width: 1%;"></div>
+                        <div class="highlights-center">
+                            <p class="highlight-text">Highlights</p>
+                        </div>
+                        <div style="width: 1%;"></div>
+                        <div class="highlights-right">
+                            <div class="near-term-card goodloan-plan" style="width: 100%; justify-content: flex-end;">
+                                <p class="text-badge-bold text-blue">goodloan plan</p>
+                            </div>
+                        </div>
+                    </div>
+                    {% if calculated_data.display.show.totalMonthlySavingsWithTaxes %}
+                    <div class="highlights-row">
+                        <div class="highlights-left">
+                            <div class="highlight-card">
+                                <p class="current-price text-red" style="margin-top: 0.8rem;">$0</p>
+                                <p class="current-text" style="text-align: left; margin-top: 0.25rem;">
+                                    Your current debts aren’t set up for monthly payment savings 
+                                </p>
+                            </div>
+                        </div>
+                        <div style="width: 1%;"></div>
+                        <div class="highlights-center">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/red-circle-line.svg' %}" alt="Dot lines" class="red-circle-line" />
+                            <p class="saving-text">monthly savings</p>
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/blue-circle-line.svg' %}" alt="Dot lines" class="blue-circle-line" />
+                        </div>
+                        <div style="width: 1%;"></div>
+                        <div class="highlights-left">
+                            <div class="highlight-right-card">
+                                <p class="current-price text-accent-blue" style="margin-top: 0.8rem;" contenteditable="true"><span data-figure="monthly_savings">${{ calculated_data.display.totalMonthlySavingsWithTaxes|intcomma }}</span></p>
+                                <p class="current-text" style="text-align: right; margin-top: 0.25rem;">
+                                    Keep more of your money working for you
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% if show_effective_rate_benefit %}
+                    <div class="highlights-row">
+                        <div class="highlights-left">
+                            <div class="highlight-card">
+                                <p class="current-price text-red" style="margin-top: 0.8rem;" contenteditable="true">{{ calculated_data.display.currentBlendedRate }}%</p>
+                                <p class="current-text" style="text-align: left; margin-top: 0.25rem;">
+                                    Long loan terms and high costs can work against you
+                                </p>
+                            </div>
+                        </div>
+                        <div style="width: 1%;"></div>
+                        <div class="highlights-center">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/red-circle-line.svg' %}" alt="Dot lines" class="red-circle-line" />
+                            <p class="saving-text">blended vs <br> effective<br>rate</p>
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/blue-circle-line.svg' %}" alt="Dot lines" class="blue-circle-line" />
+                        </div>
+                        <div style="width: 1%;"></div>
+                        <div class="highlights-left">
+                            <div class="highlight-right-card">
+                                <p class="current-price text-accent-blue" style="margin-top: 0.8rem;" contenteditable="true">{{ calculated_data.calculatedData.effectiveRateWithGoodLoan }}</p>
+                                <p class="current-text" style="text-align: right; margin-top: 0.25rem;">
+                                    Lower your real cost with smarter cash flow
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="highlights-row">
+                        <div class="highlights-left">
+                            <div class="highlight-card">
+                                <p class="current-price text-red" style="margin-top: 0.8rem;" contenteditable="true">$0</p>
+                                <p class="current-text" style="text-align: left; margin-top: 0.25rem;">
+                                    Current loan doesn’t allow you to access any additional equity
+                                </p>
+                            </div>
+                        </div>
+                        <div style="width: 1%;"></div>
+                        <div class="highlights-center">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/red-circle-line.svg' %}" alt="Dot lines" class="red-circle-line" />
+                            <p class="saving-text">Cash <br> Available</p>
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/blue-circle-line.svg' %}" alt="Dot lines" class="blue-circle-line" />
+                        </div>
+                        <div style="width: 1%;"></div>
+                        <div class="highlights-left">
+                            <div class="highlight-right-card">
+                                {% if dscr_cash %}<p class="current-price text-accent-blue" style="margin-top: 0.8rem;" contenteditable="true">{{ dscr_cash.cash_available|compact_money }}</p>{% else %}{# DSCR: the plan's cash #}
+                                {% if calculated_data.calculatedData.totalAvailableCashOut >= 1000000 %}
+                                    <p class="current-price text-accent-blue" style="margin-top: 0.8rem;" contenteditable="true">{{ calculated_data.display.compact.totalAvailableCashOut }}</p>
+                                {% elif calculated_data.calculatedData.totalAvailableCashOut >= 1000 %}
+                                    <p class="current-price text-accent-blue" style="margin-top: 0.8rem;" contenteditable="true">{{ calculated_data.display.compact.totalAvailableCashOut }}</p>
+                                {% else %}
+                                    <p class="current-price text-accent-blue" style="margin-top: 0.8rem;" contenteditable="true">${{ calculated_data.display.totalAvailableCashOut|intcomma }}</p>
+                                {% endif %}
+                                {% endif %}
+                                <p class="current-text" style="text-align: right; margin-top: 0.25rem;">
+                                    {{ print_copy.highlights_cash_available_caption }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {%if calculated_data.calculatedData.potentialTaxBenefitsStartingFirstYear > calculated_data.calculatedData.currentYearlyTaxBenefit or not show_effective_rate_benefit %}
+                    <div class="highlights-row">
+                        <div class="highlights-left">
+                            <div class="highlight-card">    
+                                {% if calculated_data.calculatedData.currentYearlyTaxBenefit >= 1000000 %}
+                                    <p class="current-price text-red" style="margin-top: 0.8rem;" contenteditable="true">{{ calculated_data.display.compact.currentYearlyTaxBenefit }}</p>
+                                {% elif calculated_data.calculatedData.currentYearlyTaxBenefit >= 1000 %}
+                                    <p class="current-price text-red" style="margin-top: 0.8rem;" contenteditable="true">{{ calculated_data.display.compact.currentYearlyTaxBenefit }}</p>
+                                {% else %}
+                                    <p class="current-price text-red" style="margin-top: 0.8rem;" contenteditable="true">${{ calculated_data.display.currentYearlyTaxBenefit|intcomma }}</p>
+                                {% endif %}
+                                <p class="current-text" style="text-align: left; margin-top: 0.25rem;">
+                                    The majority of your current debts aren’t tax optimized 
+                                </p>
+                            </div>
+                        </div>
+                        <div style="width: 1%;"></div>
+                        <div class="highlights-center">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/red-circle-line.svg' %}" alt="Dot lines" class="red-circle-line" />
+                            <p class="saving-text">Tax<br> Deduction</p>
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/blue-circle-line.svg' %}" alt="Dot lines" class="blue-circle-line" />
+                        </div>
+                        <div style="width: 1%;"></div>
+                        <div class="highlights-right">
+                            <div class="highlight-right-card">
+                                {% if calculated_data.calculatedData.potentialTaxBenefitsStartingFirstYear >= 1000000 %}
+                                    <p class="current-price text-accent-blue" style="margin-top: 0.8rem;" contenteditable="true">{{ calculated_data.display.compact.potentialTaxBenefitsStartingFirstYear }}</p>
+                                {% elif calculated_data.calculatedData.potentialTaxBenefitsStartingFirstYear >= 1000 %}
+                                    <p class="current-price text-accent-blue" style="margin-top: 0.8rem;" contenteditable="true">{{ calculated_data.display.compact.potentialTaxBenefitsStartingFirstYear }}</p>
+                                {% else %}
+                                    <p class="current-price text-accent-blue" style="margin-top: 0.8rem;" contenteditable="true">${{ calculated_data.display.potentialTaxBenefitsStartingFirstYear|intcomma }}</p>
+                                {% endif %}
+                                <p class="current-text" style="text-align: right; margin-top: 0.25rem;">
+                                    Estimated tax benefits<br> based on your plan
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="highlights-row">
+                        <div class="highlights-left">
+                            <div class="highlight-card">
+                                <p class="current-price text-red" style="margin-top: 0.8rem;" contenteditable="true">$0</p>
+                                <p class="current-text" style="text-align: left; margin-top: 0.25rem;">
+                                    Current loan doesn’t allow you to access any additional equity
+                                </p>
+                            </div>
+                        </div>
+                        <div style="width: 1%;"></div>
+                        <div class="highlights-center">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/red-circle-line.svg' %}" alt="Dot lines" class="red-circle-line" />
+                            <p class="saving-text">Cash <br> Available</p>
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/blue-circle-line.svg' %}" alt="Dot lines" class="blue-circle-line" />
+                        </div>
+                        <div style="width: 1%;"></div>
+                        <div class="highlights-left">
+                            <div class="highlight-right-card">
+                                {% if dscr_cash %}<p class="current-price text-accent-blue" style="margin-top: 0.8rem;" contenteditable="true">{{ dscr_cash.cash_available|compact_money }}</p>{% else %}{# DSCR: the plan's cash #}
+                                {% if calculated_data.calculatedData.totalAvailableCashOut >= 1000000 %}
+                                    <p class="current-price text-accent-blue" style="margin-top: 0.8rem;" contenteditable="true">{{ calculated_data.display.compact.totalAvailableCashOut }}</p>
+                                {% elif calculated_data.calculatedData.totalAvailableCashOut >= 1000 %}
+                                    <p class="current-price text-accent-blue" style="margin-top: 0.8rem;" contenteditable="true">{{ calculated_data.display.compact.totalAvailableCashOut }}</p>
+                                {% else %}
+                                    <p class="current-price text-accent-blue" style="margin-top: 0.8rem;" contenteditable="true">${{ calculated_data.display.totalAvailableCashOut|intcomma }}</p>
+                                {% endif %}
+                                {% endif %}
+                                <p class="current-text" style="text-align: right; margin-top: 0.25rem;">
+                                    {{ print_copy.highlights_property_value_line }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    <div class="highlights-row">
+                        <div class="highlights-left">
+                            <div class="highlight-card" style="padding-top: 0;">
+                                <p class="current-price text-red" style="margin-top: 0.8rem;" contenteditable="true">{{ calculated_data.display.years.remainingTermCurrentMortgage|intcomma }} YRS</p>
+                                <p class="current-text" style="text-align: left; margin-top: 0.25rem;">
+                                    Your current setup<br> slows down payoff
+                                </p>
+                            </div>
+                        </div>
+                        <div style="width: 1%;"></div>
+                        <div class="highlights-center" style="margin-top: -1.5rem;">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/red-circle-line.svg' %}" alt="Dot lines" class="red-circle-line" />
+                            <p class="saving-text">repayment<br> Term</p>
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/blue-circle-line.svg' %}" alt="Dot lines" class="blue-circle-line" />
+                        </div>
+                        <div style="width: 1%;"></div>
+                        <div class="highlights-left">
+                            <div class="highlight-right-card" style="padding-top: 0;">
+                                <p class="current-price text-accent-blue" style="margin-top: 0.8rem;" contenteditable="true">{{ calculated_data.display.years.termGoodLoanSavingsApplied|intcomma }} YRS</p>
+                                <p class="current-text" style="text-align: right; margin-top: 0.25rem;">
+                                    More principal can be paid each month gets you debt-free faster
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="highlights-row">
+                        <div class="highlights-left">
+                            <div class="highlight-card">
+                                {% with yearly_equity=calculated_data.display.yearlyHomeEquityCurrently %}
+                                    {% if yearly_equity >= 1000000 %}
+                                        <p class="current-price text-red" style="margin-top: 0.8rem; position: relative; z-index: 2;" contenteditable="true">{{ calculated_data.display.compact.yearlyHomeEquityCurrently }}</p>
+                                    {% elif yearly_equity >= 1000 %}
+                                        <p class="current-price text-red" style="margin-top: 0.8rem; position: relative; z-index: 2;" contenteditable="true">{{ calculated_data.display.compact.yearlyHomeEquityCurrently }}</p>
+                                    {% else %}
+                                        <p class="current-price text-red" style="margin-top: 0.8rem; position: relative; z-index: 2;" contenteditable="true">${{ yearly_equity|intcomma }}</p>
+                                    {% endif %}
+                                {% endwith %}
+                                <p class="current-text" style="text-align: left; margin-top: 0.25rem;">
+                                    Even with a low rate mortgage your equity builds slowly
+                                </p>
+                            </div>
+                        </div>
+                        <div style="width: 1%;"></div>
+                        <div class="highlights-center">
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/red-circle-line.svg' %}" alt="Dot lines" class="red-circle-line" />
+                            <p class="saving-text">yearly<br> home<br> equity</p>
+                            <img src="{{ request.scheme }}://{{ request.get_host }}{% static 'images/blue-circle-line.svg' %}" alt="Dot lines" class="blue-circle-line" />
+                        </div>
+                        <div style="width: 1%;"></div>
+                        <div class="highlights-left">
+                            <div class="highlight-right-card">
+                                {% with yearly_equity=calculated_data.display.yearlyEquityBuiltWithGoodLoan %}
+                                    {% if yearly_equity >= 1000000 %}
+                                        <p class="current-price text-accent-blue" style="margin-top: 0.8rem; position: relative; z-index: 2;" contenteditable="true">{{ calculated_data.display.compact.yearlyEquityBuiltWithGoodLoan }}</p>
+                                    {% elif yearly_equity >= 1000 %}
+                                        <p class="current-price text-accent-blue" style="margin-top: 0.8rem; position: relative; z-index: 2;" contenteditable="true">{{ calculated_data.display.compact.yearlyEquityBuiltWithGoodLoan }}</p>
+                                    {% else %}
+                                        <p class="current-price text-accent-blue" style="margin-top: 0.8rem; position: relative; z-index: 2;" contenteditable="true">${{ yearly_equity|intcomma }}</p>
+                                    {% endif %}
+                                {% endwith %}
+                                <p class="current-text" style="text-align: right; margin-top: 0.25rem;">
+                                    Build equity and a solid foundation much faster
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="highlights-row" style="margin-top: 0.8rem;">
+                        <div class="highlights-center" style="display: flex; justify-content: center; width: 100%;">
+                            <div class="final-result-card" style="width: 100%;">
+                                <p>...modeled Debt Balance in <span style="color: inherit;" contenteditable="true">{{ calculated_data.display.years.termGoodLoanSavingsApplied|intcomma }}</span> years...</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="feature-row" style="margin-bottom: 1.65rem;">
+                        <div class="feature-card">
+                            <p class="feature-title" contenteditable="true">${{ calculated_data.display.futureBalanceWithGoodloanTerm|intcomma }}</p>
+                            <div class="feature-info">
+                                <p class="feature-desc">+monthly payments</p>
+                            </div>
+                        </div>
+                        <div style="width: 1%;"></div>
+                        <div class="feature-card">
+                            <p class="feature-title">debt free!</p>
+                            <div class="feature-info">
+                                <p class="feature-desc">+free cash flow</p>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="page-disclaimer">Summary estimates based on available data and modeling assumptions. Final amounts may change after verification, appraisal, underwriting, and<br>closing costs. Tax impacts depend on your filing and current law.</p>
+                    <div class="page-number" style="margin-top: -1.1rem;">1 / 14</div>
+                </div>
